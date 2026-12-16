@@ -34,7 +34,9 @@ test("the geography overview lists every region and follows the game mode", asyn
 
 test("a flag is found on the map", async ({ page }) => {
   await page.goto("/learn/flags-south-america?exercise=flag-on-map&mode=practice")
-  const target = page.getByTestId("map-target")
-  await expect(target.locator("img")).toBeVisible()
   await expect(page.getByText("Whose flag is this?")).toBeVisible()
+  // The flag is the prompt; the country's name is not shown.
+  const key = await page.getByTestId("map-target").getAttribute("data-key")
+  await expect(page.locator(`section img[src*="/flags/${key}."]`)).toBeVisible()
+  await expect(page.locator("h1")).toHaveCount(0)
 })

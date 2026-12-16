@@ -5,6 +5,7 @@ import { CheckIcon, MaximizeIcon, MinusIcon, PlusIcon } from "lucide-react"
 import type { Difficulty } from "@shared/exercises/registry"
 import { Button } from "@/components/ui/button"
 import { hitTest, type PreparedMap } from "@/lib/map/geometry"
+import { Flag } from "@/components/learn/flag"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 
@@ -29,6 +30,10 @@ export interface MapBoardProps {
   pickId: number
   /** Names for labels and the "that is ..." hint. */
   nameOf: (key: string) => string
+  /** Flag image of a country, shown next to the prompt that follows the mouse. */
+  flagOf?: (key: string) => string | undefined
+  /** Text of the prompt next to the mouse when it is not the name (a capital); "" shows only the flag. */
+  promptOf?: (key: string) => string
   onPick: (key: string) => void
   onZoomEnd: () => void
 }
@@ -39,12 +44,15 @@ export function MapBoard(props: MapBoardProps) {
   const { map, items, target, results, difficulty } = props
   const svgRef = useRef<SVGSVGElement>(null)
   const groupRef = useRef<SVGGElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const cursorRef = useRef<HTMLDivElement>(null)
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null)
   const [transform, setTransform] = useState<ZoomTransform>(zoomIdentity)
   const [selected, setSelected] = useState<string | null>(null)
   const [flash, setFlash] = useState<{ wrong: string | null; revealed: string | null }>({ wrong: null, revealed: null })
   const [hint, setHint] = useState<string | null>(null)
   const [hovered, setHovered] = useState<string | null>(null)
+  const [cursorShown, setCursorShown] = useState(false)
   const pointerType = useRef("mouse")
   const hoverFrame = useRef(0)
   const latest = useRef(props)
@@ -167,6 +175,20 @@ export function MapBoard(props: MapBoardProps) {
     return { local, result: hitTest(map, point, scale, pickableRef.current) }
   }
 
+  // The prompt next to the mouse, so a fast player never looks away from the map. It sits below
+  // right of the pointer and flips to the other side near the edges. Moved without a re-render.
+  const placeCursor = (clientX: number, clientY: number) => {
+    const frame = frameRef.current?.getBoundingClientRect()
+    const label = cursorRef.current
+    if (!frame || !label) return
+    const gap = 16
+    let x = clientX - frame.left + gap
+    let y = clientY - frame.top + gap
+    if (x + label.offsetWidth > frame.width - 8) x -= label.offsetWidth + 2 * gap
+    if (y + label.offsetHeight > frame.height - 8) y -= label.offsetHeight + 2 * gap
+    label.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`
+  }
+
   // Hover follows the hit test instead of CSS :hover, so a microstate's dot wins over the country
   // drawn beneath it (the dots ignore pointer events). Mouse only, once per frame.
   const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
@@ -176,11 +198,14 @@ export function MapBoard(props: MapBoardProps) {
     hoverFrame.current = requestAnimationFrame(() => {
       const hit = buttons === 0 ? hitAt(clientX, clientY) : null
       setHovered(hit?.result.kind === "hit" ? hit.result.key : null)
+      setCursorShown(buttons === 0)
+      placeCursor(clientX, clientY)
     })
   }
   const onPointerLeave = () => {
     cancelAnimationFrame(hoverFrame.current)
     setHovered(null)
+    setCursorShown(false)
   }
 
   const onClick = (event: React.MouseEvent<SVGSVGElement>) => {
@@ -232,6 +257,7 @@ export function MapBoard(props: MapBoardProps) {
         className="relative mx-auto h-[calc(100svh-200px)] min-h-[320px] w-full overflow-hidden rounded-[20px] border bg-map-sea shadow-card md:aspect-(--map-aspect) md:h-auto md:w-[min(100%,calc((100svh-230px)*var(--map-aspect)))]"
         style={{ "--map-aspect": map.width / map.height } as React.CSSProperties}
         data-testid="map"
+        ref={frameRef}
       >
         <svg
           ref={svgRef}
@@ -305,6 +331,23 @@ export function MapBoard(props: MapBoardProps) {
             })}
           </g>
         </svg>
+        {target && (
+          <div
+            ref={cursorRef}
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute top-0 left-0 flex items-center gap-2 rounded-[12px] border bg-card/95 py-1 pr-1 pl-3 text-[13px] whitespace-nowrap text-muted-foreground shadow-card transition-opacity duration-100",
+              cursorShown ? "opacity-100" : "opacity-0",
+            )}
+            data-testid="map-cursor"
+            data-shown={cursorShown}
+          >
+            <span>
+              {m.map_cursor_prompt()} <span className="font-semibold text-foreground">{props.promptOf ? props.promptOf(target) : props.nameOf(target)}</span>
+            </span>
+            {props.flagOf?.(target) && <Flag src={props.flagOf(target)!} label="" className="h-5 rounded-[5px]" />}
+          </div>
+        )}
         <div className="absolute top-3 right-3 flex flex-col gap-1.5">
           <MapButton label={m.map_zoom_in()} onClick={() => zoomBy(1.6)}>
             <PlusIcon aria-hidden="true" />

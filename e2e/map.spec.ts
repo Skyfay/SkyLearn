@@ -96,7 +96,7 @@ test("a guest finds countries on the easy map; misses cost tries and come back",
   await expect(page.getByTestId("guest-save")).toBeVisible()
 })
 
-test("the mouse highlights a microstate's dot, not the country around it", async ({ page }) => {
+test("the mouse highlights a microstate's dot, not the country around it, and carries the prompt", async ({ page }) => {
   await page.goto("/learn/countries-europe?exercise=locate-on-map&difficulty=hard")
   await expect(target(page)).toBeVisible()
   const dot = page.locator('[data-testid="map"] circle[data-marker="va"]')
@@ -108,6 +108,15 @@ test("the mouse highlights a microstate's dot, not the country around it", async
   await page.mouse.move(...(await pointOf(page, "it")))
   await expect(shape(page, "it")).toHaveAttribute("data-hover", "true")
   await expect(dot).not.toHaveAttribute("data-hover")
+
+  // The prompt follows the mouse with the name and flag of the country asked for, and hides off the map.
+  const cursor = page.getByTestId("map-cursor")
+  await expect(cursor).toHaveAttribute("data-shown", "true")
+  await expect(cursor).toContainText((await target(page).textContent())!)
+  await expect(cursor.locator("img")).toHaveAttribute("src", /\/flags\//)
+  await expect(page.getByTestId("map-target").locator("xpath=../..").locator("img")).toBeVisible()
+  await page.mouse.move(5, 5)
+  await expect(cursor).toHaveAttribute("data-shown", "false")
 })
 
 test("hard marks nothing, and a time trial keeps the best run", async ({ page, ip, uid }) => {

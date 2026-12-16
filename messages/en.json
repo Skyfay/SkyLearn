@@ -463,6 +463,7 @@
   "exercise_capital_on_map_text": "A capital is named, you tap its country on the map.",
   "exercise_capital_on_map_question": "Whose capital is this?",
   "map_find": "Find",
+  "map_cursor_prompt": "Click",
   "map_label": "Map. Tap the country that is asked for; zoom with two fingers or the mouse wheel.",
   "map_zoom_in": "Zoom in",
   "map_zoom_out": "Zoom out",

@@ -245,18 +245,28 @@ function MapTask(props: {
   const mapId = String(exercise.modules.find((module) => module.type === "map-tap")?.config.map ?? "")
   const { map, error } = useMap(mapId)
   const nameOf = (key: string) => itemText(pack.items.get(key), "name")
-  // What to find: a country's name, or its flag or capital.
+  // What to find: a country by its name (shown with its flag), or by its flag or capital alone.
+  const byName = exercise.prompt === "name"
   const imagePrompt = pack.dataset.properties[exercise.prompt]?.type === "image"
   const promptValue = itemText(pack.items.get(props.target), exercise.prompt)
+  const flagOf = (key: string) => (byName || imagePrompt ? itemText(pack.items.get(key), byName ? "flag" : exercise.prompt) || undefined : undefined)
+  const promptOf = byName ? undefined : (key: string) => (imagePrompt ? "" : itemText(pack.items.get(key), exercise.prompt))
+  const flag = flagOf(props.target)
   const left = MAP_ATTEMPTS - props.map.misses.length
   return (
     <div className="flex w-full max-w-[1100px] flex-col gap-3">
       <section className="flex items-center justify-between gap-4 rounded-2xl border bg-card px-4 py-3 shadow-card md:px-5" aria-live="polite">
-        <div className="flex min-w-0 flex-col">
-          <span className="text-[13px] text-muted-foreground">{exercise.prompt === "name" ? m.map_find() : exerciseQuestion(exercise.id)}</span>
-          <h1 className="truncate text-[22px] font-semibold tracking-[-0.02em] text-brand-text md:text-[26px]" data-testid="map-target" data-key={props.target}>
-            {imagePrompt ? <Flag src={promptValue} className="mt-1 h-11 rounded-md" /> : promptValue}
-          </h1>
+        <div className="flex min-w-0 items-center gap-3">
+          {flag && <Flag src={flag} label="" className="h-10 flex-none rounded-[8px] md:h-12" />}
+          <div className="flex min-w-0 flex-col">
+            <span className="text-[13px] text-muted-foreground">{byName ? m.map_find() : exerciseQuestion(exercise.id)}</span>
+            {!imagePrompt && (
+              <h1 className="truncate text-[22px] font-semibold tracking-[-0.02em] text-brand-text md:text-[26px]" data-testid="map-target" data-key={props.target}>
+                {byName ? nameOf(props.target) : promptValue}
+              </h1>
+            )}
+            {imagePrompt && <span className="sr-only" data-testid="map-target" data-key={props.target} />}
+          </div>
         </div>
         <div className="flex flex-none flex-col items-end gap-1.5">
           <span className="flex gap-1" role="img" aria-label={m.map_tries_left({ count: left })} data-testid="map-tries" data-left={left}>
@@ -278,6 +288,8 @@ function MapTask(props: {
           revealed={props.map.revealed}
           pickId={props.map.pickId}
           nameOf={nameOf}
+          flagOf={flagOf}
+          promptOf={promptOf}
           onPick={props.onPick}
           onZoomEnd={props.onZoomEnd}
         />
