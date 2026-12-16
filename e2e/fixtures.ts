@@ -150,6 +150,15 @@ export function ageSessions(email: string): void {
   sqlOnTestDatabase(`UPDATE "session" SET "created_at" = ${quoted(hourAgo)} WHERE "user_id" IN (SELECT "id" FROM "user" WHERE "email" = ${quoted(email)})`)
 }
 
+/**
+ * Ends the one-code-per-minute cooldown of an address, so a test need not wait it out. Only the
+ * cooldown: the hourly limit of codes keeps counting.
+ */
+export function endCodeCooldown(email: string): void {
+  const subject = createHash("sha256").update(email.trim().toLowerCase()).digest("hex")
+  sqlOnTestDatabase(`DELETE FROM "throttle" WHERE "key" = ${quoted(`otp-cooldown:${subject}`)}`)
+}
+
 /** Gives an account the admin role. */
 export function makeAdmin(email: string): void {
   sqlOnTestDatabase(`UPDATE "user" SET "role" = 'admin' WHERE "email" = ${quoted(email)}`)

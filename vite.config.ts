@@ -11,10 +11,12 @@ import type { ContentIndex } from "./src/shared/learning/upload.ts"
 // One build for both: the React SPA (src/client) and the Worker (src/worker).
 // The Cloudflare plugin reads wrangler.jsonc, builds the Worker and runs it in workerd during `vite dev`.
 // CLOUDFLARE_ENV=preview selects the preview Worker at build time.
-// The end-to-end tests (e2e/server.mjs) run their own Worker config and local D1 through
-// SKYLEARN_WRANGLER_CONFIG and SKYLEARN_STATE_DIR, so they never touch the dev database.
+// The end-to-end tests (e2e/server.mjs) build and preview with their own Worker config and local D1
+// through SKYLEARN_WRANGLER_CONFIG and SKYLEARN_STATE_DIR, so they never touch the dev database, and
+// build into SKYLEARN_E2E_OUT_DIR, so their localhost settings never land in dist/.
 const e2eConfig = process.env.SKYLEARN_WRANGLER_CONFIG
 const e2eState = process.env.SKYLEARN_STATE_DIR
+const e2eOutDir = process.env.SKYLEARN_E2E_OUT_DIR
 
 // Validates content/ and writes public/content/ and public/flags/ (scripts/content/build.ts).
 // `vite build` stops on any problem; `vite dev` reports it, keeps running and rebuilds on change.
@@ -69,7 +71,9 @@ function content(command: "serve" | "build"): Plugin {
 
 export default defineConfig(({ command }) => {
   // A build with the test config would carry localhost settings into a deploy.
-  if (e2eConfig && command === "build") throw new Error("SKYLEARN_WRANGLER_CONFIG is only for `vite dev` in the e2e tests")
+  if (e2eConfig && command === "build" && !e2eOutDir) {
+    throw new Error("SKYLEARN_WRANGLER_CONFIG needs SKYLEARN_E2E_OUT_DIR for a build (e2e/server.mjs sets both)")
+  }
   return {
     plugins: [
       content(command),
@@ -96,6 +100,6 @@ export default defineConfig(({ command }) => {
         "@shared": path.resolve(import.meta.dirname, "src/shared"),
       },
     },
-    build: { outDir: "dist" },
+    build: { outDir: (e2eConfig && e2eOutDir) || "dist" },
   }
 })

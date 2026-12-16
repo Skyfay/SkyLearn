@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { MOCK_OIDC_PORT } from "./env.mjs"
 import { expect, registerWithPasskey, settingsSection, signOut, test } from "./fixtures"
 
 // SkyAuth is Pocket ID in production; e2e/server.mjs runs a small OpenID Connect stand-in whose
@@ -7,7 +8,7 @@ import { expect, registerWithPasskey, settingsSection, signOut, test } from "./f
 const NOT_LINKED = "No SkyLearn account is linked to this SkyAuth account."
 
 async function atSkyAuth(page: Page, sub: string, email: string) {
-  await page.waitForURL(/localhost:5175\/authorize/)
+  await page.waitForURL(`http://localhost:${MOCK_OIDC_PORT}/authorize**`)
   await page.getByLabel("User id").fill(sub)
   await page.getByLabel("Email", { exact: true }).fill(email)
   await page.getByRole("button", { name: "Sign in" }).click()
@@ -21,7 +22,7 @@ async function continueWithSkyAuth(page: Page, sub: string, email: string) {
 
 async function link(page: Page, sub: string, email: string) {
   await page.goto("/settings")
-  await settingsSection(page, "SkyAuth").getByRole("button", { name: "Link" }).click()
+  await settingsSection(page, "SkyAuth").getByRole("button", { name: "Link", exact: true }).click()
   await atSkyAuth(page, sub, email)
   await page.waitForURL(/\/settings/)
 }
@@ -49,7 +50,7 @@ test("link SkyAuth, sign in with it, unlink it", async ({ page, uid }) => {
 
   await page.goto("/settings")
   await settingsSection(page, "SkyAuth").getByRole("button", { name: "Unlink" }).click()
-  await expect(settingsSection(page, "SkyAuth").getByRole("button", { name: "Link" })).toBeVisible()
+  await expect(settingsSection(page, "SkyAuth").getByRole("button", { name: "Link", exact: true })).toBeVisible()
   await signOut(page)
   await continueWithSkyAuth(page, sub, account.email)
   await page.waitForURL(/\/login/)
@@ -78,5 +79,5 @@ test("one SkyAuth account links to one SkyLearn account only", async ({ page, ne
   await registerWithPasskey(other, uid())
   await link(other, sub, first.email)
   await expect(other.getByText("This SkyAuth account is already linked to another SkyLearn account.")).toBeVisible()
-  await expect(settingsSection(other, "SkyAuth").getByRole("button", { name: "Link" })).toBeVisible()
+  await expect(settingsSection(other, "SkyAuth").getByRole("button", { name: "Link", exact: true })).toBeVisible()
 })
