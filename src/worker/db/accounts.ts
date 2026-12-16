@@ -136,16 +136,22 @@ export async function countUnusedRecoveryCodes(prisma: PrismaClient, userId: str
   return prisma.recoveryCode.count({ where: { userId, usedAt: null } })
 }
 
-/** Replaces all recovery codes of a user with new ones (only their HMACs are stored). */
-export async function replaceRecoveryCodes(db: D1Database, userId: string, codeHashes: string[]): Promise<void> {
-  await db.batch([
-    db.prepare('DELETE FROM "recovery_code" WHERE "user_id" = ?').bind(userId),
+/**
+ * Replaces all recovery codes of a user with new ones (only their HMACs are stored). Only while
+ * the requesting session still exists under the account's current auth epoch, so a request that
+ * was running when a recovery started cannot hand its caller fresh codes. Returns false otherwise.
+ */
+export async function replaceRecoveryCodes(db: D1Database, userId: string, codeHashes: string[], sessionToken: string): Promise<boolean> {
+  const current = 'EXISTS (SELECT 1 FROM "session" WHERE "token" = ? AND "user_id" = ? AND "auth_epoch" = (SELECT "auth_epoch" FROM "user" WHERE "id" = ?))'
+  const results = await db.batch([
+    db.prepare(`DELETE FROM "recovery_code" WHERE "user_id" = ? AND ${current}`).bind(userId, sessionToken, userId, userId),
     ...codeHashes.map((hash) =>
       db
-        .prepare('INSERT INTO "recovery_code" ("id", "user_id", "code_hash", "created_at") VALUES (?, ?, ?, ?)')
-        .bind(crypto.randomUUID(), userId, hash, new Date().toISOString()),
+        .prepare(`INSERT INTO "recovery_code" ("id", "user_id", "code_hash", "created_at") SELECT ?, ?, ?, ? WHERE ${current}`)
+        .bind(crypto.randomUUID(), userId, hash, new Date().toISOString(), sessionToken, userId, userId),
     ),
   ])
+  return results.slice(1).every((r) => r.meta.changes === 1)
 }
 
 /**
@@ -172,6 +178,8 @@ function removeTwoFactor(db: D1Database, userId: string): D1PreparedStatement[] 
     db.prepare('DELETE FROM "two_factor" WHERE "user_id" = ?').bind(userId),
     db.prepare('UPDATE "user" SET "two_factor_enabled" = false WHERE "id" = ?').bind(userId),
     deleteTrustedDevices(db, userId),
+    // Pending sign-in challenges (two_factor cookie → "2fa-<random>" row, value = user id).
+    db.prepare('DELETE FROM "verification" WHERE "identifier" LIKE \'2fa-%\' AND "value" = ?').bind(userId),
   ]
 }
 

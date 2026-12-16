@@ -50,10 +50,12 @@ const RECOVER_LIMIT = { attempts: 5, windowSeconds: 3600 }
 export function skylearnAccount(deps: Deps) {
   const { prisma, db, secret } = deps
 
-  async function newRecoveryCodes(userId: string): Promise<string[]> {
+  async function newRecoveryCodes(userId: string, sessionToken: string): Promise<string[]> {
     const codes = generateRecoveryCodes()
     const hashes = await Promise.all(codes.map((code) => hashRecoveryCode(secret, normalizeRecoveryCode(code)!)))
-    await replaceRecoveryCodes(db, userId, hashes)
+    if (!(await replaceRecoveryCodes(db, userId, hashes, sessionToken))) {
+      throw APIError.from("UNAUTHORIZED", { message: "The sign-in methods of this account changed", code: "CREDENTIALS_CHANGED" })
+    }
     return codes
   }
 
@@ -180,7 +182,7 @@ export function skylearnAccount(deps: Deps) {
           if (!(await completeSetup(db, user.id, session.token))) {
             throw APIError.from("UNAUTHORIZED", { message: "The sign-in methods of this account changed", code: "CREDENTIALS_CHANGED" })
           }
-          const recoveryCodes = await newRecoveryCodes(user.id)
+          const recoveryCodes = await newRecoveryCodes(user.id, session.token)
           return ctx.json({ recoveryCodes })
         },
       ),
@@ -191,7 +193,7 @@ export function skylearnAccount(deps: Deps) {
         async (ctx) => {
           const profile = await findUserProfile(prisma, ctx.context.session.user.id)
           if (!profile?.onboardingCompleted) throw APIError.from("FORBIDDEN", { message: "Finish setup first", code: "SETUP_REQUIRED" })
-          return ctx.json({ recoveryCodes: await newRecoveryCodes(profile.id) })
+          return ctx.json({ recoveryCodes: await newRecoveryCodes(profile.id, ctx.context.session.session.token) })
         },
       ),
 
