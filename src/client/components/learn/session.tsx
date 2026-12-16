@@ -470,9 +470,11 @@ function FeedbackPanel(props: { pack: LoadedPack; exercise: ContentExercise; fee
   const { pack, exercise, feedback } = props
   const button = useRef<HTMLButtonElement>(null)
   useEffect(() => button.current?.focus(), [])
-  const name = itemText(pack.items.get(feedback.key), "name")
-  const given = feedback.givenKey ? itemText(pack.items.get(feedback.givenKey), "name") : ""
   const imageAnswer = pack.dataset.properties[exercise.answer]?.type === "image"
+  // The right answer as text: the item's name for a flag, else the answer itself (a capital).
+  const item = pack.items.get(feedback.key)
+  const name = (!imageAnswer && itemText(item, exercise.answer)) || itemText(item, "name")
+  const given = feedback.givenKey ? itemText(pack.items.get(feedback.givenKey), "name") : ""
 
   const title = feedback.correct
     ? feedback.typo

@@ -1,0 +1,23 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "flags-asia",
+  "dataset": "countries",
+  "title": { "en": "Flags of Asia", "de": "Flaggen Asiens" },
+  "collection": "geography",
+  "group": "asia",
+  "filter": { "regions": ["asia"] },
+  "exercises": [
+    {
+      "id": "flag-to-name",
+      "prompt": "flag",
+      "answer": "name",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "name-to-flag",
+      "prompt": "name",
+      "answer": "flag",
+      "modules": [{ "type": "multiple-choice" }]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "flags-south-america",
+  "dataset": "countries",
+  "title": { "en": "Flags of South America", "de": "Flaggen Südamerikas" },
+  "collection": "geography",
+  "group": "south-america",
+  "filter": { "regions": ["south-america"] },
+  "exercises": [
+    {
+      "id": "flag-to-name",
+      "prompt": "flag",
+      "answer": "name",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "name-to-flag",
+      "prompt": "name",
+      "answer": "flag",
+      "modules": [{ "type": "multiple-choice" }]
+    }
+  ]
+}

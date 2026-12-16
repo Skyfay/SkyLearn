@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "capitals-oceania",
+  "dataset": "countries",
+  "title": { "en": "Capitals of Oceania", "de": "Hauptstädte Ozeaniens" },
+  "collection": "geography",
+  "group": "oceania",
+  "filter": { "regions": ["oceania"] },
+  "exercises": [
+    {
+      "id": "name-to-capital",
+      "prompt": "name",
+      "answer": "capital",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    }
+  ]
+}

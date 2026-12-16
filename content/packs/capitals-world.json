@@ -1,0 +1,16 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "capitals-world",
+  "dataset": "countries",
+  "title": { "en": "Capitals of the World", "de": "Hauptstädte der Welt" },
+  "collection": "geography",
+  "group": "world",
+  "exercises": [
+    {
+      "id": "name-to-capital",
+      "prompt": "name",
+      "answer": "capital",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    }
+  ]
+}

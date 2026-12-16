@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "flags-world",
+  "dataset": "countries",
+  "title": { "en": "Flags of the World", "de": "Flaggen der Welt" },
+  "collection": "geography",
+  "group": "world",
+  "exercises": [
+    {
+      "id": "flag-to-name",
+      "prompt": "flag",
+      "answer": "name",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "name-to-flag",
+      "prompt": "name",
+      "answer": "flag",
+      "modules": [{ "type": "multiple-choice" }]
+    }
+  ]
+}

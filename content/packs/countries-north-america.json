@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "countries-north-america",
+  "dataset": "countries",
+  "title": { "en": "Countries of North America", "de": "Länder Nordamerikas" },
+  "collection": "geography",
+  "group": "north-america",
+  "filter": { "regions": ["north-america"] },
+  "exercises": [
+    {
+      "id": "locate-on-map",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "north-america" } }]
+    }
+  ]
+}

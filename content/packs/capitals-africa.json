@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "capitals-africa",
+  "dataset": "countries",
+  "title": { "en": "Capitals of Africa", "de": "Hauptstädte Afrikas" },
+  "collection": "geography",
+  "group": "africa",
+  "filter": { "regions": ["africa"] },
+  "exercises": [
+    {
+      "id": "name-to-capital",
+      "prompt": "name",
+      "answer": "capital",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    }
+  ]
+}
