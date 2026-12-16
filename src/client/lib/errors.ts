@@ -58,6 +58,8 @@ export function errorMessage(error: ApiError | null | undefined): string | null 
       return m.error_last_method()
     case "BANNED_USER":
       return m.error_banned()
+    case "CREDENTIALS_CHANGED":
+      return m.error_credentials_changed()
     default:
       if (error.status === 429) return m.error_too_many_later()
       return m.error_generic()

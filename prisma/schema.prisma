@@ -31,6 +31,9 @@ model User {
   lastLoginAt         DateTime?       @map("last_login_at")
   /// Set by /account/recover: every old sign-in method is gone and new sessions stay restricted until finish-setup.
   recoveryStartedAt   DateTime?       @map("recovery_started_at")
+  /// Raised whenever every sign-in method is removed at once (recovery, email-code resume). Sessions
+  /// and sign-in methods that a request started under an older value must not outlive the change.
+  authEpoch           Int             @default(0) @map("auth_epoch")
   // admin plugin
   role                String?         @default("user")
   banned              Boolean?        @default(false)
@@ -62,6 +65,8 @@ model Session {
   impersonatedBy String? @map("impersonated_by")
   // SkyLearn: "setup" while the account still needs a sign-in method (new account or recovery).
   restriction String?
+  // SkyLearn: the user's auth_epoch this session was created under.
+  authEpoch   Int     @default(0) @map("auth_epoch")
 
   @@index([userId])
   @@map("session")

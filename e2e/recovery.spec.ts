@@ -1,4 +1,4 @@
-import { expect, finishSetup, newPassword, registerWithPassword, signInWithPassword, signOut, test, waitForTurnstile, type Account } from "./fixtures"
+import { expect, finishSetup, newPassword, raiseAuthEpoch, registerWithPassword, settingsSection, signInWithPassword, signOut, test, waitForTurnstile, type Account } from "./fixtures"
 import type { Page } from "@playwright/test"
 
 async function recover(page: Page, account: Account, code: string) {
@@ -57,4 +57,22 @@ test("a wrong recovery code is refused", async ({ page, uid }) => {
   await expect(page.getByText("Email or recovery code is wrong.")).toBeVisible()
   await recover(page, { ...account, email: `nobody-${uid()}@example.com` }, account.recoveryCodes[0])
   await expect(page.getByText("Email or recovery code is wrong.")).toBeVisible()
+})
+
+test("a session from before every sign-in method was removed stops working", async ({ page, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await page.goto("/settings")
+  await expect(settingsSection(page, "Account")).toBeVisible()
+
+  // As if a recovery had started while this session was being written.
+  raiseAuthEpoch(account.email)
+  const stale = await page.request.get("/api/auth/get-session")
+  expect(stale.status()).toBe(401)
+  expect((await stale.json()).code).toBe("CREDENTIALS_CHANGED")
+  await page.goto("/settings")
+  await page.waitForURL(/\/login/)
+
+  // A new sign-in works again under the new epoch.
+  await signInWithPassword(page, account.email, account.password!)
+  await page.waitForURL(/\/dashboard/)
 })

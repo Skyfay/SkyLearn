@@ -8,10 +8,12 @@ import {
   completeSetup,
   consumeRecoveryCode,
   countUnusedRecoveryCodes,
+  findAuthEpoch,
   findSignInMethods,
   findUserByEmail,
   findUserProfile,
   isUsernameTaken,
+  removeMethodsChangedSince,
   replaceRecoveryCodes,
   saveUsername,
   startRecovery,
@@ -128,6 +130,7 @@ export function skylearnAccount(deps: Deps) {
         "/account/password",
         { method: "POST", use: [sessionMiddleware], body: z.object({ password: z.string() }) },
         async (ctx) => {
+          const startedAt = new Date()
           const { user, session } = ctx.context.session
           const restriction = (session as { restriction?: string | null }).restriction
           if (!isRestricted({ restriction, createdAt: session.createdAt })) {
@@ -145,6 +148,12 @@ export function skylearnAccount(deps: Deps) {
             throw APIError.from("BAD_REQUEST", { message: "This password appears in data breaches", code: "PASSWORD_COMPROMISED" })
           }
           await storePasswordHash(prisma, user.id, await ctx.context.password.hash(password))
+          // A recovery or email-code resume that ran meanwhile removed every method; this password
+          // belongs to whoever held the setup before it, so it goes as well.
+          if ((await findAuthEpoch(prisma, user.id)) !== ((session as { authEpoch?: number }).authEpoch ?? 0)) {
+            await removeMethodsChangedSince(prisma, user.id, startedAt)
+            throw APIError.from("UNAUTHORIZED", { message: "The sign-in methods of this account changed", code: "CREDENTIALS_CHANGED" })
+          }
           return ctx.json({ ok: true })
         },
       ),
@@ -161,13 +170,16 @@ export function skylearnAccount(deps: Deps) {
           const profile = await findUserProfile(prisma, user.id)
           if (!profile?.username) throw APIError.from("BAD_REQUEST", { message: "Choose a username first", code: "USERNAME_REQUIRED" })
 
-          // In recovery every old method was removed when it started, so whatever exists is new.
+          // Recovery and resume removed every older method; one that a request still running then
+          // stored is removed by that request (auth epoch), so whatever exists now is new.
           const methods = await findSignInMethods(prisma, user.id)
           if (!methods.hasPassword && methods.passkeyCount === 0 && !methods.hasSkyAuth) {
             throw APIError.from("BAD_REQUEST", { message: "Add a passkey or a password first", code: "SIGN_IN_METHOD_REQUIRED" })
           }
 
-          await completeSetup(db, user.id, session.token)
+          if (!(await completeSetup(db, user.id, session.token))) {
+            throw APIError.from("UNAUTHORIZED", { message: "The sign-in methods of this account changed", code: "CREDENTIALS_CHANGED" })
+          }
           const recoveryCodes = await newRecoveryCodes(user.id)
           return ctx.json({ recoveryCodes })
         },

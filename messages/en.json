@@ -213,6 +213,7 @@
   "error_passkey_cancelled": "The passkey prompt was cancelled.",
   "error_passkey": "The passkey could not be used.",
   "error_banned": "This account is blocked.",
+  "error_credentials_changed": "The sign-in methods of this account just changed. Please sign in again.",
   "error_skyauth_not_linked": "No SkyLearn account is linked to this SkyAuth account. Register with your email or sign in another way, then link SkyAuth in the settings.",
   "error_skyauth": "Signing in with SkyAuth failed.",
   "error_skyauth_taken": "This SkyAuth account is already linked to another SkyLearn account.",

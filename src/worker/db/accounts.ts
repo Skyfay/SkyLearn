@@ -39,8 +39,47 @@ export async function findUserByEmail(prisma: PrismaClient, email: string) {
 export async function findSessionState(prisma: PrismaClient, userId: string) {
   return prisma.user.findUnique({
     where: { id: userId },
-    select: { onboardingCompleted: true, recoveryStartedAt: true },
+    select: { onboardingCompleted: true, recoveryStartedAt: true, authEpoch: true },
   })
+}
+
+/** The account's auth epoch (see startRecovery and resetUnfinishedAccount); null if it is gone. */
+export async function findAuthEpoch(prisma: PrismaClient, userId: string): Promise<number | null> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { authEpoch: true } })
+  return user?.authEpoch ?? null
+}
+
+/** Auth epoch of the account behind a passkey credential id (passkey sign-in). */
+export async function findAuthEpochByPasskey(prisma: PrismaClient, credentialId: string) {
+  const row = await prisma.passkey.findFirst({ where: { credentialID: credentialId }, select: { userId: true, user: { select: { authEpoch: true } } } })
+  return row ? { userId: row.userId, authEpoch: row.user.authEpoch } : null
+}
+
+/** Auth epoch of the account behind an email address (password sign-in). */
+export async function findAuthEpochByEmail(prisma: PrismaClient, email: string) {
+  const row = await prisma.user.findUnique({ where: { email: email.toLowerCase() }, select: { id: true, authEpoch: true } })
+  return row ? { userId: row.id, authEpoch: row.authEpoch } : null
+}
+
+/**
+ * Removes sign-in methods added or changed since a moment: used when a request that stored one
+ * finds that every method of the account was removed while it ran (the method would belong to the
+ * holder who was locked out).
+ */
+export async function removeMethodsChangedSince(prisma: PrismaClient, userId: string, since: Date): Promise<void> {
+  await Promise.all([
+    prisma.passkey.deleteMany({ where: { userId, createdAt: { gte: since } } }),
+    prisma.account.deleteMany({ where: { userId, OR: [{ createdAt: { gte: since } }, { updatedAt: { gte: since } }] } }),
+  ])
+}
+
+export async function deleteSession(prisma: PrismaClient, token: string): Promise<void> {
+  await prisma.session.deleteMany({ where: { token } })
+}
+
+/** Whether the account has a SkyAuth link (checked after a SkyAuth sign-in created its session). */
+export async function hasSkyAuthLink(prisma: PrismaClient, userId: string): Promise<boolean> {
+  return (await prisma.account.count({ where: { userId, providerId: "skyauth" } })) > 0
 }
 
 export async function findUserProfile(prisma: PrismaClient, userId: string) {
@@ -159,7 +198,9 @@ export async function startRecovery(db: D1Database, userId: string): Promise<voi
     db.prepare('DELETE FROM "account" WHERE "user_id" = ?').bind(userId),
     ...removeTwoFactor(db, userId),
     db.prepare('DELETE FROM "session" WHERE "user_id" = ?').bind(userId),
-    db.prepare('UPDATE "user" SET "recovery_started_at" = ? WHERE "id" = ?').bind(new Date().toISOString(), userId),
+    db
+      .prepare('UPDATE "user" SET "recovery_started_at" = ?, "auth_epoch" = "auth_epoch" + 1 WHERE "id" = ?')
+      .bind(new Date().toISOString(), userId),
   ])
 }
 
@@ -178,19 +219,27 @@ export async function resetUnfinishedAccount(db: D1Database, userId: string, kee
     db
       .prepare('UPDATE "user" SET "username" = NULL, "name" = \'\', "username_changed_at" = NULL WHERE "id" = ? AND "onboarding_completed" = false')
       .bind(userId),
+    db.prepare('UPDATE "user" SET "auth_epoch" = "auth_epoch" + 1 WHERE "id" = ?').bind(userId),
+    db.prepare('UPDATE "session" SET "auth_epoch" = (SELECT "auth_epoch" FROM "user" WHERE "id" = ?) WHERE "token" = ?').bind(userId, keepSessionToken),
   ])
 }
 
 /**
  * Ends setup or recovery: marks the account as finished, lifts the restriction of the session
- * that finished it and signs out every other session.
+ * that finished it and signs out every other session. Does nothing (returns false) when the
+ * session no longer exists or belongs to an older auth epoch, for example because the email code
+ * resumed the setup or a recovery started while the request ran.
  */
-export async function completeSetup(db: D1Database, userId: string, sessionToken: string): Promise<void> {
-  await db.batch([
-    db.prepare('UPDATE "user" SET "onboarding_completed" = true, "recovery_started_at" = NULL WHERE "id" = ?').bind(userId),
-    db.prepare('UPDATE "session" SET "restriction" = NULL WHERE "token" = ? AND "user_id" = ?').bind(sessionToken, userId),
+export async function completeSetup(db: D1Database, userId: string, sessionToken: string): Promise<boolean> {
+  const current = '"token" = ? AND "user_id" = ? AND "auth_epoch" = (SELECT "auth_epoch" FROM "user" WHERE "id" = ?)'
+  const [finished] = await db.batch([
+    db
+      .prepare(`UPDATE "user" SET "onboarding_completed" = true, "recovery_started_at" = NULL WHERE "id" = ? AND EXISTS (SELECT 1 FROM "session" WHERE ${current})`)
+      .bind(userId, sessionToken, userId, userId),
+    db.prepare(`UPDATE "session" SET "restriction" = NULL WHERE ${current}`).bind(sessionToken, userId, userId),
     db.prepare('DELETE FROM "session" WHERE "user_id" = ? AND "token" <> ?').bind(userId, sessionToken),
   ])
+  return finished.meta.changes === 1
 }
 
 export async function touchLastLogin(prisma: PrismaClient, userId: string): Promise<void> {

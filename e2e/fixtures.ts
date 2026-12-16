@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process"
 import { createHash, createHmac, randomBytes } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
@@ -7,7 +8,8 @@ import { OUTPUT_DIR } from "./env.mjs"
 // Shared helpers for the account tests. Every test gets its own client IP (so per-IP limits of one
 // test never hit another), a virtual passkey authenticator and fresh, unique email addresses.
 
-const DEV_LOG = path.resolve(import.meta.dirname, "..", OUTPUT_DIR, "dev.log")
+const OUTPUT = path.resolve(import.meta.dirname, "..", OUTPUT_DIR)
+const DEV_LOG = path.join(OUTPUT, "dev.log")
 /** Any token passes with Cloudflare's Turnstile test secret. */
 export const TEST_CAPTCHA = "XXXX.DUMMY.TOKEN.XXXX"
 
@@ -121,6 +123,20 @@ export const test = base.extend<Fixtures>({
 })
 
 export { expect }
+
+/**
+ * Raises an account's auth epoch directly in the test database, as a recovery or email-code resume
+ * does. Stands in for a race the tests cannot time: a session written just after such a change.
+ */
+export function raiseAuthEpoch(email: string): void {
+  const sql = `UPDATE "user" SET "auth_epoch" = "auth_epoch" + 1 WHERE "email" = '${email.replaceAll("'", "''")}'`
+  const run = spawnSync(
+    "pnpm",
+    ["exec", "wrangler", "d1", "execute", "DB", "--local", "--config", path.join(OUTPUT, "wrangler.jsonc"), "--persist-to", path.join(OUTPUT, "state"), "--command", sql],
+    { encoding: "utf8" },
+  )
+  if (run.status !== 0) throw new Error(`wrangler d1 execute failed: ${run.stderr}`)
+}
 
 // ── Mails ───────────────────────────────────────────────────────────
 

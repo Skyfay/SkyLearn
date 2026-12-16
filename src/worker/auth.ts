@@ -1,15 +1,21 @@
-import { betterAuth, type BetterAuthOptions } from "better-auth"
+import { betterAuth, type BetterAuthOptions, type GenericEndpointContext } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
 import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from "better-auth/api"
 import { admin, captcha, emailOTP, genericOAuth, twoFactor } from "better-auth/plugins"
 import { passkey } from "@better-auth/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 import {
+  deleteSession,
   findAccountProvider,
+  findAuthEpoch,
+  findAuthEpochByEmail,
+  findAuthEpochByPasskey,
   findSessionState,
   findSignInMethods,
   findUserByEmail,
   forgetTrustedDevices,
+  hasSkyAuthLink,
+  removeMethodsChangedSince,
   resetUnfinishedAccount,
   switchToPasskey,
   touchLastLogin,
@@ -41,7 +47,13 @@ const LIMITS = {
   // recovery codes still work then.
   passwordPerClient: { attempts: 5, windowSeconds: 900 },
   passwordPerAddress: { attempts: 30, windowSeconds: 3600 },
+  // Second-factor codes per account, across all challenges (Better Auth's own lock counts per
+  // challenge and can be raced).
+  twoFactorPerUser: { attempts: 10, windowSeconds: 900 },
 }
+
+/** Name of Better Auth's two-factor challenge cookie (not exported by the plugin). */
+const TWO_FACTOR_COOKIE_NAME = "two_factor"
 
 /** Endpoints that need Turnstile (header x-captcha-response). */
 export const CAPTCHA_ENDPOINTS = ["/email-otp/send-verification-otp", "/sign-in/email", "/account/recover"]
@@ -74,6 +86,14 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
     throw new Error("BETTER_AUTH_SECRET is missing or too weak (at least 32 random characters)")
   }
   const isTestTurnstile = isLocal && /^[123]x0{20,}/.test(env.TURNSTILE_SECRET_KEY ?? "")
+  // The auth epoch of the account a request acts for, read before any credential is checked.
+  // Recovery and an email-code resume raise the epoch while they remove every sign-in method; a
+  // session or method that this request creates under an older epoch is removed again, so a
+  // request that was already running cannot carry the old holder's access past that moment.
+  const requestStartedAt = new Date()
+  let pinned: { userId: string; authEpoch: number } | null = null
+  const epochChanged = async (userId: string, authEpoch: number) => (await findAuthEpoch(prisma, userId)) !== authEpoch
+
   // The SkyAuth plugin fetches Pocket ID's discovery document when Better Auth starts. Auth is
   // built per request, so it is only loaded where OAuth happens instead of on every API call.
   const withSkyAuth = skyAuthEnabled(env) && (!request || OAUTH_PATH.test(new URL(request.url).pathname))
@@ -134,6 +154,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
       freshAge: 0,
       additionalFields: {
         restriction: { type: "string", required: false, input: false },
+        authEpoch: { type: "number", required: false, input: false },
       },
     },
 
@@ -202,10 +223,23 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             if (ctx?.path === "/sign-in/email-otp" && state.onboardingCompleted) {
               throw new APIError("BAD_REQUEST", { message: "Invalid OTP", code: "INVALID_OTP" })
             }
-            if (state.recoveryStartedAt) return { data: { ...session, restriction: "recovery" } }
-            if (!state.onboardingCompleted) return { data: { ...session, restriction: "setup" } }
+            const pin = pinned?.userId === session.userId ? pinned : null
+            if (pin && pin.authEpoch !== state.authEpoch) throw credentialsChanged()
+            const authEpoch = pin?.authEpoch ?? state.authEpoch
+            const restriction = state.recoveryStartedAt ? "recovery" : !state.onboardingCompleted ? "setup" : undefined
+            return { data: { ...session, authEpoch, ...(restriction ? { restriction } : {}) } }
           },
-          after: async (session) => {
+          after: async (session, ctx) => {
+            // A recovery or resume that removed every method after the checks above would have
+            // missed this session: it was not written yet. Read the epoch again now that it is.
+            const authEpoch = (session as { authEpoch?: number }).authEpoch ?? 0
+            const stale =
+              (await epochChanged(session.userId, authEpoch)) ||
+              (!!ctx?.path?.startsWith("/callback/") && !(await hasSkyAuthLink(prisma, session.userId)))
+            if (stale) {
+              await deleteSession(prisma, session.token)
+              throw credentialsChanged()
+            }
             await touchLastLogin(prisma, session.userId)
           },
         },
@@ -230,6 +264,17 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         const body = (ctx.body ?? {}) as Record<string, unknown>
         const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : ""
 
+        if (current) {
+          pinned = { userId: current.user.id, authEpoch: (current.session as { authEpoch?: number }).authEpoch ?? 0 }
+          // A session from an older epoch is left over from before a recovery or resume.
+          if (await epochChanged(pinned.userId, pinned.authEpoch)) {
+            await deleteSession(prisma, current.session.token)
+            throw credentialsChanged()
+          }
+        }
+        // These sign in from scratch (the email code, a recovery code), whatever session exists.
+        if (ctx.path === "/sign-in/email-otp" || ctx.path === "/account/recover") pinned = null
+
         switch (ctx.path) {
           case "/email-otp/send-verification-otp": {
             const subject = await sha256Hex(email)
@@ -247,6 +292,24 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             if (!client.allowed) throw tooMany("TOO_MANY_ATTEMPTS", client.retryAfter)
             const address = await hitThrottle(prisma, keys.address, LIMITS.passwordPerAddress.attempts, LIMITS.passwordPerAddress.windowSeconds)
             if (!address.allowed) throw tooMany("TOO_MANY_ATTEMPTS", address.retryAfter)
+            pinned = await findAuthEpochByEmail(prisma, email)
+            return
+          }
+          case "/passkey/verify-authentication": {
+            const response = body.response as { id?: unknown } | undefined
+            if (typeof response?.id === "string") pinned = await findAuthEpochByPasskey(prisma, response.id)
+            return
+          }
+          case "/two-factor/verify-totp":
+          case "/two-factor/verify-backup-code": {
+            const userId = current?.user.id ?? (await twoFactorChallengeUser(ctx))
+            if (!userId) return // Better Auth answers that the challenge is invalid
+            const authEpoch = current ? pinned!.authEpoch : await findAuthEpoch(prisma, userId)
+            if (authEpoch === null) return
+            pinned = { userId, authEpoch }
+            // Counted before the code is checked, so parallel guesses cannot slip through.
+            const limit = await hitThrottle(prisma, `2fa-fail:${userId}`, LIMITS.twoFactorPerUser.attempts, LIMITS.twoFactorPerUser.windowSeconds)
+            if (!limit.allowed) throw tooMany("TOO_MANY_ATTEMPTS", limit.retryAfter)
             return
           }
           case "/change-password": {
@@ -312,6 +375,18 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             await resetUnfinishedAccount(env.DB, created.user.id, created.session.token)
             return
           }
+          case "/two-factor/verify-totp":
+          case "/two-factor/verify-backup-code": {
+            if (!failed && pinned) await clearThrottle(prisma, `2fa-fail:${pinned.userId}`)
+            return
+          }
+          case `/callback/${SKYAUTH_PROVIDER_ID}`: {
+            // Linking SkyAuth: the link must not outlive a recovery that started meanwhile.
+            if (pinned && (await epochChanged(pinned.userId, pinned.authEpoch))) {
+              await removeMethodsChangedSince(prisma, pinned.userId, requestStartedAt)
+            }
+            return
+          }
           case "/change-password":
           case "/two-factor/disable": {
             if (failed) return
@@ -322,7 +397,15 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           case "/passkey/verify-registration": {
             if (failed) return
             const current = ctx.context.session ?? (await getSessionFromCtx(ctx).catch(() => null))
-            if (!current) return
+            if (!current) {
+              // The session was removed while the passkey was being stored (recovery or resume).
+              if (pinned) await removeMethodsChangedSince(prisma, pinned.userId, requestStartedAt)
+              return
+            }
+            if (pinned && (await epochChanged(pinned.userId, pinned.authEpoch))) {
+              await removeMethodsChangedSince(prisma, pinned.userId, requestStartedAt)
+              throw credentialsChanged()
+            }
             const restriction = (current.session as { restriction?: string | null }).restriction
             if (restriction === "recovery") return // finish-setup decides what stays
             const methods = await findSignInMethods(prisma, current.user.id)
@@ -390,6 +473,19 @@ async function passwordThrottleKeys(email: string, request: Request | undefined)
     address: `password-fail:${address}`,
     client: `password-fail:${address}:${limiterKey(request?.headers.get("cf-connecting-ip") ?? undefined)}`,
   }
+}
+
+function credentialsChanged() {
+  return new APIError("UNAUTHORIZED", { message: "The sign-in methods of this account changed", code: "CREDENTIALS_CHANGED" })
+}
+
+/** The account behind the pending two-factor challenge (signed cookie → verification row). */
+async function twoFactorChallengeUser(ctx: GenericEndpointContext): Promise<string | null> {
+  const cookie = ctx.context.createAuthCookie(TWO_FACTOR_COOKIE_NAME)
+  const identifier = await ctx.getSignedCookie(cookie.name, ctx.context.secret)
+  if (!identifier) return null
+  const row = await ctx.context.internalAdapter.findVerificationValue(identifier)
+  return row && new Date(row.expiresAt) > new Date() ? row.value : null
 }
 
 function tooMany(code: string, retryAfter: number) {

@@ -1,4 +1,4 @@
-import { expect, registerWithPassword, signOut, test, uniqueIp } from "./fixtures"
+import { enableTotp, expect, registerWithPassword, signOut, TEST_CAPTCHA, test, totp, uniqueIp } from "./fixtures"
 
 test("password guesses are limited per client, and a success resets the count", async ({ page, api, uid }) => {
   const account = await registerWithPassword(page, uid())
@@ -55,4 +55,48 @@ test("unknown endpoints and sign-up by password are refused", async ({ api, uid 
   expect([400, 403, 404]).toContain(signUp.status)
   const admin = await api("POST", "/admin/list-users", {})
   expect([401, 403, 404]).toContain(admin.status)
+})
+
+test("second-factor codes are limited per account across challenges and clients", async ({ page, playwright, baseURL, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  const { secret } = await enableTotp(page, account.password!)
+  await signOut(page)
+  const wrong = totp(secret) === "000000" ? "111111" : "000000"
+
+  // A fresh challenge (password sign-in) from a new client each time, so neither Better Auth's
+  // per-IP limit nor its per-challenge lock is what stops the guesses.
+  const challenge = async (n: number) => {
+    const ip = uniqueIp(`${account.email}-2fa-${n}`)
+    const request = await playwright.request.newContext({
+      baseURL,
+      extraHTTPHeaders: { "cf-connecting-ip": ip, origin: baseURL! },
+    })
+    const signIn = await request.post("/api/auth/sign-in/email", {
+      headers: { "x-captcha-response": TEST_CAPTCHA },
+      data: { email: account.email, password: account.password },
+    })
+    expect(signIn.status()).toBe(200)
+    expect((await signIn.json()).twoFactorRedirect).toBe(true)
+    return request
+  }
+  const verify = async (request: Awaited<ReturnType<typeof challenge>>, code: string) => {
+    const answer = await request.post("/api/auth/two-factor/verify-totp", { data: { code } })
+    return { status: answer.status(), body: await answer.json().catch(() => ({})) }
+  }
+
+  const statuses: number[] = []
+  for (let n = 0; n < 3; n++) {
+    const request = await challenge(n)
+    for (let i = 0; i < 4; i++) statuses.push((await verify(request, wrong)).status)
+    await request.dispose()
+  }
+  expect(statuses.slice(0, 10).every((s) => s === 401)).toBe(true)
+  expect(statuses.slice(10)).toEqual([429, 429])
+
+  // While the account is locked even the right code waits.
+  const request = await challenge(3)
+  const locked = await verify(request, totp(secret))
+  expect(locked.status).toBe(429)
+  expect(locked.body.code).toBe("TOO_MANY_ATTEMPTS")
+  await request.dispose()
 })
