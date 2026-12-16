@@ -83,6 +83,10 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         scopes: ["openid", "email", "profile"],
         pkce: true,
         requireIdTokenVerification: true,
+        // Pocket ID lets users change their email without confirming it, so its email proves
+        // nothing: SkyAuth never creates accounts, and it signs in only accounts linked to the
+        // Pocket ID user id (sub) while signed in.
+        disableSignUp: true,
         disableProviderLogout: true,
         // Only the email is taken over; name and picture stay out of SkyLearn.
         mapProfileToUser: () => ({ name: "", image: undefined }),
@@ -134,6 +138,8 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         // Linking SkyAuth only on request while signed in (/link-social), never by matching emails.
         enabled: true,
         disableImplicitLinking: true,
+        // Explicit linking ignores the email (allowDifferentEmails), so whether Pocket ID marks it
+        // verified must not matter there. Implicit linking stays off.
         trustedProviders: [SKYAUTH_PROVIDER_ID],
         allowDifferentEmails: true,
         allowUnlinkingAll: true, // the policy hook keeps at least one sign-in method
@@ -172,11 +178,10 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
     databaseHooks: {
       user: {
         create: {
-          // The email code creates accounts with a proven address. Anything else (a SkyAuth sign-up)
-          // must come with an address the provider has verified, or someone could claim another
-          // person's email.
-          before: async (user) => {
-            if (!user.emailVerified) return false
+          // Accounts are created only by the email code, which proves the address. SkyAuth sign-ups
+          // are off (disableSignUp above); this refuses them a second time.
+          before: async (user, ctx) => {
+            if (!user.emailVerified || ctx?.path?.startsWith("/callback/")) return false
           },
         },
       },

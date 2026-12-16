@@ -213,7 +213,7 @@
   "error_passkey_cancelled": "Die Passkey-Abfrage wurde abgebrochen.",
   "error_passkey": "Der Passkey konnte nicht verwendet werden.",
   "error_banned": "Dieses Konto ist gesperrt.",
-  "error_skyauth_not_linked": "Zu dieser E-Mail-Adresse gibt es schon ein SkyLearn-Konto. Melde dich dort an und verknüpfe SkyAuth in den Einstellungen.",
+  "error_skyauth_not_linked": "Mit diesem SkyAuth-Konto ist kein SkyLearn-Konto verknüpft. Registriere dich mit deiner E-Mail-Adresse oder melde dich anders an und verknüpfe SkyAuth danach in den Einstellungen.",
   "error_skyauth": "Die Anmeldung mit SkyAuth ist fehlgeschlagen.",
   "error_skyauth_taken": "Dieses SkyAuth-Konto ist schon mit einem anderen SkyLearn-Konto verknüpft.",
   "error_method_required": "Füge zuerst einen Passkey oder ein Passwort hinzu.",

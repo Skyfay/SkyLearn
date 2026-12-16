@@ -400,8 +400,6 @@ function Register({ target }: { target: string }) {
         <p className="mt-1.5 text-sm text-muted-foreground">{m.auth_register_lead()}</p>
       </div>
       <FormError>{error}</FormError>
-      <SkyAuthButton target="/welcome" onError={setError} />
-      {config?.skyAuth && <Divider label={m.auth_or_email()} />}
       <form
         className="flex flex-col gap-4"
         onSubmit={async (event) => {
