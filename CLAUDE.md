@@ -24,7 +24,7 @@ When this file and the architecture document disagree, the code and this file wi
 8. **Content is code** (planned): learning packs are JSON files under `content/`, validated by Zod at build time. Item keys and exercise IDs are stable forever; progress hangs on `dataset_id + item_key + exercise_id`. Renames only through `content/renames.json`.
 9. **Mail goes through `sendMail()`** in `src/worker/mail/send-mail.ts` only (Cloudflare Email Service binding `EMAIL`). Sender `no-reply@mail.skylearn.app`, Reply-To `support@skylearn.ch`. `pnpm dev` only logs mails.
 10. **No secrets in the repository.** Worker secrets (`BETTER_AUTH_SECRET`, later the SkyAuth client secret) are set with `wrangler secret put`; local values go in `.dev.vars` (copy `.dev.vars.example`).
-11. **`main` deploys** to production through Cloudflare Workers Builds. Work on a feature branch, run `pnpm validate` and `pnpm build`, push the branch and open a pull request into `main`; the owner merges. Commit subjects are imperative English without a type prefix.
+11. **`main` deploys** to production through Cloudflare Workers Builds. Work on a feature branch, run `pnpm validate` and `pnpm build`, push the branch and open a pull request into `main`; the owner merges. Commit subjects are imperative English without a type prefix. Commits and pull requests carry no AI attribution: no `Co-Authored-By` trailer, no "Generated with" line, no "Requested by", project thread or session links.
 
 ## Commands
 
