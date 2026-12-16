@@ -12,6 +12,9 @@ dist
 src/client/paraglide
 src/worker/db/generated
 prisma/dev.db
+# Written by the content build (pnpm dev, pnpm build, pnpm content:build)
+public/content/
+public/flags/
 .tanstack/
 # End-to-end tests
 e2e/.output/

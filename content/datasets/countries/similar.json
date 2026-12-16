@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/similar.schema.json",
+  "groups": {
+    "flag": [
+      ["td", "ro", "ad", "md"],
+      ["id", "mc", "pl"],
+      ["ie", "ci", "it"],
+      ["nl", "lu", "hr", "py"],
+      ["au", "nz"],
+      ["si", "sk", "ru", "rs"],
+      ["at", "lv"],
+      ["is", "no", "fi", "se", "dk"],
+      ["ee", "bw"],
+      ["be", "de"],
+      ["sn", "ml", "gn", "cm"],
+      ["co", "ec", "ve"],
+      ["it", "mx"],
+      ["bg", "hu"],
+      ["ba", "xk"]
+    ]
+  }
+}

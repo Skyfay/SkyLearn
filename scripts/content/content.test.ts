@@ -1,0 +1,99 @@
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { afterAll, describe, expect, it } from "vitest"
+import { runContent } from "./build"
+
+// The real content under content/: it must pass the build, and the facts the packs promise hold.
+
+const root = path.resolve(import.meta.dirname, "../..")
+const check = runContent({ root, mode: "check" })
+const content = check.content!
+const countries = content.datasets.countries
+const en = countries.i18n.en.items
+const de = countries.i18n.de.items
+const byKey = new Map(countries.items.map((item) => [item.key, item]))
+
+// The Europe list of the GeoGuessr (Seterra) quiz: with Kosovo, Cyprus and Russia, without Turkey.
+const EUROPE = [
+  "ad", "al", "at", "ba", "be", "bg", "by", "ch", "cy", "cz", "de", "dk", "ee", "es", "fi", "fr",
+  "gb", "gr", "hr", "hu", "ie", "is", "it", "li", "lt", "lu", "lv", "mc", "md", "me", "mk", "mt",
+  "nl", "no", "pl", "pt", "ro", "rs", "ru", "se", "si", "sk", "sm", "ua", "va", "xk",
+]
+
+describe("content", () => {
+  it("passes the content check without warnings", () => {
+    expect(check.errors).toEqual([])
+    expect(check.warnings).toEqual([])
+  })
+
+  it("has the 193 UN members plus Vatican City, Palestine, Kosovo and Taiwan", () => {
+    expect(countries.items).toHaveLength(197)
+    for (const key of ["va", "ps", "xk", "tw"]) expect(byKey.has(key)).toBe(true)
+  })
+
+  it("puts every country in a region and transcontinental Russia in two", () => {
+    for (const item of countries.items) expect(item.regions?.length, item.key).toBeGreaterThan(0)
+    expect(byKey.get("ru")?.regions).toEqual(["europe", "asia"])
+    expect(byKey.get("cy")?.regions).toEqual(["europe"])
+    expect(byKey.get("tr")?.regions).toEqual(["asia"])
+    const counts = Object.fromEntries(countries.dataset.regions!.map((region) => [region, countries.items.filter((item) => item.regions?.includes(region)).length]))
+    expect(counts).toEqual({ africa: 54, asia: 49, europe: 46, "north-america": 23, oceania: 14, "south-america": 12 })
+  })
+
+  it("names every country and its capital in English and German", () => {
+    for (const { key } of countries.items) {
+      expect(en[key]?.name, key).toBeTruthy()
+      expect(en[key]?.capital, key).toBeTruthy()
+      expect(de[key]?.name, key).toBeTruthy()
+      expect(de[key]?.capital, key).toBeTruthy()
+    }
+    expect(en.cz.name).toBe("Czechia")
+    expect(de.ch.name).toBe("Schweiz")
+    expect(de.ch.capital).toBe("Bern")
+    expect(de.by.aliases?.name).toContain("Weissrussland")
+  })
+
+  it("keeps country names unique per language, so answers are never ambiguous", () => {
+    for (const text of [en, de]) {
+      const names = Object.values(text).map((entry) => entry.name.toLowerCase())
+      expect(new Set(names).size).toBe(names.length)
+    }
+  })
+
+  it("has flags-europe with the 46 countries of the GeoGuessr list", () => {
+    const pack = content.packs.find((entry) => entry.id === "flags-europe")!
+    expect([...pack.items].sort()).toEqual(EUROPE)
+    expect(pack.items).not.toContain("tr")
+    expect(pack.exercises.map((exercise) => exercise.id)).toEqual(["flag-to-name", "name-to-flag"])
+  })
+})
+
+describe("content build output", () => {
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "skylearn-content-"))
+  afterAll(() => fs.rmSync(outDir, { recursive: true, force: true }))
+  const build = runContent({ root, mode: "build", outDir })
+  const index = JSON.parse(fs.readFileSync(path.join(outDir, "content/index.json"), "utf8"))
+  const load = (url: string) => JSON.parse(fs.readFileSync(path.join(outDir, url), "utf8"))
+
+  it("writes an index with hashed files per dataset locale and pack", () => {
+    expect(build.errors).toEqual([])
+    expect(index.locales).toEqual(["en", "de"])
+    expect(index.datasets.countries.version).toBeGreaterThanOrEqual(1)
+    expect(index.datasets.countries.files.de).toMatch(/^\/content\/files\/countries\.de\.[0-9a-f]{10}\.json$/)
+    const pack = index.packs.find((entry: { id: string }) => entry.id === "flags-europe")
+    expect(pack).toMatchObject({ dataset: "countries", collection: "geography", group: "europe", itemCount: 46 })
+    expect(pack.file).toMatch(/^\/content\/files\/flags-europe\.[0-9a-f]{10}\.json$/)
+    expect(load(pack.file).items).toHaveLength(46)
+  })
+
+  it("merges the text of one language into the dataset file and points at hashed flags", () => {
+    const file = load(index.datasets.countries.files.de)
+    expect(file.locale).toBe("de")
+    const ch = file.items.find((item: { key: string }) => item.key === "ch")
+    expect(ch).toMatchObject({ key: "ch", name: "Schweiz", capital: "Bern", flagAspect: "1:1", regions: ["europe"] })
+    expect(ch.flag).toMatch(/^\/flags\/ch\.[0-9a-f]{10}\.svg$/)
+    expect(fs.existsSync(path.join(outDir, ch.flag))).toBe(true)
+    expect(file.similar.flag).toContainEqual(["id", "mc", "pl"])
+  })
+})

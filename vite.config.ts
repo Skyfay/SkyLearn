@@ -4,7 +4,8 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js"
 import tailwindcss from "@tailwindcss/vite"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite"
+import { formatIssues, runContent } from "./scripts/content/build.ts"
 
 // One build for both: the React SPA (src/client) and the Worker (src/worker).
 // The Cloudflare plugin reads wrangler.jsonc, builds the Worker and runs it in workerd during `vite dev`.
@@ -14,11 +15,46 @@ import { defineConfig } from "vite"
 const e2eConfig = process.env.SKYLEARN_WRANGLER_CONFIG
 const e2eState = process.env.SKYLEARN_STATE_DIR
 
+// Validates content/ and writes public/content/ and public/flags/ (scripts/content/build.ts).
+// `vite build` stops on any problem; `vite dev` reports it, keeps running and rebuilds on change.
+function content(command: "serve" | "build"): Plugin {
+  const root = import.meta.dirname
+  const run = () => {
+    const result = runContent({ root, mode: "build", strict: command === "build" })
+    if (result.warnings.length) console.warn(`Content warnings:\n${formatIssues(result.warnings)}`)
+    if (result.errors.length) {
+      const message = `Content errors:\n${formatIssues(result.errors)}`
+      if (command === "build") throw new Error(message)
+      console.error(message)
+    }
+  }
+  let built = false
+  return {
+    name: "skylearn-content",
+    buildStart() {
+      // Once per run: the client and the Worker build both start here.
+      if (built) return
+      built = true
+      run()
+    },
+    configureServer(server) {
+      const dir = path.join(root, "content")
+      server.watcher.add(dir)
+      server.watcher.on("all", (_event, file) => {
+        if (!file.startsWith(dir + path.sep) || file.startsWith(path.join(dir, "schemas") + path.sep)) return
+        run()
+        server.ws.send({ type: "full-reload" })
+      })
+    },
+  }
+}
+
 export default defineConfig(({ command }) => {
   // A build with the test config would carry localhost settings into a deploy.
   if (e2eConfig && command === "build") throw new Error("SKYLEARN_WRANGLER_CONFIG is only for `vite dev` in the e2e tests")
   return {
     plugins: [
+      content(command),
       paraglideVitePlugin({
         project: "./project.inlang",
         outdir: "./src/client/paraglide",
