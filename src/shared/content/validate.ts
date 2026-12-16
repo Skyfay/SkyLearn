@@ -4,6 +4,7 @@ import {
   datasetSchema,
   i18nSchema,
   itemsSchema,
+  mapFileSchema,
   packSchema,
   RESERVED_PROPERTY_NAMES,
   ratioSchema,
@@ -11,6 +12,7 @@ import {
   type Dataset,
   type I18n,
   type Item,
+  type MapFileData,
   type Pack,
   type Property,
   type Similar,
@@ -27,6 +29,8 @@ export type RawContent = {
   datasets: Record<string, RawDataset>
   /** By file name under content/packs/, without ".json". */
   packs: Record<string, unknown>
+  /** By file name under content/maps/, without ".json". */
+  maps?: Record<string, unknown>
 }
 
 export type RawDataset = {
@@ -51,6 +55,7 @@ export type ResolvedPack = Pack & { items: string[] }
 export type ValidatedContent = {
   datasets: Record<string, ValidatedDataset>
   packs: ResolvedPack[]
+  maps: Record<string, MapFileData>
 }
 
 export type ValidateOptions = {
@@ -97,6 +102,16 @@ export function validateContent(raw: RawContent, options: ValidateOptions = {}):
   }
 
   if (!raw.locales.includes(raw.baseLocale)) error("project.inlang/settings.json", `base locale ${raw.baseLocale} is not in the locale list`)
+
+  // maps/<id>.json
+  const maps: Record<string, MapFileData> = {}
+  for (const [name, value] of Object.entries(raw.maps ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+    const file = `maps/${name}.json`
+    const map = parse(mapFileSchema, value, file)
+    if (!map) continue
+    if (map.id !== name) error(file, `id "${map.id}" must match the file name "${name}"`)
+    else maps[name] = map
+  }
 
   const datasets: Record<string, ValidatedDataset> = {}
 
@@ -286,6 +301,16 @@ export function validateContent(raw: RawContent, options: ValidateOptions = {}):
         const config = definition.configSchema.safeParse(module.config ?? {})
         if (!config.success) {
           for (const message of formatZodError(config.error)) error(file, `${where}: ${module.type} config: ${message}`)
+        } else if (module.type === "map-tap") {
+          // Every item of the pack needs a shape on the map.
+          const id = (config.data as { map: string }).map
+          const map = maps[id]
+          if (!map) {
+            if (!raw.maps?.[id]) error(file, `${where}: map "${id}" does not exist in content/maps/`)
+          } else {
+            const missing = items.filter((key) => !Object.hasOwn(map.labels, key))
+            if (missing.length) error(file, `${where}: map "${id}" has no shape for ${missing.join(", ")}`)
+          }
         }
         const promptType = prompt && askableType(prompt)
         const answerType = answer && askableType(answer)
@@ -319,7 +344,7 @@ export function validateContent(raw: RawContent, options: ValidateOptions = {}):
     if (errors.length === before) packs.push({ ...pack, items })
   }
 
-  return errors.length ? { errors, warnings } : { errors, warnings, content: { datasets, packs } }
+  return errors.length ? { errors, warnings } : { errors, warnings, content: { datasets, packs, maps } }
 }
 
 export function matchesFilter(item: Item, filter: Pack["filter"]): boolean {

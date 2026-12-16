@@ -1,6 +1,6 @@
 import { z } from "zod"
-import { EXERCISE_MODULE_TYPES, type ExerciseModuleType } from "../exercises/registry.ts"
-import { SESSION_MODES, isRatingAllowed } from "./rating.ts"
+import { DIFFICULTIES, EXERCISE_MODULE_TYPES, SESSION_FORMATS, type ExerciseModuleType } from "../exercises/registry.ts"
+import { MAP_ATTEMPTS, SESSION_MODES, isRatingAllowed } from "./rating.ts"
 
 // The body of POST /api/sessions: one finished session with all its answers. The client sends it
 // once per session (again after a failed attempt); the Worker validates it here, then against the
@@ -31,6 +31,8 @@ export const answerSchema = z.strictObject({
   givenKey: key.nullable(),
   durationMs: z.number().int().min(0).max(UPLOAD_LIMITS.answerMs),
   answeredAt: time,
+  /** map-tap only: the try that found the item (1–3), 0 if it was not found. Correct means found on the first try. */
+  attempt: z.number().int().min(0).max(MAP_ATTEMPTS).optional(),
 })
 export type UploadAnswer = z.output<typeof answerSchema>
 
@@ -44,6 +46,8 @@ export const sessionUploadSchema = z.strictObject({
   contentVersion: z.number().int().positive(),
   /** Minutes east of UTC on the device (Europe/Zurich in winter: 60), for the daily statistics. */
   utcOffset: z.number().int().min(-14 * 60).max(14 * 60),
+  difficulty: z.enum(DIFFICULTIES).optional(),
+  format: z.enum(SESSION_FORMATS).optional(),
   answers: z.array(answerSchema).min(1).max(UPLOAD_LIMITS.answers),
 })
 export type SessionUpload = z.output<typeof sessionUploadSchema>
@@ -66,6 +70,8 @@ export function checkUpload(upload: SessionUpload, index: ContentIndex, now: num
   if (finishedAt < startedAt || finishedAt - startedAt > UPLOAD_LIMITS.sessionMs) return "bad_duration"
   if (finishedAt > now + UPLOAD_LIMITS.clockSkewMs) return "in_future"
   if (startedAt < now - UPLOAD_LIMITS.maxAgeMs) return "too_old"
+  // A time trial asks every item once, without the schedule deciding.
+  if (upload.format === "time-trial" && upload.mode !== "practice") return "bad_format"
 
   const items = new Set(pack.items)
   const datasetItems = new Set(dataset.items)
@@ -78,7 +84,10 @@ export function checkUpload(upload: SessionUpload, index: ContentIndex, now: num
     if (!items.has(answer.itemKey)) return "unknown_item"
     if (answer.givenKey !== null && !datasetItems.has(answer.givenKey)) return "unknown_item"
     if (answer.answeredAt < startedAt || answer.answeredAt > finishedAt) return "answer_outside_session"
-    if (!isRatingAllowed(answer.module, answer.correct, answer.rating)) return "bad_rating"
+    if (!isRatingAllowed(answer.module, answer.correct, answer.rating, upload.difficulty)) return "bad_rating"
+    if (answer.module === "map-tap") {
+      if (answer.attempt === undefined || answer.correct !== (answer.attempt === 1)) return "bad_attempt"
+    } else if (answer.attempt !== undefined) return "bad_attempt"
     answerTime += answer.durationMs
   }
   // Answers cannot take longer together than the session itself (a little slack for rounding).

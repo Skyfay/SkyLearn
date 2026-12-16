@@ -123,9 +123,11 @@ export function readContent(root: string): { raw: RawContent; renames: unknown; 
   }
   const packs: RawContent["packs"] = {}
   for (const id of listJson(path.join(dir, "packs"))) packs[id] = read(`packs/${id}.json`)
+  const maps: NonNullable<RawContent["maps"]> = {}
+  for (const id of listJson(path.join(dir, "maps"))) maps[id] = read(`maps/${id}.json`)
 
   return {
-    raw: { locales: settings.locales, baseLocale: settings.baseLocale, datasets, packs },
+    raw: { locales: settings.locales, baseLocale: settings.baseLocale, datasets, packs, maps },
     renames: read(RENAMES_FILE, true),
     lock: read(LOCK_FILE, true),
     errors,
@@ -224,6 +226,7 @@ function writeIfChanged(file: string, text: string, written: string[], root: str
  *   content/index.json                      locales, datasets (version, file per locale), packs
  *   content/files/<dataset>.<locale>.<h>.json  items with their text in one language
  *   content/files/<pack>.<h>.json           the item keys of a pack
+ *   content/files/map-<id>.<h>.json         a map (TopoJSON with labels and dots)
  *   flags/<key>.<h>.svg                     the flags the datasets use
  */
 function writeOutput(root: string, outDir: string, raw: RawContent, content: ValidatedContent, lock: ContentLock, written: string[]) {
@@ -294,7 +297,10 @@ function writeOutput(root: string, outDir: string, raw: RawContent, content: Val
     file: emit(filesDir, OUTPUT_FILES, pack.id, "json", JSON.stringify({ id: pack.id, dataset: pack.dataset, items: pack.items })),
   }))
 
-  const index = { locales: raw.locales, baseLocale: raw.baseLocale, datasets, packs }
+  const maps: Record<string, string> = {}
+  for (const [id, map] of Object.entries(content.maps)) maps[id] = emit(filesDir, OUTPUT_FILES, `map-${id}`, "json", JSON.stringify(map))
+
+  const index = { locales: raw.locales, baseLocale: raw.baseLocale, datasets, packs, maps }
   const version = sha256(JSON.stringify(index)).slice(0, 16)
   const indexFile = path.join(outDir, "content", "index.json")
   fs.writeFileSync(indexFile, JSON.stringify({ version, ...index }))

@@ -2,20 +2,26 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
 import { XIcon } from "lucide-react"
+import type { Difficulty, SessionFormat } from "@shared/exercises/registry"
 import type { CardState, Scheduler } from "@shared/learning/fsrs"
 import type { AnswerPreference, Random } from "@shared/learning/plan"
-import type { SessionMode } from "@shared/learning/rating"
+import { MAP_ATTEMPTS, type SessionMode } from "@shared/learning/rating"
+import { beats, scorePercent } from "@shared/learning/score"
 import type { SessionUpload } from "@shared/learning/upload"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Flag } from "@/components/learn/flag"
+import { MapBoard } from "@/components/learn/map-board"
 import { MatchBoard } from "@/components/learn/match-board"
-import { clock, exerciseQuestion, relativeTime } from "@/components/learn/labels"
+import { clock, difficultyTitle, exerciseQuestion, relativeTime } from "@/components/learn/labels"
 import { itemText, localized, type ContentExercise, type LoadedPack } from "@/lib/content"
 import { flushOutbox, keepGuestResult, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
-import { useLearningSession, type Feedback, type Task } from "@/lib/learning/use-learning-session"
+import { useBests, type Best } from "@/lib/learning/bests"
+import { useLearningSession, type Feedback, type MapState, type Task } from "@/lib/learning/use-learning-session"
+import { useMap } from "@/lib/map/use-map"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 // The learning session of the design canvas ("Lern-Session", desktop and mobile): a top bar with
 // "End", progress, timer and theme; the task in a card on a dotted ground; feedback below it (on
@@ -30,6 +36,8 @@ export interface SessionProps {
   sched: Scheduler
   userId: string | undefined
   random: Random
+  difficulty?: Difficulty
+  format?: SessionFormat
   /** Starts a new session (same settings) from the card states this one left. */
   onRestart: (cards: Map<string, CardState>) => void
 }
@@ -64,6 +72,13 @@ export function LearningSession(props: SessionProps) {
 
   const session = useLearningSession({ ...props, onRecord })
   const { state } = session
+  // The best before this run, for the comparison at the end.
+  const bests = useBests(props.format ? pack.pack.id : undefined, userId)
+  const bestBefore = useRef<Best | null | undefined>(undefined)
+  if (bestBefore.current === undefined && (bests.isSuccess || !userId)) {
+    bestBefore.current = bests.data?.find((b) => b.exerciseId === exercise.id && b.format === props.format && b.difficulty === (props.difficulty ?? "")) ?? null
+  }
+  const isMap = exercise.modules.some((module) => module.type === "map-tap")
   const navigate = useNavigate()
   const packTitle = localized(pack.pack.title)
   const backToTopic = () => void navigate({ to: "/topics/$packId", params: { packId: pack.pack.id } })
@@ -111,6 +126,10 @@ export function LearningSession(props: SessionProps) {
           packTitle={packTitle}
           saveStatus={saveStatus}
           guest={!userId}
+          weighted={isMap}
+          itemCount={props.format ? pack.keys.length : undefined}
+          format={props.format}
+          bestBefore={bestBefore.current ?? null}
           onRestart={() => props.onRestart(session.cards)}
           onBack={backToTopic}
         />
@@ -129,7 +148,7 @@ export function LearningSession(props: SessionProps) {
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               <Button
                 nativeButton={false}
-                render={<Link to="/learn/$packId" params={{ packId: pack.pack.id }} search={{ exercise: exercise.id, mode: "practice", answer: props.preference }} />}
+                render={<Link to="/learn/$packId" params={{ packId: pack.pack.id }} search={{ exercise: exercise.id, mode: "practice", answer: props.preference, ...(props.difficulty ? { difficulty: props.difficulty } : {}) }} />}
                 className="h-10 rounded-[10px] px-4 font-semibold"
               >
                 {m.pack_practice_all()}
@@ -149,8 +168,20 @@ export function LearningSession(props: SessionProps) {
   return (
     <div className="flex min-h-svh flex-col">
       <SessionTopBar label={label} done={state.done} total={session.total} progress={progress} startedAt={state.startedAt} onQuit={session.quit} />
-      <SessionFrame>
-        {state.task?.kind === "match" ? (
+      <SessionFrame wide={state.task?.kind === "map"}>
+        {state.task?.kind === "map" ? (
+          <MapTask
+            pack={pack}
+            exercise={exercise}
+            target={state.task.key}
+            map={state.map}
+            difficulty={props.difficulty ?? "normal"}
+            asked={state.done}
+            total={session.total}
+            onPick={session.pick}
+            onZoomEnd={session.zoomed}
+          />
+        ) : state.task?.kind === "match" ? (
           <MatchBoard
             pack={pack}
             exercise={exercise}
@@ -174,17 +205,80 @@ export function LearningSession(props: SessionProps) {
             onNext={session.next}
           />
         ) : null}
-        <p className="hidden text-xs text-muted-foreground-2 md:block">{m.session_keyboard_hint()}</p>
+        {state.task?.kind !== "map" && <p className="hidden text-xs text-muted-foreground-2 md:block">{m.session_keyboard_hint()}</p>}
       </SessionFrame>
     </div>
   )
 }
 
 /** The dotted ground the task sits on. */
-function SessionFrame({ children }: { children: ReactNode }) {
+function SessionFrame({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="flex flex-1 flex-col items-center gap-[18px] px-[18px] pt-5 pb-40 md:gap-[22px] md:bg-[radial-gradient(var(--dots)_1px,transparent_1px)] md:bg-size-[18px_18px] md:px-6 md:pt-7 md:pb-10">
+    <div
+      className={cn(
+        "flex flex-1 flex-col items-center gap-[18px] px-[18px] pt-5 md:gap-[22px] md:bg-[radial-gradient(var(--dots)_1px,transparent_1px)] md:bg-size-[18px_18px] md:px-6 md:pt-7 md:pb-10",
+        wide ? "gap-3 px-3 pt-3 pb-6" : "pb-40",
+      )}
+    >
       {children}
+    </div>
+  )
+}
+
+/** A map-tap task: the country to find above the map, with the tries left. */
+function MapTask(props: {
+  pack: LoadedPack
+  exercise: ContentExercise
+  target: string
+  map: MapState
+  difficulty: Difficulty
+  asked: number
+  total: number
+  onPick: (key: string) => void
+  onZoomEnd: () => void
+}) {
+  const { pack, exercise } = props
+  const mapId = String(exercise.modules.find((module) => module.type === "map-tap")?.config.map ?? "")
+  const { map, error } = useMap(mapId)
+  const nameOf = (key: string) => itemText(pack.items.get(key), "name")
+  const left = MAP_ATTEMPTS - props.map.misses.length
+  return (
+    <div className="flex w-full max-w-[1100px] flex-col gap-3">
+      <section className="flex items-center justify-between gap-4 rounded-2xl border bg-card px-4 py-3 shadow-card md:px-5" aria-live="polite">
+        <div className="flex min-w-0 flex-col">
+          <span className="text-[13px] text-muted-foreground">{m.map_find()}</span>
+          <h1 className="truncate text-[22px] font-semibold tracking-[-0.02em] text-brand-text md:text-[26px]" data-testid="map-target" data-key={props.target}>
+            {nameOf(props.target)}
+          </h1>
+        </div>
+        <div className="flex flex-none flex-col items-end gap-1.5">
+          <span className="flex gap-1" role="img" aria-label={m.map_tries_left({ count: left })} data-testid="map-tries" data-left={left}>
+            {Array.from({ length: MAP_ATTEMPTS }, (_, i) => (
+              <span key={i} className={cn("size-2.5 rounded-full", i < left ? "bg-primary" : "bg-destructive/60")} />
+            ))}
+          </span>
+          <span className="font-mono text-xs text-muted-foreground">{difficultyTitle(props.difficulty)}</span>
+        </div>
+      </section>
+      {map ? (
+        <MapBoard
+          map={map}
+          items={pack.keys}
+          target={props.target}
+          results={props.map.results}
+          difficulty={props.difficulty}
+          wrong={props.map.wrong}
+          revealed={props.map.revealed}
+          pickId={props.map.pickId}
+          nameOf={nameOf}
+          onPick={props.onPick}
+          onZoomEnd={props.onZoomEnd}
+        />
+      ) : (
+        <p className="py-16 text-center text-sm text-muted-foreground" role="status">
+          {error ? m.content_error() : m.session_loading()}
+        </p>
+      )}
     </div>
   )
 }
@@ -426,17 +520,28 @@ function FeedbackPanel(props: { pack: LoadedPack; exercise: ContentExercise; fee
 }
 
 function Summary(props: {
-  answers: { correct: boolean; itemKey: string; durationMs: number; answeredAt: number }[]
+  answers: { correct: boolean; itemKey: string; durationMs: number; answeredAt: number; attempt?: number }[]
   startedAt: number
   packTitle: string
   saveStatus: SaveStatus
   guest: boolean
+  /** map-tap: the result weighs the tries (100 / 50 / 25 %). */
+  weighted: boolean
+  /** Items a time trial should have asked. */
+  itemCount: number | undefined
+  format: SessionFormat | undefined
+  bestBefore: Best | null
   onRestart: () => void
   onBack: () => void
 }) {
   const total = props.answers.length
   const right = props.answers.filter((a) => a.correct).length
   const last = props.answers[total - 1]?.answeredAt ?? props.startedAt
+  const elapsed = last - props.startedAt
+  const percent = props.weighted || props.format ? scorePercent(props.answers, props.itemCount) : total ? Math.round((right / total) * 100) : null
+  const complete = props.format === "time-trial" && props.itemCount !== undefined && new Set(props.answers.map((a) => a.itemKey)).size === props.itemCount
+  const run = { scorePercent: percent ?? 0, timeMs: elapsed }
+  const record = complete && !props.guest ? (beats(run, props.bestBefore) ? (props.bestBefore ? "improved" : "first") : "kept") : null
   const status =
     total === 0
       ? m.summary_nothing()
@@ -446,8 +551,8 @@ function Summary(props: {
 
   const stats = [
     { label: m.summary_answers(), value: String(total) },
-    { label: m.summary_accuracy(), value: total ? `${Math.round((right / total) * 100)} %` : "–" },
-    { label: m.summary_time(), value: clock(last - props.startedAt) },
+    { label: props.weighted || props.format ? m.summary_score() : m.summary_accuracy(), value: total && percent !== null ? `${formatPercent(percent)} %` : "–" },
+    { label: m.summary_time(), value: clock(elapsed) },
     { label: m.summary_cards(), value: String(new Set(props.answers.map((a) => a.itemKey)).size) },
   ]
 
@@ -466,6 +571,16 @@ function Summary(props: {
             </div>
           ))}
         </dl>
+        {record && (
+          <p className="rounded-[14px] border border-brand-line bg-brand-soft px-4 py-3 text-sm" data-testid="best" data-record={record}>
+            {record === "first"
+              ? m.best_first()
+              : record === "improved"
+                ? m.best_improved({ percent: formatPercent(props.bestBefore!.scorePercent), time: clock(props.bestBefore!.timeMs) })
+                : m.best_kept({ percent: formatPercent(props.bestBefore!.scorePercent), time: clock(props.bestBefore!.timeMs) })}
+          </p>
+        )}
+        {props.format === "time-trial" && !complete && total > 0 && <p className="text-[13px] text-muted-foreground">{m.best_incomplete()}</p>}
         {status && (
           <p className="text-[13px] text-muted-foreground" role="status" data-testid="save-status" data-status={props.saveStatus}>
             {status}
@@ -496,4 +611,9 @@ function Summary(props: {
       )}
     </>
   )
+}
+
+/** 97.8 → "97.8", 100 → "100", in the current language. */
+function formatPercent(value: number): string {
+  return new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(value)
 }

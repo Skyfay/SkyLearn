@@ -1,0 +1,316 @@
+import { useEffect, useMemo, useRef, useState } from "react"
+import { select } from "d3-selection"
+import { zoom as d3zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zoom"
+import { CheckIcon, MaximizeIcon, MinusIcon, PlusIcon } from "lucide-react"
+import type { Difficulty } from "@shared/exercises/registry"
+import { Button } from "@/components/ui/button"
+import { hitTest, type PreparedMap } from "@/lib/map/geometry"
+import { cn } from "@/lib/utils"
+import { m } from "@/paraglide/messages.js"
+
+// The map of a map-tap task: countries to tap, zoom and pan with wheel, drag or two fingers.
+// A mouse click answers at once; on a touch screen the first tap marks a country and a second tap
+// (or the button) confirms it, so a slip of the finger does not count as a mistake.
+
+export type ShapeState = "open" | "found" | "late" | "failed" | "wrong" | "revealed" | "selected" | "off"
+
+export interface MapBoardProps {
+  map: PreparedMap
+  /** Countries of the pack; everything else is background. */
+  items: readonly string[]
+  /** The country asked for now. */
+  target: string | null
+  /** How each country asked so far ended: try that found it (1–3), 0 not found. */
+  results: Record<string, number>
+  difficulty: Difficulty
+  /** The last wrong pick and the country shown after the third miss; flashed once per `pickId`. */
+  wrong: string | null
+  revealed: string | null
+  pickId: number
+  /** Names for labels and the "that is ..." hint. */
+  nameOf: (key: string) => string
+  onPick: (key: string) => void
+  onZoomEnd: () => void
+}
+
+const MAX_ZOOM = 40
+
+export function MapBoard(props: MapBoardProps) {
+  const { map, items, target, results, difficulty } = props
+  const svgRef = useRef<SVGSVGElement>(null)
+  const groupRef = useRef<SVGGElement>(null)
+  const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null)
+  const [transform, setTransform] = useState<ZoomTransform>(zoomIdentity)
+  const [selected, setSelected] = useState<string | null>(null)
+  const [flash, setFlash] = useState<{ wrong: string | null; revealed: string | null }>({ wrong: null, revealed: null })
+  const [hint, setHint] = useState<string | null>(null)
+  const pointerType = useRef("mouse")
+  const latest = useRef(props)
+  latest.current = props
+
+  const itemSet = useMemo(() => new Set(items), [items])
+
+  // Done countries and what can be picked. Easy takes found (and failed) countries off the map;
+  // the country asked now always stays pickable (a missed one comes back in learn sessions).
+  const done = useMemo(() => {
+    const out = new Map<string, number>()
+    for (const [key, attempt] of Object.entries(results)) if (key !== target) out.set(key, attempt)
+    return out
+  }, [results, target])
+  const pickable = useMemo(() => {
+    const out = new Set(items)
+    if (difficulty === "easy") for (const key of done.keys()) out.delete(key)
+    return out
+  }, [items, done, difficulty])
+  const pickableRef = useRef(pickable)
+  pickableRef.current = pickable
+
+  // A new task clears the selection.
+  useEffect(() => setSelected(null), [target])
+
+  // Flash the last wrong pick and the revealed country, once per pick.
+  useEffect(() => {
+    if (!props.wrong && !props.revealed) return
+    setFlash({ wrong: props.wrong, revealed: props.revealed })
+    setHint(
+      props.revealed
+        ? m.map_was_here({ name: props.nameOf(props.revealed) })
+        : props.wrong && difficulty !== "hard"
+          ? m.map_that_is({ name: props.nameOf(props.wrong) })
+          : null,
+    )
+    const timer = setTimeout(() => setFlash({ wrong: null, revealed: null }), props.revealed ? 2400 : 900)
+    return () => clearTimeout(timer)
+    // Only a new pick replays it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.pickId])
+
+  // The visible area in map units: the SVG keeps the map's proportions (meet), so a tall phone
+  // screen shows sea above and below. There the map starts zoomed in to fill the height
+  // (`minZoom`) and pans sideways; on wider screens the whole map fits.
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null)
+  useEffect(() => {
+    const svg = svgRef.current!
+    const observer = new ResizeObserver(() => {
+      if (svg.clientWidth && svg.clientHeight) setBox({ width: svg.clientWidth, height: svg.clientHeight })
+    })
+    observer.observe(svg)
+    return () => observer.disconnect()
+  }, [])
+  const view = useMemo(() => {
+    if (!box) return null
+    const pxPerUnit = Math.min(box.width / map.width, box.height / map.height)
+    const w = box.width / pxPerUnit
+    const h = box.height / pxPerUnit
+    const extent: [[number, number], [number, number]] = [
+      [(map.width - w) / 2, (map.height - h) / 2],
+      [(map.width + w) / 2, (map.height + h) / 2],
+    ]
+    const minZoom = Math.max(w / map.width, h / map.height)
+    const center = (k: number) => zoomIdentity.translate(map.width / 2, map.height / 2).scale(k).translate(-map.width / 2, -map.height / 2)
+    return { pxPerUnit, extent, minZoom, initial: center(minZoom) }
+  }, [box, map.width, map.height])
+  const viewRef = useRef(view)
+  viewRef.current = view
+
+  // Zoom and pan (d3-zoom); the double-tap zoom is off, a second tap confirms instead.
+  useEffect(() => {
+    if (!view) return
+    const svg = svgRef.current!
+    const behavior = d3zoom<SVGSVGElement, unknown>()
+      .extent(view.extent)
+      .scaleExtent([view.minZoom, view.minZoom * MAX_ZOOM])
+      .translateExtent([
+        [0, 0],
+        [map.width, map.height],
+      ])
+      .clickDistance(6)
+      .on("zoom", (event: { transform: ZoomTransform }) => {
+        groupRef.current?.setAttribute("transform", event.transform.toString())
+        setTransform(event.transform)
+      })
+      .on("end", () => latest.current.onZoomEnd())
+    zoomRef.current = behavior
+    const selection = select(svg)
+    selection.call(behavior).on("dblclick.zoom", null)
+    behavior.transform(selection, view.initial)
+    return () => {
+      selection.on(".zoom", null)
+    }
+  }, [map, view])
+
+  const zoomBy = (factor: number, point?: [number, number]) => {
+    const svg = svgRef.current
+    if (!svg || !zoomRef.current) return
+    zoomRef.current.scaleBy(select(svg), factor, point)
+  }
+  const reset = () => {
+    const svg = svgRef.current
+    if (svg && zoomRef.current && viewRef.current) zoomRef.current.transform(select(svg), viewRef.current.initial)
+  }
+
+  const answer = (key: string) => {
+    setSelected(null)
+    latest.current.onPick(key)
+  }
+
+  const onClick = (event: React.MouseEvent<SVGSVGElement>) => {
+    if (!latest.current.target) return
+    const svg = svgRef.current!
+    const ctm = svg.getScreenCTM()
+    if (!ctm) return
+    const local = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse())
+    const point = transform.invert([local.x, local.y])
+    const scale = transform.k * (viewRef.current?.pxPerUnit ?? 1)
+    const result = hitTest(map, point, scale, pickableRef.current)
+    if (result.kind === "zoom") {
+      zoomBy(3, [local.x, local.y])
+      return
+    }
+    if (result.kind !== "hit") return
+    if (pointerType.current === "touch" && selected !== result.key) {
+      setSelected(result.key)
+      return
+    }
+    answer(result.key)
+  }
+
+  const stateOf = (key: string): ShapeState => {
+    if (!itemSet.has(key)) return "off"
+    if (flash.revealed === key) return "revealed"
+    if (flash.wrong === key) return "wrong"
+    if (selected === key) return "selected"
+    const attempt = done.get(key)
+    if (attempt === undefined || difficulty === "hard") return "open"
+    return attempt === 1 ? "found" : attempt === 0 ? "failed" : "late"
+  }
+
+  const fill: Record<ShapeState, string> = {
+    open: "fill-map-land",
+    off: "fill-map-land-muted",
+    found: "fill-success/55",
+    late: "fill-warning/55",
+    failed: "fill-destructive/45",
+    wrong: "fill-destructive/70",
+    revealed: "fill-destructive animate-pulse",
+    selected: "fill-primary/70",
+  }
+
+  const unit = 1 / (view?.pxPerUnit ?? 1)
+  const labels = difficulty === "easy" ? [...done.keys()] : []
+
+  return (
+    <div className="flex w-full flex-col gap-2.5">
+      <div
+        className="relative mx-auto h-[calc(100svh-200px)] min-h-[320px] w-full overflow-hidden rounded-[20px] border bg-map-sea shadow-card md:aspect-(--map-aspect) md:h-auto md:w-[min(100%,calc((100svh-230px)*var(--map-aspect)))]"
+        style={{ "--map-aspect": map.width / map.height } as React.CSSProperties}
+        data-testid="map"
+      >
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${map.width} ${map.height}`}
+          className="absolute inset-0 block size-full cursor-pointer touch-none select-none"
+          role="img"
+          aria-label={m.map_label()}
+          onPointerDown={(event) => {
+            pointerType.current = event.pointerType
+          }}
+          onClick={onClick}
+        >
+          <g ref={groupRef}>
+            <path d={map.background} className="fill-map-land-muted stroke-map-border" strokeWidth={0.6} vectorEffect="non-scaling-stroke" />
+            {map.shapes.map((shape) => {
+              const state = stateOf(shape.key)
+              return (
+                <path
+                  key={shape.key}
+                  d={shape.d}
+                  data-key={itemSet.has(shape.key) ? shape.key : undefined}
+                  data-state={state}
+                  data-x={shape.label ? shape.label[0].toFixed(2) : undefined}
+                  data-y={shape.label ? shape.label[1].toFixed(2) : undefined}
+                  className={cn("stroke-map-border transition-[fill] duration-150", fill[state], state === "open" && pickable.has(shape.key) && "hover:fill-brand-line")}
+                  strokeWidth={0.8}
+                  vectorEffect="non-scaling-stroke"
+                />
+              )
+            })}
+          </g>
+          {/* Dots and labels keep their screen size, so they are drawn outside the zoomed group. */}
+          <g className="pointer-events-none">
+            {map.shapes
+              .filter((shape) => shape.marker && shape.label && itemSet.has(shape.key))
+              .map((shape) => {
+                const [x, y] = transform.apply(shape.label!)
+                const state = stateOf(shape.key)
+                return (
+                  <circle
+                    key={shape.key}
+                    data-marker={shape.key}
+                    cx={x}
+                    cy={y}
+                    r={6 * unit}
+                    className={cn("stroke-map-border", state === "open" ? "fill-map-land" : fill[state])}
+                    strokeWidth={1.5 * unit}
+                  />
+                )
+              })}
+            {labels.map((key) => {
+              const shape = map.byKey.get(key)
+              if (!shape?.label) return null
+              const [x, y] = transform.apply(shape.label)
+              return (
+                <text
+                  key={key}
+                  x={x}
+                  y={y + (shape.marker ? 16 * unit : 4 * unit)}
+                  textAnchor="middle"
+                  className="fill-foreground stroke-map-sea font-sans font-medium [paint-order:stroke]"
+                  style={{ fontSize: 11 * unit, strokeWidth: 3 * unit }}
+                >
+                  {props.nameOf(key)}
+                </text>
+              )
+            })}
+          </g>
+        </svg>
+        <div className="absolute top-3 right-3 flex flex-col gap-1.5">
+          <MapButton label={m.map_zoom_in()} onClick={() => zoomBy(1.6)}>
+            <PlusIcon aria-hidden="true" />
+          </MapButton>
+          <MapButton label={m.map_zoom_out()} onClick={() => zoomBy(1 / 1.6)}>
+            <MinusIcon aria-hidden="true" />
+          </MapButton>
+          <MapButton label={m.map_zoom_reset()} onClick={reset}>
+            <MaximizeIcon aria-hidden="true" />
+          </MapButton>
+        </div>
+        {selected && (
+          <Button className="absolute inset-x-3 bottom-3 h-12 rounded-[14px] text-base font-semibold shadow-card" onClick={() => answer(selected)} data-testid="map-confirm">
+            <CheckIcon aria-hidden="true" />
+            {m.map_confirm()}
+          </Button>
+        )}
+        {hint && (
+          <p key={props.pickId} role="status" className="pointer-events-none absolute top-3 left-3 rounded-[10px] border bg-card/90 px-3 py-1.5 text-[13px] text-muted-foreground shadow-card" data-testid="map-hint">
+            {hint}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function MapButton(props: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={props.label}
+      title={props.label}
+      onClick={props.onClick}
+      className="inline-flex size-11 items-center justify-center rounded-[10px] border bg-card/90 text-muted-foreground shadow-card hover:text-foreground md:size-9 [&_svg]:size-4"
+    >
+      {props.children}
+    </button>
+  )
+}

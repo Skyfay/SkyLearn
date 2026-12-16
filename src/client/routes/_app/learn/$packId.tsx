@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { isExerciseModuleType } from "@shared/exercises/registry"
+import { DIFFICULTIES, isExerciseModuleType, MODULES_WITH_DIFFICULTY, SESSION_FORMATS, type Difficulty, type SessionFormat } from "@shared/exercises/registry"
 import type { CardState } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
 import type { SessionMode } from "@shared/learning/rating"
@@ -15,15 +15,20 @@ export interface SessionSearch {
   exercise?: string
   mode?: SessionMode
   answer?: AnswerPreference
+  difficulty?: Difficulty
+  format?: SessionFormat
 }
 
 // /learn/<pack>?exercise=flag-to-name&mode=learn&answer=auto
+// /learn/<pack>?exercise=locate-on-map&difficulty=hard&format=time-trial
 export const Route = createFileRoute("/_app/learn/$packId")({
   staticData: { title: m.page_learn_title, immersive: true },
   validateSearch: (search: Record<string, unknown>): SessionSearch => ({
     exercise: typeof search.exercise === "string" ? search.exercise : undefined,
     mode: search.mode === "practice" ? "practice" : undefined,
     answer: search.answer === "auto" || (typeof search.answer === "string" && isExerciseModuleType(search.answer)) ? (search.answer as AnswerPreference) : undefined,
+    difficulty: (DIFFICULTIES as readonly unknown[]).includes(search.difficulty) ? (search.difficulty as Difficulty) : undefined,
+    format: (SESSION_FORMATS as readonly unknown[]).includes(search.format) ? (search.format as SessionFormat) : undefined,
   }),
   component: SessionPage,
 })
@@ -62,16 +67,21 @@ function SessionPage() {
   const exercise = pack.data.pack.exercises.find((e) => e.id === search.exercise) ?? pack.data.pack.exercises[0]
   const modules = exercise.modules.map((module) => module.type)
   const preference: AnswerPreference = search.answer && (search.answer === "auto" || modules.includes(search.answer)) ? search.answer : "auto"
-  const mode = search.mode ?? "learn"
+  // A time trial runs through every item, outside the schedule.
+  const format = search.format
+  const mode = format ? "practice" : (search.mode ?? "learn")
+  const difficulty = modules.some((module) => MODULES_WITH_DIFFICULTY.includes(module)) ? (search.difficulty ?? "normal") : undefined
   const cards = (latest.current?.exercise === exercise.id ? latest.current.cards : null) ?? states.cards.get(exercise.id) ?? new Map<string, CardState>()
 
   return (
     <LearningSession
-      key={`${run}:${exercise.id}:${mode}:${preference}`}
+      key={`${run}:${exercise.id}:${mode}:${preference}:${difficulty}:${format}`}
       pack={pack.data}
       exercise={exercise}
       mode={mode}
       preference={preference}
+      difficulty={difficulty}
+      format={format}
       cards={cards}
       sched={sched}
       userId={states.userId}

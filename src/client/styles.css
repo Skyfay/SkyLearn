@@ -38,6 +38,12 @@
   --destructive-line: #f5a3a3;
   --warning: #b45309;
 
+  /* Map: sea, countries of the pack, other land, borders */
+  --map-sea: #e9e9ee;
+  --map-land: #ffffff;
+  --map-land-muted: #f4f4f6;
+  --map-border: #c4c4cc;
+
   /* Progress levels: new grey, learning orange, consolidated yellow, mastered green */
   --level-new: #a1a1aa;
   --level-learning: #ea580c;
@@ -89,6 +95,11 @@
   --destructive-soft: rgba(248, 113, 113, 0.13);
   --destructive-line: rgba(248, 113, 113, 0.45);
   --warning: #fbbf24;
+
+  --map-sea: #0b0b0d;
+  --map-land: #232329;
+  --map-land-muted: #16161a;
+  --map-border: rgba(255, 255, 255, 0.16);
 
   --level-new: #52525b;
   --level-learning: #fb923c;
@@ -146,6 +157,10 @@
   --color-level-consolidated: var(--level-consolidated);
   --color-level-mastered: var(--level-mastered);
   --color-warning: var(--warning);
+  --color-map-sea: var(--map-sea);
+  --color-map-land: var(--map-land);
+  --color-map-land-muted: var(--map-land-muted);
+  --color-map-border: var(--map-border);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);

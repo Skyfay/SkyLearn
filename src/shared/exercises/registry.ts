@@ -59,6 +59,22 @@ export const EXERCISE_MODULES = {
 
 export type ExerciseModuleType = keyof typeof EXERCISE_MODULES
 
+/**
+ * Difficulty of a session, chosen before it starts. It belongs to the session (and to its best
+ * result), not to the exercise: progress is shared across difficulties. So far only map-tap has
+ * levels: easy labels found countries and takes them off the map, normal only colours them,
+ * hard marks nothing.
+ */
+export const DIFFICULTIES = ["easy", "normal", "hard"] as const
+export type Difficulty = (typeof DIFFICULTIES)[number]
+
+/** Modules that offer a difficulty choice. */
+export const MODULES_WITH_DIFFICULTY: readonly ExerciseModuleType[] = ["map-tap"]
+
+/** Timed formats of a session. A time trial asks every item of the pack once, as fast as possible. */
+export const SESSION_FORMATS = ["time-trial"] as const
+export type SessionFormat = (typeof SESSION_FORMATS)[number]
+
 export const EXERCISE_MODULE_TYPES = Object.keys(EXERCISE_MODULES) as ExerciseModuleType[]
 
 export function isExerciseModuleType(value: string): value is ExerciseModuleType {

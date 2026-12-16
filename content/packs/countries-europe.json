@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "countries-europe",
+  "dataset": "countries",
+  "title": { "en": "Countries of Europe", "de": "Länder Europas" },
+  "collection": "geography",
+  "group": "europe",
+  "filter": { "regions": ["europe"] },
+  "exercises": [
+    {
+      "id": "locate-on-map",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "europe" } }]
+    }
+  ]
+}

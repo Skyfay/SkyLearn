@@ -1,3 +1,4 @@
+import type { Difficulty } from "@shared/exercises/registry"
 import type { ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
 import { m } from "@/paraglide/messages.js"
@@ -9,6 +10,7 @@ import { getLocale } from "@/paraglide/runtime.js"
 const exercises: Record<string, { title: () => string; text: () => string; question: () => string }> = {
   "flag-to-name": { title: m.exercise_flag_to_name_title, text: m.exercise_flag_to_name_text, question: m.exercise_flag_to_name_question },
   "name-to-flag": { title: m.exercise_name_to_flag_title, text: m.exercise_name_to_flag_text, question: m.exercise_name_to_flag_question },
+  "locate-on-map": { title: m.exercise_locate_on_map_title, text: m.exercise_locate_on_map_text, question: m.exercise_locate_on_map_question },
 }
 
 export function exerciseTitle(id: string): string {
@@ -68,4 +70,8 @@ export function clock(ms: number): string {
   const mm = String(Math.floor((total % 3600) / 60)).padStart(2, "0")
   const ss = String(total % 60).padStart(2, "0")
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`
+}
+
+export function difficultyTitle(level: Difficulty): string {
+  return { easy: m.difficulty_easy, normal: m.difficulty_normal, hard: m.difficulty_hard }[level]()
 }

@@ -235,6 +235,29 @@ describe("validateContent", () => {
     ])
   })
 
+  it("checks that a map has a shape for every item of the pack", () => {
+    const map = (labels: Record<string, [number, number]>) => ({
+      id: "europe",
+      source: "test",
+      rotate: [-10, -52],
+      view: [
+        [-24, 34],
+        [46, 71],
+      ],
+      labels,
+      markers: [],
+      topology: { type: "Topology", arcs: [], objects: { countries: { type: "GeometryCollection", geometries: [] } } },
+    })
+    const withMap = (labels: Record<string, [number, number]>) =>
+      changed((raw) => {
+        raw.datasets.countries.dataset.properties.shape = { type: "geo", source: "natural-earth" }
+        raw.packs["flags-europe"].exercises.push({ id: "locate-on-map", prompt: "name", answer: "shape", modules: [{ type: "map-tap", config: { map: "europe" } }] })
+        raw.maps = { europe: map(labels) }
+      })
+    expect(messages(withMap({ ch: [8, 47], ru: [40, 55], sm: [12.4, 43.9] }))).toEqual([])
+    expect(messages(withMap({ ch: [8, 47] }))).toEqual(['packs/flags-europe.json: exercise "locate-on-map": map "europe" has no shape for ru, sm'])
+  })
+
   it("checks that a module can ask the prompt and take the answer", () => {
     expect(
       messages(
@@ -244,6 +267,7 @@ describe("validateContent", () => {
       ),
     ).toEqual([
       'packs/flags-europe.json: exercise "name-to-flag": type-in cannot take a property of type image as the answer',
+      'packs/flags-europe.json: exercise "name-to-flag": map "europe" does not exist in content/maps/',
       'packs/flags-europe.json: exercise "name-to-flag": map-tap cannot take a property of type image as the answer',
     ])
     expect(

@@ -1,4 +1,4 @@
-import type { ExerciseModuleType } from "../exercises/registry.ts"
+import type { Difficulty, ExerciseModuleType } from "../exercises/registry.ts"
 import type { RatingValue } from "./fsrs.ts"
 
 // How an answer becomes an FSRS rating (1 Again, 2 Hard, 3 Good, 4 Easy). The client rates, the
@@ -12,16 +12,27 @@ export const RATING_THRESHOLDS = {
   "multiple-choice": { slowMs: 8_000 },
   match: { slowMs: 8_000 },
   "type-in": { slowMs: 8_000, fastMs: 2_000 },
+  "map-tap": { fastMs: 2_000 },
 } as const
+
+/** map-tap: tries per item; the item is shown after the last miss. */
+export const MAP_ATTEMPTS = 3
 
 export interface RatedAnswer {
   correct: boolean
   durationMs: number
   /** type-in: accepted with a typo. */
   typo?: boolean
+  /** Easy sessions take answers away and make later tasks simpler, so they never rate Easy (4). */
+  difficulty?: Difficulty
 }
 
 export function rateAnswer(module: ExerciseModuleType, answer: RatedAnswer, flashcardRating?: RatingValue): RatingValue {
+  const rating = rateRaw(module, answer, flashcardRating)
+  return answer.difficulty === "easy" && rating === 4 ? 3 : rating
+}
+
+function rateRaw(module: ExerciseModuleType, answer: RatedAnswer, flashcardRating?: RatingValue): RatingValue {
   if (!answer.correct) return 1
   switch (module) {
     case "flashcard":
@@ -36,15 +47,18 @@ export function rateAnswer(module: ExerciseModuleType, answer: RatedAnswer, flas
       return answer.durationMs < t.fastMs ? 4 : 3
     }
     case "map-tap":
-      return answer.durationMs < 2_000 ? 4 : 3
+      // Only a hit on the first try counts as correct (see answer.attempt); the time runs from the
+      // end of the last zoom, so tiny countries are not always slow.
+      return answer.durationMs < RATING_THRESHOLDS["map-tap"].fastMs ? 4 : 3
   }
 }
 
 /** Whether a rating is possible for an answer in this module. */
-export function isRatingAllowed(module: ExerciseModuleType, correct: boolean, rating: number): boolean {
+export function isRatingAllowed(module: ExerciseModuleType, correct: boolean, rating: number, difficulty?: Difficulty): boolean {
   if (!correct) return rating === 1
   if (module === "multiple-choice" || module === "match") return rating === 2 || rating === 3
-  return rating >= 2 && rating <= 4
+  if (module === "map-tap") return rating === 3 || (rating === 4 && difficulty !== "easy")
+  return rating >= 2 && rating <= (difficulty === "easy" ? 3 : 4)
 }
 
 /**

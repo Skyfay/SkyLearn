@@ -1,5 +1,6 @@
 import { affectsSchedule } from "@shared/learning/rating"
 import { applyAnswer, replayCard, type AnswerEvent, type CardState, type RatingValue, type Scheduler } from "@shared/learning/fsrs"
+import { isCompleteRun, scorePercent } from "@shared/learning/score"
 import type { SessionUpload } from "@shared/learning/upload"
 import type { PrismaClient } from "./client"
 
@@ -61,6 +62,28 @@ export function localDate(ms: number, utcOffset: number): string {
 
 export type SaveResult = { status: "saved"; cards: StoredCard[] } | { status: "duplicate" } | { status: "conflict" }
 
+export interface Best {
+  exerciseId: string
+  format: string
+  difficulty: string
+  scorePercent: number
+  timeMs: number
+  achievedAt: number
+}
+
+/** The personal bests of a user in one pack (whole pack only, no filtered parts yet). */
+export async function loadBests(prisma: PrismaClient, userId: string, packId: string): Promise<Best[]> {
+  const rows = await prisma.personalBest.findMany({ where: { userId, packId, filterHash: "" } })
+  return rows.map((row) => ({
+    exerciseId: row.exerciseId,
+    format: row.format,
+    difficulty: row.difficulty,
+    scorePercent: row.scorePercent,
+    timeMs: row.timeMs,
+    achievedAt: row.achievedAt.getTime(),
+  }))
+}
+
 interface NewAnswer extends AnswerEvent {
   id: string
 }
@@ -74,6 +97,9 @@ interface NewAnswer extends AnswerEvent {
  * older than that (a phone that was offline while the laptop uploaded) replays the card's whole
  * history in time order. Two uploads for the same card at the same moment may lose one update of
  * card_state (the newer answer wins); review keeps every answer, so the cache can be rebuilt.
+ *
+ * A complete time trial (every item of the pack once, `packItems`) also updates the personal best
+ * in the same batch, only if it beats the stored one.
  */
 export async function saveSession(
   db: D1Database,
@@ -82,6 +108,7 @@ export async function saveSession(
   userId: string,
   datasetId: string,
   upload: SessionUpload,
+  packItems: readonly string[],
 ): Promise<SaveResult> {
   const existing = await prisma.studySession.findUnique({ where: { id: upload.id }, select: { userId: true } })
   if (existing) return existing.userId === userId ? { status: "duplicate" } : { status: "conflict" }
@@ -139,11 +166,15 @@ export async function saveSession(
 
   const statements: D1PreparedStatement[] = []
   const correctCount = answers.filter((answer) => answer.correct).length
+  const exerciseIds = new Set(answers.map((answer) => answer.exerciseId))
+  const complete = exerciseIds.size === 1 && isCompleteRun(upload.format, answers, packItems)
+  const score = scorePercent(answers, upload.format === "time-trial" ? packItems.length : undefined)
+  const durationMs = upload.finishedAt - upload.startedAt
   statements.push(
     db
       .prepare(
-        `INSERT INTO "study_session" ("id", "user_id", "pack_id", "dataset_id", "mode", "started_at", "finished_at", "locale", "content_version", "utc_offset", "item_count", "correct_count", "duration_ms", "created_at")
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT ("id") DO NOTHING`,
+        `INSERT INTO "study_session" ("id", "user_id", "pack_id", "dataset_id", "mode", "started_at", "finished_at", "locale", "content_version", "utc_offset", "item_count", "correct_count", "duration_ms", "created_at", "difficulty", "format", "score_percent", "complete")
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT ("id") DO NOTHING`,
       )
       .bind(
         upload.id,
@@ -158,17 +189,21 @@ export async function saveSession(
         upload.utcOffset,
         new Set(answers.map((answer) => cardId(answer.itemKey, answer.exerciseId))).size,
         correctCount,
-        upload.finishedAt - upload.startedAt,
+        durationMs,
         new Date().toISOString(),
+        upload.difficulty ?? null,
+        upload.format ?? null,
+        score,
+        complete ? 1 : 0,
       ),
   )
 
-  const reviewColumns = 13
+  const reviewColumns = 14
   for (const rows of chunks(answers, Math.floor(MAX_PARAMS / reviewColumns))) {
     statements.push(
       db
         .prepare(
-          `INSERT INTO "review" ("id", "session_id", "user_id", "dataset_id", "item_key", "exercise_id", "module", "correct", "rating", "affects_schedule", "given_key", "duration_ms", "answered_at")
+          `INSERT INTO "review" ("id", "session_id", "user_id", "dataset_id", "item_key", "exercise_id", "module", "correct", "rating", "affects_schedule", "given_key", "duration_ms", "answered_at", "attempt")
            VALUES ${rows.map(() => `(${Array(reviewColumns).fill("?").join(", ")})`).join(", ")} ON CONFLICT ("id") DO NOTHING`,
         )
         .bind(
@@ -186,6 +221,7 @@ export async function saveSession(
             a.givenKey,
             a.durationMs,
             iso(a.answeredAt),
+            a.attempt ?? null,
           ]),
         ),
     )
@@ -258,6 +294,22 @@ export async function saveSession(
       )
       .bind(userId, from, to, ...dates),
   )
+
+  if (complete && upload.format) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO "personal_best" ("user_id", "pack_id", "exercise_id", "format", "difficulty", "filter_hash", "score_percent", "time_ms", "session_id", "achieved_at")
+           VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?)
+           ON CONFLICT ("user_id", "pack_id", "exercise_id", "format", "difficulty", "filter_hash") DO UPDATE SET
+             "score_percent" = excluded."score_percent", "time_ms" = excluded."time_ms",
+             "session_id" = excluded."session_id", "achieved_at" = excluded."achieved_at"
+           WHERE excluded."score_percent" > "personal_best"."score_percent"
+             OR (excluded."score_percent" = "personal_best"."score_percent" AND excluded."time_ms" < "personal_best"."time_ms")`,
+        )
+        .bind(userId, upload.packId, [...exerciseIds][0], upload.format, upload.difficulty ?? "", score, durationMs, upload.id, iso(upload.finishedAt)),
+    )
+  }
 
   await db.batch(statements)
   return { status: "saved", cards }
