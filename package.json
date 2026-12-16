@@ -25,6 +25,7 @@
   "packageManager": "pnpm@10.34.9",
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@better-auth/passkey": "1.7.30",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@prisma/adapter-d1": "7.10.1",

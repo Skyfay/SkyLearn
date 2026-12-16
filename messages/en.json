@@ -30,5 +30,15 @@
   "page_admin_title": "Admin",
   "page_placeholder": "This page is part of the app skeleton and has no content yet.",
   "not_found_title": "Page not found",
-  "back_to_overview": "Back to the overview"
+  "back_to_overview": "Back to the overview",
+  "mail_code_subject": "Confirm your email for SkyLearn",
+  "mail_code_intro": "Enter this code in SkyLearn to confirm your email address and create your account:",
+  "mail_code_validity": "The code is valid for 10 minutes. Never share it with anyone.",
+  "mail_code_ignore": "If you didn't try to sign up, ignore this email. No account is created without the code.",
+  "mail_exists_subject": "You already have a SkyLearn account",
+  "mail_exists_body": "Someone, probably you, tried to create a new SkyLearn account with this email address. You already have an account, so nothing was created.",
+  "mail_exists_signin": "Sign in as usual with your passkey, password or SkyAuth: {url}",
+  "mail_exists_recover": "Lost access? Use one of your recovery codes on the sign-in page.",
+  "mail_exists_ignore": "If this wasn't you, ignore this email. Your account has not changed.",
+  "mail_footer": "Questions? Reply to this email or write to {support}."
 }

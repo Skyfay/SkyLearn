@@ -11,20 +11,38 @@ datasource db {
   provider = "sqlite"
 }
 
-// ── Better Auth core tables ─────────────────────────────────────────
-// Field names must match what Better Auth expects; plugins (passkey, twoFactor, admin) add more later.
+// ── Better Auth tables ──────────────────────────────────────────────
+// Field names must match what Better Auth and its plugins (admin, twoFactor, passkey) expect.
+// Fields marked "SkyLearn" are additional fields declared in src/worker/auth.ts.
 
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false) @map("email_verified")
-  image         String?
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
-  sessions      Session[]
-  accounts      Account[]
+  id                  String          @id
+  name                String
+  email               String          @unique
+  emailVerified       Boolean         @default(false) @map("email_verified")
+  image               String?
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @default(now()) @updatedAt @map("updated_at")
+  // SkyLearn: unique public handle, stored lower case; null until chosen during setup.
+  username            String?         @unique
+  usernameChangedAt   DateTime?       @map("username_changed_at")
+  // SkyLearn: false until the account has a username and a sign-in method; see auth/setup.ts.
+  onboardingCompleted Boolean         @default(false) @map("onboarding_completed")
+  lastLoginAt         DateTime?       @map("last_login_at")
+  // admin plugin
+  role                String?         @default("user")
+  banned              Boolean?        @default(false)
+  banReason           String?         @map("ban_reason")
+  banExpires          DateTime?       @map("ban_expires")
+  // twoFactor plugin
+  twoFactorEnabled    Boolean?        @default(false) @map("two_factor_enabled")
+  sessions            Session[]
+  accounts            Account[]
+  passkeys            Passkey[]
+  twoFactors          TwoFactor[]
+  recoveryCodes       RecoveryCode[]
 
+  @@index([onboardingCompleted, createdAt])
   @@map("user")
 }
 
@@ -38,6 +56,10 @@ model Session {
   userAgent String?  @map("user_agent")
   userId    String   @map("user_id")
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // admin plugin
+  impersonatedBy String? @map("impersonated_by")
+  // SkyLearn: "setup" while the account still needs a sign-in method (new account or recovery).
+  restriction String?
 
   @@index([userId])
   @@map("session")
@@ -73,4 +95,73 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Passkey {
+  id           String    @id
+  name         String?
+  publicKey    String    @map("public_key")
+  userId       String    @map("user_id")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID String    @unique @map("credential_id")
+  counter      Int
+  deviceType   String    @map("device_type")
+  backedUp     Boolean   @map("backed_up")
+  transports   String?
+  createdAt    DateTime? @default(now()) @map("created_at")
+  aaguid       String?
+
+  @@index([userId])
+  @@map("passkey")
+}
+
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  userId                  String    @map("user_id")
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @map("locked_until")
+
+  @@index([userId])
+  @@index([secret])
+  @@map("two_factor")
+}
+
+// Better Auth's rate limiter (rateLimit.storage = "database"). lastRequest is epoch milliseconds.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt @map("last_request")
+
+  @@map("rate_limit")
+}
+
+// ── SkyLearn auth tables ────────────────────────────────────────────
+
+// Single-use codes that restore access without email (src/worker/auth/recovery.ts).
+// Only an HMAC of each code is stored.
+model RecoveryCode {
+  id        String    @id
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique @map("code_hash")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("recovery_code")
+}
+
+// Fixed-window counters for limits that are not per IP (per email address, per account).
+// key is "<purpose>:<subject>", for example "otp-send:<hash of the address>".
+model Throttle {
+  key         String   @id
+  count       Int
+  windowStart BigInt @map("window_start") // epoch milliseconds
+
+  @@map("throttle")
 }

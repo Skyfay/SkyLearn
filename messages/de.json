@@ -30,5 +30,15 @@
   "page_admin_title": "Admin",
   "page_placeholder": "Diese Seite gehört zum Grundgerüst der App und hat noch keinen Inhalt.",
   "not_found_title": "Seite nicht gefunden",
-  "back_to_overview": "Zurück zur Übersicht"
+  "back_to_overview": "Zurück zur Übersicht",
+  "mail_code_subject": "Bestätige deine E-Mail-Adresse für SkyLearn",
+  "mail_code_intro": "Gib diesen Code in SkyLearn ein, um deine E-Mail-Adresse zu bestätigen und dein Konto zu erstellen:",
+  "mail_code_validity": "Der Code ist 10 Minuten gültig. Gib ihn nie an andere weiter.",
+  "mail_code_ignore": "Wolltest du dich nicht registrieren? Dann ignoriere diese E-Mail. Ohne den Code entsteht kein Konto.",
+  "mail_exists_subject": "Du hast schon ein SkyLearn-Konto",
+  "mail_exists_body": "Jemand, vermutlich du, wollte mit dieser E-Mail-Adresse ein neues SkyLearn-Konto erstellen. Du hast aber bereits ein Konto, deshalb wurde nichts angelegt.",
+  "mail_exists_signin": "Melde dich wie gewohnt mit Passkey, Passwort oder SkyAuth an: {url}",
+  "mail_exists_recover": "Kein Zugang mehr? Nutze auf der Anmeldeseite einen deiner Wiederherstellungscodes.",
+  "mail_exists_ignore": "Warst das nicht du? Dann ignoriere diese E-Mail. An deinem Konto hat sich nichts geändert.",
+  "mail_footer": "Fragen? Antworte auf diese E-Mail oder schreib an {support}."
 }
