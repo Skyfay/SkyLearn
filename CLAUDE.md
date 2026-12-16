@@ -55,6 +55,7 @@ src/shared/               code for both sides: i18n, content schemas and checks,
 messages/                 UI translations (Paraglide)
 content/                  learning content (datasets and packs); scripts/content/ builds it into public/content/ and public/flags/ (not committed)
 prisma/schema.prisma      database schema; migrations/ holds the SQL Wrangler applies
+brand/                    logo sources (glyph, app icon, wordmarks); favicons and PWA icons are in public/
 e2e/                      Playwright tests; server.mjs starts the app and the SkyAuth stand-in, fixtures.ts holds the helpers
 ```
 

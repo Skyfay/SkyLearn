@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/wordmark-dark.svg" />
+  <img src="brand/wordmark-light.svg" alt="SkyLearn" height="48" />
+</picture>
+
 # SkyLearn
 
 A mobile-first learning app that shows how well you know something and plans your reviews with spaced repetition. Runs on Cloudflare Workers and D1 at [skylearn.app](https://skylearn.app).
