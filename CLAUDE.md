@@ -21,7 +21,7 @@ When this file and the architecture document disagree, the code and this file wi
 5. **shadcn/ui on Base UI** lives in `src/client/components/ui/` and is generated (`pnpm dlx shadcn add <name>`); keep edits there small. After adding a component, fix its `cn` import to `@/lib/utils` if the CLI wrote `from "cn"`, and do not keep a `cn` package in `package.json`. Base UI buttons that render a link need `nativeButton={false}`. Icons come from `lucide-react`.
 6. **Database access only under `src/worker/db/`**, and SQLite-specific SQL only in the session upload (`saveSession()`, planned), so a later PostgreSQL/Docker build stays possible. Create a Prisma client per request (`createPrisma(env)`); D1 has no transactions, use `env.DB.batch()` where atomicity matters.
 7. **Migrations are new files.** Change `prisma/schema.prisma`, run `pnpm db:diff <name>` (writes `migrations/000N_<name>.sql`), review it, apply with `pnpm db:migrate:local`. Never edit an applied migration. Keep changes backward compatible: add a column first, remove the old one in a later release.
-8. **Content is code** (planned): learning packs are JSON files under `content/`, validated by Zod at build time. Item keys and exercise IDs are stable forever; progress hangs on `dataset_id + item_key + exercise_id`. Renames only through `content/renames.json`.
+8. **Content is code**: datasets and packs are JSON files under `content/` (format in `content/README.md`), checked by the Zod schemas in `src/shared/content/` on every build and in CI. Item keys and exercise IDs are stable forever; progress hangs on `dataset_id + item_key + exercise_id`. A key or ID that disappears must be listed in `content/renames.json` (renamed or removed); the check compares against `content/content-lock.json`. After any content change run `pnpm content:update` and commit the lock and `content/schemas/` with it. Exercise modules exist only through `src/shared/exercises/registry.ts`.
 9. **Mail goes through `sendMail()`** in `src/worker/mail/send-mail.ts` only (Cloudflare Email Service binding `EMAIL`). Sender `no-reply@mail.skylearn.app`, Reply-To `support@skylearn.app`. `pnpm dev` only logs mails.
 10. **No secrets in the repository.** Worker secrets (`BETTER_AUTH_SECRET`, later the SkyAuth client secret) are set with `wrangler secret put`; local values go in `.dev.vars` (copy `.dev.vars.example`).
 11. **`main` deploys** to production through Cloudflare Workers Builds. Work on a feature branch with a name of the form `skyfay/<topic>` (never `claude/...`), run `pnpm validate` and `pnpm build`, push the branch and open a pull request into `main`; the owner squash-merges. Commit subjects are imperative English without a type prefix. Commits and pull requests carry no AI attribution: no `Co-Authored-By` trailer, no "Generated with" line, no "Requested by", project thread or session links.
@@ -31,7 +31,8 @@ When this file and the architecture document disagree, the code and this file wi
 ```bash
 pnpm dev                 # SPA + Worker (workerd) + local D1 on http://localhost:5173
 pnpm db:migrate:local    # apply migrations to the local D1 (needed once before pnpm dev)
-pnpm validate            # lint, typecheck, tests (CI runs the same plus the build and pnpm e2e)
+pnpm validate            # content check, lint, typecheck, tests (CI runs the same plus the build and pnpm e2e)
+pnpm content:update      # after changing content/: raise dataset versions in content-lock.json, regenerate content/schemas/
 pnpm e2e                 # Playwright tests of the account features (own server on :5174, own D1, SkyAuth stand-in)
 pnpm build               # production build into dist/ (CLOUDFLARE_ENV=preview for the preview Worker)
 pnpm db:diff <name>      # next migration from prisma/schema.prisma
@@ -50,9 +51,9 @@ src/worker/app.ts         Hono app under /api: per-request Prisma + Better Auth,
 src/worker/auth.ts        Better Auth config (plugins are added feature by feature)
 src/worker/db/            Prisma client factory; all database access goes here
 src/worker/mail/          sendMail() and, later, the translated mail templates
-src/shared/               code for both sides: i18n, later Zod schemas, exercise registry, FSRS config, awards
+src/shared/               code for both sides: i18n, content schemas and checks, exercise registry, later FSRS config, awards
 messages/                 UI translations (Paraglide)
-content/                  learning content (datasets and packs)
+content/                  learning content (datasets and packs); scripts/content/ builds it into public/content/ and public/flags/ (not committed)
 prisma/schema.prisma      database schema; migrations/ holds the SQL Wrangler applies
 e2e/                      Playwright tests; server.mjs starts the app and the SkyAuth stand-in, fixtures.ts holds the helpers
 ```

@@ -1,0 +1,955 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "ad": {
+      "name": "Andorra",
+      "capital": "Andorra la Vella"
+    },
+    "ae": {
+      "name": "United Arab Emirates",
+      "capital": "Abu Dhabi",
+      "aliases": {
+        "name": [
+          "UAE"
+        ]
+      }
+    },
+    "af": {
+      "name": "Afghanistan",
+      "capital": "Kabul"
+    },
+    "ag": {
+      "name": "Antigua and Barbuda",
+      "capital": "St. John's"
+    },
+    "al": {
+      "name": "Albania",
+      "capital": "Tirana"
+    },
+    "am": {
+      "name": "Armenia",
+      "capital": "Yerevan"
+    },
+    "ao": {
+      "name": "Angola",
+      "capital": "Luanda"
+    },
+    "ar": {
+      "name": "Argentina",
+      "capital": "Buenos Aires"
+    },
+    "at": {
+      "name": "Austria",
+      "capital": "Vienna"
+    },
+    "au": {
+      "name": "Australia",
+      "capital": "Canberra"
+    },
+    "az": {
+      "name": "Azerbaijan",
+      "capital": "Baku"
+    },
+    "ba": {
+      "name": "Bosnia and Herzegovina",
+      "capital": "Sarajevo"
+    },
+    "bb": {
+      "name": "Barbados",
+      "capital": "Bridgetown"
+    },
+    "bd": {
+      "name": "Bangladesh",
+      "capital": "Dhaka"
+    },
+    "be": {
+      "name": "Belgium",
+      "capital": "Brussels"
+    },
+    "bf": {
+      "name": "Burkina Faso",
+      "capital": "Ouagadougou"
+    },
+    "bg": {
+      "name": "Bulgaria",
+      "capital": "Sofia"
+    },
+    "bh": {
+      "name": "Bahrain",
+      "capital": "Manama"
+    },
+    "bi": {
+      "name": "Burundi",
+      "capital": "Gitega"
+    },
+    "bj": {
+      "name": "Benin",
+      "capital": "Porto-Novo"
+    },
+    "bn": {
+      "name": "Brunei",
+      "capital": "Bandar Seri Begawan"
+    },
+    "bo": {
+      "name": "Bolivia",
+      "capital": "Sucre",
+      "aliases": {
+        "capital": [
+          "La Paz"
+        ]
+      }
+    },
+    "br": {
+      "name": "Brazil",
+      "capital": "Brasília"
+    },
+    "bs": {
+      "name": "Bahamas",
+      "capital": "Nassau"
+    },
+    "bt": {
+      "name": "Bhutan",
+      "capital": "Thimphu"
+    },
+    "bw": {
+      "name": "Botswana",
+      "capital": "Gaborone"
+    },
+    "by": {
+      "name": "Belarus",
+      "capital": "Minsk",
+      "aliases": {
+        "name": [
+          "Belarussia"
+        ]
+      }
+    },
+    "bz": {
+      "name": "Belize",
+      "capital": "Belmopan"
+    },
+    "ca": {
+      "name": "Canada",
+      "capital": "Ottawa"
+    },
+    "cd": {
+      "name": "DR Congo",
+      "capital": "Kinshasa",
+      "aliases": {
+        "name": [
+          "Democratic Republic of the Congo",
+          "Congo-Kinshasa"
+        ]
+      }
+    },
+    "cf": {
+      "name": "Central African Republic",
+      "capital": "Bangui"
+    },
+    "cg": {
+      "name": "Republic of the Congo",
+      "capital": "Brazzaville",
+      "aliases": {
+        "name": [
+          "Congo",
+          "Congo-Brazzaville"
+        ]
+      }
+    },
+    "ch": {
+      "name": "Switzerland",
+      "capital": "Bern"
+    },
+    "ci": {
+      "name": "Ivory Coast",
+      "capital": "Yamoussoukro",
+      "aliases": {
+        "name": [
+          "Côte d'Ivoire"
+        ],
+        "capital": [
+          "Abidjan"
+        ]
+      }
+    },
+    "cl": {
+      "name": "Chile",
+      "capital": "Santiago"
+    },
+    "cm": {
+      "name": "Cameroon",
+      "capital": "Yaoundé"
+    },
+    "cn": {
+      "name": "China",
+      "capital": "Beijing"
+    },
+    "co": {
+      "name": "Colombia",
+      "capital": "Bogotá"
+    },
+    "cr": {
+      "name": "Costa Rica",
+      "capital": "San José"
+    },
+    "cu": {
+      "name": "Cuba",
+      "capital": "Havana"
+    },
+    "cv": {
+      "name": "Cape Verde",
+      "capital": "Praia",
+      "aliases": {
+        "name": [
+          "Cabo Verde"
+        ]
+      }
+    },
+    "cy": {
+      "name": "Cyprus",
+      "capital": "Nicosia"
+    },
+    "cz": {
+      "name": "Czechia",
+      "capital": "Prague",
+      "aliases": {
+        "name": [
+          "Czech Republic"
+        ]
+      }
+    },
+    "de": {
+      "name": "Germany",
+      "capital": "Berlin"
+    },
+    "dj": {
+      "name": "Djibouti",
+      "capital": "Djibouti"
+    },
+    "dk": {
+      "name": "Denmark",
+      "capital": "Copenhagen"
+    },
+    "dm": {
+      "name": "Dominica",
+      "capital": "Roseau"
+    },
+    "do": {
+      "name": "Dominican Republic",
+      "capital": "Santo Domingo"
+    },
+    "dz": {
+      "name": "Algeria",
+      "capital": "Algiers"
+    },
+    "ec": {
+      "name": "Ecuador",
+      "capital": "Quito"
+    },
+    "ee": {
+      "name": "Estonia",
+      "capital": "Tallinn"
+    },
+    "eg": {
+      "name": "Egypt",
+      "capital": "Cairo"
+    },
+    "er": {
+      "name": "Eritrea",
+      "capital": "Asmara"
+    },
+    "es": {
+      "name": "Spain",
+      "capital": "Madrid"
+    },
+    "et": {
+      "name": "Ethiopia",
+      "capital": "Addis Ababa"
+    },
+    "fi": {
+      "name": "Finland",
+      "capital": "Helsinki"
+    },
+    "fj": {
+      "name": "Fiji",
+      "capital": "Suva"
+    },
+    "fm": {
+      "name": "Micronesia",
+      "capital": "Palikir",
+      "aliases": {
+        "name": [
+          "Federated States of Micronesia"
+        ]
+      }
+    },
+    "fr": {
+      "name": "France",
+      "capital": "Paris"
+    },
+    "ga": {
+      "name": "Gabon",
+      "capital": "Libreville"
+    },
+    "gb": {
+      "name": "United Kingdom",
+      "capital": "London",
+      "aliases": {
+        "name": [
+          "UK",
+          "Great Britain"
+        ]
+      }
+    },
+    "gd": {
+      "name": "Grenada",
+      "capital": "St. George's"
+    },
+    "ge": {
+      "name": "Georgia",
+      "capital": "Tbilisi"
+    },
+    "gh": {
+      "name": "Ghana",
+      "capital": "Accra"
+    },
+    "gm": {
+      "name": "Gambia",
+      "capital": "Banjul"
+    },
+    "gn": {
+      "name": "Guinea",
+      "capital": "Conakry"
+    },
+    "gq": {
+      "name": "Equatorial Guinea",
+      "capital": "Malabo",
+      "aliases": {
+        "capital": [
+          "Ciudad de la Paz"
+        ]
+      }
+    },
+    "gr": {
+      "name": "Greece",
+      "capital": "Athens"
+    },
+    "gt": {
+      "name": "Guatemala",
+      "capital": "Guatemala City"
+    },
+    "gw": {
+      "name": "Guinea-Bissau",
+      "capital": "Bissau"
+    },
+    "gy": {
+      "name": "Guyana",
+      "capital": "Georgetown"
+    },
+    "hn": {
+      "name": "Honduras",
+      "capital": "Tegucigalpa"
+    },
+    "hr": {
+      "name": "Croatia",
+      "capital": "Zagreb"
+    },
+    "ht": {
+      "name": "Haiti",
+      "capital": "Port-au-Prince"
+    },
+    "hu": {
+      "name": "Hungary",
+      "capital": "Budapest"
+    },
+    "id": {
+      "name": "Indonesia",
+      "capital": "Jakarta"
+    },
+    "ie": {
+      "name": "Ireland",
+      "capital": "Dublin"
+    },
+    "il": {
+      "name": "Israel",
+      "capital": "Jerusalem"
+    },
+    "in": {
+      "name": "India",
+      "capital": "New Delhi"
+    },
+    "iq": {
+      "name": "Iraq",
+      "capital": "Baghdad"
+    },
+    "ir": {
+      "name": "Iran",
+      "capital": "Tehran"
+    },
+    "is": {
+      "name": "Iceland",
+      "capital": "Reykjavík"
+    },
+    "it": {
+      "name": "Italy",
+      "capital": "Rome"
+    },
+    "jm": {
+      "name": "Jamaica",
+      "capital": "Kingston"
+    },
+    "jo": {
+      "name": "Jordan",
+      "capital": "Amman"
+    },
+    "jp": {
+      "name": "Japan",
+      "capital": "Tokyo"
+    },
+    "ke": {
+      "name": "Kenya",
+      "capital": "Nairobi"
+    },
+    "kg": {
+      "name": "Kyrgyzstan",
+      "capital": "Bishkek"
+    },
+    "kh": {
+      "name": "Cambodia",
+      "capital": "Phnom Penh"
+    },
+    "ki": {
+      "name": "Kiribati",
+      "capital": "South Tarawa",
+      "aliases": {
+        "capital": [
+          "Tarawa"
+        ]
+      }
+    },
+    "km": {
+      "name": "Comoros",
+      "capital": "Moroni"
+    },
+    "kn": {
+      "name": "Saint Kitts and Nevis",
+      "capital": "Basseterre"
+    },
+    "kp": {
+      "name": "North Korea",
+      "capital": "Pyongyang"
+    },
+    "kr": {
+      "name": "South Korea",
+      "capital": "Seoul",
+      "aliases": {
+        "name": [
+          "Korea"
+        ]
+      }
+    },
+    "kw": {
+      "name": "Kuwait",
+      "capital": "Kuwait City"
+    },
+    "kz": {
+      "name": "Kazakhstan",
+      "capital": "Astana"
+    },
+    "la": {
+      "name": "Laos",
+      "capital": "Vientiane"
+    },
+    "lb": {
+      "name": "Lebanon",
+      "capital": "Beirut"
+    },
+    "lc": {
+      "name": "Saint Lucia",
+      "capital": "Castries"
+    },
+    "li": {
+      "name": "Liechtenstein",
+      "capital": "Vaduz"
+    },
+    "lk": {
+      "name": "Sri Lanka",
+      "capital": "Sri Jayawardenepura Kotte",
+      "aliases": {
+        "capital": [
+          "Colombo"
+        ]
+      }
+    },
+    "lr": {
+      "name": "Liberia",
+      "capital": "Monrovia"
+    },
+    "ls": {
+      "name": "Lesotho",
+      "capital": "Maseru"
+    },
+    "lt": {
+      "name": "Lithuania",
+      "capital": "Vilnius"
+    },
+    "lu": {
+      "name": "Luxembourg",
+      "capital": "Luxembourg"
+    },
+    "lv": {
+      "name": "Latvia",
+      "capital": "Riga"
+    },
+    "ly": {
+      "name": "Libya",
+      "capital": "Tripoli"
+    },
+    "ma": {
+      "name": "Morocco",
+      "capital": "Rabat"
+    },
+    "mc": {
+      "name": "Monaco",
+      "capital": "Monaco"
+    },
+    "md": {
+      "name": "Moldova",
+      "capital": "Chișinău",
+      "aliases": {
+        "name": [
+          "Moldavia"
+        ],
+        "capital": [
+          "Chisinau"
+        ]
+      }
+    },
+    "me": {
+      "name": "Montenegro",
+      "capital": "Podgorica"
+    },
+    "mg": {
+      "name": "Madagascar",
+      "capital": "Antananarivo"
+    },
+    "mh": {
+      "name": "Marshall Islands",
+      "capital": "Majuro"
+    },
+    "mk": {
+      "name": "North Macedonia",
+      "capital": "Skopje",
+      "aliases": {
+        "name": [
+          "Macedonia"
+        ]
+      }
+    },
+    "ml": {
+      "name": "Mali",
+      "capital": "Bamako"
+    },
+    "mm": {
+      "name": "Myanmar",
+      "capital": "Naypyidaw",
+      "aliases": {
+        "name": [
+          "Burma"
+        ],
+        "capital": [
+          "Nay Pyi Taw"
+        ]
+      }
+    },
+    "mn": {
+      "name": "Mongolia",
+      "capital": "Ulaanbaatar",
+      "aliases": {
+        "capital": [
+          "Ulan Bator"
+        ]
+      }
+    },
+    "mr": {
+      "name": "Mauritania",
+      "capital": "Nouakchott"
+    },
+    "mt": {
+      "name": "Malta",
+      "capital": "Valletta"
+    },
+    "mu": {
+      "name": "Mauritius",
+      "capital": "Port Louis"
+    },
+    "mv": {
+      "name": "Maldives",
+      "capital": "Malé"
+    },
+    "mw": {
+      "name": "Malawi",
+      "capital": "Lilongwe"
+    },
+    "mx": {
+      "name": "Mexico",
+      "capital": "Mexico City"
+    },
+    "my": {
+      "name": "Malaysia",
+      "capital": "Kuala Lumpur"
+    },
+    "mz": {
+      "name": "Mozambique",
+      "capital": "Maputo"
+    },
+    "na": {
+      "name": "Namibia",
+      "capital": "Windhoek"
+    },
+    "ne": {
+      "name": "Niger",
+      "capital": "Niamey"
+    },
+    "ng": {
+      "name": "Nigeria",
+      "capital": "Abuja"
+    },
+    "ni": {
+      "name": "Nicaragua",
+      "capital": "Managua"
+    },
+    "nl": {
+      "name": "Netherlands",
+      "capital": "Amsterdam"
+    },
+    "no": {
+      "name": "Norway",
+      "capital": "Oslo"
+    },
+    "np": {
+      "name": "Nepal",
+      "capital": "Kathmandu"
+    },
+    "nr": {
+      "name": "Nauru",
+      "capital": "Yaren"
+    },
+    "nz": {
+      "name": "New Zealand",
+      "capital": "Wellington"
+    },
+    "om": {
+      "name": "Oman",
+      "capital": "Muscat"
+    },
+    "pa": {
+      "name": "Panama",
+      "capital": "Panama City"
+    },
+    "pe": {
+      "name": "Peru",
+      "capital": "Lima"
+    },
+    "pg": {
+      "name": "Papua New Guinea",
+      "capital": "Port Moresby"
+    },
+    "ph": {
+      "name": "Philippines",
+      "capital": "Manila"
+    },
+    "pk": {
+      "name": "Pakistan",
+      "capital": "Islamabad"
+    },
+    "pl": {
+      "name": "Poland",
+      "capital": "Warsaw"
+    },
+    "ps": {
+      "name": "Palestine",
+      "capital": "East Jerusalem",
+      "aliases": {
+        "name": [
+          "Palestinian Territories"
+        ],
+        "capital": [
+          "Ramallah"
+        ]
+      }
+    },
+    "pt": {
+      "name": "Portugal",
+      "capital": "Lisbon"
+    },
+    "pw": {
+      "name": "Palau",
+      "capital": "Ngerulmud"
+    },
+    "py": {
+      "name": "Paraguay",
+      "capital": "Asunción"
+    },
+    "qa": {
+      "name": "Qatar",
+      "capital": "Doha"
+    },
+    "ro": {
+      "name": "Romania",
+      "capital": "Bucharest"
+    },
+    "rs": {
+      "name": "Serbia",
+      "capital": "Belgrade"
+    },
+    "ru": {
+      "name": "Russia",
+      "capital": "Moscow"
+    },
+    "rw": {
+      "name": "Rwanda",
+      "capital": "Kigali"
+    },
+    "sa": {
+      "name": "Saudi Arabia",
+      "capital": "Riyadh"
+    },
+    "sb": {
+      "name": "Solomon Islands",
+      "capital": "Honiara"
+    },
+    "sc": {
+      "name": "Seychelles",
+      "capital": "Victoria"
+    },
+    "sd": {
+      "name": "Sudan",
+      "capital": "Khartoum"
+    },
+    "se": {
+      "name": "Sweden",
+      "capital": "Stockholm"
+    },
+    "sg": {
+      "name": "Singapore",
+      "capital": "Singapore"
+    },
+    "si": {
+      "name": "Slovenia",
+      "capital": "Ljubljana"
+    },
+    "sk": {
+      "name": "Slovakia",
+      "capital": "Bratislava"
+    },
+    "sl": {
+      "name": "Sierra Leone",
+      "capital": "Freetown"
+    },
+    "sm": {
+      "name": "San Marino",
+      "capital": "San Marino"
+    },
+    "sn": {
+      "name": "Senegal",
+      "capital": "Dakar"
+    },
+    "so": {
+      "name": "Somalia",
+      "capital": "Mogadishu"
+    },
+    "sr": {
+      "name": "Suriname",
+      "capital": "Paramaribo"
+    },
+    "ss": {
+      "name": "South Sudan",
+      "capital": "Juba"
+    },
+    "st": {
+      "name": "São Tomé and Príncipe",
+      "capital": "São Tomé"
+    },
+    "sv": {
+      "name": "El Salvador",
+      "capital": "San Salvador"
+    },
+    "sy": {
+      "name": "Syria",
+      "capital": "Damascus"
+    },
+    "sz": {
+      "name": "Eswatini",
+      "capital": "Mbabane",
+      "aliases": {
+        "name": [
+          "Swaziland"
+        ],
+        "capital": [
+          "Lobamba"
+        ]
+      }
+    },
+    "td": {
+      "name": "Chad",
+      "capital": "N'Djamena"
+    },
+    "tg": {
+      "name": "Togo",
+      "capital": "Lomé"
+    },
+    "th": {
+      "name": "Thailand",
+      "capital": "Bangkok"
+    },
+    "tj": {
+      "name": "Tajikistan",
+      "capital": "Dushanbe"
+    },
+    "tl": {
+      "name": "Timor-Leste",
+      "capital": "Dili",
+      "aliases": {
+        "name": [
+          "East Timor"
+        ]
+      }
+    },
+    "tm": {
+      "name": "Turkmenistan",
+      "capital": "Ashgabat"
+    },
+    "tn": {
+      "name": "Tunisia",
+      "capital": "Tunis"
+    },
+    "to": {
+      "name": "Tonga",
+      "capital": "Nukuʻalofa",
+      "aliases": {
+        "capital": [
+          "Nukualofa"
+        ]
+      }
+    },
+    "tr": {
+      "name": "Turkey",
+      "capital": "Ankara",
+      "aliases": {
+        "name": [
+          "Türkiye"
+        ]
+      }
+    },
+    "tt": {
+      "name": "Trinidad and Tobago",
+      "capital": "Port of Spain"
+    },
+    "tv": {
+      "name": "Tuvalu",
+      "capital": "Funafuti"
+    },
+    "tw": {
+      "name": "Taiwan",
+      "capital": "Taipei"
+    },
+    "tz": {
+      "name": "Tanzania",
+      "capital": "Dodoma"
+    },
+    "ua": {
+      "name": "Ukraine",
+      "capital": "Kyiv",
+      "aliases": {
+        "capital": [
+          "Kiev"
+        ]
+      }
+    },
+    "ug": {
+      "name": "Uganda",
+      "capital": "Kampala"
+    },
+    "us": {
+      "name": "United States",
+      "capital": "Washington, D.C.",
+      "aliases": {
+        "name": [
+          "USA",
+          "United States of America"
+        ],
+        "capital": [
+          "Washington"
+        ]
+      }
+    },
+    "uy": {
+      "name": "Uruguay",
+      "capital": "Montevideo"
+    },
+    "uz": {
+      "name": "Uzbekistan",
+      "capital": "Tashkent"
+    },
+    "va": {
+      "name": "Vatican City",
+      "capital": "Vatican City",
+      "aliases": {
+        "name": [
+          "Vatican",
+          "Holy See"
+        ],
+        "capital": [
+          "Vatican"
+        ]
+      }
+    },
+    "vc": {
+      "name": "Saint Vincent and the Grenadines",
+      "capital": "Kingstown"
+    },
+    "ve": {
+      "name": "Venezuela",
+      "capital": "Caracas"
+    },
+    "vn": {
+      "name": "Vietnam",
+      "capital": "Hanoi"
+    },
+    "vu": {
+      "name": "Vanuatu",
+      "capital": "Port Vila"
+    },
+    "ws": {
+      "name": "Samoa",
+      "capital": "Apia"
+    },
+    "xk": {
+      "name": "Kosovo",
+      "capital": "Pristina"
+    },
+    "ye": {
+      "name": "Yemen",
+      "capital": "Sanaa"
+    },
+    "za": {
+      "name": "South Africa",
+      "capital": "Pretoria",
+      "aliases": {
+        "capital": [
+          "Cape Town",
+          "Bloemfontein"
+        ]
+      }
+    },
+    "zm": {
+      "name": "Zambia",
+      "capital": "Lusaka"
+    },
+    "zw": {
+      "name": "Zimbabwe",
+      "capital": "Harare"
+    }
+  }
+}
