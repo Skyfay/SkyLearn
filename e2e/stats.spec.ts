@@ -64,7 +64,7 @@ test("the overview and statistics follow a learner's sessions and gems", async (
   await expect(page.getByTestId("confusions").locator("li")).toHaveCount(2)
   await expect(page.getByTestId("confusions")).toContainText("taken for")
   await expect(page.getByTestId("treasure")).toContainText("Finish a time trial")
-  await expect(page.getByTestId("gem-flag-to-name-all")).toHaveAttribute("data-tier", "0")
+  await expect(page.getByTestId("stats-flags-europe").getByTestId("gem-flag-to-name-all")).toHaveAttribute("data-tier", "0")
 
   // A complete time trial with three misses: 43 of 46 is 93.5 %, a ruby.
   await page.goto("/topics/flags-europe")
@@ -80,7 +80,7 @@ test("the overview and statistics follow a learner's sessions and gems", async (
   await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "done")
 
   await page.goto("/stats")
-  await expect(page.getByTestId("gem-flag-to-name-all")).toHaveAttribute("data-tier", "4")
+  await expect(page.getByTestId("stats-flags-europe").getByTestId("gem-flag-to-name-all")).toHaveAttribute("data-tier", "4")
   await expect(page.getByTestId("treasure").locator("[data-gem]")).toHaveCount(1)
   await page.goto("/dashboard")
   await expect(page.getByTestId("topic-flags-europe").locator("[data-gem]")).toHaveAttribute("data-gem", "4")
