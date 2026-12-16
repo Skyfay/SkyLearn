@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test"
 import { APP_PORT } from "./e2e/env.mjs"
 
-// End-to-end tests of the account features against `vite dev` with its own local D1 and a stand-in
-// for SkyAuth, all started by e2e/server.mjs. Run with `pnpm e2e`.
+// End-to-end tests of the account features against a production build in `vite preview` with its own
+// local D1 and a stand-in for SkyAuth, all started by e2e/server.mjs. Run with `pnpm e2e`.
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
