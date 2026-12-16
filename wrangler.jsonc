@@ -28,13 +28,32 @@
   // Cloudflare Email Service. `vite dev` only logs mails; set "remote": true to send real ones locally.
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.skylearn.app"] }],
 
+  // Coarse per-IP limits in front of the API (src/worker/app.ts). Better Auth adds finer limits per
+  // endpoint in D1, and src/worker/db/throttle.ts limits per email address and per account.
+  "ratelimits": [
+    { "name": "API_LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
+    { "name": "AUTH_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ],
+
+  // Hourly clean-up: unfinished registrations after 24 h, expired codes, sessions and counters.
+  "triggers": { "crons": ["17 * * * *"] },
+
   "vars": {
     "APP_URL": "https://skylearn.app",
     "MAIL_FROM": "no-reply@mail.skylearn.app",
-    "MAIL_REPLY_TO": "support@skylearn.ch"
+    "MAIL_REPLY_TO": "support@skylearn.ch",
+    // Public Turnstile site key (the secret key is a Worker secret).
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGy4jMQ6XB7pDUb_",
+    // SkyAuth (Pocket ID). Empty issuer or client id hides "Continue with SkyAuth".
+    "SKYAUTH_ISSUER": "https://skyauth.ch",
+    "SKYAUTH_CLIENT_ID": "skylearn",
+    // Comma-separated user ids that are always admins (Better Auth admin plugin, adminUserIds).
+    "ADMIN_USER_IDS": ""
   },
   // Secrets (dashboard or `wrangler secret put`, never in this file):
-  //   BETTER_AUTH_SECRET  random string, at least 32 characters
+  //   BETTER_AUTH_SECRET     random string, at least 32 characters
+  //   TURNSTILE_SECRET_KEY   Turnstile secret key; without it every protected auth request fails
+  //   SKYAUTH_CLIENT_SECRET  client secret of the SkyLearn client in Pocket ID
 
   "env": {
     // A separate Worker with its own D1, so preview data never touches production.
@@ -52,10 +71,19 @@
         }
       ],
       "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.skylearn.app"] }],
+      "ratelimits": [
+        { "name": "API_LIMITER", "namespace_id": "2001", "simple": { "limit": 120, "period": 60 } },
+        { "name": "AUTH_LIMITER", "namespace_id": "2002", "simple": { "limit": 20, "period": 60 } }
+      ],
+      "triggers": { "crons": ["17 * * * *"] },
       "vars": {
         "APP_URL": "https://preview.skylearn.app",
         "MAIL_FROM": "no-reply@mail.skylearn.app",
-        "MAIL_REPLY_TO": "support@skylearn.ch"
+        "MAIL_REPLY_TO": "support@skylearn.ch",
+        "TURNSTILE_SITE_KEY": "",
+        "SKYAUTH_ISSUER": "",
+        "SKYAUTH_CLIENT_ID": "",
+        "ADMIN_USER_IDS": ""
       }
     }
   }

@@ -1,6 +1,8 @@
 import { Hono } from "hono"
-import { createAuth, type Auth } from "./auth"
+import { secureHeaders } from "hono/secure-headers"
+import { createAuth, skyAuthEnabled, type Auth } from "./auth"
 import { createPrisma, type PrismaClient } from "./db/client"
+import { limiterKey } from "./limiter-key"
 
 export type AppEnv = {
   Bindings: Env
@@ -9,20 +11,87 @@ export type AppEnv = {
 
 export const app = new Hono<AppEnv>().basePath("/api")
 
-// Per-request Prisma client and Better Auth instance, disconnected after the response.
+// API responses are never framed, cached or sniffed; the SPA's own headers come from public/_headers.
+app.use(
+  "*",
+  secureHeaders({
+    contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+    strictTransportSecurity: "max-age=63072000; includeSubDomains; preload",
+    xFrameOptions: "DENY",
+    referrerPolicy: "strict-origin-when-cross-origin",
+    crossOriginResourcePolicy: "same-origin",
+  }),
+)
+app.use("*", async (c, next) => {
+  await next()
+  if (!c.res.headers.has("Cache-Control")) c.res.headers.set("Cache-Control", "no-store")
+})
+
+// Coarse per-IP limits (Workers Rate Limiting): all API calls, and stricter for auth POSTs.
+app.use("*", async (c, next) => {
+  const ip = limiterKey(c.req.header("cf-connecting-ip"))
+  const checks = [c.env.API_LIMITER.limit({ key: ip })]
+  if (c.req.method === "POST" && c.req.path.startsWith("/api/auth/")) checks.push(c.env.AUTH_LIMITER.limit({ key: ip }))
+  const results = await Promise.all(checks)
+  if (results.some((r) => !r.success)) {
+    return c.json({ code: "TOO_MANY_REQUESTS", message: "Too many requests" }, 429, { "Retry-After": "60" })
+  }
+  await next()
+})
+
+// Per-request Prisma client and Better Auth instance. Work Better Auth runs after the response
+// (mails) is collected, and the client disconnects only once that is done.
 app.use("*", async (c, next) => {
   const prisma = createPrisma(c.env)
+  const pending: Promise<unknown>[] = []
+  const background = (promise: Promise<unknown>) => {
+    const tracked = promise.catch((error) => console.error("Background task failed:", error))
+    pending.push(tracked)
+    c.executionCtx.waitUntil(tracked)
+  }
   c.set("prisma", prisma)
-  c.set("auth", createAuth(c.env, prisma))
+  c.set("auth", createAuth({ env: c.env, prisma, background, request: c.req.raw }))
   try {
     await next()
   } finally {
-    c.executionCtx.waitUntil(prisma.$disconnect())
+    c.executionCtx.waitUntil(Promise.allSettled(pending).then(() => prisma.$disconnect()))
   }
 })
 
-app.on(["GET", "POST"], "/auth/*", (c) => c.var.auth.handler(c.req.raw))
+app.on(["GET", "POST"], "/auth/*", async (c) => {
+  // Runs to the end even when the client disconnects: some requests clean up after their own
+  // write (auth epoch, see auth.ts), and a dropped connection must not skip that.
+  const handled = c.var.auth.handler(c.req.raw)
+  c.executionCtx.waitUntil(handled.catch(() => undefined))
+  return hideAccountExistence(await handled)
+})
+
+/**
+ * A failed SkyAuth callback says "account_not_linked" when some account has the email Pocket ID
+ * sent and "signup_disabled" when none has. Pocket ID users can set any email, so both become one
+ * code, or the redirect would tell them which addresses are registered.
+ */
+function hideAccountExistence(response: Response): Response {
+  const location = response.headers.get("Location")
+  if (!location || response.status < 300 || response.status >= 400) return response
+  const url = new URL(location, "http://placeholder")
+  const error = url.searchParams.get("error")
+  if (error !== "account_not_linked" && error !== "signup_disabled") return response
+  url.searchParams.set("error", "skyauth_not_linked")
+  url.searchParams.delete("error_description")
+  const headers = new Headers(response.headers)
+  headers.set("Location", location.startsWith("/") ? url.pathname + url.search + url.hash : url.toString())
+  return new Response(response.body, { status: response.status, headers })
+}
+
+// Public settings the SPA needs before sign-in.
+app.get("/config", (c) =>
+  c.json({ turnstileSiteKey: c.env.TURNSTILE_SITE_KEY || null, skyAuth: skyAuthEnabled(c.env) }, 200, {
+    "Cache-Control": "public, max-age=300",
+  }),
+)
 
 app.get("/health", (c) => c.json({ ok: true }))
 
 app.notFound((c) => c.json({ error: "not_found" }, 404))
+

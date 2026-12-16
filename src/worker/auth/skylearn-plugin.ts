@@ -1,0 +1,231 @@
+import type { BetterAuthPlugin } from "better-auth"
+import { APIError, createAuthEndpoint, sessionMiddleware } from "better-auth/api"
+import { setSessionCookie } from "better-auth/cookies"
+import * as z from "zod"
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
+import { checkUsername, nextUsernameChange, normalizeUsername } from "@shared/username"
+import {
+  completeSetup,
+  consumeRecoveryCode,
+  countUnusedRecoveryCodes,
+  findAuthEpoch,
+  findSignInMethods,
+  findUserByEmail,
+  findUserProfile,
+  isUsernameTaken,
+  evictStaleWrites,
+  replaceRecoveryCodes,
+  saveUsername,
+  startRecovery,
+  storePasswordHash,
+} from "../db/accounts"
+import type { PrismaClient } from "../db/client"
+import { hitThrottle } from "../db/throttle"
+import { isRestricted } from "./policy"
+import { isPwnedPassword } from "./pwned"
+import { generateRecoveryCodes, hashRecoveryCode, normalizeRecoveryCode, sha256Hex } from "./recovery-codes"
+
+// SkyLearn's own account endpoints, as a Better Auth plugin so they share its session handling,
+// origin check, rate limits and the endpoint policy (policy.ts) with every other auth endpoint.
+//
+//   GET  /account/overview             state for the setup and settings screens
+//   GET  /account/username-available   live check while typing
+//   POST /account/username             choose or change the username
+//   POST /account/password             set the password during setup or recovery
+//   POST /account/finish-setup         end setup or recovery; returns new recovery codes
+//   POST /account/recovery-codes       replace the recovery codes
+//   POST /account/recover              sign in with email + recovery code (session in recovery state)
+
+interface Deps {
+  prisma: PrismaClient
+  db: D1Database
+  secret: string
+  skyAuthEnabled: boolean
+  /** ADMIN_USER_IDS: admins regardless of their role column. */
+  adminUserIds: string[]
+}
+
+const RECOVER_LIMIT = { attempts: 5, windowSeconds: 3600 }
+
+export function skylearnAccount(deps: Deps) {
+  const { prisma, db, secret } = deps
+
+  async function newRecoveryCodes(userId: string): Promise<string[]> {
+    const codes = generateRecoveryCodes()
+    const hashes = await Promise.all(codes.map((code) => hashRecoveryCode(secret, normalizeRecoveryCode(code)!)))
+    await replaceRecoveryCodes(db, userId, hashes)
+    return codes
+  }
+
+  return {
+    id: "skylearn-account",
+    endpoints: {
+      accountOverview: createAuthEndpoint(
+        "/account/overview",
+        { method: "GET", use: [sessionMiddleware] },
+        async (ctx) => {
+          const { user, session } = ctx.context.session
+          const [profile, methods, recoveryCodesLeft] = await Promise.all([
+            findUserProfile(prisma, user.id),
+            findSignInMethods(prisma, user.id),
+            countUnusedRecoveryCodes(prisma, user.id),
+          ])
+          if (!profile) throw APIError.from("UNAUTHORIZED", { message: "Unauthorized", code: "UNAUTHORIZED" })
+          const nextChange = profile.onboardingCompleted ? nextUsernameChange(profile.usernameChangedAt) : null
+          return ctx.json({
+            email: profile.email,
+            username: profile.username,
+            usernameChangeAllowedAt: nextChange?.toISOString() ?? null,
+            onboardingCompleted: profile.onboardingCompleted,
+            restriction: (session as { restriction?: string | null }).restriction ?? null,
+            twoFactorEnabled: !!profile.twoFactorEnabled,
+            methods,
+            recoveryCodesLeft,
+            skyAuthAvailable: deps.skyAuthEnabled,
+            isAdmin: deps.adminUserIds.includes(user.id) || (user as { role?: string | null }).role === "admin",
+          })
+        },
+      ),
+
+      usernameAvailable: createAuthEndpoint(
+        "/account/username-available",
+        { method: "GET", use: [sessionMiddleware], query: z.object({ username: z.string().max(64) }) },
+        async (ctx) => {
+          const username = normalizeUsername(ctx.query.username)
+          const problem = checkUsername(username)
+          if (problem) return ctx.json({ username, available: false, problem })
+          const taken = await isUsernameTaken(prisma, username, ctx.context.session.user.id)
+          return ctx.json({ username, available: !taken, problem: taken ? "taken" : null })
+        },
+      ),
+
+      setUsername: createAuthEndpoint(
+        "/account/username",
+        { method: "POST", use: [sessionMiddleware], body: z.object({ username: z.string().max(64) }) },
+        async (ctx) => {
+          const userId = ctx.context.session.user.id
+          const username = normalizeUsername(ctx.body.username)
+          const problem = checkUsername(username)
+          if (problem) throw APIError.from("BAD_REQUEST", { message: "Invalid username", code: `USERNAME_${problem.toUpperCase()}` })
+          const profile = await findUserProfile(prisma, userId)
+          if (!profile) throw APIError.from("UNAUTHORIZED", { message: "Unauthorized", code: "UNAUTHORIZED" })
+          if (profile.username === username) return ctx.json({ username })
+          // Free changes until setup is done; afterwards one change per 30 days.
+          if (profile.onboardingCompleted && profile.username) {
+            const next = nextUsernameChange(profile.usernameChangedAt)
+            if (next) {
+              throw APIError.from("FORBIDDEN", {
+                message: `The username can be changed again on ${next.toISOString()}`,
+                code: "USERNAME_CHANGE_TOO_SOON",
+              })
+            }
+          }
+          const result = await saveUsername(prisma, userId, username, profile.onboardingCompleted)
+          if (result === "taken") throw APIError.from("CONFLICT", { message: "Username taken", code: "USERNAME_TAKEN" })
+          return ctx.json({ username })
+        },
+      ),
+
+      setPassword: createAuthEndpoint(
+        "/account/password",
+        { method: "POST", use: [sessionMiddleware], body: z.object({ password: z.string() }) },
+        async (ctx) => {
+          const startedAt = new Date()
+          const { user, session } = ctx.context.session
+          const restriction = (session as { restriction?: string | null }).restriction
+          if (!isRestricted({ restriction, createdAt: session.createdAt })) {
+            throw APIError.from("FORBIDDEN", { message: "Only during setup or recovery", code: "NOT_IN_SETUP" })
+          }
+          const { password } = ctx.body
+          if (password.length < PASSWORD_MIN_LENGTH) throw APIError.from("BAD_REQUEST", { message: "Password too short", code: "PASSWORD_TOO_SHORT" })
+          if (password.length > PASSWORD_MAX_LENGTH) throw APIError.from("BAD_REQUEST", { message: "Password too long", code: "PASSWORD_TOO_LONG" })
+          const methods = await findSignInMethods(prisma, user.id)
+          // A new account sets its password once; replacing it is only possible in recovery.
+          if (restriction === "setup" && methods.hasPassword) {
+            throw APIError.from("BAD_REQUEST", { message: "Password already set", code: "PASSWORD_ALREADY_SET" })
+          }
+          if (await isPwnedPassword(password)) {
+            throw APIError.from("BAD_REQUEST", { message: "This password appears in data breaches", code: "PASSWORD_COMPROMISED" })
+          }
+          await storePasswordHash(prisma, user.id, await ctx.context.password.hash(password))
+          // A recovery or email-code resume that ran meanwhile removed every method; this password
+          // belongs to whoever held the setup before it, so it goes as well.
+          if ((await findAuthEpoch(prisma, user.id)) !== ((session as { authEpoch?: number }).authEpoch ?? 0)) {
+            await evictStaleWrites(prisma, db, user.id, startedAt)
+            throw APIError.from("UNAUTHORIZED", { message: "The sign-in methods of this account changed", code: "CREDENTIALS_CHANGED" })
+          }
+          return ctx.json({ ok: true })
+        },
+      ),
+
+      finishSetup: createAuthEndpoint(
+        "/account/finish-setup",
+        { method: "POST", use: [sessionMiddleware] },
+        async (ctx) => {
+          const { user, session } = ctx.context.session
+          const restriction = (session as { restriction?: string | null }).restriction
+          if (restriction !== "setup" && restriction !== "recovery") {
+            throw APIError.from("FORBIDDEN", { message: "Only during setup or recovery", code: "NOT_IN_SETUP" })
+          }
+          const profile = await findUserProfile(prisma, user.id)
+          if (!profile?.username) throw APIError.from("BAD_REQUEST", { message: "Choose a username first", code: "USERNAME_REQUIRED" })
+
+          // Recovery and resume removed every older method; one that a request still running then
+          // stored is removed by that request (auth epoch), so whatever exists now is new.
+          const methods = await findSignInMethods(prisma, user.id)
+          if (!methods.hasPassword && methods.passkeyCount === 0 && !methods.hasSkyAuth) {
+            throw APIError.from("BAD_REQUEST", { message: "Add a passkey or a password first", code: "SIGN_IN_METHOD_REQUIRED" })
+          }
+
+          if (!(await completeSetup(db, user.id, session.token))) {
+            throw APIError.from("UNAUTHORIZED", { message: "The sign-in methods of this account changed", code: "CREDENTIALS_CHANGED" })
+          }
+          const recoveryCodes = await newRecoveryCodes(user.id)
+          return ctx.json({ recoveryCodes })
+        },
+      ),
+
+      regenerateRecoveryCodes: createAuthEndpoint(
+        "/account/recovery-codes",
+        { method: "POST", use: [sessionMiddleware] },
+        async (ctx) => {
+          const profile = await findUserProfile(prisma, ctx.context.session.user.id)
+          if (!profile?.onboardingCompleted) throw APIError.from("FORBIDDEN", { message: "Finish setup first", code: "SETUP_REQUIRED" })
+          return ctx.json({ recoveryCodes: await newRecoveryCodes(profile.id) })
+        },
+      ),
+
+      recover: createAuthEndpoint(
+        "/account/recover",
+        { method: "POST", body: z.object({ email: z.string().max(320), code: z.string().max(64) }) },
+        async (ctx) => {
+          const invalid = () => APIError.from("BAD_REQUEST", { message: "Email or recovery code is wrong", code: "INVALID_RECOVERY_CODE" })
+          const email = ctx.body.email.trim().toLowerCase()
+          // Per address, on top of the per-IP limits: 5 attempts an hour. Counted before any lookup,
+          // so the answer is the same for unknown addresses.
+          const limit = await hitThrottle(prisma, `recover:${await sha256Hex(email)}`, RECOVER_LIMIT.attempts, RECOVER_LIMIT.windowSeconds)
+          if (!limit.allowed) {
+            throw APIError.from("TOO_MANY_REQUESTS", { message: "Too many attempts", code: "TOO_MANY_ATTEMPTS" })
+          }
+          const code = normalizeRecoveryCode(ctx.body.code)
+          const codeHash = await hashRecoveryCode(secret, code ?? "invalid")
+          const found = await findUserByEmail(prisma, email)
+          // Same queries whether or not the address exists, so timing does not reveal accounts.
+          const userId = found?.onboardingCompleted && !found.banned ? found.id : "no-such-user"
+          const consumed = await consumeRecoveryCode(db, userId, codeHash)
+          if (!code || !found || !consumed) throw invalid()
+
+          const user = await ctx.context.internalAdapter.findUserById(found.id)
+          if (!user) throw invalid()
+          // From here on only this recovery can sign in: every old method and session is gone, and
+          // any session of this account stays restricted to recovery until finish-setup.
+          await startRecovery(db, user.id)
+          const session = await ctx.context.internalAdapter.createSession(user.id, false, { restriction: "recovery" })
+          if (!session) throw APIError.from("INTERNAL_SERVER_ERROR", { message: "Could not sign in", code: "SESSION_FAILED" })
+          await setSessionCookie(ctx, { session, user })
+          return ctx.json({ ok: true })
+        },
+      ),
+    },
+  } satisfies BetterAuthPlugin
+}

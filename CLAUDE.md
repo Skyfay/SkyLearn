@@ -24,14 +24,15 @@ When this file and the architecture document disagree, the code and this file wi
 8. **Content is code** (planned): learning packs are JSON files under `content/`, validated by Zod at build time. Item keys and exercise IDs are stable forever; progress hangs on `dataset_id + item_key + exercise_id`. Renames only through `content/renames.json`.
 9. **Mail goes through `sendMail()`** in `src/worker/mail/send-mail.ts` only (Cloudflare Email Service binding `EMAIL`). Sender `no-reply@mail.skylearn.app`, Reply-To `support@skylearn.ch`. `pnpm dev` only logs mails.
 10. **No secrets in the repository.** Worker secrets (`BETTER_AUTH_SECRET`, later the SkyAuth client secret) are set with `wrangler secret put`; local values go in `.dev.vars` (copy `.dev.vars.example`).
-11. **`main` deploys** to production through Cloudflare Workers Builds. Work on a feature branch, run `pnpm validate` and `pnpm build`, push the branch and open a pull request into `main`; the owner merges. Commit subjects are imperative English without a type prefix.
+11. **`main` deploys** to production through Cloudflare Workers Builds. Work on a feature branch with a name of the form `skyfay/<topic>` (never `claude/...`), run `pnpm validate` and `pnpm build`, push the branch and open a pull request into `main`; the owner squash-merges. Commit subjects are imperative English without a type prefix. Commits and pull requests carry no AI attribution: no `Co-Authored-By` trailer, no "Generated with" line, no "Requested by", project thread or session links.
 
 ## Commands
 
 ```bash
 pnpm dev                 # SPA + Worker (workerd) + local D1 on http://localhost:5173
 pnpm db:migrate:local    # apply migrations to the local D1 (needed once before pnpm dev)
-pnpm validate            # lint, typecheck, tests (CI runs the same plus the build)
+pnpm validate            # lint, typecheck, tests (CI runs the same plus the build and pnpm e2e)
+pnpm e2e                 # Playwright tests of the account features (own server on :5174, own D1, SkyAuth stand-in)
 pnpm build               # production build into dist/ (CLOUDFLARE_ENV=preview for the preview Worker)
 pnpm db:diff <name>      # next migration from prisma/schema.prisma
 pnpm cf-typegen          # regenerate src/worker/worker-configuration.d.ts after changing wrangler.jsonc
@@ -53,6 +54,7 @@ src/shared/               code for both sides: i18n, later Zod schemas, exercise
 messages/                 UI translations (Paraglide)
 content/                  learning content (datasets and packs)
 prisma/schema.prisma      database schema; migrations/ holds the SQL Wrangler applies
+e2e/                      Playwright tests; server.mjs starts the app and the SkyAuth stand-in, fixtures.ts holds the helpers
 ```
 
 ## Design
@@ -71,9 +73,24 @@ From the design canvas, round 3: graphite surfaces with a single accent, ultrama
 - TypeScript stays on 6.0 until `typescript-eslint` supports 7.
 - Production and preview are separate Workers (`skylearn`, `skylearn-preview` via `env.preview`) with their own D1, because preview versions of one Worker would share the production database.
 
+## Auth
+
+Better Auth with SkyLearn's own plugin (`src/worker/auth/skylearn-plugin.ts`). The invariants below are security rules; keep them when changing anything in auth.
+
+- **Allowlist:** every request to `/api/auth/*` passes `checkEndpoint()` in `src/worker/auth/policy.ts`. An endpoint that is not listed (also one a new plugin brings) is refused, so add it there with its access level, freshness and allowed body keys.
+- **Restricted sessions:** a new session takes its restriction from the account in `databaseHooks.session.create.before`, whatever the sign-in method: `setup` until the account has a username and a method, `recovery` while `user.recovery_started_at` is set. Restricted sessions reach only the setup endpoints.
+- **Email code:** it only creates accounts or resumes an unfinished setup, and resuming removes everything added before. It never signs in a finished account; that refusal sits at session creation and answers like a wrong code.
+- **Recovery:** a valid recovery code removes every old sign-in method, two-factor, remembered device and session at once (`startRecovery()`); finish-setup ends the recovery.
+- **Auth epoch:** recovery and an email-code resume raise `user.auth_epoch` in the same batch that removes the methods. A request pins the epoch of its account before any credential is checked (current session, email, passkey id or two-factor challenge); a session it writes under an older epoch is deleted again, a method it stores under an older epoch is removed together with every session (`evictStaleWrites()`), and a session from an older epoch is refused on use. Auth requests run to the end even if the client disconnects (`waitUntil` in `app.ts`), so that clean-up is never skipped. Hooks see Better Auth path templates (`/callback/:id`), not concrete paths. New session-creating or method-storing paths need the same fence.
+- **Credential changes** (passkey replaces password, password change, two-factor off) also delete the two-factor "remember this device" rows.
+- **SkyAuth** (Pocket ID): redirect URI `https://skylearn.app/api/auth/callback/skyauth`, PKCE on. Pocket ID users can change their email without confirming it, so its email is never trusted: SkyAuth never creates accounts (`disableSignUp`), it is linked only on request while signed in, and sign-in finds the account only through the Pocket ID user id (`sub`). The error for "not linked" and "no account" is the same, so it reveals no addresses.
+- **Tests:** every account feature has a Playwright test in `e2e/` (passkeys through a virtual authenticator, codes read from the logged mails, SkyAuth against the stand-in in `e2e/server.mjs`). A change to sign-in, setup, recovery or settings comes with its test.
+- **Admins:** user ids in `ADMIN_USER_IDS` (comma-separated) or `role = 'admin'`.
+- **Secrets:** the Worker refuses to start auth with a `BETTER_AUTH_SECRET` shorter than 32 characters. Cloudflare's Turnstile test keys are accepted only when `APP_URL` is localhost.
+
 ## Deploy setup
 
-Both D1 databases exist with jurisdiction `eu` (data stays in the EU); any new database must be created the same way (`wrangler d1 create <name> --jurisdiction eu`). Still to do before the first deploy: set `BETTER_AUTH_SECRET` per Worker and connect the repository to Workers Builds with build command `pnpm build` and deploy command `pnpm db:migrate:remote && pnpm exec wrangler deploy` (for preview: `CLOUDFLARE_ENV=preview` and `--env preview` on the migration).
+Both D1 databases exist with jurisdiction `eu` (data stays in the EU); any new database must be created the same way (`wrangler d1 create <name> --jurisdiction eu`). Still to do before the first deploy: set the secrets `BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY` and `SKYAUTH_CLIENT_SECRET` per Worker and connect the repository to Workers Builds with build command `pnpm build` and deploy command `pnpm db:migrate:remote && pnpm exec wrangler deploy` (for preview: `CLOUDFLARE_ENV=preview` and `--env preview` on the migration).
 
 ## Keeping this file useful
 

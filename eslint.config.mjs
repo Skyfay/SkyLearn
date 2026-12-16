@@ -15,6 +15,9 @@ export default defineConfig([
     "src/client/routeTree.gen.ts",
     "src/worker/db/generated/**",
     "src/worker/worker-configuration.d.ts",
+    "e2e/.output/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -25,6 +28,11 @@ export default defineConfig([
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrors: "none" }],
       "@typescript-eslint/no-explicit-any": "error",
     },
+  },
+  {
+    // Playwright fixtures without dependencies are written as `async ({}, use) => …`.
+    files: ["e2e/**/*.ts"],
+    rules: { "no-empty-pattern": "off" },
   },
   {
     files: ["src/client/**/*.tsx"],
