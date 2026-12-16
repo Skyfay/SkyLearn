@@ -44,7 +44,9 @@ export function MapBoard(props: MapBoardProps) {
   const [selected, setSelected] = useState<string | null>(null)
   const [flash, setFlash] = useState<{ wrong: string | null; revealed: string | null }>({ wrong: null, revealed: null })
   const [hint, setHint] = useState<string | null>(null)
+  const [hovered, setHovered] = useState<string | null>(null)
   const pointerType = useRef("mouse")
+  const hoverFrame = useRef(0)
   const latest = useRef(props)
   latest.current = props
 
@@ -67,6 +69,7 @@ export function MapBoard(props: MapBoardProps) {
 
   // A new task clears the selection.
   useEffect(() => setSelected(null), [target])
+  useEffect(() => () => cancelAnimationFrame(hoverFrame.current), [])
 
   // Flash the last wrong pick and the revealed country, once per pick.
   useEffect(() => {
@@ -154,15 +157,37 @@ export function MapBoard(props: MapBoardProps) {
     latest.current.onPick(key)
   }
 
-  const onClick = (event: React.MouseEvent<SVGSVGElement>) => {
-    if (!latest.current.target) return
-    const svg = svgRef.current!
-    const ctm = svg.getScreenCTM()
-    if (!ctm) return
-    const local = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse())
+  // What lies under a screen point, with the same rules as a click: dots before the land below them.
+  const hitAt = (clientX: number, clientY: number) => {
+    const ctm = svgRef.current?.getScreenCTM()
+    if (!ctm) return null
+    const local = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse())
     const point = transform.invert([local.x, local.y])
     const scale = transform.k * (viewRef.current?.pxPerUnit ?? 1)
-    const result = hitTest(map, point, scale, pickableRef.current)
+    return { local, result: hitTest(map, point, scale, pickableRef.current) }
+  }
+
+  // Hover follows the hit test instead of CSS :hover, so a microstate's dot wins over the country
+  // drawn beneath it (the dots ignore pointer events). Mouse only, once per frame.
+  const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (event.pointerType !== "mouse") return
+    const { clientX, clientY, buttons } = event
+    cancelAnimationFrame(hoverFrame.current)
+    hoverFrame.current = requestAnimationFrame(() => {
+      const hit = buttons === 0 ? hitAt(clientX, clientY) : null
+      setHovered(hit?.result.kind === "hit" ? hit.result.key : null)
+    })
+  }
+  const onPointerLeave = () => {
+    cancelAnimationFrame(hoverFrame.current)
+    setHovered(null)
+  }
+
+  const onClick = (event: React.MouseEvent<SVGSVGElement>) => {
+    if (!latest.current.target) return
+    const hit = hitAt(event.clientX, event.clientY)
+    if (!hit) return
+    const { local, result } = hit
     if (result.kind === "zoom") {
       zoomBy(3, [local.x, local.y])
       return
@@ -196,6 +221,8 @@ export function MapBoard(props: MapBoardProps) {
     selected: "fill-primary/70",
   }
 
+  const hoverOf = (key: string, state: ShapeState) => state === "open" && key === hovered && pickable.has(key) && target !== null
+
   const unit = 1 / (view?.pxPerUnit ?? 1)
   const labels = difficulty === "easy" ? [...done.keys()] : []
 
@@ -215,6 +242,8 @@ export function MapBoard(props: MapBoardProps) {
           onPointerDown={(event) => {
             pointerType.current = event.pointerType
           }}
+          onPointerMove={onPointerMove}
+          onPointerLeave={onPointerLeave}
           onClick={onClick}
         >
           <g ref={groupRef}>
@@ -229,7 +258,8 @@ export function MapBoard(props: MapBoardProps) {
                   data-state={state}
                   data-x={shape.label ? shape.label[0].toFixed(2) : undefined}
                   data-y={shape.label ? shape.label[1].toFixed(2) : undefined}
-                  className={cn("stroke-map-border transition-[fill] duration-150", fill[state], state === "open" && pickable.has(shape.key) && "hover:fill-brand-line")}
+                  data-hover={hoverOf(shape.key, state) || undefined}
+                  className={cn("stroke-map-border transition-[fill] duration-150", hoverOf(shape.key, state) ? "fill-brand-line" : fill[state])}
                   strokeWidth={0.8}
                   vectorEffect="non-scaling-stroke"
                 />
@@ -250,7 +280,8 @@ export function MapBoard(props: MapBoardProps) {
                     cx={x}
                     cy={y}
                     r={6 * unit}
-                    className={cn("stroke-map-border", state === "open" ? "fill-map-land" : fill[state])}
+                    data-hover={hoverOf(shape.key, state) || undefined}
+                    className={cn("stroke-map-border", hoverOf(shape.key, state) ? "fill-brand-line" : fill[state])}
                     strokeWidth={1.5 * unit}
                   />
                 )

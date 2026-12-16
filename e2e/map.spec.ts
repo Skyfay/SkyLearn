@@ -96,6 +96,20 @@ test("a guest finds countries on the easy map; misses cost tries and come back",
   await expect(page.getByTestId("guest-save")).toBeVisible()
 })
 
+test("the mouse highlights a microstate's dot, not the country around it", async ({ page }) => {
+  await page.goto("/learn/countries-europe?exercise=locate-on-map&difficulty=hard")
+  await expect(target(page)).toBeVisible()
+  const dot = page.locator('[data-testid="map"] circle[data-marker="va"]')
+
+  await page.mouse.move(...(await pointOf(page, "va")))
+  await expect(dot).toHaveAttribute("data-hover", "true")
+  await expect(shape(page, "it")).not.toHaveAttribute("data-hover")
+
+  await page.mouse.move(...(await pointOf(page, "it")))
+  await expect(shape(page, "it")).toHaveAttribute("data-hover", "true")
+  await expect(dot).not.toHaveAttribute("data-hover")
+})
+
 test("hard marks nothing, and a time trial keeps the best run", async ({ page, ip, uid }) => {
   await registerWithPasskey(page, uid())
   await page.goto("/topics/countries-europe")
