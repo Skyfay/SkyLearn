@@ -211,6 +211,24 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           },
         },
       },
+      account: {
+        create: {
+          // A SkyAuth link from the callback belongs to the signed-in session that started it. The
+          // epoch is pinned from that session, so the link must come with it (Better Auth itself
+          // only needs the OAuth state).
+          before: async (account, ctx) => {
+            if (!ctx?.path?.startsWith("/callback/")) return
+            if (pinned?.userId !== account.userId) return false
+          },
+          after: async (_account, ctx) => {
+            if (!ctx?.path?.startsWith("/callback/") || !pinned) return
+            if (await epochChanged(pinned.userId, pinned.authEpoch)) {
+              await evictStaleWrites(prisma, env.DB, pinned.userId, requestStartedAt)
+              throw credentialsChanged()
+            }
+          },
+        },
+      },
       session: {
         create: {
           // Every new session gets its restriction from the account: setup until a username and a
@@ -297,7 +315,10 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           }
           case "/passkey/verify-authentication": {
             const response = body.response as { id?: unknown } | undefined
-            if (typeof response?.id === "string") pinned = await findAuthEpochByPasskey(prisma, response.id)
+            pinned = typeof response?.id === "string" ? await findAuthEpochByPasskey(prisma, response.id) : null
+            // Every passkey sign-in carries a pin: a passkey not found here is refused, even if it
+            // appears a moment later (it could be one that a recovery or resume is removing).
+            if (!pinned) throw new APIError("UNAUTHORIZED", { message: "Passkey not found", code: "PASSKEY_NOT_FOUND" })
             return
           }
           case "/two-factor/verify-totp":
