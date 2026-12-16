@@ -5,10 +5,12 @@ import { createAuth, skyAuthEnabled, type Auth } from "./auth"
 import { createPrisma, type PrismaClient } from "./db/client"
 import { learning } from "./learning/routes"
 import { limiterKey } from "./limiter-key"
+import { notifications } from "./notifications/routes"
 
 export type AppEnv = {
   Bindings: Env
-  Variables: { prisma: PrismaClient; auth: Auth }
+  /** background: work that runs after the response (mails, notifications); Prisma stays connected until it is done. */
+  Variables: { prisma: PrismaClient; auth: Auth; background: (promise: Promise<unknown>) => void }
 }
 
 export const app = new Hono<AppEnv>().basePath("/api")
@@ -52,6 +54,7 @@ app.use("*", async (c, next) => {
     c.executionCtx.waitUntil(tracked)
   }
   c.set("prisma", prisma)
+  c.set("background", background)
   c.set("auth", createAuth({ env: c.env, prisma, background, request: c.req.raw }))
   try {
     await next()
@@ -95,6 +98,7 @@ app.get("/config", (c) =>
 
 app.route("/", learning)
 app.route("/admin", admin)
+app.route("/notifications", notifications)
 
 app.get("/health", (c) => c.json({ ok: true }))
 

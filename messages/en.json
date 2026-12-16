@@ -563,5 +563,109 @@
   "stats_error": "Statistics could not be loaded.",
   "duration_hours": "{hours} h {minutes} min",
   "duration_minutes": "{minutes} min",
-  "difficulty_none": "All"
+  "difficulty_none": "All",
+  "notify_review_due_title": "Time for a review",
+  "notify_review_due_body": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 card is due. A few minutes keep it fresh.",
+        "countPlural=*": "{count} cards are due. A few minutes keep them fresh."
+      }
+    }
+  ],
+  "notify_streak_risk_title": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Your 1-day streak ends tonight",
+        "countPlural=*": "Your {count}-day streak ends tonight"
+      }
+    }
+  ],
+  "notify_streak_risk_body": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 card is waiting. Learn a little today to keep the streak.",
+        "countPlural=*": "{count} cards are waiting. Learn a little today to keep the streak."
+      }
+    }
+  ],
+  "notify_streak_risk_body_none": "Learn a little today to keep the streak.",
+  "notify_award_title": "New gem",
+  "notify_award_body": "You earned the {gem} with {percent} %.",
+  "notify_award_body_pack": "{gem} in {pack} with {percent} %.",
+  "notify_test_title": "SkyLearn test",
+  "notify_test_body": "Notifications work on this device.",
+  "notifications_title": "Notifications",
+  "notifications_open": "Open notifications",
+  "notifications_unread": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 unread notification",
+        "countPlural=*": "{count} unread notifications"
+      }
+    }
+  ],
+  "notifications_empty": "Nothing new. Reminders and new gems show up here.",
+  "settings_notifications": "Notifications",
+  "settings_notifications_lead": "What SkyLearn tells you, and where. Notices in the app are silent; push messages show on this device even when SkyLearn is closed.",
+  "notify_type_review_due": "Cards due",
+  "notify_type_review_due_hint": "Once a day at your reminder time, when cards are due.",
+  "notify_type_streak_risk": "Streak at risk",
+  "notify_type_streak_risk_hint": "At your reminder time, when you have not learnt yet today. Replaces the cards reminder that day.",
+  "notify_type_award": "New gems",
+  "notify_type_award_hint": "When a time trial earns a better gem.",
+  "notify_channel_in_app": "App",
+  "notify_channel_push": "Push",
+  "settings_reminder_time": "Daily reminder",
+  "settings_quiet_hours": "Quiet hours",
+  "settings_quiet_hours_lead": "No push messages in between; notices still wait in the app.",
+  "settings_quiet_from": "From",
+  "settings_quiet_to": "To",
+  "settings_quiet_enabled": "Quiet hours on",
+  "settings_timezone": "Time zone",
+  "settings_timezone_device": "This device: {timezone}",
+  "settings_timezone_use_device": "Use this device's time zone",
+  "settings_reminder_in_quiet": "The reminder falls in your quiet hours: it appears in the app but sends no push.",
+  "settings_push": "Push on this device",
+  "settings_push_lead": "Each browser or installed app turns push on for itself.",
+  "settings_push_enable": "Turn on push",
+  "settings_push_disable": "Turn off on this device",
+  "settings_push_on": "On",
+  "settings_push_off": "Off",
+  "settings_push_denied": "Notifications are blocked for SkyLearn in this browser. Allow them in the browser or system settings, then try again.",
+  "settings_push_unsupported": "This browser cannot receive push messages.",
+  "settings_push_ios": "On an iPhone or iPad, push works in the installed app: open SkyLearn in Safari, tap Share, then Add to Home Screen, open it from the home screen and turn push on here.",
+  "settings_push_unavailable": "Push is not set up on this server yet.",
+  "settings_push_test": "Send a test",
+  "settings_push_test_sent": "Test sent. It should appear in a moment.",
+  "settings_push_test_inbox": "Test sent to the app. Turn on push to get it on this device too.",
+  "settings_saved": "Saved."
 }

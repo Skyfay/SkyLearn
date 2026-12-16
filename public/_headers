@@ -19,3 +19,7 @@
 
 /flags/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The service worker must be revalidated, or browsers keep an old one for up to a day.
+/sw.js
+  Cache-Control: no-cache

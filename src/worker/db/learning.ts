@@ -1,3 +1,4 @@
+import { gemTier, type GemTier } from "@shared/awards"
 import { affectsSchedule } from "@shared/learning/rating"
 import { applyAnswer, replayCard, type AnswerEvent, type CardState, type RatingValue, type Scheduler } from "@shared/learning/fsrs"
 import { isCompleteRun, scorePercent } from "@shared/learning/score"
@@ -60,7 +61,16 @@ export function localDate(ms: number, utcOffset: number): string {
   return new Date(ms + utcOffset * 60_000).toISOString().slice(0, 10)
 }
 
-export type SaveResult = { status: "saved"; cards: StoredCard[] } | { status: "duplicate" } | { status: "conflict" }
+/** A complete run that earned a better gem than the stored best had. */
+export interface NewGem {
+  packId: string
+  exerciseId: string
+  difficulty: string
+  tier: GemTier
+  percent: number
+}
+
+export type SaveResult = { status: "saved"; cards: StoredCard[]; gem: NewGem | null } | { status: "duplicate" } | { status: "conflict" }
 
 export interface Best {
   exerciseId: string
@@ -295,7 +305,16 @@ export async function saveSession(
       .bind(userId, from, to, ...dates),
   )
 
+  let gem: NewGem | null = null
   if (complete && upload.format) {
+    const exerciseId = [...exerciseIds][0]
+    const difficulty = upload.difficulty ?? ""
+    const before = await prisma.personalBest.findUnique({
+      where: { userId_packId_exerciseId_format_difficulty_filterHash: { userId, packId: upload.packId, exerciseId, format: upload.format, difficulty, filterHash: "" } },
+      select: { scorePercent: true },
+    })
+    const tier = gemTier(score)
+    if (tier > gemTier(before?.scorePercent ?? 0)) gem = { packId: upload.packId, exerciseId, difficulty, tier, percent: Math.round(score) }
     statements.push(
       db
         .prepare(
@@ -312,5 +331,5 @@ export async function saveSession(
   }
 
   await db.batch(statements)
-  return { status: "saved", cards }
+  return { status: "saved", cards, gem }
 }
