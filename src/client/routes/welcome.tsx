@@ -111,7 +111,7 @@ function UsernameStep({ overview, onDone }: { overview: AccountOverview; onDone:
       <p className="text-sm text-muted-foreground">{m.setup_username_lead()}</p>
       <FormError>{error}</FormError>
       <Field id="setup-username" label={m.setup_step_username()}>
-        <UsernameField id="setup-username" value={username} onChange={setUsername} current={overview.username} onValidity={setValid} />
+        <UsernameField id="setup-username" value={username} onChange={setUsername} current={overview.username} allowReserved={overview.isAdmin} onValidity={setValid} />
       </Field>
       <Button type="submit" className={buttonClass} disabled={busy || !valid}>
         {m.common_continue()}

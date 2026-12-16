@@ -1,4 +1,4 @@
-import { expect, registerWithPassword, settingsSection, signInWithPassword, test } from "./fixtures"
+import { expect, makeAdmin, registerWithPassword, settingsSection, signInWithPassword, test } from "./fixtures"
 
 test("the username can be changed once in 30 days", async ({ page, uid }) => {
   await registerWithPassword(page, uid())
@@ -51,4 +51,24 @@ test("a deleted account cannot sign in", async ({ page, uid }) => {
   await page.waitForURL((url) => !url.pathname.startsWith("/settings"))
   await signInWithPassword(page, account.email, account.password!)
   await expect(page.getByText("Email or password is wrong.")).toBeVisible()
+})
+
+test("reserved names are refused, except for admins", async ({ page, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await page.goto("/settings")
+  const section = settingsSection(page, "Account")
+  await section.getByRole("button", { name: "Change" }).click()
+  // Upper case is turned into lower case while typing.
+  await section.getByLabel("Username").fill("Status")
+  await expect(section.getByLabel("Username")).toHaveValue("status")
+  await expect(section.getByText("This name is reserved for SkyLearn itself.", { exact: false })).toBeVisible()
+  await expect(section.getByRole("button", { name: "Save" })).toBeDisabled()
+
+  makeAdmin(account.email)
+  await page.reload()
+  await section.getByRole("button", { name: "Change" }).click()
+  await section.getByLabel("Username").fill("status")
+  await expect(section.getByText("Available")).toBeVisible()
+  await section.getByRole("button", { name: "Save" }).click()
+  await expect(section.getByText("@status")).toBeVisible()
 })

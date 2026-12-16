@@ -67,6 +67,21 @@ if (migrate.status !== 0) {
   throw new Error("Applying the migrations to the e2e database failed")
 }
 
+// The first account of an instance becomes admin. A placeholder takes that place, so every test
+// account starts as an ordinary user.
+const seed = spawnSync(
+  "pnpm",
+  [
+    "exec", "wrangler", "d1", "execute", "DB", "--local", "--config", configPath, "--persist-to", state, "--command",
+    `INSERT INTO "user" ("id", "name", "email", "email_verified", "created_at", "updated_at") VALUES ('e2e-first-user', '', 'first-user@e2e.invalid', true, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')`,
+  ],
+  { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, CI: "1" } },
+)
+if (seed.status !== 0) {
+  process.stderr.write(seed.stderr)
+  throw new Error("Seeding the e2e database failed")
+}
+
 // ── SkyAuth stand-in (OpenID Connect, authorization code + PKCE) ─────
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })

@@ -22,7 +22,7 @@ When this file and the architecture document disagree, the code and this file wi
 6. **Database access only under `src/worker/db/`**, and SQLite-specific SQL only in the session upload (`saveSession()`, planned), so a later PostgreSQL/Docker build stays possible. Create a Prisma client per request (`createPrisma(env)`); D1 has no transactions, use `env.DB.batch()` where atomicity matters.
 7. **Migrations are new files.** Change `prisma/schema.prisma`, run `pnpm db:diff <name>` (writes `migrations/000N_<name>.sql`), review it, apply with `pnpm db:migrate:local`. Never edit an applied migration. Keep changes backward compatible: add a column first, remove the old one in a later release.
 8. **Content is code** (planned): learning packs are JSON files under `content/`, validated by Zod at build time. Item keys and exercise IDs are stable forever; progress hangs on `dataset_id + item_key + exercise_id`. Renames only through `content/renames.json`.
-9. **Mail goes through `sendMail()`** in `src/worker/mail/send-mail.ts` only (Cloudflare Email Service binding `EMAIL`). Sender `no-reply@mail.skylearn.app`, Reply-To `support@skylearn.ch`. `pnpm dev` only logs mails.
+9. **Mail goes through `sendMail()`** in `src/worker/mail/send-mail.ts` only (Cloudflare Email Service binding `EMAIL`). Sender `no-reply@mail.skylearn.app`, Reply-To `support@skylearn.app`. `pnpm dev` only logs mails.
 10. **No secrets in the repository.** Worker secrets (`BETTER_AUTH_SECRET`, later the SkyAuth client secret) are set with `wrangler secret put`; local values go in `.dev.vars` (copy `.dev.vars.example`).
 11. **`main` deploys** to production through Cloudflare Workers Builds. Work on a feature branch with a name of the form `skyfay/<topic>` (never `claude/...`), run `pnpm validate` and `pnpm build`, push the branch and open a pull request into `main`; the owner squash-merges. Commit subjects are imperative English without a type prefix. Commits and pull requests carry no AI attribution: no `Co-Authored-By` trailer, no "Generated with" line, no "Requested by", project thread or session links.
 
@@ -85,7 +85,7 @@ Better Auth with SkyLearn's own plugin (`src/worker/auth/skylearn-plugin.ts`). T
 - **Credential changes** (passkey replaces password, password change, two-factor off) also delete the two-factor "remember this device" rows.
 - **SkyAuth** (Pocket ID): redirect URI `https://skylearn.app/api/auth/callback/skyauth`, PKCE on. Pocket ID users can change their email without confirming it, so its email is never trusted: SkyAuth never creates accounts (`disableSignUp`), it is linked only on request while signed in, and sign-in finds the account only through the Pocket ID user id (`sub`). The error for "not linked" and "no account" is the same, so it reveals no addresses.
 - **Tests:** every account feature has a Playwright test in `e2e/` (passkeys through a virtual authenticator, codes read from the logged mails, SkyAuth against the stand-in in `e2e/server.mjs`). A change to sign-in, setup, recovery or settings comes with its test.
-- **Admins:** user ids in `ADMIN_USER_IDS` (comma-separated) or `role = 'admin'`.
+- **Admins:** user ids in `ADMIN_USER_IDS` (comma-separated) or `role = 'admin'`. The first account of an instance gets the role when it is created (only while it is the only account). Admins may take reserved usernames.
 - **Secrets:** the Worker refuses to start auth with a `BETTER_AUTH_SECRET` shorter than 32 characters. Cloudflare's Turnstile test keys are accepted only when `APP_URL` is localhost.
 
 ## Deploy setup

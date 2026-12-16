@@ -41,7 +41,7 @@
   "vars": {
     "APP_URL": "https://skylearn.app",
     "MAIL_FROM": "no-reply@mail.skylearn.app",
-    "MAIL_REPLY_TO": "support@skylearn.ch",
+    "MAIL_REPLY_TO": "support@skylearn.app",
     // Public Turnstile site key (the secret key is a Worker secret).
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGy4jMQ6XB7pDUb_",
     // SkyAuth (Pocket ID). Empty issuer or client id hides "Continue with SkyAuth".
@@ -79,7 +79,7 @@
       "vars": {
         "APP_URL": "https://preview.skylearn.app",
         "MAIL_FROM": "no-reply@mail.skylearn.app",
-        "MAIL_REPLY_TO": "support@skylearn.ch",
+        "MAIL_REPLY_TO": "support@skylearn.app",
         "TURNSTILE_SITE_KEY": "",
         "SKYAUTH_ISSUER": "",
         "SKYAUTH_CLIENT_ID": "",

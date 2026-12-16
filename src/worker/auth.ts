@@ -14,6 +14,7 @@ import {
   findSignInMethods,
   findUserByEmail,
   forgetTrustedDevices,
+  grantAdminToFirstUser,
   hasSkyAuthLink,
   evictStaleWrites,
   resetUnfinishedAccount,
@@ -208,6 +209,10 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           // are off (disableSignUp above); this refuses them a second time.
           before: async (user, ctx) => {
             if (!user.emailVerified || ctx?.path?.startsWith("/callback/")) return false
+          },
+          // On a fresh instance (also a self-hosted one) the first account is the owner's.
+          after: async (user) => {
+            await grantAdminToFirstUser(env.DB, user.id)
           },
         },
       },

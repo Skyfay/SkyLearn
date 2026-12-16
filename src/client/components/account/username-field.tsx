@@ -33,12 +33,15 @@ export function UsernameField({
   value,
   onChange,
   current,
+  allowReserved = false,
   onValidity,
 }: {
   id: string
   value: string
   onChange: (value: string) => void
   current?: string | null
+  /** Admins may take reserved names. */
+  allowReserved?: boolean
   onValidity: (valid: boolean) => void
 }) {
   const [availability, setAvailability] = useState<Availability>({ state: "idle" })
@@ -49,7 +52,7 @@ export function UsernameField({
       setAvailability({ state: "idle" })
       return onValidity(false)
     }
-    const problem = checkUsername(normalized)
+    const problem = checkUsername(normalized, { allowReserved })
     if (problem) {
       setAvailability({ state: "problem", problem })
       return onValidity(false)
@@ -80,7 +83,7 @@ export function UsernameField({
     }
     // onValidity is a state setter in every caller.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [normalized, current])
+  }, [normalized, current, allowReserved])
 
   const describedBy = `${id}-status`
   return (

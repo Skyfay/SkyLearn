@@ -7,7 +7,7 @@ interface __BaseEnv_Env {
 	AUTH_LIMITER: RateLimit;
 	ASSETS: Fetcher;
 	MAIL_FROM: "no-reply@mail.skylearn.app";
-	MAIL_REPLY_TO: "support@skylearn.ch";
+	MAIL_REPLY_TO: "support@skylearn.app";
 	ADMIN_USER_IDS: "";
 	APP_URL: string;
 	BETTER_AUTH_SECRET: string;
@@ -28,7 +28,7 @@ declare namespace Cloudflare {
 		AUTH_LIMITER: RateLimit;
 		ASSETS: Fetcher;
 		MAIL_FROM: "no-reply@mail.skylearn.app";
-		MAIL_REPLY_TO: "support@skylearn.ch";
+		MAIL_REPLY_TO: "support@skylearn.app";
 		ADMIN_USER_IDS: "";
 		APP_URL: string;
 		BETTER_AUTH_SECRET: string;

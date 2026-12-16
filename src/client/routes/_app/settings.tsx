@@ -184,7 +184,7 @@ function AccountSection({ overview, report, onChange }: { overview: AccountOverv
         <form className="flex flex-col gap-3" onSubmit={save}>
           <FormError>{error}</FormError>
           <Field id="settings-username" label={m.setup_step_username()}>
-            <UsernameField id="settings-username" value={username} onChange={setUsername} current={overview.username} onValidity={setValid} />
+            <UsernameField id="settings-username" value={username} onChange={setUsername} current={overview.username} allowReserved={overview.isAdmin} onValidity={setValid} />
           </Field>
           <p className="text-[12px] text-muted-foreground">{m.setup_username_lead()}</p>
           <div className="flex gap-2">
