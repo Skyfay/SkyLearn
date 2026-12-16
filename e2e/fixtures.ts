@@ -144,6 +144,12 @@ export function raiseAuthEpoch(email: string): void {
   sqlOnTestDatabase(`UPDATE "user" SET "auth_epoch" = "auth_epoch" + 1 WHERE "email" = ${quoted(email)}`)
 }
 
+/** Makes every session of an account look as if it signed in an hour ago (no longer "fresh"). */
+export function ageSessions(email: string): void {
+  const hourAgo = new Date(Date.now() - 3_600_000).toISOString()
+  sqlOnTestDatabase(`UPDATE "session" SET "created_at" = ${quoted(hourAgo)} WHERE "user_id" IN (SELECT "id" FROM "user" WHERE "email" = ${quoted(email)})`)
+}
+
 /** Gives an account the admin role. */
 export function makeAdmin(email: string): void {
   sqlOnTestDatabase(`UPDATE "user" SET "role" = 'admin' WHERE "email" = ${quoted(email)}`)

@@ -4,7 +4,7 @@ import contentIndex from "virtual:skylearn/content-index"
 import { loadScheduler } from "@shared/learning/fsrs"
 import { checkUpload, sessionUploadSchema } from "@shared/learning/upload"
 import type { AppEnv } from "../app"
-import { findAuthEpoch } from "../db/accounts"
+import { currentUser } from "../current-user"
 import { loadBests, loadCardStates, saveSession } from "../db/learning"
 import { loadLearnerStats } from "../db/stats"
 
@@ -21,18 +21,9 @@ export const learning = new Hono<AppEnv>()
 /** Largest accepted upload body: 500 answers of about 250 bytes, with room to spare. */
 const MAX_BODY_BYTES = 256 * 1024
 
-/**
- * The signed-in learner, or null. Sessions restricted to setup or recovery and sessions from an
- * older auth epoch (left over from before a recovery) are refused, as in the auth endpoints.
- */
+/** The signed-in learner, or null (see currentUser). */
 async function learner(c: Context<AppEnv>): Promise<string | null> {
-  const current = await c.var.auth.api.getSession({ headers: c.req.raw.headers }).catch(() => null)
-  if (!current) return null
-  const session = current.session as { restriction?: string | null; authEpoch?: number }
-  if (session.restriction) return null
-  const epoch = await findAuthEpoch(c.var.prisma, current.user.id)
-  if (epoch === null || epoch !== (session.authEpoch ?? 0)) return null
-  return current.user.id
+  return (await currentUser(c))?.id ?? null
 }
 
 const unauthorized = (c: Context<AppEnv>) => c.json({ code: "UNAUTHORIZED" }, 401)
