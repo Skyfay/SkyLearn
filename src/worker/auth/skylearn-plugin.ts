@@ -57,6 +57,8 @@ export function skylearnAccount(deps: Deps) {
     return codes
   }
 
+  const isAdmin = (user: { id: string; role?: string | null }) => deps.adminUserIds.includes(user.id) || user.role === "admin"
+
   return {
     id: "skylearn-account",
     endpoints: {
@@ -82,7 +84,7 @@ export function skylearnAccount(deps: Deps) {
             methods,
             recoveryCodesLeft,
             skyAuthAvailable: deps.skyAuthEnabled,
-            isAdmin: deps.adminUserIds.includes(user.id) || (user as { role?: string | null }).role === "admin",
+            isAdmin: isAdmin(user),
           })
         },
       ),
@@ -92,7 +94,7 @@ export function skylearnAccount(deps: Deps) {
         { method: "GET", use: [sessionMiddleware], query: z.object({ username: z.string().max(64) }) },
         async (ctx) => {
           const username = normalizeUsername(ctx.query.username)
-          const problem = checkUsername(username)
+          const problem = checkUsername(username, { allowReserved: isAdmin(ctx.context.session.user) })
           if (problem) return ctx.json({ username, available: false, problem })
           const taken = await isUsernameTaken(prisma, username, ctx.context.session.user.id)
           return ctx.json({ username, available: !taken, problem: taken ? "taken" : null })
@@ -105,7 +107,7 @@ export function skylearnAccount(deps: Deps) {
         async (ctx) => {
           const userId = ctx.context.session.user.id
           const username = normalizeUsername(ctx.body.username)
-          const problem = checkUsername(username)
+          const problem = checkUsername(username, { allowReserved: isAdmin(ctx.context.session.user) })
           if (problem) throw APIError.from("BAD_REQUEST", { message: "Invalid username", code: `USERNAME_${problem.toUpperCase()}` })
           const profile = await findUserProfile(prisma, userId)
           if (!profile) throw APIError.from("UNAUTHORIZED", { message: "Unauthorized", code: "UNAUTHORIZED" })

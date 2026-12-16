@@ -249,6 +249,17 @@ export async function completeSetup(db: D1Database, userId: string, sessionToken
   return finished.meta.changes === 1
 }
 
+/**
+ * The first account of an instance becomes admin: only while it is the only account, in one
+ * statement, so two registrations at the same moment cannot both get it.
+ */
+export async function grantAdminToFirstUser(db: D1Database, userId: string): Promise<void> {
+  await db
+    .prepare('UPDATE "user" SET "role" = \'admin\' WHERE "id" = ? AND NOT EXISTS (SELECT 1 FROM "user" WHERE "id" <> ?)')
+    .bind(userId, userId)
+    .run()
+}
+
 export async function touchLastLogin(prisma: PrismaClient, userId: string): Promise<void> {
   await prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } })
 }

@@ -85,7 +85,7 @@ test("the username is checked while typing", async ({ page, uid }) => {
   for (const [value, problem] of [
     ["ab", "At least 3 characters"],
     ["a".repeat(21), "At most 20 characters"],
-    ["Bad-Name", "Only a–z, 0–9 and _"],
+    ["bad.name", "Only a–z, 0–9, and _ or - between them"],
     ["admin", "This name is reserved"],
     [taken.username, "Already taken"],
   ] as const) {

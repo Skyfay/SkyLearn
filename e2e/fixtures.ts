@@ -124,18 +124,29 @@ export const test = base.extend<Fixtures>({
 
 export { expect }
 
-/**
- * Raises an account's auth epoch directly in the test database, as a recovery or email-code resume
- * does. Stands in for a race the tests cannot time: a session written just after such a change.
- */
-export function raiseAuthEpoch(email: string): void {
-  const sql = `UPDATE "user" SET "auth_epoch" = "auth_epoch" + 1 WHERE "email" = '${email.replaceAll("'", "''")}'`
+/** Runs one SQL statement against the test database (for states the tests cannot reach otherwise). */
+function sqlOnTestDatabase(sql: string): void {
   const run = spawnSync(
     "pnpm",
     ["exec", "wrangler", "d1", "execute", "DB", "--local", "--config", path.join(OUTPUT, "wrangler.jsonc"), "--persist-to", path.join(OUTPUT, "state"), "--command", sql],
     { encoding: "utf8" },
   )
   if (run.status !== 0) throw new Error(`wrangler d1 execute failed: ${run.stderr}`)
+}
+
+const quoted = (value: string) => `'${value.replaceAll("'", "''")}'`
+
+/**
+ * Raises an account's auth epoch directly in the test database, as a recovery or email-code resume
+ * does. Stands in for a race the tests cannot time: a session written just after such a change.
+ */
+export function raiseAuthEpoch(email: string): void {
+  sqlOnTestDatabase(`UPDATE "user" SET "auth_epoch" = "auth_epoch" + 1 WHERE "email" = ${quoted(email)}`)
+}
+
+/** Gives an account the admin role. */
+export function makeAdmin(email: string): void {
+  sqlOnTestDatabase(`UPDATE "user" SET "role" = 'admin' WHERE "email" = ${quoted(email)}`)
 }
 
 // ── Mails ───────────────────────────────────────────────────────────

@@ -85,7 +85,7 @@ Better Auth with SkyLearn's own plugin (`src/worker/auth/skylearn-plugin.ts`). T
 - **Credential changes** (passkey replaces password, password change, two-factor off) also delete the two-factor "remember this device" rows.
 - **SkyAuth** (Pocket ID): redirect URI `https://skylearn.app/api/auth/callback/skyauth`, PKCE on. Pocket ID users can change their email without confirming it, so its email is never trusted: SkyAuth never creates accounts (`disableSignUp`), it is linked only on request while signed in, and sign-in finds the account only through the Pocket ID user id (`sub`). The error for "not linked" and "no account" is the same, so it reveals no addresses.
 - **Tests:** every account feature has a Playwright test in `e2e/` (passkeys through a virtual authenticator, codes read from the logged mails, SkyAuth against the stand-in in `e2e/server.mjs`). A change to sign-in, setup, recovery or settings comes with its test.
-- **Admins:** user ids in `ADMIN_USER_IDS` (comma-separated) or `role = 'admin'`.
+- **Admins:** user ids in `ADMIN_USER_IDS` (comma-separated) or `role = 'admin'`. The first account of an instance gets the role when it is created (only while it is the only account). Admins may take reserved usernames.
 - **Secrets:** the Worker refuses to start auth with a `BETTER_AUTH_SECRET` shorter than 32 characters. Cloudflare's Turnstile test keys are accepted only when `APP_URL` is localhost.
 
 ## Deploy setup
