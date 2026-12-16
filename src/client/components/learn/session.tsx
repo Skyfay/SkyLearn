@@ -245,15 +245,20 @@ function MapTask(props: {
   const mapId = String(exercise.modules.find((module) => module.type === "map-tap")?.config.map ?? "")
   const { map, error } = useMap(mapId)
   const nameOf = (key: string) => itemText(pack.items.get(key), "name")
+  const flagOf = (key: string) => itemText(pack.items.get(key), "flag") || undefined
+  const flag = flagOf(props.target)
   const left = MAP_ATTEMPTS - props.map.misses.length
   return (
     <div className="flex w-full max-w-[1100px] flex-col gap-3">
       <section className="flex items-center justify-between gap-4 rounded-2xl border bg-card px-4 py-3 shadow-card md:px-5" aria-live="polite">
-        <div className="flex min-w-0 flex-col">
-          <span className="text-[13px] text-muted-foreground">{m.map_find()}</span>
-          <h1 className="truncate text-[22px] font-semibold tracking-[-0.02em] text-brand-text md:text-[26px]" data-testid="map-target" data-key={props.target}>
-            {nameOf(props.target)}
-          </h1>
+        <div className="flex min-w-0 items-center gap-3">
+          {flag && <Flag src={flag} label="" className="h-10 flex-none rounded-[8px] md:h-12" />}
+          <div className="flex min-w-0 flex-col">
+            <span className="text-[13px] text-muted-foreground">{m.map_find()}</span>
+            <h1 className="truncate text-[22px] font-semibold tracking-[-0.02em] text-brand-text md:text-[26px]" data-testid="map-target" data-key={props.target}>
+              {nameOf(props.target)}
+            </h1>
+          </div>
         </div>
         <div className="flex flex-none flex-col items-end gap-1.5">
           <span className="flex gap-1" role="img" aria-label={m.map_tries_left({ count: left })} data-testid="map-tries" data-left={left}>
@@ -275,6 +280,7 @@ function MapTask(props: {
           revealed={props.map.revealed}
           pickId={props.map.pickId}
           nameOf={nameOf}
+          flagOf={flagOf}
           onPick={props.onPick}
           onZoomEnd={props.onZoomEnd}
         />

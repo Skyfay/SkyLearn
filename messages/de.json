@@ -436,6 +436,7 @@
   "exercise_name_to_capital_text": "Ein Land wird genannt, du wählst oder tippst die Hauptstadt.",
   "exercise_name_to_capital_question": "Wie heisst die Hauptstadt?",
   "map_find": "Finde",
+  "map_cursor_prompt": "Klicke auf",
   "map_label": "Karte. Tippe das gesuchte Land an; zoomen mit zwei Fingern oder dem Mausrad.",
   "map_zoom_in": "Vergrössern",
   "map_zoom_out": "Verkleinern",
