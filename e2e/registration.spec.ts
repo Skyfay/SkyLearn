@@ -1,5 +1,6 @@
 import {
   codeIn,
+  endCodeCooldown,
   expect,
   mailsTo,
   nextMail,
@@ -62,9 +63,8 @@ test("a new code is only possible after 60 seconds", async ({ page, uid }) => {
 test("an address with a finished account gets a notice instead of a code", async ({ page, api, uid }) => {
   const account = await registerWithPasskey(page, uid())
   await signOut(page)
-  // One code per address and minute: wait out the cooldown of the registration code.
-  test.setTimeout(120_000)
-  await page.waitForTimeout(61_000)
+  // One code per address and minute: end the cooldown of the registration code instead of waiting.
+  endCodeCooldown(account.email)
   const known = mailsTo(account.email).length
   const sent = await api("POST", "/email-otp/send-verification-otp", { email: account.email, type: "sign-in" })
   expect(sent.status).toBe(200)

@@ -2,13 +2,15 @@
 //   - a Worker config in e2e/.output/ (from wrangler.jsonc, with test vars) and its own .dev.vars
 //   - a fresh local D1 in e2e/.output/state with all migrations applied
 //   - a stand-in for SkyAuth (Pocket ID): a tiny OpenID Connect provider on MOCK_OIDC_PORT
-//   - `vite dev` on APP_PORT, its output also written to e2e/.output/dev.log (the tests read the
-//     registration codes from the mails logged there)
+//   - a production build of the app with that config in e2e/.output/dist, served by `vite preview`
+//     on APP_PORT (workerd, as `vite dev` but without compiling every module on request, which
+//     made the tests several times slower in CI); its output is also written to
+//     e2e/.output/dev.log (the tests read the registration codes from the mails logged there)
 // Playwright starts this file as its webServer (playwright.config.ts).
 
 import { spawn, spawnSync } from "node:child_process"
 import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto"
-import { createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
 import path from "node:path"
 import ts from "typescript"
@@ -194,17 +196,55 @@ createServer(async (req, res) => {
 
 // ── The app ─────────────────────────────────────────────────────────
 
+const env = {
+  ...process.env,
+  SKYLEARN_WRANGLER_CONFIG: configPath,
+  SKYLEARN_STATE_DIR: state,
+  SKYLEARN_E2E_OUT_DIR: path.relative(root, path.join(out, "dist")),
+}
+
+// The build points .wrangler/deploy/config.json (what `wrangler deploy` and `vite preview` read) at
+// its output. Preview needs that while it starts; afterwards the previous file comes back, so a
+// later deploy from this checkout never picks up the test build.
+const deployConfig = path.join(root, ".wrangler", "deploy", "config.json")
+const previousDeployConfig = existsSync(deployConfig) ? readFileSync(deployConfig) : null
+let restored = false
+function restoreDeployConfig() {
+  if (restored) return
+  restored = true
+  if (previousDeployConfig) writeFileSync(deployConfig, previousDeployConfig)
+  else rmSync(deployConfig, { force: true })
+}
+process.on("exit", restoreDeployConfig)
+
+const build = spawnSync("pnpm", ["exec", "vite", "build", "--logLevel", "warn"], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] })
+if (build.status !== 0) {
+  restoreDeployConfig()
+  process.stderr.write(build.stdout)
+  process.stderr.write(build.stderr)
+  throw new Error("Building the app for the e2e tests failed")
+}
+
 const log = createWriteStream(path.join(out, "dev.log"))
-const vite = spawn("pnpm", ["exec", "vite", "--port", String(APP_PORT), "--strictPort"], {
+const preview = spawn("pnpm", ["exec", "vite", "preview", "--port", String(APP_PORT), "--strictPort"], {
   cwd: root,
-  env: { ...process.env, SKYLEARN_WRANGLER_CONFIG: configPath, SKYLEARN_STATE_DIR: state },
+  env,
   stdio: ["ignore", "pipe", "pipe"],
 })
-for (const stream of [vite.stdout, vite.stderr]) {
+for (const stream of [preview.stdout, preview.stderr]) {
   stream.on("data", (chunk) => {
     log.write(chunk)
     process.stdout.write(chunk)
   })
 }
-vite.on("exit", (code) => process.exit(code ?? 1))
-for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => vite.kill(signal))
+preview.on("exit", (code) => process.exit(code ?? 1))
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => preview.kill(signal))
+
+for (let i = 0; i < 600 && !restored; i++) {
+  try {
+    if ((await fetch(`${appUrl}/api/health`)).ok) restoreDeployConfig()
+  } catch {
+    // not listening yet
+  }
+  if (!restored) await new Promise((resolve) => setTimeout(resolve, 200))
+}

@@ -33,7 +33,7 @@ pnpm dev                 # SPA + Worker (workerd) + local D1 on http://localhost
 pnpm db:migrate:local    # apply migrations to the local D1 (needed once before pnpm dev)
 pnpm validate            # content check, lint, typecheck, tests (CI runs the same plus the build and pnpm e2e)
 pnpm content:update      # after changing content/: raise dataset versions in content-lock.json, regenerate content/schemas/
-pnpm e2e                 # Playwright tests of the account features (own server on :5174, own D1, SkyAuth stand-in)
+pnpm e2e                 # Playwright tests against a production build (own server on :5174, SKYLEARN_E2E_PORT moves it; own D1, SkyAuth stand-in)
 pnpm build               # production build into dist/ (CLOUDFLARE_ENV=preview for the preview Worker)
 pnpm db:diff <name>      # next migration from prisma/schema.prisma
 pnpm cf-typegen          # regenerate src/worker/worker-configuration.d.ts after changing wrangler.jsonc
