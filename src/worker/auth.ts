@@ -17,6 +17,7 @@ import {
 import type { PrismaClient } from "./db/client"
 import { clearThrottle, hitThrottle } from "./db/throttle"
 import { requestLocale } from "./i18n"
+import { limiterKey } from "./limiter-key"
 import { accountExistsMail, registrationCodeMail } from "./mail/templates"
 import { sendMail } from "./mail/send-mail"
 import { checkEndpoint, isRestricted, SKYAUTH_PROVIDER_ID, type PolicySession } from "./auth/policy"
@@ -35,7 +36,11 @@ import { skylearnAccount } from "./auth/skylearn-plugin"
 const LIMITS = {
   codeCooldown: { attempts: 1, windowSeconds: 60 },
   codesPerHour: { attempts: 3, windowSeconds: 3600 },
-  passwordFailures: { attempts: 10, windowSeconds: 900 },
+  // Password guesses: few per address from one client, more per address from all clients
+  // together. The second limit can lock a password out for an hour; passkeys, SkyAuth and the
+  // recovery codes still work then.
+  passwordPerClient: { attempts: 5, windowSeconds: 900 },
+  passwordPerAddress: { attempts: 30, windowSeconds: 3600 },
 }
 
 /** Endpoints that need Turnstile (header x-captcha-response). */
@@ -237,8 +242,11 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           case "/sign-in/email": {
             // Every attempt counts before the password is checked (so parallel guesses cannot
             // slip through); a successful sign-in clears the counter.
-            const attempts = await hitThrottle(prisma, `password-fail:${await sha256Hex(email)}`, LIMITS.passwordFailures.attempts, LIMITS.passwordFailures.windowSeconds)
-            if (!attempts.allowed) throw tooMany("TOO_MANY_ATTEMPTS", attempts.retryAfter)
+            const keys = await passwordThrottleKeys(email, ctx.request)
+            const client = await hitThrottle(prisma, keys.client, LIMITS.passwordPerClient.attempts, LIMITS.passwordPerClient.windowSeconds)
+            if (!client.allowed) throw tooMany("TOO_MANY_ATTEMPTS", client.retryAfter)
+            const address = await hitThrottle(prisma, keys.address, LIMITS.passwordPerAddress.attempts, LIMITS.passwordPerAddress.windowSeconds)
+            if (!address.allowed) throw tooMany("TOO_MANY_ATTEMPTS", address.retryAfter)
             return
           }
           case "/change-password": {
@@ -290,7 +298,9 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           case "/sign-in/email": {
             if (failed) return
             const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : ""
-            await clearThrottle(prisma, `password-fail:${await sha256Hex(email)}`)
+            // Only the right password gets here (a two-factor step still follows if it is on).
+            const keys = await passwordThrottleKeys(email, ctx.request)
+            await Promise.all([clearThrottle(prisma, keys.client), clearThrottle(prisma, keys.address)])
             return
           }
           case "/sign-in/email-otp": {
@@ -372,6 +382,14 @@ function withoutInteractiveTransactions(prisma: PrismaClient): PrismaClient {
   return new Proxy(prisma, {
     get: (target, prop, receiver) => (prop === "$transaction" ? undefined : Reflect.get(target, prop, receiver)),
   })
+}
+
+async function passwordThrottleKeys(email: string, request: Request | undefined) {
+  const address = await sha256Hex(email)
+  return {
+    address: `password-fail:${address}`,
+    client: `password-fail:${address}:${limiterKey(request?.headers.get("cf-connecting-ip") ?? undefined)}`,
+  }
 }
 
 function tooMany(code: string, retryAfter: number) {

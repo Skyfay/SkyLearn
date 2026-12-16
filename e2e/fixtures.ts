@@ -1,0 +1,270 @@
+import { createHash, createHmac, randomBytes } from "node:crypto"
+import { existsSync, readFileSync } from "node:fs"
+import path from "node:path"
+import { test as base, expect, type APIRequestContext, type BrowserContext, type CDPSession, type Page } from "@playwright/test"
+import { OUTPUT_DIR } from "./env.mjs"
+
+// Shared helpers for the account tests. Every test gets its own client IP (so per-IP limits of one
+// test never hit another), a virtual passkey authenticator and fresh, unique email addresses.
+
+const DEV_LOG = path.resolve(import.meta.dirname, "..", OUTPUT_DIR, "dev.log")
+/** Any token passes with Cloudflare's Turnstile test secret. */
+export const TEST_CAPTCHA = "XXXX.DUMMY.TOKEN.XXXX"
+
+export interface Authenticator {
+  cdp: CDPSession
+  id: string
+  credentialCount: () => Promise<number>
+}
+
+export interface Account {
+  email: string
+  username: string
+  password?: string
+  recoveryCodes: string[]
+}
+
+interface Fixtures {
+  ip: string
+  /** A second browser (own cookies, own IP, own passkey authenticator), e.g. another device. */
+  newDevice: () => Promise<Page>
+  authenticator: Authenticator
+  uid: () => string
+  /** A request to /api/auth outside the browser, from the test's IP unless `ip` is given. */
+  api: (
+    method: "GET" | "POST",
+    endpoint: string,
+    body?: unknown,
+    options?: { ip?: string; captcha?: boolean },
+  ) => Promise<{ status: number; body: Record<string, unknown> }>
+}
+
+let counter = 0
+/** A unique client IP per test (10.x.y.z), also used by `api` unless another is given. */
+export function uniqueIp(seed: string): string {
+  const h = createHash("sha256").update(`${seed}-${process.pid}-${counter++}`).digest()
+  return `10.${h[0]}.${h[1]}.${(h[2] % 250) + 2}`
+}
+
+export const test = base.extend<Fixtures>({
+  ip: async ({}, use, testInfo) => {
+    await use(uniqueIp(testInfo.testId))
+  },
+  context: async ({ context, ip, baseURL }, use) => {
+    // Only on requests to the app: a custom header on Turnstile's cross-origin requests breaks them.
+    await context.route(`${baseURL}/api/**`, (route) =>
+      route.continue({ headers: { ...route.request().headers(), "cf-connecting-ip": ip } }),
+    )
+    await use(context)
+  },
+  // Every page gets a virtual passkey authenticator (Chrome DevTools WebAuthn domain).
+  authenticator: [async ({ page }, use) => {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send("WebAuthn.enable")
+    const { authenticatorId } = await cdp.send("WebAuthn.addVirtualAuthenticator", {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    })
+    await use({
+      cdp,
+      id: authenticatorId,
+      credentialCount: async () => (await cdp.send("WebAuthn.getCredentials", { authenticatorId })).credentials.length,
+    })
+  }, { auto: true }],
+  newDevice: async ({ browser, baseURL }, use, testInfo) => {
+    const contexts: BrowserContext[] = []
+    await use(async () => {
+      const context = await browser.newContext({ baseURL, locale: "en-US" })
+      contexts.push(context)
+      const ip = uniqueIp(`${testInfo.testId}-device-${contexts.length}`)
+      await context.route(`${baseURL}/api/**`, (route) =>
+        route.continue({ headers: { ...route.request().headers(), "cf-connecting-ip": ip } }),
+      )
+      const page = await context.newPage()
+      const cdp = await context.newCDPSession(page)
+      await cdp.send("WebAuthn.enable")
+      await cdp.send("WebAuthn.addVirtualAuthenticator", {
+        options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+      })
+      return page
+    })
+    await Promise.all(contexts.map((c) => c.close()))
+  },
+  uid: async ({}, use) => {
+    await use(() => randomBytes(5).toString("hex"))
+  },
+  api: async ({ playwright, baseURL, ip }, use) => {
+    const contexts: APIRequestContext[] = []
+    await use(async (method, endpoint, body, options = {}) => {
+      const request = await playwright.request.newContext({ baseURL })
+      contexts.push(request)
+      const response = await request.fetch(`/api/auth${endpoint}`, {
+        method,
+        headers: {
+          "cf-connecting-ip": options.ip ?? ip,
+          origin: baseURL!,
+          ...(options.captcha === false ? {} : { "x-captcha-response": TEST_CAPTCHA }),
+        },
+        data: body,
+      })
+      const text = await response.text()
+      return { status: response.status(), body: text ? JSON.parse(text) : {} }
+    })
+    await Promise.all(contexts.map((c) => c.dispose()))
+  },
+})
+
+export { expect }
+
+// ── Mails ───────────────────────────────────────────────────────────
+
+/** All mails to an address so far: the local send_email binding logs the recipient and the text file. */
+export function mailsTo(email: string): string[] {
+  const log = existsSync(DEV_LOG) ? readFileSync(DEV_LOG, "utf8") : ""
+  return [...log.matchAll(/To: (\S+)[\s\S]*?Text: (\S+\.txt)/g)]
+    .filter((m) => m[1] === email && existsSync(m[2]))
+    .map((m) => readFileSync(m[2], "utf8"))
+}
+
+/** Waits for the next mail to an address after `known` earlier ones. */
+export async function nextMail(email: string, known = 0): Promise<string> {
+  let mail: string | undefined
+  await expect
+    .poll(() => {
+      mail = mailsTo(email)[known]
+      return !!mail
+    }, { timeout: 15_000, message: `mail to ${email}` })
+    .toBe(true)
+  return mail!
+}
+
+export function codeIn(mail: string): string | null {
+  return mail.match(/\b(\d{6})\b/)?.[1] ?? null
+}
+
+// ── TOTP (RFC 6238, SHA-1, 30 s, 6 digits) ──────────────────────────
+
+export function totp(base32Secret: string, offsetSteps = 0): string {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+  let bits = ""
+  for (const c of base32Secret.replace(/[\s=]+/g, "").toUpperCase()) bits += alphabet.indexOf(c).toString(2).padStart(5, "0")
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)))
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + offsetSteps))
+  const h = createHmac("sha1", key).update(counter).digest()
+  const o = h[h.length - 1] & 15
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, "0")
+}
+
+// ── Flows ───────────────────────────────────────────────────────────
+
+export function newPassword(uid: string): string {
+  return `Lern-${uid}-Kiwi-${randomBytes(3).toString("hex")}-Mond`
+}
+
+/** Turnstile's test key passes on its own; wait for its token before submitting. */
+export async function waitForTurnstile(page: Page): Promise<void> {
+  await page.waitForFunction(() => (document.querySelector('input[name="cf-turnstile-response"]') as { value?: string } | null)?.value, null, {
+    timeout: 20_000,
+  })
+}
+
+/** Registration up to the username step: email and the code from the mail. */
+export async function registerUntilUsername(page: Page, email: string): Promise<void> {
+  await page.goto("/login?tab=register")
+  await page.getByLabel("Email").fill(email)
+  await waitForTurnstile(page)
+  const known = mailsTo(email).length
+  await page.getByRole("button", { name: "Send code" }).click()
+  await expect(page.getByText("Check your email")).toBeVisible()
+  const code = codeIn(await nextMail(email, known))
+  expect(code, "registration mail has a code").not.toBeNull()
+  await page.getByLabel("6-digit code").fill(code!)
+  await page.getByRole("button", { name: "Confirm" }).click()
+  await page.waitForURL(/\/welcome/)
+}
+
+/** Registration up to the method step: email, code from the mail, username. */
+export async function registerUntilMethod(page: Page, email: string, username: string): Promise<void> {
+  await registerUntilUsername(page, email)
+  await page.getByLabel("Username").fill(username)
+  await expect(page.getByText("Available")).toBeVisible()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByText("How do you want to sign in?")).toBeVisible()
+}
+
+/** Finish setup and return the ten recovery codes. */
+export async function finishSetup(page: Page): Promise<string[]> {
+  await page.getByRole("button", { name: "Finish setup" }).click()
+  await expect(page.getByText("I have saved my recovery codes")).toBeVisible()
+  const codes = await page.locator("ol li.select-all").allTextContents()
+  await page.getByText("I have saved my recovery codes").click()
+  await page.getByRole("button", { name: "Go to SkyLearn" }).click()
+  await page.waitForURL(/\/dashboard/)
+  return codes.map((c) => c.trim())
+}
+
+export async function registerWithPasskey(page: Page, uid: string): Promise<Account> {
+  const account = { email: `pk-${uid}@example.com`, username: `pk_${uid}` }
+  await registerUntilMethod(page, account.email, account.username)
+  await page.getByRole("button", { name: "Create passkey" }).click()
+  await expect(page.getByText("Passkey saved.")).toBeVisible()
+  return { ...account, recoveryCodes: await finishSetup(page) }
+}
+
+export async function registerWithPassword(page: Page, uid: string): Promise<Account> {
+  const account = { email: `pw-${uid}@example.com`, username: `pw_${uid}`, password: newPassword(uid) }
+  await registerUntilMethod(page, account.email, account.username)
+  await page.getByRole("button", { name: "Set password" }).click()
+  await page.getByLabel("Password", { exact: true }).fill(account.password)
+  await page.getByLabel("Repeat password").fill(account.password)
+  await page.getByRole("button", { name: "Set password" }).click()
+  await expect(page.getByText("Password saved.")).toBeVisible()
+  return { ...account, recoveryCodes: await finishSetup(page) }
+}
+
+export async function signOut(page: Page): Promise<void> {
+  await page.goto("/settings")
+  await page.getByRole("button", { name: "Sign out" }).last().click()
+  await page.waitForURL(/\/login/)
+}
+
+export async function signInWithPassword(page: Page, email: string, password: string): Promise<void> {
+  await page.goto("/login")
+  await page.getByLabel("Email").fill(email)
+  await page.getByLabel("Password").fill(password)
+  await waitForTurnstile(page)
+  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+}
+
+/** Turns on the authenticator app in the settings; returns its secret and backup codes. */
+export async function enableTotp(page: Page, password: string): Promise<{ secret: string; backupCodes: string[] }> {
+  await page.goto("/settings")
+  await page.getByRole("button", { name: "Set up" }).click()
+  await page.getByRole("dialog").getByLabel("Password").fill(password)
+  await page.getByRole("dialog").getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByRole("img", { name: "QR code for the authenticator app" })).toBeVisible()
+  const secret = (await page.locator("p.select-all").first().textContent())!.replace(/\s/g, "")
+  await page.getByLabel("6-digit code").fill(totp(secret))
+  await page.getByRole("button", { name: "Verify" }).click()
+  await expect(page.getByText("The authenticator app is on.")).toBeVisible()
+  const backupCodes = (await page.getByRole("list", { name: "Recovery codes" }).locator("li").allTextContents()).map((c) => c.trim())
+  return { secret, backupCodes }
+}
+
+/** One section of the settings page, by its heading. */
+export function settingsSection(page: Page, title: string) {
+  return page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: title, exact: true }) })
+}
+
+export async function signInWithPasskey(page: Page): Promise<void> {
+  await page.goto("/login")
+  await page.getByRole("button", { name: "Sign in with a passkey" }).click()
+  await page.waitForURL(/\/dashboard/)
+}

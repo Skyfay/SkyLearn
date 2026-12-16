@@ -13,3 +13,7 @@ src/client/paraglide
 src/worker/db/generated
 prisma/dev.db
 .tanstack/
+# End-to-end tests
+e2e/.output/
+test-results/
+playwright-report/

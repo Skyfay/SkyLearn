@@ -1,0 +1,195 @@
+// Starts everything the end-to-end tests need, isolated from `pnpm dev`:
+//   - a Worker config in e2e/.output/ (from wrangler.jsonc, with test vars) and its own .dev.vars
+//   - a fresh local D1 in e2e/.output/state with all migrations applied
+//   - a stand-in for SkyAuth (Pocket ID): a tiny OpenID Connect provider on MOCK_OIDC_PORT
+//   - `vite dev` on APP_PORT, its output also written to e2e/.output/dev.log (the tests read the
+//     registration codes from the mails logged there)
+// Playwright starts this file as its webServer (playwright.config.ts).
+
+import { spawn, spawnSync } from "node:child_process"
+import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto"
+import { createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { createServer } from "node:http"
+import path from "node:path"
+import ts from "typescript"
+import { APP_PORT, MOCK_OIDC_PORT, OUTPUT_DIR, SKYAUTH_CLIENT_ID, SKYAUTH_CLIENT_SECRET } from "./env.mjs"
+
+const root = path.resolve(import.meta.dirname, "..")
+const out = path.resolve(root, OUTPUT_DIR)
+const appUrl = `http://localhost:${APP_PORT}`
+const issuer = `http://localhost:${MOCK_OIDC_PORT}`
+
+rmSync(out, { recursive: true, force: true })
+mkdirSync(out, { recursive: true })
+
+// ── Worker config and secrets ───────────────────────────────────────
+
+const source = ts.parseConfigFileTextToJson("wrangler.jsonc", readFileSync(path.join(root, "wrangler.jsonc"), "utf8"))
+if (source.error) throw new Error("Cannot parse wrangler.jsonc")
+const config = source.config
+delete config.$schema
+delete config.env
+delete config.routes
+config.main = path.join(root, config.main)
+for (const db of config.d1_databases) db.migrations_dir = path.join(root, db.migrations_dir)
+config.vars = {
+  ...config.vars,
+  APP_URL: appUrl,
+  // Cloudflare's Turnstile test key: the widget always passes.
+  TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+  SKYAUTH_ISSUER: issuer,
+  SKYAUTH_CLIENT_ID,
+  ADMIN_USER_IDS: "",
+}
+const configPath = path.join(out, "wrangler.jsonc")
+writeFileSync(configPath, JSON.stringify(config, null, 2))
+writeFileSync(
+  path.join(out, ".dev.vars"),
+  [
+    `BETTER_AUTH_SECRET=${randomBytes(32).toString("base64url")}`,
+    "TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA",
+    `SKYAUTH_CLIENT_SECRET=${SKYAUTH_CLIENT_SECRET}`,
+    "",
+  ].join("\n"),
+)
+
+// ── Fresh local D1 ──────────────────────────────────────────────────
+
+const state = path.join(out, "state")
+const migrate = spawnSync(
+  "pnpm",
+  ["exec", "wrangler", "d1", "migrations", "apply", "DB", "--local", "--config", configPath, "--persist-to", state],
+  { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, CI: "1" } },
+)
+if (migrate.status !== 0) {
+  process.stderr.write(migrate.stdout)
+  process.stderr.write(migrate.stderr)
+  throw new Error("Applying the migrations to the e2e database failed")
+}
+
+// ── SkyAuth stand-in (OpenID Connect, authorization code + PKCE) ─────
+
+const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })
+const jwk = { ...publicKey.export({ format: "jwk" }), kid: "e2e", alg: "RS256", use: "sig" }
+/** code -> what the sign-in page submitted and what the authorize request asked for */
+const codes = new Map()
+/** access token -> claims */
+const tokens = new Map()
+
+const b64url = (value) => Buffer.from(typeof value === "string" ? value : JSON.stringify(value)).toString("base64url")
+function idToken(claims) {
+  const head = b64url({ alg: "RS256", typ: "JWT", kid: "e2e" })
+  const body = b64url(claims)
+  return `${head}.${body}.${sign("sha256", Buffer.from(`${head}.${body}`), privateKey).toString("base64url")}`
+}
+const escape = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+function json(res, status, body) {
+  res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" })
+  res.end(JSON.stringify(body))
+}
+async function readBody(req) {
+  let data = ""
+  for await (const chunk of req) data += chunk
+  return new URLSearchParams(data)
+}
+
+createServer(async (req, res) => {
+  const url = new URL(req.url, issuer)
+  if (url.pathname === "/.well-known/openid-configuration") {
+    return json(res, 200, {
+      issuer,
+      authorization_endpoint: `${issuer}/authorize`,
+      token_endpoint: `${issuer}/token`,
+      userinfo_endpoint: `${issuer}/userinfo`,
+      jwks_uri: `${issuer}/jwks`,
+      response_types_supported: ["code"],
+      subject_types_supported: ["public"],
+      id_token_signing_alg_values_supported: ["RS256"],
+      code_challenge_methods_supported: ["S256"],
+      scopes_supported: ["openid", "email", "profile"],
+      token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post"],
+    })
+  }
+  if (url.pathname === "/jwks") return json(res, 200, { keys: [jwk] })
+  // The sign-in form posts back here; the code goes back to SkyLearn's callback.
+  if (req.method === "POST" && url.pathname === "/authorize") {
+    const form = await readBody(req)
+    const code = randomBytes(16).toString("base64url")
+    codes.set(code, {
+      sub: form.get("sub"),
+      email: form.get("email"),
+      emailVerified: form.get("email_verified") === "on",
+      nonce: form.get("nonce"),
+      challenge: form.get("code_challenge"),
+      redirectUri: form.get("redirect_uri"),
+    })
+    const back = new URL(form.get("redirect_uri"))
+    back.searchParams.set("code", code)
+    back.searchParams.set("state", form.get("state") ?? "")
+    back.searchParams.set("iss", issuer)
+    res.writeHead(302, { location: back.toString() })
+    res.end()
+    return
+  }
+
+  // The sign-in page: the test types the Pocket ID user id (sub) and email it wants to be.
+  if (url.pathname === "/authorize") {
+    const q = url.searchParams
+    if (q.get("client_id") !== SKYAUTH_CLIENT_ID || q.get("code_challenge_method") !== "S256" || !q.get("code_challenge")) {
+      return json(res, 400, { error: "invalid_request" })
+    }
+    const hidden = [...q].map(([k, v]) => `<input type="hidden" name="${escape(k)}" value="${escape(v)}">`).join("")
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" })
+    return res.end(`<!doctype html><title>SkyAuth (test)</title><h1>SkyAuth (test)</h1>
+<form method="post" action="/authorize">${hidden}
+<label>User id <input name="sub"></label>
+<label>Email <input name="email"></label>
+<label><input type="checkbox" name="email_verified" checked> Email verified</label>
+<button>Sign in</button></form>`)
+  }
+  if (req.method === "POST" && url.pathname === "/token") {
+    const form = await readBody(req)
+    const entry = codes.get(form.get("code"))
+    codes.delete(form.get("code"))
+    const basic = (req.headers.authorization ?? "").replace(/^Basic /, "")
+    const [id, secret] = basic ? Buffer.from(basic, "base64").toString().split(":").map(decodeURIComponent) : [form.get("client_id"), form.get("client_secret")]
+    const verifier = form.get("code_verifier") ?? ""
+    if (!entry || id !== SKYAUTH_CLIENT_ID || secret !== SKYAUTH_CLIENT_SECRET) return json(res, 400, { error: "invalid_grant" })
+    if (createHash("sha256").update(verifier).digest("base64url") !== entry.challenge) return json(res, 400, { error: "invalid_grant" })
+    if (form.get("redirect_uri") !== entry.redirectUri) return json(res, 400, { error: "invalid_grant" })
+    const now = Math.floor(Date.now() / 1000)
+    const claims = { sub: entry.sub, email: entry.email, email_verified: entry.emailVerified }
+    const accessToken = randomBytes(24).toString("base64url")
+    tokens.set(accessToken, claims)
+    return json(res, 200, {
+      access_token: accessToken,
+      token_type: "Bearer",
+      expires_in: 3600,
+      scope: "openid email profile",
+      id_token: idToken({ iss: issuer, aud: SKYAUTH_CLIENT_ID, iat: now, exp: now + 600, ...(entry.nonce ? { nonce: entry.nonce } : {}), ...claims }),
+    })
+  }
+  if (url.pathname === "/userinfo") {
+    const claims = tokens.get((req.headers.authorization ?? "").replace(/^Bearer /, ""))
+    return claims ? json(res, 200, claims) : json(res, 401, { error: "invalid_token" })
+  }
+  json(res, 404, { error: "not_found" })
+})
+  .listen(MOCK_OIDC_PORT)
+
+// ── The app ─────────────────────────────────────────────────────────
+
+const log = createWriteStream(path.join(out, "dev.log"))
+const vite = spawn("pnpm", ["exec", "vite", "--port", String(APP_PORT), "--strictPort"], {
+  cwd: root,
+  env: { ...process.env, SKYLEARN_WRANGLER_CONFIG: configPath, SKYLEARN_STATE_DIR: state },
+  stdio: ["ignore", "pipe", "pipe"],
+})
+for (const stream of [vite.stdout, vite.stderr]) {
+  stream.on("data", (chunk) => {
+    log.write(chunk)
+    process.stdout.write(chunk)
+  })
+}
+vite.on("exit", (code) => process.exit(code ?? 1))
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => vite.kill(signal))

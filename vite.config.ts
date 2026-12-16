@@ -9,6 +9,11 @@ import { defineConfig } from "vite"
 // One build for both: the React SPA (src/client) and the Worker (src/worker).
 // The Cloudflare plugin reads wrangler.jsonc, builds the Worker and runs it in workerd during `vite dev`.
 // CLOUDFLARE_ENV=preview selects the preview Worker at build time.
+// The end-to-end tests (e2e/server.mjs) run their own Worker config and local D1 through
+// SKYLEARN_WRANGLER_CONFIG and SKYLEARN_STATE_DIR, so they never touch the dev database.
+const e2eConfig = process.env.SKYLEARN_WRANGLER_CONFIG
+const e2eState = process.env.SKYLEARN_STATE_DIR
+
 export default defineConfig({
   plugins: [
     paraglideVitePlugin({
@@ -26,7 +31,7 @@ export default defineConfig({
     }),
     react(),
     tailwindcss(),
-    cloudflare(),
+    cloudflare(e2eConfig ? { configPath: e2eConfig, persistState: e2eState ? { path: e2eState } : true } : undefined),
   ],
   resolve: {
     alias: {

@@ -31,7 +31,8 @@ When this file and the architecture document disagree, the code and this file wi
 ```bash
 pnpm dev                 # SPA + Worker (workerd) + local D1 on http://localhost:5173
 pnpm db:migrate:local    # apply migrations to the local D1 (needed once before pnpm dev)
-pnpm validate            # lint, typecheck, tests (CI runs the same plus the build)
+pnpm validate            # lint, typecheck, tests (CI runs the same plus the build and pnpm e2e)
+pnpm e2e                 # Playwright tests of the account features (own server on :5174, own D1, SkyAuth stand-in)
 pnpm build               # production build into dist/ (CLOUDFLARE_ENV=preview for the preview Worker)
 pnpm db:diff <name>      # next migration from prisma/schema.prisma
 pnpm cf-typegen          # regenerate src/worker/worker-configuration.d.ts after changing wrangler.jsonc
@@ -53,6 +54,7 @@ src/shared/               code for both sides: i18n, later Zod schemas, exercise
 messages/                 UI translations (Paraglide)
 content/                  learning content (datasets and packs)
 prisma/schema.prisma      database schema; migrations/ holds the SQL Wrangler applies
+e2e/                      Playwright tests; server.mjs starts the app and the SkyAuth stand-in, fixtures.ts holds the helpers
 ```
 
 ## Design
@@ -81,6 +83,7 @@ Better Auth with SkyLearn's own plugin (`src/worker/auth/skylearn-plugin.ts`). T
 - **Recovery:** a valid recovery code removes every old sign-in method, two-factor, remembered device and session at once (`startRecovery()`); finish-setup ends the recovery.
 - **Credential changes** (passkey replaces password, password change, two-factor off) also delete the two-factor "remember this device" rows.
 - **SkyAuth** (Pocket ID): redirect URI `https://skylearn.app/api/auth/callback/skyauth`, PKCE on. Pocket ID users can change their email without confirming it, so its email is never trusted: SkyAuth never creates accounts (`disableSignUp`), it is linked only on request while signed in, and sign-in finds the account only through the Pocket ID user id (`sub`). The error for "not linked" and "no account" is the same, so it reveals no addresses.
+- **Tests:** every account feature has a Playwright test in `e2e/` (passkeys through a virtual authenticator, codes read from the logged mails, SkyAuth against the stand-in in `e2e/server.mjs`). A change to sign-in, setup, recovery or settings comes with its test.
 - **Admins:** user ids in `ADMIN_USER_IDS` (comma-separated) or `role = 'admin'`.
 - **Secrets:** the Worker refuses to start auth with a `BETTER_AUTH_SECRET` shorter than 32 characters. Cloudflare's Turnstile test keys are accepted only when `APP_URL` is localhost.
 
