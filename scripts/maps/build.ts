@@ -33,6 +33,8 @@ const MERGED: Record<string, string> = { CYN: "cy", CNM: "cy", ESB: "cy", WSB: "
 
 /** Units that are not countries of their own (Clipperton, Coral Sea Islands, ...) stay background. */
 const NOT_A_COUNTRY = new Set(["Dependency", "Lease", "Indeterminate"])
+/** Except these, which the dataset lists as countries although Natural Earth calls them indeterminate. */
+const COUNTRY_ANYWAY = new Set(["PSX"])
 
 /** Shapes smaller than this on the map (MAP_WIDTH wide) get a dot as their target. */
 const MARKER_MAX_AREA_PX = 40
@@ -65,7 +67,7 @@ function keyOf(properties: NeProperties, keys: Set<string>): string {
   const merged = MERGED[properties.ADM0_A3]
   if (merged) return merged
   const key = properties.ISO_A2_EH.toLowerCase()
-  return keys.has(key) && !NOT_A_COUNTRY.has(properties.TYPE) ? key : ""
+  return keys.has(key) && (!NOT_A_COUNTRY.has(properties.TYPE) || COUNTRY_ANYWAY.has(properties.ADM0_A3)) ? key : ""
 }
 
 async function buildMap(id: string, spec: MapSpec, world: FeatureCollection<Geometry, NeProperties>, keys: Set<string>): Promise<MapFile> {
@@ -79,20 +81,22 @@ async function buildMap(id: string, spec: MapSpec, world: FeatureCollection<Geom
       return { type: "Feature", properties: { key: key || "_" }, geometry: f.geometry }
     }),
   }
-  // Land is cut to the map's frame (plus a margin), so panning never reaches a cut edge.
+  // Land is cut to the map's frame (plus a margin), so panning never reaches a cut edge. The cut
+  // happens in the projected plane (a frame can hold a pole or cross the antimeridian, where a
+  // frame drawn in degrees falls apart). The world map shows everything and needs no cut.
   const projection = mapProjection(spec, MAP_WIDTH)
   const frame = mapFrame(spec, MAP_WIDTH)
   const output = await mapshaper.applyCommands(
     [
       "-i input.json",
       "-dissolve2 key",
-      "-clip clip.json remove-slivers",
+      ...(spec.projection === "equal-earth" ? [] : [`-proj '${laea(spec)}'`, `-clip bbox=${clipBox(projection, frame).join(",")} remove-slivers`, "-proj wgs84"]),
       `-simplify ${spec.simplify} keep-shapes`,
       "-filter-islands min-area=2km2",
       "-filter 'key !== null'",
       "-o output.json format=topojson quantization=100000 id-field=key",
     ].join(" "),
-    { "input.json": JSON.stringify(input), "clip.json": JSON.stringify(clipArea(projection, frame)) },
+    { "input.json": JSON.stringify(input) },
   )
   const topology = JSON.parse(String(output["output.json"])) as Topology<{ [name: string]: GeometryCollection<{ key: string }> }>
   const layer = Object.keys(topology.objects)[0]
@@ -119,6 +123,7 @@ async function buildMap(id: string, spec: MapSpec, world: FeatureCollection<Geom
   return {
     id,
     source: `Natural Earth ${NE_VERSION}, Admin 0 countries 1:10m (public domain)`,
+    ...(spec.projection ? { projection: spec.projection } : {}),
     rotate: spec.rotate,
     view: spec.view,
     labels: Object.fromEntries([...present].sort().map((key) => [key, labels[key]])),
@@ -127,21 +132,23 @@ async function buildMap(id: string, spec: MapSpec, world: FeatureCollection<Geom
   }
 }
 
-/** The frame with a margin of 5 % on each side, turned back into degrees (a polygon in mapshaper's ring order). */
-function clipArea(projection: GeoProjection, frame: { width: number; height: number }) {
+/** Radius of the sphere the projected cut works on; any value does, as it only scales the plane. */
+const SPHERE_RADIUS = 6371008.8
+
+/** The azimuthal map projection as a proj4 string for mapshaper (d3's rotate is minus the centre). */
+function laea(spec: MapSpec): string {
+  return `+proj=laea +lon_0=${-spec.rotate[0]} +lat_0=${-spec.rotate[1]} +R=${SPHERE_RADIUS}`
+}
+
+/** The frame with a margin of 5 % on each side, in mapshaper's projected units (y up). */
+function clipBox(projection: GeoProjection, frame: { width: number; height: number }): number[] {
+  const k = projection.scale()
+  const [tx, ty] = projection.translate()
   const mx = frame.width * 0.05
   const my = frame.height * 0.05
-  const [x0, y0, x1, y1] = [-mx, -my, frame.width + mx, frame.height + my]
-  const steps = 40
-  const points: [number, number][] = []
-  for (let i = 0; i < steps; i++) points.push([x0 + ((x1 - x0) * i) / steps, y0])
-  for (let i = 0; i < steps; i++) points.push([x1, y0 + ((y1 - y0) * i) / steps])
-  for (let i = 0; i < steps; i++) points.push([x1 - ((x1 - x0) * i) / steps, y1])
-  for (let i = 0; i < steps; i++) points.push([x0, y1 - ((y1 - y0) * i) / steps])
-  // Screen y points down, so this ring runs clockwise on the globe as seen on the map.
-  const ring = points.map((point) => projection.invert!(point)!.map((v) => round(v, 4)))
-  ring.push(ring[0])
-  return { type: "Polygon", coordinates: [ring] }
+  const x = (px: number) => round(((px - tx) * SPHERE_RADIUS) / k, 0)
+  const y = (py: number) => round(((ty - py) * SPHERE_RADIUS) / k, 0)
+  return [x(-mx), y(frame.height + my), x(frame.width + mx), y(-my)]
 }
 
 function round(value: number, digits: number): number {
