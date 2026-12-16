@@ -1,0 +1,499 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { Link, useNavigate } from "@tanstack/react-router"
+import { useQueryClient } from "@tanstack/react-query"
+import { XIcon } from "lucide-react"
+import type { CardState, Scheduler } from "@shared/learning/fsrs"
+import type { AnswerPreference, Random } from "@shared/learning/plan"
+import type { SessionMode } from "@shared/learning/rating"
+import type { SessionUpload } from "@shared/learning/upload"
+import { Button } from "@/components/ui/button"
+import { ThemeToggle } from "@/components/layout/theme-toggle"
+import { Flag } from "@/components/learn/flag"
+import { MatchBoard } from "@/components/learn/match-board"
+import { clock, exerciseQuestion, relativeTime } from "@/components/learn/labels"
+import { itemText, localized, type ContentExercise, type LoadedPack } from "@/lib/content"
+import { flushOutbox, keepGuestResult, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
+import { useLearningSession, type Feedback, type Task } from "@/lib/learning/use-learning-session"
+import { cn } from "@/lib/utils"
+import { m } from "@/paraglide/messages.js"
+
+// The learning session of the design canvas ("Lern-Session", desktop and mobile): a top bar with
+// "End", progress, timer and theme; the task in a card on a dotted ground; feedback below it (on
+// phones as a sheet at the bottom); a summary at the end.
+
+export interface SessionProps {
+  pack: LoadedPack
+  exercise: ContentExercise
+  mode: SessionMode
+  preference: AnswerPreference
+  cards: Map<string, CardState>
+  sched: Scheduler
+  userId: string | undefined
+  random: Random
+  /** Starts a new session (same settings) from the card states this one left. */
+  onRestart: (cards: Map<string, CardState>) => void
+}
+
+type SaveStatus = "idle" | "saving" | FlushResult | "guest"
+
+export function LearningSession(props: SessionProps) {
+  const { pack, exercise, mode, userId } = props
+  const queryClient = useQueryClient()
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle")
+
+  const onRecord = useCallback(
+    (upload: SessionUpload, open: boolean) => {
+      if (!userId) {
+        if (!open) {
+          keepGuestResult(upload)
+          setSaveStatus("guest")
+          void queryClient.invalidateQueries({ queryKey: ["progress"] })
+        }
+        return
+      }
+      putInOutbox(userId, upload, open)
+      if (open) return
+      setSaveStatus("saving")
+      void flushOutbox(userId).then((result) => {
+        setSaveStatus(result)
+        void queryClient.invalidateQueries({ queryKey: ["progress"] })
+      })
+    },
+    [userId, queryClient],
+  )
+
+  const session = useLearningSession({ ...props, onRecord })
+  const { state } = session
+  const navigate = useNavigate()
+  const packTitle = localized(pack.pack.title)
+  const backToTopic = () => void navigate({ to: "/topics/$packId", params: { packId: pack.pack.id } })
+
+  // Keyboard: 1–4 answer, Enter continues, Esc ends.
+  const ref = useRef(session)
+  ref.current = session
+  // Leaving the page mid-session keeps the answers given so far.
+  useEffect(() => () => ref.current.close(), [])
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+      const s = ref.current.state
+      const inField = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
+      if (event.key === "Escape") {
+        if (s.phase === "task" || s.phase === "feedback") {
+          event.preventDefault()
+          ref.current.quit()
+        }
+        return
+      }
+      if (event.key === "Enter" && s.phase === "feedback" && !(event.target instanceof HTMLButtonElement)) {
+        event.preventDefault()
+        ref.current.next()
+        return
+      }
+      if (!inField && s.phase === "task" && s.task?.kind === "single" && s.task.module === "multiple-choice") {
+        const index = Number(event.key) - 1
+        if (Number.isInteger(index) && index >= 0 && index < s.task.choices.length) {
+          event.preventDefault()
+          ref.current.choose(s.task.choices[index])
+        }
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
+
+  if (state.phase === "done") {
+    return (
+      <SessionFrame>
+        <Summary
+          answers={state.answers}
+          startedAt={state.startedAt}
+          packTitle={packTitle}
+          saveStatus={saveStatus}
+          guest={!userId}
+          onRestart={() => props.onRestart(session.cards)}
+          onBack={backToTopic}
+        />
+      </SessionFrame>
+    )
+  }
+
+  if (state.phase === "empty") {
+    return (
+      <SessionFrame>
+        <section className="relative w-full max-w-[620px] overflow-hidden rounded-[20px] border bg-card p-8 text-center shadow-card">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--dots)_1px,transparent_1px)] bg-size-[16px_16px]" />
+          <div className="relative flex flex-col items-center gap-3">
+            <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{m.empty_title()}</h1>
+            <p className="max-w-md text-sm text-muted-foreground">{m.empty_text()}</p>
+            <div className="mt-2 flex flex-wrap justify-center gap-2">
+              <Button
+                nativeButton={false}
+                render={<Link to="/learn/$packId" params={{ packId: pack.pack.id }} search={{ exercise: exercise.id, mode: "practice", answer: props.preference }} />}
+                className="h-10 rounded-[10px] px-4 font-semibold"
+              >
+                {m.pack_practice_all()}
+              </Button>
+              <Button variant="outline" className="h-10 rounded-[10px] bg-card px-4" onClick={backToTopic}>
+                {m.summary_back()}
+              </Button>
+            </div>
+          </div>
+        </section>
+      </SessionFrame>
+    )
+  }
+
+  const progress = session.total ? state.done / session.total : 0
+  const label = `${m.nav_learn_today()} · ${packTitle}`
+  return (
+    <div className="flex min-h-svh flex-col">
+      <SessionTopBar label={label} done={state.done} total={session.total} progress={progress} startedAt={state.startedAt} onQuit={session.quit} />
+      <SessionFrame>
+        {state.task?.kind === "match" ? (
+          <MatchBoard
+            pack={pack}
+            exercise={exercise}
+            task={state.task}
+            matched={state.matched}
+            missed={state.missed}
+            onPair={session.pair}
+            feedback={state.matchFeedback}
+            onNext={session.next}
+          />
+        ) : state.task ? (
+          <SingleTask
+            key={`${state.done}-${state.task.key}`}
+            pack={pack}
+            exercise={exercise}
+            task={state.task}
+            feedback={state.phase === "feedback" ? state.feedback : null}
+            mode={mode}
+            onChoose={session.choose}
+            onType={session.type}
+            onNext={session.next}
+          />
+        ) : null}
+        <p className="hidden text-xs text-muted-foreground-2 md:block">{m.session_keyboard_hint()}</p>
+      </SessionFrame>
+    </div>
+  )
+}
+
+/** The dotted ground the task sits on. */
+function SessionFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-1 flex-col items-center gap-[18px] px-[18px] pt-5 pb-40 md:gap-[22px] md:bg-[radial-gradient(var(--dots)_1px,transparent_1px)] md:bg-size-[18px_18px] md:px-6 md:pt-7 md:pb-10">
+      {children}
+    </div>
+  )
+}
+
+function useElapsed(startedAt: number): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return now - startedAt
+}
+
+function SessionTopBar(props: { label: string; done: number; total: number; progress: number; startedAt: number; onQuit: () => void }) {
+  const elapsed = useElapsed(props.startedAt)
+  const count = `${props.done} / ${props.total}`
+  const bar = (className: string) => (
+    <div
+      role="progressbar"
+      aria-label={m.session_progress_label()}
+      aria-valuemin={0}
+      aria-valuemax={props.total}
+      aria-valuenow={props.done}
+      className={cn("overflow-hidden rounded-full bg-secondary", className)}
+    >
+      <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.round(props.progress * 100)}%` }} />
+    </div>
+  )
+  return (
+    <>
+      <header className="hidden h-[60px] items-center gap-4 border-b px-6 md:flex">
+        <Button variant="outline" className="h-[34px] gap-1.5 rounded-[9px] bg-transparent px-3 text-[13px] font-normal text-muted-foreground" onClick={props.onQuit}>
+          <XIcon aria-hidden="true" />
+          {m.session_quit()}
+        </Button>
+        <div className="flex min-w-[120px] flex-1 flex-col gap-1.5">
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span className="truncate">{props.label}</span>
+            <span className="font-mono" data-testid="session-count">
+              {count}
+            </span>
+          </div>
+          {bar("h-1")}
+        </div>
+        <span className="font-mono text-[13px] text-muted-foreground" aria-label={m.session_elapsed()}>
+          {clock(elapsed)}
+        </span>
+        <ThemeToggle />
+      </header>
+      <header className="flex items-center gap-2.5 px-3 pt-3 md:hidden">
+        <button type="button" onClick={props.onQuit} aria-label={m.session_quit_label()} className="inline-flex size-11 flex-none items-center justify-center text-muted-foreground">
+          <XIcon aria-hidden="true" className="size-[22px]" />
+        </button>
+        {bar("h-1.5 flex-1")}
+        <span className="pr-1 font-mono text-[13px] text-muted-foreground">{count.replaceAll(" ", "")}</span>
+        <ThemeToggle />
+      </header>
+    </>
+  )
+}
+
+const cardClass = "flex w-full max-w-[620px] flex-col gap-[18px] md:gap-[22px] md:rounded-[20px] md:border md:bg-card md:p-7 md:shadow-card"
+
+function SingleTask(props: {
+  pack: LoadedPack
+  exercise: ContentExercise
+  task: Extract<Task, { kind: "single" }>
+  feedback: Feedback | null
+  mode: SessionMode
+  onChoose: (key: string) => void
+  onType: (input: string) => void
+  onNext: () => void
+}) {
+  const { pack, exercise, task, feedback } = props
+  const item = pack.items.get(task.key)
+  const imagePrompt = pack.dataset.properties[exercise.prompt]?.type === "image"
+  const imageAnswer = pack.dataset.properties[exercise.answer]?.type === "image"
+  const answered = !!feedback
+  const packTitle = localized(pack.pack.title)
+
+  return (
+    <>
+      <section className={cardClass} aria-live="polite">
+        <span className="text-[13px] text-muted-foreground md:hidden">{packTitle}</span>
+        <div className="flex justify-center pt-2.5 pb-1 md:py-2">
+          {imagePrompt ? (
+            <Flag src={itemText(item, exercise.prompt)} className="h-[180px] md:h-[160px]" />
+          ) : (
+            <p className="text-center text-[30px] font-semibold tracking-[-0.03em] text-brand-text md:text-[34px]">{itemText(item, exercise.prompt)}</p>
+          )}
+        </div>
+        <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] md:text-[22px]">{exerciseQuestion(exercise.id)}</h1>
+        {task.module === "type-in" ? (
+          <TypeIn answered={answered} onType={props.onType} />
+        ) : (
+          <div className={cn("grid gap-2.5", imageAnswer ? "grid-cols-2" : "grid-cols-1 md:grid-cols-2")}>
+            {task.choices.map((key, index) => {
+              const state = !feedback ? "open" : key === task.key ? "right" : key === feedback.givenKey ? "wrong" : "other"
+              const choiceItem = pack.items.get(key)
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  disabled={answered}
+                  onClick={() => props.onChoose(key)}
+                  data-key={key}
+                  data-state={state}
+                  aria-label={imageAnswer ? (answered ? m.flag_of({ name: itemText(choiceItem, "name") }) : m.option_number({ number: index + 1 })) : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-[14px] border border-border-strong bg-background px-4 text-left text-base font-medium transition-colors md:rounded-xl md:px-3.5 md:text-[15px]",
+                    imageAnswer ? "justify-center p-3 md:p-3" : "h-14 md:h-[54px]",
+                    state === "open" && "cursor-pointer hover:border-brand-line hover:bg-brand-soft/40",
+                    state === "right" && "border-success-line bg-success-soft font-semibold text-success",
+                    state === "wrong" && "border-destructive-line bg-destructive-soft font-semibold text-destructive",
+                    state === "other" && "text-muted-foreground",
+                  )}
+                >
+                  <span className="hidden size-6 flex-none items-center justify-center rounded-md border border-border-strong font-mono text-xs text-muted-foreground md:inline-flex">
+                    {index + 1}
+                  </span>
+                  {imageAnswer ? (
+                    <Flag src={itemText(choiceItem, exercise.answer)} className="h-[72px] md:h-[84px]" />
+                  ) : (
+                    itemText(choiceItem, exercise.answer)
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </section>
+      {feedback ? (
+        <FeedbackPanel pack={pack} exercise={exercise} feedback={feedback} mode={props.mode} onNext={props.onNext} />
+      ) : (
+        <p className="fixed inset-x-0 bottom-0 px-[18px] pt-[18px] pb-[30px] text-center text-[13px] text-muted-foreground-2 md:hidden">{m.session_tap_answer()}</p>
+      )}
+    </>
+  )
+}
+
+function TypeIn({ answered, onType }: { answered: boolean; onType: (input: string) => void }) {
+  const [value, setValue] = useState("")
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!answered) input.current?.focus()
+  }, [answered])
+  return (
+    <form
+      className="flex flex-col gap-2.5"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (!answered && value.trim()) onType(value)
+      }}
+    >
+      <label htmlFor="type-in" className="sr-only">
+        {m.typein_label()}
+      </label>
+      <input
+        id="type-in"
+        ref={input}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        disabled={answered}
+        placeholder={m.typein_placeholder()}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        enterKeyHint="done"
+        className="h-14 w-full rounded-[14px] border border-border-strong bg-background px-4 text-base outline-none focus-visible:border-brand-line focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-70 md:h-[54px] md:rounded-xl"
+      />
+      <div className="flex gap-2.5">
+        <Button type="submit" disabled={answered || !value.trim()} className="h-12 flex-1 rounded-xl font-semibold">
+          {m.typein_check()}
+        </Button>
+        <Button type="button" variant="outline" disabled={answered} className="h-12 rounded-xl bg-card px-4" onClick={() => onType("")}>
+          {m.typein_skip()}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function FeedbackPanel(props: { pack: LoadedPack; exercise: ContentExercise; feedback: Feedback; mode: SessionMode; onNext: () => void }) {
+  const { pack, exercise, feedback } = props
+  const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => button.current?.focus(), [])
+  const name = itemText(pack.items.get(feedback.key), "name")
+  const given = feedback.givenKey ? itemText(pack.items.get(feedback.givenKey), "name") : ""
+  const imageAnswer = pack.dataset.properties[exercise.answer]?.type === "image"
+
+  const title = feedback.correct
+    ? feedback.typo
+      ? m.feedback_typo({ name })
+      : imageAnswer
+        ? m.feedback_correct_flag({ name })
+        : m.feedback_correct_name({ name })
+    : imageAnswer && given
+      ? m.feedback_wrong_flag({ given })
+      : m.feedback_wrong_name({ name })
+
+  const notes: string[] = []
+  if (!feedback.correct) {
+    const similar = pack.dataset.similar.flag ?? []
+    const lookAlike = feedback.givenKey && similar.some((group) => group.includes(feedback.key) && group.includes(feedback.givenKey!))
+    if (lookAlike) notes.push(m.feedback_similar({ given }))
+    const hint = pack.items.get(feedback.key)?.hint
+    if (hint) notes.push(hint)
+    if (feedback.again) notes.push(m.feedback_again())
+  } else if (feedback.nextDue !== null) {
+    notes.push(m.feedback_next_review({ when: relativeTime(feedback.nextDue) }))
+  } else if (props.mode === "practice") {
+    notes.push(m.feedback_practice())
+  }
+
+  return (
+    // On phones a sheet at the bottom; the soft tints are translucent, so it gets an opaque ground.
+    <div className="fixed inset-x-0 bottom-0 z-10 bg-background md:static md:w-full md:max-w-[620px] md:bg-transparent">
+      <div
+        role="status"
+        data-testid="feedback"
+        data-correct={feedback.correct}
+        className={cn(
+          "flex flex-col gap-3.5 border-t px-[18px] pt-[18px] pb-[30px]",
+          "md:flex-row md:flex-wrap md:items-center md:rounded-2xl md:border md:px-[18px] md:py-4",
+          feedback.correct ? "border-success-line bg-success-soft" : "border-destructive-line bg-destructive-soft",
+        )}
+      >
+        <div className="flex flex-col gap-1 md:min-w-[260px] md:flex-1 md:gap-[3px]">
+          <strong className={cn("text-[17px] md:text-[15px]", feedback.correct ? "text-success" : "text-destructive")}>{title}</strong>
+          {notes.length > 0 && <span className="text-sm leading-[1.45] text-muted-foreground md:text-[13px]">{notes.join(" ")}</span>}
+        </div>
+        <Button ref={button} onClick={props.onNext} className="h-[54px] rounded-[14px] text-base font-semibold md:h-[42px] md:rounded-[10px] md:px-[18px] md:text-sm">
+          {m.session_next()} <span className="hidden font-mono text-[11px] opacity-75 md:inline">↵</span>
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function Summary(props: {
+  answers: { correct: boolean; itemKey: string; durationMs: number; answeredAt: number }[]
+  startedAt: number
+  packTitle: string
+  saveStatus: SaveStatus
+  guest: boolean
+  onRestart: () => void
+  onBack: () => void
+}) {
+  const total = props.answers.length
+  const right = props.answers.filter((a) => a.correct).length
+  const last = props.answers[total - 1]?.answeredAt ?? props.startedAt
+  const status =
+    total === 0
+      ? m.summary_nothing()
+      : props.guest
+        ? null
+        : { idle: m.summary_saving(), saving: m.summary_saving(), done: m.summary_saved(), nothing: m.summary_saved(), offline: m.summary_offline(), unauthorized: m.summary_signin(), guest: null }[props.saveStatus]
+
+  const stats = [
+    { label: m.summary_answers(), value: String(total) },
+    { label: m.summary_accuracy(), value: total ? `${Math.round((right / total) * 100)} %` : "–" },
+    { label: m.summary_time(), value: clock(last - props.startedAt) },
+    { label: m.summary_cards(), value: String(new Set(props.answers.map((a) => a.itemKey)).size) },
+  ]
+
+  return (
+    <>
+      <section className="flex w-full max-w-[620px] flex-col gap-5 rounded-[20px] border bg-card p-6 shadow-card md:p-7" data-testid="summary">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{m.summary_title()}</h1>
+          <p className="text-sm text-muted-foreground">{m.summary_lead({ pack: props.packTitle })}</p>
+        </div>
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex flex-col gap-1 rounded-[14px] border bg-background px-4 py-3.5">
+              <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+              <dd className="font-mono text-2xl font-semibold tracking-[-0.03em]">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {status && (
+          <p className="text-[13px] text-muted-foreground" role="status" data-testid="save-status" data-status={props.saveStatus}>
+            {status}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button className="h-10 rounded-[10px] px-4 font-semibold" onClick={props.onRestart}>
+            {m.summary_learn_more()}
+          </Button>
+          <Button variant="outline" className="h-10 rounded-[10px] bg-card px-4" onClick={props.onBack}>
+            {m.summary_back()}
+          </Button>
+        </div>
+      </section>
+      {props.guest && total > 0 && (
+        <section className="relative flex w-full max-w-[620px] flex-col gap-3 overflow-hidden rounded-[20px] border border-brand-line bg-brand-soft p-6" data-testid="guest-save">
+          <h2 className="text-[17px] font-semibold">{m.guest_save_title()}</h2>
+          <p className="text-sm leading-[1.5] text-muted-foreground">{m.guest_save_text()}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button nativeButton={false} render={<Link to="/login" search={{ tab: "register" }} />} className="h-10 rounded-[10px] px-4 font-semibold">
+              {m.guest_create_account()}
+            </Button>
+            <Button nativeButton={false} render={<Link to="/login" />} variant="outline" className="h-10 rounded-[10px] bg-card px-4">
+              {m.sign_in()}
+            </Button>
+          </div>
+        </section>
+      )}
+    </>
+  )
+}

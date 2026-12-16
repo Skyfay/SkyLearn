@@ -1,0 +1,271 @@
+import { useCallback, useReducer, useRef } from "react"
+import type { ExerciseModuleType } from "@shared/exercises/registry"
+import { checkTypedAnswer, type TypedCandidate } from "@shared/learning/answer"
+import { applyAnswer, type CardState, type Scheduler } from "@shared/learning/fsrs"
+import { MATCH_PAIRS, MAX_REPEATS, moduleFor, pickChoices, planSession, requeue, shuffle, type AnswerPreference, type Random } from "@shared/learning/plan"
+import { affectsSchedule, rateAnswer, type SessionMode } from "@shared/learning/rating"
+import type { SessionUpload, UploadAnswer } from "@shared/learning/upload"
+import { itemText, type ContentExercise, type LoadedPack } from "@/lib/content"
+import { getLocale } from "@/paraglide/runtime.js"
+
+// One learning session in the browser: plan, tasks, answers, local FSRS updates and the upload
+// record. Server and client share the rules (src/shared/learning); the server recomputes the
+// card states from the answers when the session is stored.
+
+export type SingleModule = Exclude<ExerciseModuleType, "match" | "flashcard" | "map-tap">
+
+export type Task =
+  | { kind: "single"; key: string; module: SingleModule; choices: string[] }
+  | { kind: "match"; keys: string[]; names: string[] }
+
+export interface Feedback {
+  correct: boolean
+  key: string
+  givenKey: string | null
+  typo: boolean
+  /** Due date after this answer, if it changed the schedule. */
+  nextDue: number | null
+  /** The item comes back later in this session. */
+  again: boolean
+}
+
+export interface MatchFeedback {
+  firstTry: number
+  total: number
+}
+
+export type Phase = "task" | "feedback" | "done" | "empty"
+
+export interface SessionState {
+  id: string
+  startedAt: number
+  phase: Phase
+  task: Task | null
+  shownAt: number
+  queue: string[]
+  answers: UploadAnswer[]
+  /** Distinct tasks answered (match pairs each count). */
+  done: number
+  feedback: Feedback | null
+  matchFeedback: MatchFeedback | null
+  /** match: pairs found so far, and items that took more than one try. */
+  matched: string[]
+  missed: string[]
+  lastMatchAt: number
+}
+
+export interface SessionSetup {
+  pack: LoadedPack
+  exercise: ContentExercise
+  mode: SessionMode
+  preference: AnswerPreference
+  cards: Map<string, CardState>
+  sched: Scheduler
+  random: Random
+  /** Called with the session record after every answer and once at the end. */
+  onRecord: (upload: SessionUpload, open: boolean) => void
+}
+
+/** Accepted spellings of an item's answer text (name plus aliases). */
+export function candidate(pack: LoadedPack, key: string, property: string): TypedCandidate {
+  const item = pack.items.get(key)
+  return { key, texts: [itemText(item, property), ...(item?.aliases?.[property] ?? [])].filter(Boolean) }
+}
+
+export function useLearningSession(setup: SessionSetup) {
+  const { pack, exercise, mode, preference, sched, random, onRecord } = setup
+  const cards = useRef(new Map(setup.cards))
+  const repeats = useRef(new Map<string, number>())
+  const modules = exercise.modules.map((m) => m.type)
+  const similar = pack.dataset.similar[exercise.answer] ?? pack.dataset.similar[exercise.prompt] ?? []
+
+  const makeTask = useCallback(
+    (queue: string[]): { task: Task | null; queue: string[] } => {
+      if (!queue.length) return { task: null, queue }
+      const [key, ...rest] = queue
+      const module = moduleFor(modules, preference, cards.current.get(key))
+      if (module === "match") {
+        // A board takes the next items that are not already on it; at least two pairs.
+        const keys = [key]
+        const left: string[] = []
+        for (const next of rest) {
+          if (keys.length < MATCH_PAIRS && !keys.includes(next)) keys.push(next)
+          else left.push(next)
+        }
+        if (keys.length >= 2) return { task: { kind: "match", keys: shuffle(keys, random), names: shuffle(keys, random) }, queue: left }
+      }
+      const single: SingleModule = module === "type-in" ? "type-in" : "multiple-choice"
+      const choices = single === "multiple-choice" ? pickChoices(key, pack.keys, similar, random) : []
+      return { task: { kind: "single", key, module: single, choices }, queue: rest }
+    },
+    // The setup does not change during a session.
+    [],
+  )
+
+  // The state lives in a ref and handlers change it directly: answering has side effects (local
+  // card states, the outbox) that must run exactly once, which a React state updater does not
+  // promise. Each change re-renders.
+  const ref = useRef<SessionState | null>(null)
+  const [, rerender] = useReducer((n: number) => n + 1, 0)
+  if (!ref.current) {
+    const now = Date.now()
+    const plan = planSession({ mode, items: pack.keys, cards: cards.current, now, random })
+    const first = makeTask(plan)
+    ref.current = {
+      id: crypto.randomUUID(),
+      startedAt: now,
+      phase: first.task ? "task" : "empty",
+      task: first.task,
+      shownAt: now,
+      queue: first.queue,
+      answers: [],
+      done: 0,
+      feedback: null,
+      matchFeedback: null,
+      matched: [],
+      missed: [],
+      lastMatchAt: now,
+    }
+  }
+  const state = ref.current
+  const setState = (change: (s: SessionState) => SessionState) => {
+    const next = change(ref.current!)
+    if (next === ref.current) return
+    ref.current = next
+    rerender()
+  }
+
+  const record = useCallback(
+    (answers: UploadAnswer[], startedAt: number, id: string, open: boolean) => {
+      if (!answers.length) return
+      // A session ends with its last answer, or when it is closed, if that is soon after.
+      const last = answers[answers.length - 1].answeredAt
+      const finishedAt = open ? last : Math.max(last, Math.min(Date.now(), last + 10 * 60_000))
+      onRecord(
+        {
+          id,
+          packId: pack.pack.id,
+          mode,
+          startedAt,
+          finishedAt,
+          locale: getLocale(),
+          contentVersion: pack.dataset.version,
+          utcOffset: -new Date().getTimezoneOffset(),
+          answers,
+        },
+        open,
+      )
+    },
+    [onRecord, pack, mode],
+  )
+
+  /** Stores one answer: rating, local card update, requeue after a mistake. */
+  const commit = (s: SessionState, key: string, module: ExerciseModuleType, correct: boolean, givenKey: string | null, durationMs: number, typo: boolean, at: number) => {
+    const rating = rateAnswer(module, { correct, durationMs, typo })
+    const answer: UploadAnswer = { itemKey: key, exerciseId: exercise.id, module, correct, rating, givenKey, durationMs: Math.min(durationMs, 600_000), answeredAt: at }
+    const affects = affectsSchedule(mode, correct)
+    const next = applyAnswer(sched, cards.current.get(key), { correct, rating, affectsSchedule: affects, answeredAt: at })
+    cards.current.set(key, next)
+    const count = repeats.current.get(key) ?? 0
+    const again = !correct && mode === "learn" && count < MAX_REPEATS
+    if (again) repeats.current.set(key, count + 1)
+    return { answer, again, nextDue: affects ? next.due : null, queue: again ? requeue(s.queue, key) : s.queue }
+  }
+
+  /** multiple-choice: the picked key. */
+  const choose = (givenKey: string) => {
+    setState((s) => {
+      if (s.phase !== "task" || s.task?.kind !== "single") return s
+      const at = Date.now()
+      const key = s.task.key
+      const correct = givenKey === key
+      const c = commit(s, key, s.task.module, correct, givenKey, at - s.shownAt, false, at)
+      const answers = [...s.answers, c.answer]
+      record(answers, s.startedAt, s.id, true)
+      return { ...s, phase: "feedback", answers, queue: c.queue, done: s.done + 1, feedback: { correct, key, givenKey, typo: false, nextDue: c.nextDue, again: c.again } }
+    })
+  }
+
+  /** type-in: the typed text; "" means "I don't know". */
+  const type = (input: string) => {
+    setState((s) => {
+      if (s.phase !== "task" || s.task?.kind !== "single") return s
+      const at = Date.now()
+      const key = s.task.key
+      const result = checkTypedAnswer(
+        input,
+        candidate(pack, key, exercise.answer),
+        pack.keys.map((k) => candidate(pack, k, exercise.answer)),
+      )
+      const c = commit(s, key, "type-in", result.correct, result.matchedKey, at - s.shownAt, result.typo, at)
+      const answers = [...s.answers, c.answer]
+      record(answers, s.startedAt, s.id, true)
+      return {
+        ...s,
+        phase: "feedback",
+        answers,
+        queue: c.queue,
+        done: s.done + 1,
+        feedback: { correct: result.correct, key, givenKey: result.matchedKey, typo: result.typo, nextDue: c.nextDue, again: c.again },
+      }
+    })
+  }
+
+  /** match: one attempt to pair a prompt item with an answer; returns whether it fits. */
+  const pair = (promptKey: string, answerKey: string): boolean => {
+    const fits = promptKey === answerKey
+    setState((s) => {
+      if (s.phase !== "task" || s.task?.kind !== "match" || s.matched.includes(promptKey)) return s
+      if (!fits) return s.missed.includes(promptKey) ? s : { ...s, missed: [...s.missed, promptKey] }
+      const at = Date.now()
+      const missed = s.missed.includes(promptKey)
+      const c = commit(s, promptKey, "match", !missed, missed ? null : promptKey, at - s.lastMatchAt, false, at)
+      const answers = [...s.answers, c.answer]
+      const matched = [...s.matched, promptKey]
+      const finished = matched.length === s.task.keys.length
+      record(answers, s.startedAt, s.id, true)
+      return {
+        ...s,
+        answers,
+        matched,
+        queue: c.queue,
+        done: s.done + 1,
+        lastMatchAt: at,
+        phase: finished ? "feedback" : "task",
+        matchFeedback: finished ? { firstTry: s.task.keys.length - s.missed.length, total: s.task.keys.length } : null,
+      }
+    })
+    return fits
+  }
+
+  const next = () => {
+    setState((s) => {
+      if (s.phase !== "feedback") return s
+      const { task, queue } = makeTask(s.queue)
+      if (!task) {
+        record(s.answers, s.startedAt, s.id, false)
+        return { ...s, phase: "done", task: null, queue, feedback: null, matchFeedback: null }
+      }
+      const now = Date.now()
+      return { ...s, phase: "task", task, queue, shownAt: now, lastMatchAt: now, feedback: null, matchFeedback: null, matched: [], missed: [] }
+    })
+  }
+
+  /** Ends the session early; the answers so far are kept. */
+  const quit = () => {
+    setState((s) => {
+      if (s.phase === "done" || s.phase === "empty") return s
+      record(s.answers, s.startedAt, s.id, false)
+      return { ...s, phase: "done", task: null, feedback: null }
+    })
+  }
+
+  /** The page goes away: a running session is stored as it stands, without re-rendering. */
+  const close = () => {
+    const s = ref.current!
+    if (s.phase === "task" || s.phase === "feedback") record(s.answers, s.startedAt, s.id, false)
+  }
+
+  const remaining = state.queue.length + (state.task ? (state.task.kind === "match" ? state.task.keys.length - state.matched.length : state.phase === "task" ? 1 : 0) : 0)
+  return { state, choose, type, pair, next, quit, close, total: state.done + remaining, cards: cards.current }
+}

@@ -1,0 +1,264 @@
+import { affectsSchedule } from "@shared/learning/rating"
+import { applyAnswer, replayCard, type AnswerEvent, type CardState, type RatingValue, type Scheduler } from "@shared/learning/fsrs"
+import type { SessionUpload } from "@shared/learning/upload"
+import type { PrismaClient } from "./client"
+
+// Learning data: card states, sessions, answers and daily totals. saveSession() is the one place
+// with SQLite-specific SQL (ON CONFLICT upserts, date()); a PostgreSQL build would write the same
+// rows inside a transaction instead of a D1 batch.
+
+export interface StoredCard extends CardState {
+  itemKey: string
+  exerciseId: string
+}
+
+type CardRow = Awaited<ReturnType<PrismaClient["cardState"]["findMany"]>>[number]
+
+function toState(row: CardRow): StoredCard {
+  return {
+    itemKey: row.itemKey,
+    exerciseId: row.exerciseId,
+    state: row.state as CardState["state"],
+    due: row.due.getTime(),
+    stability: row.stability,
+    stabilityFast: row.stabilityFast,
+    difficulty: row.difficulty,
+    scheduledDays: row.scheduledDays,
+    learningStep: row.learningStep,
+    reps: row.reps,
+    lapses: row.lapses,
+    lastReview: row.lastReview?.getTime() ?? null,
+    correctCount: row.correctCount,
+    wrongCount: row.wrongCount,
+    streak: row.streak,
+    lastAnsweredAt: row.lastAnsweredAt.getTime(),
+  }
+}
+
+/** Every card state of a user in one dataset. */
+export async function loadCardStates(prisma: PrismaClient, userId: string, datasetId: string): Promise<StoredCard[]> {
+  const rows = await prisma.cardState.findMany({ where: { userId, datasetId } })
+  return rows.map(toState)
+}
+
+const cardId = (itemKey: string, exerciseId: string) => `${itemKey}\u0000${exerciseId}`
+
+/** D1 allows at most 100 bound parameters per statement. */
+const MAX_PARAMS = 100
+
+function chunks<T>(rows: readonly T[], size: number): T[][] {
+  const out: T[][] = []
+  for (let i = 0; i < rows.length; i += size) out.push(rows.slice(i, i + size))
+  return out
+}
+
+const iso = (ms: number) => new Date(ms).toISOString()
+
+/** The local date (YYYY-MM-DD) of a moment for a device `utcOffset` minutes east of UTC. */
+export function localDate(ms: number, utcOffset: number): string {
+  return new Date(ms + utcOffset * 60_000).toISOString().slice(0, 10)
+}
+
+export type SaveResult = { status: "saved"; cards: StoredCard[] } | { status: "duplicate" } | { status: "conflict" }
+
+interface NewAnswer extends AnswerEvent {
+  id: string
+}
+
+/**
+ * Stores a finished session: the session, its answers, the new card states and the daily totals,
+ * in one D1 batch (atomic, one round trip). A repeated upload of the same session id changes
+ * nothing. The card states are computed here from the answers, never taken from the client.
+ *
+ * Normally each answer is newer than the card's last one and simply applies on top. An answer
+ * older than that (a phone that was offline while the laptop uploaded) replays the card's whole
+ * history in time order. Two uploads for the same card at the same moment may lose one update of
+ * card_state (the newer answer wins); review keeps every answer, so the cache can be rebuilt.
+ */
+export async function saveSession(
+  db: D1Database,
+  prisma: PrismaClient,
+  sched: Scheduler,
+  userId: string,
+  datasetId: string,
+  upload: SessionUpload,
+): Promise<SaveResult> {
+  const existing = await prisma.studySession.findUnique({ where: { id: upload.id }, select: { userId: true } })
+  if (existing) return existing.userId === userId ? { status: "duplicate" } : { status: "conflict" }
+
+  const answers = upload.answers.map((answer, index) => ({
+    ...answer,
+    id: `${upload.id}:${index}`,
+    rating: answer.rating as RatingValue,
+    affectsSchedule: affectsSchedule(upload.mode, answer.correct),
+  }))
+
+  // New answers per card.
+  const byCard = new Map<string, { itemKey: string; exerciseId: string; answers: NewAnswer[] }>()
+  for (const answer of answers) {
+    const id = cardId(answer.itemKey, answer.exerciseId)
+    const entry = byCard.get(id) ?? { itemKey: answer.itemKey, exerciseId: answer.exerciseId, answers: [] }
+    entry.answers.push(answer)
+    byCard.set(id, entry)
+  }
+
+  // All states of the dataset at once: a few hundred rows at most, and a filter by card would
+  // need more bound parameters than D1 allows.
+  const current = new Map((await loadCardStates(prisma, userId, datasetId)).map((card) => [cardId(card.itemKey, card.exerciseId), card]))
+  const replay = [...byCard.entries()].filter(([id, entry]) => {
+    const before = current.get(id)
+    return before && entry.answers.some((answer) => answer.answeredAt < before.lastAnsweredAt)
+  })
+  const replayIds = new Set(replay.map(([id]) => id))
+  const history = new Map<string, NewAnswer[]>()
+  for (const keys of chunks([...new Set(replay.map(([, entry]) => entry.itemKey))], 90)) {
+    const rows = await prisma.review.findMany({
+      where: { userId, datasetId, itemKey: { in: keys } },
+      select: { id: true, itemKey: true, exerciseId: true, correct: true, rating: true, affectsSchedule: true, answeredAt: true },
+    })
+    for (const row of rows) {
+      const id = cardId(row.itemKey, row.exerciseId)
+      const list = history.get(id) ?? []
+      list.push({ id: row.id, correct: row.correct, rating: row.rating as RatingValue, affectsSchedule: row.affectsSchedule, answeredAt: row.answeredAt.getTime() })
+      history.set(id, list)
+    }
+  }
+
+  const byId = (a: NewAnswer, b: NewAnswer) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  const cards: StoredCard[] = []
+  for (const [id, entry] of byCard) {
+    let state: CardState | undefined
+    if (replayIds.has(id)) {
+      state = replayCard(sched, [...(history.get(id) ?? []), ...entry.answers], byId)
+    } else {
+      state = current.get(id)
+      for (const answer of [...entry.answers].sort((a, b) => a.answeredAt - b.answeredAt || byId(a, b))) state = applyAnswer(sched, state, answer)
+    }
+    if (state) cards.push({ ...state, itemKey: entry.itemKey, exerciseId: entry.exerciseId })
+  }
+
+  const statements: D1PreparedStatement[] = []
+  const correctCount = answers.filter((answer) => answer.correct).length
+  statements.push(
+    db
+      .prepare(
+        `INSERT INTO "study_session" ("id", "user_id", "pack_id", "dataset_id", "mode", "started_at", "finished_at", "locale", "content_version", "utc_offset", "item_count", "correct_count", "duration_ms", "created_at")
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT ("id") DO NOTHING`,
+      )
+      .bind(
+        upload.id,
+        userId,
+        upload.packId,
+        datasetId,
+        upload.mode,
+        iso(upload.startedAt),
+        iso(upload.finishedAt),
+        upload.locale,
+        upload.contentVersion,
+        upload.utcOffset,
+        new Set(answers.map((answer) => cardId(answer.itemKey, answer.exerciseId))).size,
+        correctCount,
+        upload.finishedAt - upload.startedAt,
+        new Date().toISOString(),
+      ),
+  )
+
+  const reviewColumns = 13
+  for (const rows of chunks(answers, Math.floor(MAX_PARAMS / reviewColumns))) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO "review" ("id", "session_id", "user_id", "dataset_id", "item_key", "exercise_id", "module", "correct", "rating", "affects_schedule", "given_key", "duration_ms", "answered_at")
+           VALUES ${rows.map(() => `(${Array(reviewColumns).fill("?").join(", ")})`).join(", ")} ON CONFLICT ("id") DO NOTHING`,
+        )
+        .bind(
+          ...rows.flatMap((a) => [
+            a.id,
+            upload.id,
+            userId,
+            datasetId,
+            a.itemKey,
+            a.exerciseId,
+            a.module,
+            a.correct ? 1 : 0,
+            a.rating,
+            a.affectsSchedule ? 1 : 0,
+            a.givenKey,
+            a.durationMs,
+            iso(a.answeredAt),
+          ]),
+        ),
+    )
+  }
+
+  // A state only replaces one that is not newer, so an older upload never undoes a newer one.
+  const cardColumns = 18
+  for (const rows of chunks(cards, Math.floor(MAX_PARAMS / cardColumns))) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO "card_state" ("user_id", "dataset_id", "item_key", "exercise_id", "state", "due", "stability", "stability_fast", "difficulty", "scheduled_days", "learning_step", "reps", "lapses", "last_review", "correct_count", "wrong_count", "streak", "last_answered_at")
+           VALUES ${rows.map(() => `(${Array(cardColumns).fill("?").join(", ")})`).join(", ")}
+           ON CONFLICT ("user_id", "dataset_id", "item_key", "exercise_id") DO UPDATE SET
+             "state" = excluded."state", "due" = excluded."due", "stability" = excluded."stability",
+             "stability_fast" = excluded."stability_fast", "difficulty" = excluded."difficulty",
+             "scheduled_days" = excluded."scheduled_days", "learning_step" = excluded."learning_step",
+             "reps" = excluded."reps", "lapses" = excluded."lapses", "last_review" = excluded."last_review",
+             "correct_count" = excluded."correct_count", "wrong_count" = excluded."wrong_count",
+             "streak" = excluded."streak", "last_answered_at" = excluded."last_answered_at"
+           WHERE excluded."last_answered_at" >= "card_state"."last_answered_at"`,
+        )
+        .bind(
+          ...rows.flatMap((c) => [
+            userId,
+            datasetId,
+            c.itemKey,
+            c.exerciseId,
+            c.state,
+            iso(c.due),
+            c.stability,
+            c.stabilityFast,
+            c.difficulty,
+            c.scheduledDays,
+            c.learningStep,
+            c.reps,
+            c.lapses,
+            c.lastReview === null ? null : iso(c.lastReview),
+            c.correctCount,
+            c.wrongCount,
+            c.streak,
+            iso(c.lastAnsweredAt),
+          ]),
+        ),
+    )
+  }
+
+  // Daily totals of every day this session touched, recomputed from review (with each
+  // session's own UTC offset), so repeating or reordering uploads never double counts.
+  const dates = [...new Set(answers.map((answer) => localDate(answer.answeredAt, upload.utcOffset)))]
+  const from = iso(Math.min(...answers.map((a) => a.answeredAt)) - 2 * 86_400_000)
+  const to = iso(Math.max(...answers.map((a) => a.answeredAt)) + 2 * 86_400_000)
+  statements.push(
+    db
+      .prepare(
+        `INSERT INTO "daily_stat" ("user_id", "date", "reviews", "correct", "new_cards", "duration_ms")
+         SELECT r."user_id", date(r."answered_at", s."utc_offset" || ' minutes') AS "day", COUNT(*), SUM(r."correct"),
+           SUM(CASE WHEN NOT EXISTS (
+             SELECT 1 FROM "review" p WHERE p."user_id" = r."user_id" AND p."dataset_id" = r."dataset_id"
+               AND p."item_key" = r."item_key" AND p."exercise_id" = r."exercise_id"
+               AND (p."answered_at" < r."answered_at" OR (p."answered_at" = r."answered_at" AND p."id" < r."id"))
+           ) THEN 1 ELSE 0 END),
+           SUM(r."duration_ms")
+         FROM "review" r JOIN "study_session" s ON s."id" = r."session_id"
+         WHERE r."user_id" = ? AND r."answered_at" >= ? AND r."answered_at" < ?
+           AND date(r."answered_at", s."utc_offset" || ' minutes') IN (${dates.map(() => "?").join(", ")})
+         GROUP BY "day"
+         ON CONFLICT ("user_id", "date") DO UPDATE SET "reviews" = excluded."reviews", "correct" = excluded."correct",
+           "new_cards" = excluded."new_cards", "duration_ms" = excluded."duration_ms"`,
+      )
+      .bind(userId, from, to, ...dates),
+  )
+
+  await db.batch(statements)
+  return { status: "saved", cards }
+}

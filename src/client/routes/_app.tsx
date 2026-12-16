@@ -1,8 +1,11 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
+import { useEffect } from "react"
+import { createFileRoute, Outlet, redirect, useMatches } from "@tanstack/react-router"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { AppTopbar } from "@/components/layout/app-topbar"
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar"
+import { adoptGuestResult, closeLeftoverSessions, flushOutbox } from "@/lib/learning/outbox"
 import { isRestricted, sessionQuery } from "@/lib/session"
 
 // Layout of the app pages: sidebar, top bar, content column of at most 1180 px, tab bar on phones.
@@ -16,16 +19,51 @@ export const Route = createFileRoute("/_app")({
 })
 
 function AppLayout() {
+  const immersive = useMatches({ select: (matches) => matches.some((match) => match.staticData.immersive) })
+  useOutboxSync()
   return (
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="min-w-0 bg-background">
-        <AppTopbar />
-        <div className="mx-auto w-full max-w-[1180px] p-[18px] pb-[110px] md:p-7">
+        {immersive ? (
           <Outlet />
-        </div>
+        ) : (
+          <>
+            <AppTopbar />
+            <div className="mx-auto w-full max-w-[1180px] p-[18px] pb-[110px] md:p-7">
+              <Outlet />
+            </div>
+          </>
+        )}
       </SidebarInset>
-      <MobileTabBar />
+      {!immersive && <MobileTabBar />}
     </SidebarProvider>
   )
+}
+
+/**
+ * Sends finished sessions that wait on this device: at start (also a guest's result once they
+ * have an account), when the device is back online and when the tab is shown again.
+ */
+function useOutboxSync() {
+  const queryClient = useQueryClient()
+  const { data: session } = useQuery(sessionQuery)
+  const userId = session && !isRestricted(session) ? session.user.id : undefined
+  useEffect(() => {
+    if (!userId) return
+    const flush = () =>
+      void flushOutbox(userId).then((result) => {
+        if (result === "done") void queryClient.invalidateQueries({ queryKey: ["progress"] })
+      })
+    closeLeftoverSessions(userId)
+    adoptGuestResult(userId)
+    flush()
+    const onVisible = () => document.visibilityState === "visible" && flush()
+    window.addEventListener("online", flush)
+    document.addEventListener("visibilitychange", onVisible)
+    return () => {
+      window.removeEventListener("online", flush)
+      document.removeEventListener("visibilitychange", onVisible)
+    }
+  }, [userId, queryClient])
 }

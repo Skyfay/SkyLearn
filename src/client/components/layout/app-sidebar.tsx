@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { LogOutIcon, PanelLeftIcon, SettingsIcon } from "lucide-react"
+import { GlobeIcon, LayersIcon, LogOutIcon, PanelLeftIcon, SettingsIcon, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Sidebar,
@@ -25,6 +25,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { collectionTitle } from "@/components/learn/labels"
+import { contentIndexQuery, localized } from "@/lib/content"
 import { overviewQuery, sessionQuery, signOut } from "@/lib/session"
 import { m } from "@/paraglide/messages.js"
 
@@ -75,10 +77,7 @@ export function AppSidebar() {
           <SidebarGroupLabel className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground-2 uppercase">
             {m.nav_topics()}
           </SidebarGroupLabel>
-          {/* Filled from content/index.json once the first packs exist. */}
-          <p className="px-2 py-1.5 text-[13px] text-muted-foreground-2 group-data-[collapsible=icon]:hidden">
-            {m.nav_topics_empty()}
-          </p>
+          <TopicsNav />
         </SidebarGroup>
       </SidebarContent>
 
@@ -145,6 +144,68 @@ function AccountCard() {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon }
+
+/** The topics from content/index.json, grouped by collection (design canvas: tile, then packs). */
+function TopicsNav() {
+  const { data: index } = useQuery(contentIndexQuery)
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  if (!index?.packs.length) {
+    return <p className="px-2 py-1.5 text-[13px] text-muted-foreground-2 group-data-[collapsible=icon]:hidden">{m.nav_topics_empty()}</p>
+  }
+  const collections = [...new Set(index.packs.map((pack) => pack.collection))]
+  return (
+    <SidebarMenu aria-label={m.nav_topics()}>
+      {collections.map((collection) => {
+        const packs = index.packs.filter((pack) => pack.collection === collection)
+        const Icon = collectionIcons[collection] ?? LayersIcon
+        const active = packs.some((pack) => pathname === `/topics/${pack.id}` || pathname === `/learn/${pack.id}`)
+        return (
+          <SidebarMenuItem key={collection}>
+            <SidebarMenuButton
+              tooltip={collectionTitle(collection)}
+              render={<Link to="/topics/$packId" params={{ packId: packs[0].id }} />}
+              className="h-10 gap-[11px] rounded-[9px] px-1.5 text-sm text-muted-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! data-active:text-foreground"
+              isActive={active}
+            >
+              <span
+                className={
+                  "inline-flex size-7 flex-none items-center justify-center rounded-lg border [&_svg]:size-[15px] " +
+                  (active ? "border-brand-line bg-brand-soft text-brand-text" : "bg-secondary text-muted-foreground")
+                }
+              >
+                <Icon aria-hidden="true" />
+              </span>
+              <span className={"group-data-[collapsible=icon]:hidden " + (active ? "font-semibold text-foreground" : "")}>{collectionTitle(collection)}</span>
+              <span className="ml-auto font-mono text-xs text-muted-foreground-2 group-data-[collapsible=icon]:hidden">{packs.length}</span>
+            </SidebarMenuButton>
+            <div className="my-0.5 mb-1.5 ml-[23px] flex flex-col gap-px border-l pl-3 group-data-[collapsible=icon]:hidden">
+              {packs.map((pack) => {
+                const current = pathname === `/topics/${pack.id}` || pathname === `/learn/${pack.id}`
+                return (
+                  <Link
+                    key={pack.id}
+                    to="/topics/$packId"
+                    params={{ packId: pack.id }}
+                    aria-current={current ? "page" : undefined}
+                    className={
+                      "flex h-8 items-center gap-2 rounded-lg px-2.5 text-[13px] " +
+                      (current ? "bg-secondary font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")
+                    }
+                  >
+                    <span aria-hidden="true" className={"size-[5px] rounded-full " + (current ? "bg-primary" : "bg-border-strong")} />
+                    {localized(pack.title)}
+                  </Link>
+                )
+              })}
+            </div>
+          </SidebarMenuItem>
+        )
+      })}
+    </SidebarMenu>
   )
 }
 

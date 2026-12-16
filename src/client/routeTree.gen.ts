@@ -16,9 +16,11 @@ import { Route as RecoverRouteImport } from './routes/recover'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
-import { Route as AppLearnRouteImport } from './routes/_app/learn'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppStatsRouteImport } from './routes/_app/stats'
+import { Route as AppLearnIndexRouteImport } from './routes/_app/learn/index'
+import { Route as AppLearnPackIdRouteImport } from './routes/_app/learn/$packId'
+import { Route as AppTopicsPackIdRouteImport } from './routes/_app/topics/$packId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -54,11 +56,6 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
-const AppLearnRoute = AppLearnRouteImport.update({
-  id: '/learn',
-  path: '/learn',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -69,6 +66,21 @@ const AppStatsRoute = AppStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLearnIndexRoute = AppLearnIndexRouteImport.update({
+  id: '/learn/',
+  path: '/learn/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLearnPackIdRoute = AppLearnPackIdRouteImport.update({
+  id: '/learn/$packId',
+  path: '/learn/$packId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTopicsPackIdRoute = AppTopicsPackIdRouteImport.update({
+  id: '/topics/$packId',
+  path: '/topics/$packId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -77,9 +89,11 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof WelcomeRoute
   '/admin': typeof AppAdminRoute
   '/dashboard': typeof AppDashboardRoute
-  '/learn': typeof AppLearnRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/learn/$packId': typeof AppLearnPackIdRoute
+  '/topics/$packId': typeof AppTopicsPackIdRoute
+  '/learn/': typeof AppLearnIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -88,9 +102,11 @@ export interface FileRoutesByTo {
   '/welcome': typeof WelcomeRoute
   '/admin': typeof AppAdminRoute
   '/dashboard': typeof AppDashboardRoute
-  '/learn': typeof AppLearnRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/learn/$packId': typeof AppLearnPackIdRoute
+  '/topics/$packId': typeof AppTopicsPackIdRoute
+  '/learn': typeof AppLearnIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -101,9 +117,11 @@ export interface FileRoutesById {
   '/welcome': typeof WelcomeRoute
   '/_app/admin': typeof AppAdminRoute
   '/_app/dashboard': typeof AppDashboardRoute
-  '/_app/learn': typeof AppLearnRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/stats': typeof AppStatsRoute
+  '/_app/learn/$packId': typeof AppLearnPackIdRoute
+  '/_app/topics/$packId': typeof AppTopicsPackIdRoute
+  '/_app/learn/': typeof AppLearnIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -114,9 +132,11 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/admin'
     | '/dashboard'
-    | '/learn'
     | '/settings'
     | '/stats'
+    | '/learn/$packId'
+    | '/topics/$packId'
+    | '/learn/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -125,9 +145,11 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/admin'
     | '/dashboard'
-    | '/learn'
     | '/settings'
     | '/stats'
+    | '/learn/$packId'
+    | '/topics/$packId'
+    | '/learn'
   id:
     | '__root__'
     | '/'
@@ -137,9 +159,11 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/_app/admin'
     | '/_app/dashboard'
-    | '/_app/learn'
     | '/_app/settings'
     | '/_app/stats'
+    | '/_app/learn/$packId'
+    | '/_app/topics/$packId'
+    | '/_app/learn/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -201,13 +225,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/learn': {
-      id: '/_app/learn'
-      path: '/learn'
-      fullPath: '/learn'
-      preLoaderRoute: typeof AppLearnRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
@@ -222,23 +239,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStatsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/learn/': {
+      id: '/_app/learn/'
+      path: '/learn'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof AppLearnIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/learn/$packId': {
+      id: '/_app/learn/$packId'
+      path: '/learn/$packId'
+      fullPath: '/learn/$packId'
+      preLoaderRoute: typeof AppLearnPackIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/topics/$packId': {
+      id: '/_app/topics/$packId'
+      path: '/topics/$packId'
+      fullPath: '/topics/$packId'
+      preLoaderRoute: typeof AppTopicsPackIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppDashboardRoute: typeof AppDashboardRoute
-  AppLearnRoute: typeof AppLearnRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppStatsRoute: typeof AppStatsRoute
+  AppLearnPackIdRoute: typeof AppLearnPackIdRoute
+  AppTopicsPackIdRoute: typeof AppTopicsPackIdRoute
+  AppLearnIndexRoute: typeof AppLearnIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppDashboardRoute: AppDashboardRoute,
-  AppLearnRoute: AppLearnRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppStatsRoute: AppStatsRoute,
+  AppLearnPackIdRoute: AppLearnPackIdRoute,
+  AppTopicsPackIdRoute: AppTopicsPackIdRoute,
+  AppLearnIndexRoute: AppLearnIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
