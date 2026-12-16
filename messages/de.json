@@ -40,7 +40,7 @@
   "mail_exists_signin": "Melde dich wie gewohnt mit Passkey, Passwort oder SkyAuth an: {url}",
   "mail_exists_recover": "Kein Zugang mehr? Nutze auf der Anmeldeseite einen deiner Wiederherstellungscodes.",
   "mail_exists_ignore": "Warst das nicht du? Dann ignoriere diese E-Mail. An deinem Konto hat sich nichts geändert.",
-  "mail_footer": "Fragen? Antworte auf diese E-Mail oder schreib an {support}.",
+  "mail_footer": "Fragen? Schreib an {support}.",
   "common_cancel": "Abbrechen",
   "common_close": "Schliessen",
   "common_continue": "Weiter",

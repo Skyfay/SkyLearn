@@ -40,7 +40,7 @@
   "mail_exists_signin": "Sign in as usual with your passkey, password or SkyAuth: {url}",
   "mail_exists_recover": "Lost access? Use one of your recovery codes on the sign-in page.",
   "mail_exists_ignore": "If this wasn't you, ignore this email. Your account has not changed.",
-  "mail_footer": "Questions? Reply to this email or write to {support}.",
+  "mail_footer": "Questions? Write to {support}.",
   "common_cancel": "Cancel",
   "common_close": "Close",
   "common_continue": "Continue",
