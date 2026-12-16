@@ -15,7 +15,7 @@ import {
   findUserByEmail,
   forgetTrustedDevices,
   hasSkyAuthLink,
-  removeMethodsChangedSince,
+  evictStaleWrites,
   resetUnfinishedAccount,
   switchToPasskey,
   touchLastLogin,
@@ -302,13 +302,20 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           }
           case "/two-factor/verify-totp":
           case "/two-factor/verify-backup-code": {
-            const userId = current?.user.id ?? (await twoFactorChallengeUser(ctx))
+            const challengeUser = await twoFactorChallengeUser(ctx)
+            const userId = current?.user.id ?? challengeUser
             if (!userId) return // Better Auth answers that the challenge is invalid
             const authEpoch = current ? pinned!.authEpoch : await findAuthEpoch(prisma, userId)
             if (authEpoch === null) return
             pinned = { userId, authEpoch }
-            // Counted before the code is checked, so parallel guesses cannot slip through.
-            const limit = await hitThrottle(prisma, `2fa-fail:${userId}`, LIMITS.twoFactorPerUser.attempts, LIMITS.twoFactorPerUser.windowSeconds)
+            // Counted before the code is checked, so parallel guesses cannot slip through. Also
+            // for the account behind the challenge cookie when a session of another account comes
+            // with it, since Better Auth may fall back to the cookie.
+            const users = [...new Set([userId, challengeUser].filter((id): id is string => !!id))]
+            const limits = await Promise.all(
+              users.map((id) => hitThrottle(prisma, `2fa-fail:${id}`, LIMITS.twoFactorPerUser.attempts, LIMITS.twoFactorPerUser.windowSeconds)),
+            )
+            const limit = limits.find((l) => !l.allowed) ?? limits[0]
             if (!limit.allowed) throw tooMany("TOO_MANY_ATTEMPTS", limit.retryAfter)
             return
           }
@@ -380,10 +387,11 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             if (!failed && pinned) await clearThrottle(prisma, `2fa-fail:${pinned.userId}`)
             return
           }
-          case `/callback/${SKYAUTH_PROVIDER_ID}`: {
-            // Linking SkyAuth: the link must not outlive a recovery that started meanwhile.
+          case "/callback/:id": {
+            // Linking SkyAuth: the link must not outlive a recovery that started meanwhile. (Hooks
+            // see Better Auth's path template, not the concrete /callback/skyauth.)
             if (pinned && (await epochChanged(pinned.userId, pinned.authEpoch))) {
-              await removeMethodsChangedSince(prisma, pinned.userId, requestStartedAt)
+              await evictStaleWrites(prisma, env.DB, pinned.userId, requestStartedAt)
             }
             return
           }
@@ -399,11 +407,11 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             const current = ctx.context.session ?? (await getSessionFromCtx(ctx).catch(() => null))
             if (!current) {
               // The session was removed while the passkey was being stored (recovery or resume).
-              if (pinned) await removeMethodsChangedSince(prisma, pinned.userId, requestStartedAt)
+              if (pinned) await evictStaleWrites(prisma, env.DB, pinned.userId, requestStartedAt)
               return
             }
             if (pinned && (await epochChanged(pinned.userId, pinned.authEpoch))) {
-              await removeMethodsChangedSince(prisma, pinned.userId, requestStartedAt)
+              await evictStaleWrites(prisma, env.DB, pinned.userId, requestStartedAt)
               throw credentialsChanged()
             }
             const restriction = (current.session as { restriction?: string | null }).restriction

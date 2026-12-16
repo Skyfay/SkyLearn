@@ -62,14 +62,19 @@ export async function findAuthEpochByEmail(prisma: PrismaClient, email: string) 
 }
 
 /**
- * Removes sign-in methods added or changed since a moment: used when a request that stored one
- * finds that every method of the account was removed while it ran (the method would belong to the
- * holder who was locked out).
+ * A request that stored a sign-in method finds that every method was removed while it ran
+ * (recovery or email-code resume): the method belongs to the holder who was locked out. Removes
+ * the methods added or changed since the request started, then raises the auth epoch again and
+ * signs out every session, so a session that already signed in with that method in between is
+ * cut off as well. Under such a race the new holder may have to start the recovery or the email
+ * code again; nothing of the old holder survives.
  */
-export async function removeMethodsChangedSince(prisma: PrismaClient, userId: string, since: Date): Promise<void> {
-  await Promise.all([
-    prisma.passkey.deleteMany({ where: { userId, createdAt: { gte: since } } }),
-    prisma.account.deleteMany({ where: { userId, OR: [{ createdAt: { gte: since } }, { updatedAt: { gte: since } }] } }),
+export async function evictStaleWrites(prisma: PrismaClient, db: D1Database, userId: string, since: Date): Promise<void> {
+  await prisma.passkey.deleteMany({ where: { userId, createdAt: { gte: since } } })
+  await prisma.account.deleteMany({ where: { userId, OR: [{ createdAt: { gte: since } }, { updatedAt: { gte: since } }] } })
+  await db.batch([
+    db.prepare('UPDATE "user" SET "auth_epoch" = "auth_epoch" + 1 WHERE "id" = ?').bind(userId),
+    db.prepare('DELETE FROM "session" WHERE "user_id" = ?').bind(userId),
   ])
 }
 
@@ -237,7 +242,9 @@ export async function completeSetup(db: D1Database, userId: string, sessionToken
       .prepare(`UPDATE "user" SET "onboarding_completed" = true, "recovery_started_at" = NULL WHERE "id" = ? AND EXISTS (SELECT 1 FROM "session" WHERE ${current})`)
       .bind(userId, sessionToken, userId, userId),
     db.prepare(`UPDATE "session" SET "restriction" = NULL WHERE ${current}`).bind(sessionToken, userId, userId),
-    db.prepare('DELETE FROM "session" WHERE "user_id" = ? AND "token" <> ?').bind(userId, sessionToken),
+    db
+      .prepare(`DELETE FROM "session" WHERE "user_id" = ? AND "token" <> ? AND EXISTS (SELECT 1 FROM "session" WHERE ${current})`)
+      .bind(userId, sessionToken, sessionToken, userId, userId),
   ])
   return finished.meta.changes === 1
 }

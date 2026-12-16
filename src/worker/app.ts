@@ -58,7 +58,13 @@ app.use("*", async (c, next) => {
   }
 })
 
-app.on(["GET", "POST"], "/auth/*", async (c) => hideAccountExistence(await c.var.auth.handler(c.req.raw)))
+app.on(["GET", "POST"], "/auth/*", async (c) => {
+  // Runs to the end even when the client disconnects: some requests clean up after their own
+  // write (auth epoch, see auth.ts), and a dropped connection must not skip that.
+  const handled = c.var.auth.handler(c.req.raw)
+  c.executionCtx.waitUntil(handled.catch(() => undefined))
+  return hideAccountExistence(await handled)
+})
 
 /**
  * A failed SkyAuth callback says "account_not_linked" when some account has the email Pocket ID

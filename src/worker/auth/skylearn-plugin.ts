@@ -13,7 +13,7 @@ import {
   findUserByEmail,
   findUserProfile,
   isUsernameTaken,
-  removeMethodsChangedSince,
+  evictStaleWrites,
   replaceRecoveryCodes,
   saveUsername,
   startRecovery,
@@ -151,7 +151,7 @@ export function skylearnAccount(deps: Deps) {
           // A recovery or email-code resume that ran meanwhile removed every method; this password
           // belongs to whoever held the setup before it, so it goes as well.
           if ((await findAuthEpoch(prisma, user.id)) !== ((session as { authEpoch?: number }).authEpoch ?? 0)) {
-            await removeMethodsChangedSince(prisma, user.id, startedAt)
+            await evictStaleWrites(prisma, db, user.id, startedAt)
             throw APIError.from("UNAUTHORIZED", { message: "The sign-in methods of this account changed", code: "CREDENTIALS_CHANGED" })
           }
           return ctx.json({ ok: true })
