@@ -32,7 +32,17 @@
   --accent-foreground: #0a0a0c;
   --destructive: #b91c1c;
   --success: #047857;
+  --success-soft: #e3f8ef;
+  --success-line: #86e0bd;
+  --destructive-soft: #fdecec;
+  --destructive-line: #f5a3a3;
   --warning: #b45309;
+
+  /* Progress levels: new grey, learning orange, consolidated yellow, mastered green */
+  --level-new: #a1a1aa;
+  --level-learning: #ea580c;
+  --level-consolidated: #ca8a04;
+  --level-mastered: #059669;
   --border: #e6e6ea;
   --border-strong: #d6d6dc;
   --input: #d6d6dc;
@@ -74,7 +84,16 @@
   --accent-foreground: #f4f4f5;
   --destructive: #f87171;
   --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.13);
+  --success-line: rgba(52, 211, 153, 0.45);
+  --destructive-soft: rgba(248, 113, 113, 0.13);
+  --destructive-line: rgba(248, 113, 113, 0.45);
   --warning: #fbbf24;
+
+  --level-new: #52525b;
+  --level-learning: #fb923c;
+  --level-consolidated: #facc15;
+  --level-mastered: #34d399;
   --border: rgba(255, 255, 255, 0.07);
   --border-strong: rgba(255, 255, 255, 0.13);
   --input: rgba(255, 255, 255, 0.13);
@@ -118,6 +137,14 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-line: var(--destructive-line);
+  --color-level-new: var(--level-new);
+  --color-level-learning: var(--level-learning);
+  --color-level-consolidated: var(--level-consolidated);
+  --color-level-mastered: var(--level-mastered);
   --color-warning: var(--warning);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);

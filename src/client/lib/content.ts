@@ -1,0 +1,116 @@
+import { queryOptions, useQuery } from "@tanstack/react-query"
+import type { ExerciseModuleType } from "@shared/exercises/registry"
+import { getLocale } from "@/paraglide/runtime.js"
+
+// The learning content as the content build writes it to public/content/ (see content/README.md).
+// index.json is small and changes with every content version; the hashed files never change.
+
+export interface ContentExercise {
+  id: string
+  prompt: string
+  answer: string
+  modules: { type: ExerciseModuleType; config: Record<string, unknown> }[]
+}
+
+export interface ContentPack {
+  id: string
+  dataset: string
+  collection: string
+  group: string
+  title: Record<string, string>
+  description?: Record<string, string>
+  itemCount: number
+  exercises: ContentExercise[]
+  file: string
+}
+
+export interface ContentIndexFile {
+  version: string
+  locales: string[]
+  baseLocale: string
+  datasets: Record<string, { version: number; files: Record<string, string> }>
+  packs: ContentPack[]
+}
+
+export interface DatasetItem {
+  key: string
+  regions?: string[]
+  tags?: string[]
+  aliases?: Record<string, string[]>
+  hint?: string
+  [property: string]: unknown
+}
+
+export interface DatasetFile {
+  id: string
+  version: number
+  locale: string
+  properties: Record<string, { type: string }>
+  items: DatasetItem[]
+  similar: Record<string, string[][]>
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(path)
+  if (!response.ok) throw new Error(`${path}: ${response.status}`)
+  return (await response.json()) as T
+}
+
+export const contentIndexQuery = queryOptions({
+  queryKey: ["content", "index"],
+  queryFn: () => getJson<ContentIndexFile>("/content/index.json"),
+  staleTime: 10 * 60_000,
+})
+
+export function packFileQuery(path: string) {
+  return queryOptions({
+    queryKey: ["content", "file", path],
+    queryFn: () => getJson<{ id: string; dataset: string; items: string[] }>(path),
+    staleTime: Infinity,
+  })
+}
+
+export function datasetFileQuery(path: string) {
+  return queryOptions({
+    queryKey: ["content", "file", path],
+    queryFn: () => getJson<DatasetFile>(path),
+    staleTime: Infinity,
+  })
+}
+
+/** Text in the current language, falling back to English. */
+export function localized(text: Record<string, string> | undefined): string {
+  if (!text) return ""
+  return text[getLocale()] ?? text.en ?? Object.values(text)[0] ?? ""
+}
+
+export interface LoadedPack {
+  index: ContentIndexFile
+  pack: ContentPack
+  /** Item keys of the pack, in pack order. */
+  keys: string[]
+  dataset: DatasetFile
+  items: Map<string, DatasetItem>
+}
+
+/** A pack with its items in the current language; null while loading or if it does not exist. */
+export function usePack(packId: string): { data: LoadedPack | null; isLoading: boolean; notFound: boolean } {
+  const index = useQuery(contentIndexQuery)
+  const pack = index.data?.packs.find((p) => p.id === packId)
+  const datasetPath = pack ? (index.data!.datasets[pack.dataset].files[getLocale()] ?? index.data!.datasets[pack.dataset].files.en) : undefined
+  const packFile = useQuery({ ...packFileQuery(pack?.file ?? ""), enabled: !!pack })
+  const dataset = useQuery({ ...datasetFileQuery(datasetPath ?? ""), enabled: !!datasetPath })
+  const notFound = index.isSuccess && !pack
+  if (!index.data || !pack || !packFile.data || !dataset.data) return { data: null, isLoading: !notFound && !index.isError, notFound }
+  return {
+    data: { index: index.data, pack, keys: packFile.data.items, dataset: dataset.data, items: new Map(dataset.data.items.map((item) => [item.key, item])) },
+    isLoading: false,
+    notFound: false,
+  }
+}
+
+/** The text of an item property, e.g. the country name. */
+export function itemText(item: DatasetItem | undefined, property: string): string {
+  const value = item?.[property]
+  return typeof value === "string" ? value : ""
+}

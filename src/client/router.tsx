@@ -29,5 +29,7 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     /** Page title for the top bar, as a message function so it follows the locale. */
     title?: () => string
+    /** Full-screen page inside the app layout (learning session): no top bar, no tab bar. */
+    immersive?: boolean
   }
 }

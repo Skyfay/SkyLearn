@@ -1,0 +1,125 @@
+import type { ExerciseModuleType } from "../exercises/registry.ts"
+import { isDue, type CardState } from "./fsrs.ts"
+import type { SessionMode } from "./rating.ts"
+
+// Session planning: which items a session asks, in which order, with which module, and the
+// choices of a multiple-choice task. Pure functions with an injectable random source, so the
+// tests can pin them down.
+
+export type Random = () => number
+
+/** A small seeded generator (mulberry32) for reproducible sessions in tests. */
+export function seededRandom(seed: number): Random {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export function shuffle<T>(items: readonly T[], random: Random): T[] {
+  const out = [...items]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+export const NEW_CARDS_PER_SESSION = 10
+export const MAX_REVIEWS_PER_SESSION = 100
+
+export interface PlanInput {
+  mode: SessionMode
+  /** Item keys of the pack, in pack order. */
+  items: readonly string[]
+  /** Card states of this exercise by item key. */
+  cards: ReadonlyMap<string, CardState>
+  now: number
+  random: Random
+  newLimit?: number
+  reviewLimit?: number
+}
+
+/**
+ * learn: due cards (oldest first) mixed with up to ten new ones, spread evenly.
+ * practice: every item of the pack once, shuffled.
+ */
+export function planSession(input: PlanInput): string[] {
+  const { items, cards, now, random } = input
+  if (input.mode === "practice") return shuffle(items, random)
+
+  const due = items
+    .filter((key) => isDue(cards.get(key), now))
+    .sort((a, b) => cards.get(a)!.due - cards.get(b)!.due)
+    .slice(0, input.reviewLimit ?? MAX_REVIEWS_PER_SESSION)
+  const fresh = shuffle(
+    items.filter((key) => (cards.get(key)?.state ?? 0) === 0),
+    random,
+  ).slice(0, input.newLimit ?? NEW_CARDS_PER_SESSION)
+  return interleave(due, fresh)
+}
+
+/** Spreads `b` evenly through `a`, starting with an item of `a` when there is one. */
+export function interleave<T>(a: readonly T[], b: readonly T[]): T[] {
+  if (!a.length) return [...b]
+  if (!b.length) return [...a]
+  const out: T[] = []
+  let bi = 0
+  for (let ai = 0; ai < a.length; ai++) {
+    out.push(a[ai])
+    // b[bi] goes after ceil((bi + 1) * a.length / (b.length + 1)) items of a.
+    while (bi < b.length && Math.ceil(((bi + 1) * a.length) / (b.length + 1)) <= ai + 1) out.push(b[bi++])
+  }
+  while (bi < b.length) out.push(b[bi++])
+  return out
+}
+
+/** Which way the learner answers: one module for the whole session, or chosen per card. */
+export type AnswerPreference = "auto" | ExerciseModuleType
+
+/** Cards this stable are asked by typing in "auto"; younger ones by multiple choice. */
+export const TYPE_IN_MIN_STABILITY_DAYS = 4
+
+export function moduleFor(available: readonly ExerciseModuleType[], preference: AnswerPreference, card: CardState | undefined): ExerciseModuleType {
+  if (preference !== "auto" && available.includes(preference)) return preference
+  const recall = card && card.state === 2 && card.stability >= TYPE_IN_MIN_STABILITY_DAYS
+  if (recall && available.includes("type-in")) return "type-in"
+  if (available.includes("multiple-choice")) return "multiple-choice"
+  return available.find((module) => module !== "match") ?? available[0]
+}
+
+export const MATCH_PAIRS = 6
+export const CHOICE_COUNT = 4
+
+/**
+ * The options of a multiple-choice task: the answer plus distractors, look-alikes first
+ * (similar.json), then others from the pack, shuffled.
+ */
+export function pickChoices(answer: string, pool: readonly string[], similar: readonly (readonly string[])[], random: Random, count = CHOICE_COUNT): string[] {
+  const lookAlikes = shuffle(
+    [...new Set(similar.filter((group) => group.includes(answer)).flat())].filter((key) => key !== answer && pool.includes(key)),
+    random,
+  )
+  const rest = shuffle(
+    pool.filter((key) => key !== answer && !lookAlikes.includes(key)),
+    random,
+  )
+  // At most two look-alikes, so the task stays fair while they still turn up regularly.
+  const distractors = [...lookAlikes.slice(0, 2), ...rest].slice(0, count - 1)
+  return shuffle([answer, ...distractors], random)
+}
+
+/** Items asked again after a wrong answer come back after this many other tasks. */
+export const REQUEUE_GAP = 3
+/** How often one item may come back within a session. */
+export const MAX_REPEATS = 3
+
+/** The remaining queue with `key` put back REQUEUE_GAP places later (or at the end). */
+export function requeue(remaining: readonly string[], key: string): string[] {
+  const at = Math.min(remaining.length, REQUEUE_GAP)
+  return [...remaining.slice(0, at), key, ...remaining.slice(at)]
+}

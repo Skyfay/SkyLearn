@@ -46,6 +46,10 @@ model User {
   passkeys            Passkey[]
   twoFactors          TwoFactor[]
   recoveryCodes       RecoveryCode[]
+  cardStates          CardState[]
+  studySessions       StudySession[]
+  reviews             Review[]
+  dailyStats          DailyStat[]
 
   @@index([onboardingCompleted, createdAt])
   @@map("user")
@@ -171,4 +175,97 @@ model Throttle {
   windowStart BigInt @map("window_start") // epoch milliseconds
 
   @@map("throttle")
+}
+
+// ── Learning ────────────────────────────────────────────────────────
+// Content lives in the repository; rows point at it by dataset id, item key and exercise id,
+// which never change (content/renames.json). review is the source of truth; card_state and
+// daily_stat are caches that can be rebuilt from it. Written by saveSession() in one D1 batch.
+
+/// Learning state per user × item × exercise: the FSRS memory state plus answer counts.
+model CardState {
+  userId         String    @map("user_id")
+  datasetId      String    @map("dataset_id")
+  itemKey        String    @map("item_key")
+  exerciseId     String    @map("exercise_id")
+  state          Int // 0 new, 1 learning, 2 review, 3 relearning
+  due            DateTime
+  stability      Float
+  stabilityFast  Float     @map("stability_fast")
+  difficulty     Float
+  scheduledDays  Float     @map("scheduled_days")
+  learningStep   Int       @map("learning_step")
+  reps           Int       @default(0)
+  lapses         Int       @default(0)
+  lastReview     DateTime? @map("last_review")
+  correctCount   Int       @default(0) @map("correct_count")
+  wrongCount     Int       @default(0) @map("wrong_count")
+  streak         Int       @default(0)
+  lastAnsweredAt DateTime  @map("last_answered_at")
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, datasetId, itemKey, exerciseId])
+  @@index([userId, datasetId, due])
+  @@map("card_state")
+}
+
+/// One learning session; the id comes from the client, so a repeated upload changes nothing.
+model StudySession {
+  id             String   @id
+  userId         String   @map("user_id")
+  packId         String   @map("pack_id")
+  datasetId      String   @map("dataset_id")
+  mode           String // learn | practice
+  startedAt      DateTime @map("started_at")
+  finishedAt     DateTime @map("finished_at")
+  locale         String
+  contentVersion Int      @map("content_version")
+  utcOffset      Int      @map("utc_offset") // minutes east of UTC on the device
+  itemCount      Int      @map("item_count")
+  correctCount   Int      @map("correct_count")
+  durationMs     Int      @map("duration_ms")
+  createdAt      DateTime @default(now()) @map("created_at")
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviews        Review[]
+
+  @@index([userId, finishedAt])
+  @@map("study_session")
+}
+
+/// Every single answer: the source of truth for card states and statistics.
+model Review {
+  id              String       @id // "<session id>:<index>"
+  sessionId       String       @map("session_id")
+  userId          String       @map("user_id")
+  datasetId       String       @map("dataset_id")
+  itemKey         String       @map("item_key")
+  exerciseId      String       @map("exercise_id")
+  module          String
+  correct         Boolean
+  rating          Int // 1 Again, 2 Hard, 3 Good, 4 Easy
+  affectsSchedule Boolean      @map("affects_schedule")
+  givenKey        String?      @map("given_key")
+  durationMs      Int          @map("duration_ms")
+  answeredAt      DateTime     @map("answered_at")
+  session         StudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, datasetId, itemKey, exerciseId, answeredAt])
+  @@index([userId, datasetId, itemKey, givenKey])
+  @@index([sessionId])
+  @@map("review")
+}
+
+/// Totals per day in the learner's time zone, recomputed from review for the days an upload touches.
+model DailyStat {
+  userId     String @map("user_id")
+  date       String // YYYY-MM-DD
+  reviews    Int
+  correct    Int
+  newCards   Int    @map("new_cards")
+  durationMs Int    @map("duration_ms")
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+  @@map("daily_stat")
 }

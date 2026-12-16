@@ -1,0 +1,235 @@
+import { describe, expect, it } from "vitest"
+import { checkTypedAnswer, editDistance, normalizeAnswer } from "./answer"
+import { applyAnswer, isDue, loadScheduler, progressLevel, replayCard, type AnswerEvent, type CardState } from "./fsrs"
+import { interleave, moduleFor, pickChoices, planSession, requeue, seededRandom } from "./plan"
+import { affectsSchedule, isRatingAllowed, rateAnswer } from "./rating"
+import { checkUpload, sessionUploadSchema, type ContentIndex, type SessionUpload } from "./upload"
+
+const DAY = 86_400_000
+const t0 = Date.UTC(2026, 11, 1, 9)
+const answer = (answeredAt: number, correct = true, rating: AnswerEvent["rating"] = correct ? 3 : 1): AnswerEvent => ({ correct, rating, affectsSchedule: true, answeredAt })
+
+describe("fsrs", () => {
+  it("schedules a new card that was answered right days ahead", async () => {
+    const sched = await loadScheduler()
+    const state = applyAnswer(sched, undefined, answer(t0))
+    expect(state.state).toBe(2)
+    expect(state.reps).toBe(1)
+    expect(state.due - t0).toBeGreaterThan(DAY)
+    expect(state.correctCount).toBe(1)
+    expect(state.streak).toBe(1)
+  })
+
+  it("brings a forgotten card back soon and counts the lapse", async () => {
+    const sched = await loadScheduler()
+    const good = applyAnswer(sched, undefined, answer(t0))
+    const again = applyAnswer(sched, good, answer(good.due, false))
+    expect(again.due - good.due).toBeLessThan(DAY)
+    expect(again.lapses).toBe(1)
+    expect(again.streak).toBe(0)
+    expect(again.wrongCount).toBe(1)
+  })
+
+  it("leaves the schedule alone for answers that do not affect it", async () => {
+    const sched = await loadScheduler()
+    const good = applyAnswer(sched, undefined, answer(t0))
+    const practice = applyAnswer(sched, good, { ...answer(t0 + DAY), affectsSchedule: false })
+    expect(practice.due).toBe(good.due)
+    expect(practice.reps).toBe(good.reps)
+    expect(practice.correctCount).toBe(2)
+    expect(practice.lastAnsweredAt).toBe(t0 + DAY)
+  })
+
+  it("replays a history in time order, whatever order it arrives in", async () => {
+    const sched = await loadScheduler()
+    const answers = [answer(t0), answer(t0 + 5 * DAY, false), answer(t0 + 6 * DAY)]
+    const inOrder = answers.reduce<CardState | undefined>((state, a) => applyAnswer(sched, state, a), undefined)
+    expect(replayCard(sched, [answers[2], answers[0], answers[1]])).toEqual(inOrder)
+  })
+
+  it("derives the progress level", async () => {
+    const sched = await loadScheduler()
+    expect(progressLevel(sched, undefined, t0)).toBe("new")
+    const once = applyAnswer(sched, undefined, answer(t0))
+    expect(progressLevel(sched, once, t0)).toBe("learning")
+    let state: CardState | undefined = once
+    for (let i = 0; i < 6; i++) state = applyAnswer(sched, state, answer(state!.due, true, 3))
+    expect(["consolidated", "mastered"]).toContain(progressLevel(sched, state, state!.lastReview!))
+    expect(isDue(state, state!.due)).toBe(true)
+    expect(isDue(state, state!.due - 1)).toBe(false)
+  })
+})
+
+describe("rating", () => {
+  it("rates multiple choice and never gives Easy", () => {
+    expect(rateAnswer("multiple-choice", { correct: false, durationMs: 500 })).toBe(1)
+    expect(rateAnswer("multiple-choice", { correct: true, durationMs: 500 })).toBe(3)
+    expect(rateAnswer("multiple-choice", { correct: true, durationMs: 9_000 })).toBe(2)
+  })
+
+  it("rates typed answers by speed and typos", () => {
+    expect(rateAnswer("type-in", { correct: true, durationMs: 1_500 })).toBe(4)
+    expect(rateAnswer("type-in", { correct: true, durationMs: 4_000 })).toBe(3)
+    expect(rateAnswer("type-in", { correct: true, durationMs: 9_000 })).toBe(2)
+    expect(rateAnswer("type-in", { correct: true, durationMs: 1_000, typo: true })).toBe(2)
+  })
+
+  it("checks that ratings fit the module", () => {
+    expect(isRatingAllowed("multiple-choice", true, 4)).toBe(false)
+    expect(isRatingAllowed("multiple-choice", false, 3)).toBe(false)
+    expect(isRatingAllowed("type-in", true, 4)).toBe(true)
+    expect(isRatingAllowed("match", false, 1)).toBe(true)
+  })
+
+  it("lets practice answers that were right leave the schedule alone", () => {
+    expect(affectsSchedule("learn", true)).toBe(true)
+    expect(affectsSchedule("practice", true)).toBe(false)
+    expect(affectsSchedule("practice", false)).toBe(true)
+  })
+})
+
+describe("typed answers", () => {
+  const ro = { key: "ro", texts: ["Romania"] }
+  const others = [
+    { key: "si", texts: ["Slovenia"] },
+    { key: "sk", texts: ["Slovakia"] },
+    { key: "ci", texts: ["Côte d’Ivoire", "Ivory Coast"] },
+  ]
+
+  it("ignores case, accents, punctuation and spaces", () => {
+    expect(normalizeAnswer("  Côte d’Ivoire ")).toBe("cote d ivoire")
+    expect(normalizeAnswer("Weißrussland")).toBe("weissrussland")
+    expect(checkTypedAnswer("cote d'ivoire", others[2], others)).toEqual({ correct: true, typo: false, matchedKey: "ci" })
+    expect(checkTypedAnswer("IVORY COAST", others[2], others).correct).toBe(true)
+  })
+
+  it("allows one typo in longer names", () => {
+    expect(editDistance("romnaia", "romania")).toBe(1)
+    expect(checkTypedAnswer("Romnaia", ro, others)).toEqual({ correct: true, typo: true, matchedKey: "ro" })
+    expect(checkTypedAnswer("Romnia", ro, others).typo).toBe(true)
+    expect(checkTypedAnswer("Rmnia", ro, others).correct).toBe(false)
+    expect(checkTypedAnswer("Mal", { key: "ml", texts: ["Mali"] }, []).correct).toBe(false)
+  })
+
+  it("counts another item's exact name as wrong", () => {
+    expect(checkTypedAnswer("Slovakia", others[0], others)).toEqual({ correct: false, typo: false, matchedKey: "sk" })
+    expect(checkTypedAnswer("", ro, others)).toEqual({ correct: false, typo: false, matchedKey: null })
+  })
+})
+
+describe("planning", () => {
+  const items = ["ad", "al", "at", "ba", "be", "bg", "by", "ch", "cy", "cz", "de", "dk", "ee", "es", "fi", "fr"]
+  const reviewed = (due: number, stability = 10): CardState => ({
+    state: 2, due, stability, stabilityFast: stability, difficulty: 5, scheduledDays: 10, learningStep: 0, reps: 2, lapses: 0,
+    lastReview: due - 10 * DAY, correctCount: 2, wrongCount: 0, streak: 2, lastAnsweredAt: due - 10 * DAY,
+  })
+
+  it("learns due cards first, oldest first, mixed with ten new ones", () => {
+    const cards = new Map([
+      ["at", reviewed(t0 - DAY)],
+      ["be", reviewed(t0 - 3 * DAY)],
+      ["ch", reviewed(t0 + DAY)],
+    ])
+    const plan = planSession({ mode: "learn", items, cards, now: t0, random: seededRandom(1) })
+    expect(plan).toHaveLength(12)
+    expect(plan.filter((key) => key === "be" || key === "at")).toEqual(["be", "at"])
+    expect(plan).not.toContain("ch")
+    expect(new Set(plan).size).toBe(12)
+  })
+
+  it("practices every item once", () => {
+    const plan = planSession({ mode: "practice", items, cards: new Map(), now: t0, random: seededRandom(2) })
+    expect([...plan].sort()).toEqual([...items].sort())
+  })
+
+  it("spreads new cards evenly", () => {
+    expect(interleave<number | string>([1, 2, 3, 4], ["a", "b"])).toEqual([1, 2, "a", 3, "b", 4])
+    expect(interleave<number | string>([1, 2], ["a", "b", "c"])).toEqual([1, "a", "b", 2, "c"])
+    expect(interleave([], ["a"])).toEqual(["a"])
+  })
+
+  it("asks stable cards by typing and young ones by choice", () => {
+    const modules = ["multiple-choice", "type-in", "match"] as const
+    expect(moduleFor(modules, "auto", undefined)).toBe("multiple-choice")
+    expect(moduleFor(modules, "auto", reviewed(t0, 10))).toBe("type-in")
+    expect(moduleFor(modules, "auto", reviewed(t0, 1))).toBe("multiple-choice")
+    expect(moduleFor(modules, "match", undefined)).toBe("match")
+    expect(moduleFor(["multiple-choice"], "type-in", undefined)).toBe("multiple-choice")
+  })
+
+  it("picks four distinct choices with at most two look-alikes", () => {
+    const similar = [["td", "ro", "ad", "md"]]
+    const pool = ["ro", "ad", "md", "de", "fr", "it", "es"]
+    for (let seed = 0; seed < 20; seed++) {
+      const choices = pickChoices("ro", pool, similar, seededRandom(seed))
+      expect(choices).toHaveLength(4)
+      expect(new Set(choices).size).toBe(4)
+      expect(choices).toContain("ro")
+      expect(choices.filter((key) => ["ad", "md"].includes(key)).length).toBeLessThanOrEqual(2)
+      expect(choices).not.toContain("td") // not in the pack
+    }
+  })
+
+  it("puts a missed item back a few tasks later", () => {
+    expect(requeue(["a", "b", "c", "d"], "x")).toEqual(["a", "b", "c", "x", "d"])
+    expect(requeue(["a"], "x")).toEqual(["a", "x"])
+  })
+})
+
+describe("upload", () => {
+  const index: ContentIndex = {
+    datasets: { countries: { version: 2, items: ["ro", "md", "de", "td"] } },
+    packs: {
+      "flags-europe": {
+        dataset: "countries",
+        items: ["ro", "md", "de"],
+        exercises: [
+          { id: "flag-to-name", modules: ["multiple-choice", "type-in", "match"] },
+          { id: "name-to-flag", modules: ["multiple-choice"] },
+        ],
+      },
+    },
+  }
+  const now = t0 + 3_600_000
+  const valid: SessionUpload = {
+    id: "0b6c8a4e-8a0e-4c8b-9d2a-0f1e2d3c4b5a",
+    packId: "flags-europe",
+    mode: "learn",
+    startedAt: t0,
+    finishedAt: t0 + 60_000,
+    locale: "de",
+    contentVersion: 2,
+    utcOffset: 60,
+    answers: [
+      { itemKey: "ro", exerciseId: "flag-to-name", module: "multiple-choice", correct: false, rating: 1, givenKey: "td", durationMs: 4_000, answeredAt: t0 + 4_000 },
+      { itemKey: "de", exerciseId: "flag-to-name", module: "type-in", correct: true, rating: 4, givenKey: "de", durationMs: 1_500, answeredAt: t0 + 6_000 },
+    ],
+  }
+
+  it("accepts a valid session", () => {
+    expect(sessionUploadSchema.safeParse(valid).success).toBe(true)
+    expect(checkUpload(valid, index, now)).toBeNull()
+  })
+
+  it("refuses unknown content", () => {
+    expect(checkUpload({ ...valid, packId: "flags-asia" }, index, now)).toBe("unknown_pack")
+    expect(checkUpload({ ...valid, answers: [{ ...valid.answers[0], itemKey: "td" }] }, index, now)).toBe("unknown_item")
+    expect(checkUpload({ ...valid, answers: [{ ...valid.answers[0], exerciseId: "name-to-capital" }] }, index, now)).toBe("unknown_exercise")
+    expect(checkUpload({ ...valid, answers: [{ ...valid.answers[1], exerciseId: "name-to-flag" }] }, index, now)).toBe("unknown_module")
+    expect(checkUpload({ ...valid, contentVersion: 3 }, index, now)).toBe("unknown_content_version")
+  })
+
+  it("refuses impossible times and ratings", () => {
+    expect(checkUpload({ ...valid, finishedAt: now + DAY, startedAt: now + DAY - 1000 }, index, now)).toBe("in_future")
+    expect(checkUpload({ ...valid, startedAt: t0 + 5_000 }, index, now)).toBe("answer_outside_session")
+    expect(checkUpload({ ...valid, startedAt: now - 70 * DAY, finishedAt: now - 70 * DAY + 1000 }, index, now)).toBe("too_old")
+    expect(checkUpload({ ...valid, answers: [{ ...valid.answers[0], correct: true, rating: 4 }] }, index, now)).toBe("bad_rating")
+    expect(checkUpload({ ...valid, answers: valid.answers.map((a) => ({ ...a, durationMs: 590_000 })) }, index, now)).toBe("bad_duration")
+  })
+
+  it("refuses malformed bodies", () => {
+    expect(sessionUploadSchema.safeParse({ ...valid, id: "not-a-uuid" }).success).toBe(false)
+    expect(sessionUploadSchema.safeParse({ ...valid, answers: [] }).success).toBe(false)
+    expect(sessionUploadSchema.safeParse({ ...valid, extra: 1 }).success).toBe(false)
+  })
+})

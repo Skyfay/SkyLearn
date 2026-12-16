@@ -6,6 +6,7 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
 import { formatIssues, runContent } from "./scripts/content/build.ts"
+import type { ContentIndex } from "./src/shared/learning/upload.ts"
 
 // One build for both: the React SPA (src/client) and the Worker (src/worker).
 // The Cloudflare plugin reads wrangler.jsonc, builds the Worker and runs it in workerd during `vite dev`.
@@ -17,10 +18,17 @@ const e2eState = process.env.SKYLEARN_STATE_DIR
 
 // Validates content/ and writes public/content/ and public/flags/ (scripts/content/build.ts).
 // `vite build` stops on any problem; `vite dev` reports it, keeps running and rebuilds on change.
+// The Worker imports the content index (pack items, exercises, versions) from a virtual module to
+// check session uploads, so it always matches the content it ships with.
+const CONTENT_INDEX_ID = "virtual:skylearn/content-index"
+const RESOLVED_CONTENT_INDEX_ID = `\0${CONTENT_INDEX_ID}`
+
 function content(command: "serve" | "build"): Plugin {
   const root = import.meta.dirname
+  let index: ContentIndex = { datasets: {}, packs: {} }
   const run = () => {
     const result = runContent({ root, mode: "build", strict: command === "build" })
+    if (result.index) index = result.index
     if (result.warnings.length) console.warn(`Content warnings:\n${formatIssues(result.warnings)}`)
     if (result.errors.length) {
       const message = `Content errors:\n${formatIssues(result.errors)}`
@@ -37,12 +45,22 @@ function content(command: "serve" | "build"): Plugin {
       built = true
       run()
     },
+    resolveId(id) {
+      if (id === CONTENT_INDEX_ID) return RESOLVED_CONTENT_INDEX_ID
+    },
+    load(id) {
+      if (id === RESOLVED_CONTENT_INDEX_ID) return `export default ${JSON.stringify(index)}`
+    },
     configureServer(server) {
       const dir = path.join(root, "content")
       server.watcher.add(dir)
       server.watcher.on("all", (_event, file) => {
         if (!file.startsWith(dir + path.sep) || file.startsWith(path.join(dir, "schemas") + path.sep)) return
         run()
+        for (const environment of Object.values(server.environments)) {
+          const module = environment.moduleGraph.getModuleById(RESOLVED_CONTENT_INDEX_ID)
+          if (module) environment.moduleGraph.invalidateModule(module)
+        }
         server.ws.send({ type: "full-reload" })
       })
     },

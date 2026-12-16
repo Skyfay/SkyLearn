@@ -2,6 +2,7 @@ import { Hono } from "hono"
 import { secureHeaders } from "hono/secure-headers"
 import { createAuth, skyAuthEnabled, type Auth } from "./auth"
 import { createPrisma, type PrismaClient } from "./db/client"
+import { learning } from "./learning/routes"
 import { limiterKey } from "./limiter-key"
 
 export type AppEnv = {
@@ -90,6 +91,8 @@ app.get("/config", (c) =>
     "Cache-Control": "public, max-age=300",
   }),
 )
+
+app.route("/", learning)
 
 app.get("/health", (c) => c.json({ ok: true }))
 

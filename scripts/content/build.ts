@@ -6,6 +6,7 @@ import { z } from "zod"
 import { checkHistory, nextLock, staleDatasets } from "../../src/shared/content/history.ts"
 import { JSON_SCHEMAS, lockSchema, renamesSchema, type ContentLock, type Renames } from "../../src/shared/content/schema.ts"
 import { validateContent, type Issue, type RawContent, type ValidatedContent } from "../../src/shared/content/validate.ts"
+import type { ContentIndex } from "../../src/shared/learning/upload.ts"
 
 // The content build: reads content/, validates it, keeps content-lock.json and the JSON Schemas
 // in step, and writes what the app loads (public/content/, public/flags/).
@@ -30,6 +31,8 @@ export type RunResult = {
   errors: Issue[]
   warnings: Issue[]
   content?: ValidatedContent
+  /** What the Worker checks session uploads against (set unless there are errors). */
+  index?: ContentIndex
   /** Files written, relative to the root. */
   written: string[]
 }
@@ -196,7 +199,7 @@ export function runContent(options: RunOptions): RunResult {
   if (errors.length || mode === "check") return { errors, warnings, content, written }
 
   writeOutput(root, options.outDir ?? path.join(root, "public"), read.raw, content, lockNow, written)
-  return { errors, warnings, content, written }
+  return { errors, warnings, content, index: contentIndex(content, lockNow), written }
 }
 
 function parseOptional<T extends z.ZodType>(schema: T, value: unknown, file: string, errors: Issue[]): z.output<T> | undefined {
@@ -296,6 +299,25 @@ function writeOutput(root: string, outDir: string, raw: RawContent, content: Val
   const indexFile = path.join(outDir, "content", "index.json")
   fs.writeFileSync(indexFile, JSON.stringify({ version, ...index }))
   written.push(path.relative(root, indexFile))
+}
+
+/** The item keys, versions and exercises of the content, for the Worker's upload checks. */
+export function contentIndex(content: ValidatedContent, lock: ContentLock): ContentIndex {
+  return {
+    datasets: Object.fromEntries(
+      Object.entries(content.datasets).map(([id, data]) => [id, { version: lock.datasets[id].version, items: data.items.map((item) => item.key) }]),
+    ),
+    packs: Object.fromEntries(
+      content.packs.map((pack) => [
+        pack.id,
+        {
+          dataset: pack.dataset,
+          items: pack.items,
+          exercises: pack.exercises.map((exercise) => ({ id: exercise.id, modules: exercise.modules.map((module) => module.type) })),
+        },
+      ]),
+    ),
+  }
 }
 
 export function formatIssues(issues: Issue[]): string {
