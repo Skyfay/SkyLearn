@@ -433,6 +433,7 @@
   "exercise_locate_on_map_text": "A country is named, you tap it on the map.",
   "exercise_locate_on_map_question": "Where is it?",
   "map_find": "Find",
+  "map_cursor_prompt": "Click",
   "map_label": "Map. Tap the country that is asked for; zoom with two fingers or the mouse wheel.",
   "map_zoom_in": "Zoom in",
   "map_zoom_out": "Zoom out",

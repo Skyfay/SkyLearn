@@ -433,6 +433,7 @@
   "exercise_locate_on_map_text": "Ein Land wird genannt, du tippst es auf der Karte an.",
   "exercise_locate_on_map_question": "Wo liegt es?",
   "map_find": "Finde",
+  "map_cursor_prompt": "Klicke auf",
   "map_label": "Karte. Tippe das gesuchte Land an; zoomen mit zwei Fingern oder dem Mausrad.",
   "map_zoom_in": "Vergrössern",
   "map_zoom_out": "Verkleinern",
