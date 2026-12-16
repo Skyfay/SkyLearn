@@ -16,31 +16,31 @@ datasource db {
 // Fields marked "SkyLearn" are additional fields declared in src/worker/auth.ts.
 
 model User {
-  id                  String          @id
+  id                  String               @id
   name                String
-  email               String          @unique
-  emailVerified       Boolean         @default(false) @map("email_verified")
+  email               String               @unique
+  emailVerified       Boolean              @default(false) @map("email_verified")
   image               String?
-  createdAt           DateTime        @default(now()) @map("created_at")
-  updatedAt           DateTime        @default(now()) @updatedAt @map("updated_at")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @default(now()) @updatedAt @map("updated_at")
   // SkyLearn: unique public handle, stored lower case; null until chosen during setup.
-  username            String?         @unique
-  usernameChangedAt   DateTime?       @map("username_changed_at")
+  username            String?              @unique
+  usernameChangedAt   DateTime?            @map("username_changed_at")
   // SkyLearn: false until the account has a username and a sign-in method; see auth/skylearn-plugin.ts.
-  onboardingCompleted Boolean         @default(false) @map("onboarding_completed")
-  lastLoginAt         DateTime?       @map("last_login_at")
+  onboardingCompleted Boolean              @default(false) @map("onboarding_completed")
+  lastLoginAt         DateTime?            @map("last_login_at")
   /// Set by /account/recover: every old sign-in method is gone and new sessions stay restricted until finish-setup.
-  recoveryStartedAt   DateTime?       @map("recovery_started_at")
+  recoveryStartedAt   DateTime?            @map("recovery_started_at")
   /// Raised whenever every sign-in method is removed at once (recovery, email-code resume). Sessions
   /// and sign-in methods that a request started under an older value must not outlive the change.
-  authEpoch           Int             @default(0) @map("auth_epoch")
+  authEpoch           Int                  @default(0) @map("auth_epoch")
   // admin plugin
-  role                String?         @default("user")
-  banned              Boolean?        @default(false)
-  banReason           String?         @map("ban_reason")
-  banExpires          DateTime?       @map("ban_expires")
+  role                String?              @default("user")
+  banned              Boolean?             @default(false)
+  banReason           String?              @map("ban_reason")
+  banExpires          DateTime?            @map("ban_expires")
   // twoFactor plugin
-  twoFactorEnabled    Boolean?        @default(false) @map("two_factor_enabled")
+  twoFactorEnabled    Boolean?             @default(false) @map("two_factor_enabled")
   sessions            Session[]
   accounts            Account[]
   passkeys            Passkey[]
@@ -51,27 +51,30 @@ model User {
   reviews             Review[]
   dailyStats          DailyStat[]
   personalBests       PersonalBest[]
+  notificationSetting NotificationSetting?
+  pushSubscriptions   PushSubscription[]
+  notifications       Notification[]
 
   @@index([onboardingCompleted, createdAt])
   @@map("user")
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime @map("expires_at")
-  token     String   @unique
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  ipAddress String?  @map("ip_address")
-  userAgent String?  @map("user_agent")
-  userId    String   @map("user_id")
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String   @id
+  expiresAt      DateTime @map("expires_at")
+  token          String   @unique
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  ipAddress      String?  @map("ip_address")
+  userAgent      String?  @map("user_agent")
+  userId         String   @map("user_id")
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   // admin plugin
-  impersonatedBy String? @map("impersonated_by")
+  impersonatedBy String?  @map("impersonated_by")
   // SkyLearn: "setup" while the account still needs a sign-in method (new account or recovery).
-  restriction String?
+  restriction    String?
   // SkyLearn: the user's auth_epoch this session was created under.
-  authEpoch   Int     @default(0) @map("auth_epoch")
+  authEpoch      Int      @default(0) @map("auth_epoch")
 
   @@index([userId])
   @@map("session")
@@ -171,7 +174,7 @@ model RecoveryCode {
 // Fixed-window counters for limits that are not per IP (per email address, per account).
 // key is "<purpose>:<subject>", for example "otp-send:<hash of the address>".
 model Throttle {
-  key         String   @id
+  key         String @id
   count       Int
   windowStart BigInt @map("window_start") // epoch milliseconds
 
@@ -307,4 +310,69 @@ model AdminAuditLog {
   @@index([targetUserId, createdAt])
   @@index([createdAt])
   @@map("admin_audit_log")
+}
+
+// ── Notifications ───────────────────────────────────────────────────
+// One service (src/worker/notifications/) decides what to send and hands it to the channels
+// (in-app, web push, later more). Texts are not stored: a notice keeps its type and parameters and
+// is translated when shown.
+
+/// Per-user notification settings. The row appears the first time the app reports the device's
+/// time zone; until then nothing scheduled is sent.
+model NotificationSetting {
+  userId         String   @id @map("user_id")
+  /// IANA time zone, for the reminder time, quiet hours and "today".
+  timezone       String
+  /// Locale of texts sent outside the app (push).
+  locale         String   @default("en")
+  /// Local minute of the day for the daily reminder (0–1439).
+  reminderMinute Int      @default(1080) @map("reminder_minute")
+  /// Quiet hours as local minutes of the day; no interrupting channel (push) in between. Null: none.
+  quietStart     Int?     @default(1320) @map("quiet_start")
+  quietEnd       Int?     @default(420) @map("quiet_end")
+  /// JSON: { [type]: { [channel]: boolean } }; missing entries take the defaults in code.
+  preferences    String   @default("{}")
+  /// Local date (YYYY-MM-DD) the daily reminder last ran, so it runs once a day.
+  lastReminderOn String?  @map("last_reminder_on")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_setting")
+}
+
+/// A browser's Web Push subscription. Removed when the push service reports it gone, on sign-out
+/// on that device, and when every sign-in method is reset (recovery); authEpoch guards the rest.
+model PushSubscription {
+  id            String    @id
+  userId        String    @map("user_id")
+  endpoint      String    @unique
+  p256dh        String
+  auth          String
+  userAgent     String?   @map("user_agent")
+  /// The user's auth_epoch at subscription; one from an older epoch is never used.
+  authEpoch     Int       @default(0) @map("auth_epoch")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  lastSuccessAt DateTime? @map("last_success_at")
+  failures      Int       @default(0)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscription")
+}
+
+/// The in-app inbox: one row per notice, kept for 60 days.
+model Notification {
+  id        String    @id
+  userId    String    @map("user_id")
+  type      String // review_due | streak_risk | award | test
+  /// JSON parameters of the text, for example { "count": 12 }.
+  data      String    @default("{}")
+  url       String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  readAt    DateTime? @map("read_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("notification")
 }

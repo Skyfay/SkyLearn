@@ -5,6 +5,7 @@ import { FingerprintIcon, LaptopIcon, ShieldCheckIcon, Trash2Icon } from "lucide
 import { RecoveryCodes } from "@/components/account/recovery-codes"
 import { UsernameField } from "@/components/account/username-field"
 import { buttonClass, Field, FormError, inputClass } from "@/components/auth/auth-shell"
+import { NotificationsSection } from "@/components/settings/notifications"
 import { QrCode, Section, StatusPill } from "@/components/settings/section"
 import {
   AlertDialog,
@@ -79,6 +80,7 @@ function Settings() {
           )}
         </div>
         <div className="flex flex-col gap-5">
+          <NotificationsSection report={report} />
           <RecoverySection overview={overview} report={report} onChange={reload} />
           <SessionsSection report={report} />
           <DeleteSection report={report} />

@@ -1,6 +1,7 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query"
 import { apiFetch } from "./api"
 import { authClient, type SessionData } from "./auth-client"
+import { disablePush } from "./push"
 
 // Session and account state through React Query, so route guards (beforeLoad) and components
 // share one cached copy. Invalidate "session" after anything that signs in or out.
@@ -61,7 +62,11 @@ export async function refreshSession(queryClient: QueryClient) {
 }
 
 export async function signOut(queryClient: QueryClient) {
+  // This device should not get the account's pushes any more (best effort; offline it stays until
+  // the push service drops it or the account signs in here again).
+  await disablePush().catch(() => undefined)
   await authClient.signOut()
   queryClient.setQueryData(sessionQuery.queryKey, null)
   queryClient.removeQueries({ queryKey: ["session", "overview"] })
+  queryClient.removeQueries({ queryKey: ["notifications"] })
 }

@@ -35,8 +35,10 @@
     { "name": "AUTH_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
   ],
 
-  // Hourly clean-up: unfinished registrations after 24 h, expired codes, sessions and counters.
-  "triggers": { "crons": ["17 * * * *"] },
+  // Every 15 minutes: daily reminders at each user's chosen time (src/worker/notifications/reminders.ts);
+  // in the first run of each hour also the clean-up of unfinished registrations after 24 h, expired
+  // codes, sessions, counters and old notices.
+  "triggers": { "crons": ["*/15 * * * *"] },
 
   "vars": {
     "APP_URL": "https://skylearn.app",
@@ -48,12 +50,15 @@
     "SKYAUTH_ISSUER": "https://skyauth.ch",
     "SKYAUTH_CLIENT_ID": "skylearn",
     // Comma-separated user ids that are always admins (Better Auth admin plugin, adminUserIds).
-    "ADMIN_USER_IDS": ""
+    "ADMIN_USER_IDS": "",
+    // Web Push: public VAPID key (base64url). Empty hides push; the private key is a secret.
+    "VAPID_PUBLIC_KEY": ""
   },
   // Secrets (dashboard or `wrangler secret put`, never in this file):
   //   BETTER_AUTH_SECRET     random string, at least 32 characters
   //   TURNSTILE_SECRET_KEY   Turnstile secret key; without it every protected auth request fails
   //   SKYAUTH_CLIENT_SECRET  client secret of the SkyLearn client in Pocket ID
+  //   VAPID_PRIVATE_KEY      private VAPID key, base64url (pnpm vapid:generate makes the pair)
 
   "env": {
     // A separate Worker with its own D1, so preview data never touches production.
@@ -75,7 +80,7 @@
         { "name": "API_LIMITER", "namespace_id": "2001", "simple": { "limit": 120, "period": 60 } },
         { "name": "AUTH_LIMITER", "namespace_id": "2002", "simple": { "limit": 20, "period": 60 } }
       ],
-      "triggers": { "crons": ["17 * * * *"] },
+      "triggers": { "crons": ["*/15 * * * *"] },
       "vars": {
         "APP_URL": "https://preview.skylearn.app",
         "MAIL_FROM": "no-reply@mail.skylearn.app",
@@ -83,7 +88,8 @@
         "TURNSTILE_SITE_KEY": "",
         "SKYAUTH_ISSUER": "",
         "SKYAUTH_CLIENT_ID": "",
-        "ADMIN_USER_IDS": ""
+        "ADMIN_USER_IDS": "",
+        "VAPID_PUBLIC_KEY": ""
       }
     }
   }

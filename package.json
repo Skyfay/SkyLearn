@@ -16,6 +16,7 @@
     "content:update": "node scripts/content/cli.ts update",
     "content:build": "node scripts/content/cli.ts build",
     "maps:build": "node scripts/maps/build.ts",
+    "vapid:generate": "node scripts/vapid.mjs",
     "generate": "prisma generate && paraglide-js compile --project ./project.inlang --outdir ./src/client/paraglide --strategy url cookie preferredLanguage baseLocale --silent",
     "postinstall": "pnpm generate",
     "db:diff": "node scripts/db-diff.mjs",
@@ -31,6 +32,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@better-auth/passkey": "1.7.30",
+    "@block65/webcrypto-web-push": "2.0.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@prisma/adapter-d1": "7.10.1",

@@ -4,10 +4,12 @@ import { createRoot } from "react-dom/client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider } from "@tanstack/react-router"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { registerServiceWorker } from "@/lib/push"
 import { getLocale } from "@/paraglide/runtime.js"
 import { createAppRouter } from "./router"
 
 document.documentElement.lang = getLocale()
+registerServiceWorker()
 
 const queryClient = new QueryClient()
 const router = createAppRouter(queryClient)

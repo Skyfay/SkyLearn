@@ -563,5 +563,109 @@
   "stats_error": "Die Statistik konnte nicht geladen werden.",
   "duration_hours": "{hours} h {minutes} Min.",
   "duration_minutes": "{minutes} Min.",
-  "difficulty_none": "Alle"
+  "difficulty_none": "Alle",
+  "notify_review_due_title": "Zeit zum Wiederholen",
+  "notify_review_due_body": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Karte ist fällig. Ein paar Minuten halten sie frisch.",
+        "countPlural=*": "{count} Karten sind fällig. Ein paar Minuten halten sie frisch."
+      }
+    }
+  ],
+  "notify_streak_risk_title": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Deine Serie von 1 Tag endet heute",
+        "countPlural=*": "Deine Serie von {count} Tagen endet heute"
+      }
+    }
+  ],
+  "notify_streak_risk_body": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Karte wartet. Lerne heute ein wenig, damit die Serie hält.",
+        "countPlural=*": "{count} Karten warten. Lerne heute ein wenig, damit die Serie hält."
+      }
+    }
+  ],
+  "notify_streak_risk_body_none": "Lerne heute ein wenig, damit die Serie hält.",
+  "notify_award_title": "Neuer Edelstein",
+  "notify_award_body": "Du hast den {gem} mit {percent} % geholt.",
+  "notify_award_body_pack": "{gem} in {pack} mit {percent} %.",
+  "notify_test_title": "SkyLearn-Test",
+  "notify_test_body": "Mitteilungen funktionieren auf diesem Gerät.",
+  "notifications_title": "Mitteilungen",
+  "notifications_open": "Mitteilungen öffnen",
+  "notifications_unread": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 ungelesene Mitteilung",
+        "countPlural=*": "{count} ungelesene Mitteilungen"
+      }
+    }
+  ],
+  "notifications_empty": "Nichts Neues. Erinnerungen und neue Edelsteine erscheinen hier.",
+  "settings_notifications": "Mitteilungen",
+  "settings_notifications_lead": "Was dir SkyLearn mitteilt und wo. Hinweise in der App sind still; Push-Mitteilungen erscheinen auf diesem Gerät auch dann, wenn SkyLearn geschlossen ist.",
+  "notify_type_review_due": "Fällige Karten",
+  "notify_type_review_due_hint": "Einmal am Tag zu deiner Erinnerungszeit, wenn Karten fällig sind.",
+  "notify_type_streak_risk": "Serie in Gefahr",
+  "notify_type_streak_risk_hint": "Zu deiner Erinnerungszeit, wenn du heute noch nicht gelernt hast. Ersetzt an diesem Tag die Erinnerung an fällige Karten.",
+  "notify_type_award": "Neue Edelsteine",
+  "notify_type_award_hint": "Wenn ein Zeitrennen einen besseren Edelstein bringt.",
+  "notify_channel_in_app": "App",
+  "notify_channel_push": "Push",
+  "settings_reminder_time": "Tägliche Erinnerung",
+  "settings_quiet_hours": "Ruhezeit",
+  "settings_quiet_hours_lead": "Dazwischen keine Push-Mitteilungen; Hinweise warten trotzdem in der App.",
+  "settings_quiet_from": "Von",
+  "settings_quiet_to": "Bis",
+  "settings_quiet_enabled": "Ruhezeit an",
+  "settings_timezone": "Zeitzone",
+  "settings_timezone_device": "Dieses Gerät: {timezone}",
+  "settings_timezone_use_device": "Zeitzone dieses Geräts verwenden",
+  "settings_reminder_in_quiet": "Die Erinnerung fällt in deine Ruhezeit: Sie erscheint in der App, sendet aber keinen Push.",
+  "settings_push": "Push auf diesem Gerät",
+  "settings_push_lead": "Jeder Browser und jede installierte App schaltet Push für sich ein.",
+  "settings_push_enable": "Push einschalten",
+  "settings_push_disable": "Auf diesem Gerät ausschalten",
+  "settings_push_on": "An",
+  "settings_push_off": "Aus",
+  "settings_push_denied": "Mitteilungen sind für SkyLearn in diesem Browser blockiert. Erlaube sie in den Browser- oder Systemeinstellungen und versuche es nochmals.",
+  "settings_push_unsupported": "Dieser Browser kann keine Push-Mitteilungen empfangen.",
+  "settings_push_ios": "Auf iPhone und iPad funktioniert Push in der installierten App: Öffne SkyLearn in Safari, tippe auf Teilen und dann auf «Zum Home-Bildschirm», öffne die App vom Home-Bildschirm aus und schalte Push hier ein.",
+  "settings_push_unavailable": "Push ist auf diesem Server noch nicht eingerichtet.",
+  "settings_push_test": "Test senden",
+  "settings_push_test_sent": "Test gesendet. Er sollte gleich erscheinen.",
+  "settings_push_test_inbox": "Test in die App gesendet. Schalte Push ein, um ihn auch auf diesem Gerät zu bekommen.",
+  "settings_saved": "Gespeichert."
 }

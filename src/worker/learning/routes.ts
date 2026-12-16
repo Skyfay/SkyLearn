@@ -7,6 +7,7 @@ import type { AppEnv } from "../app"
 import { currentUser } from "../current-user"
 import { loadBests, loadCardStates, saveSession } from "../db/learning"
 import { loadLearnerStats } from "../db/stats"
+import { notify } from "../notifications/service"
 
 // The learning API. Content is static; the client asks the API only for its progress and to store
 // a finished session.
@@ -77,5 +78,9 @@ learning.post("/sessions", async (c) => {
   const result = await saveSession(c.env.DB, c.var.prisma, await loadScheduler(), userId, pack.dataset, upload, pack.items)
   if (result.status === "conflict") return c.json({ code: "CONFLICT" }, 409)
   if (result.status === "duplicate") return c.json({ status: "duplicate" })
+  if (result.gem) {
+    const { packId, tier, percent, difficulty } = result.gem
+    c.var.background(notify(c.env, c.var.prisma, { userId, type: "award", data: { pack: packId, tier, percent, difficulty }, url: `/topics/${packId}` }))
+  }
   return c.json({ status: "saved", cards: result.cards })
 })

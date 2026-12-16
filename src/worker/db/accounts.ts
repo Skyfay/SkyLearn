@@ -211,6 +211,8 @@ export async function startRecovery(db: D1Database, userId: string): Promise<voi
     db.prepare('DELETE FROM "account" WHERE "user_id" = ?').bind(userId),
     ...removeTwoFactor(db, userId),
     db.prepare('DELETE FROM "session" WHERE "user_id" = ?').bind(userId),
+    // Devices of the old holder stop getting pushes; the new holder subscribes again.
+    db.prepare('DELETE FROM "push_subscription" WHERE "user_id" = ?').bind(userId),
     db
       .prepare('UPDATE "user" SET "recovery_started_at" = ?, "auth_epoch" = "auth_epoch" + 1 WHERE "id" = ?')
       .bind(new Date().toISOString(), userId),

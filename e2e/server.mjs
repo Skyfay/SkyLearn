@@ -2,17 +2,18 @@
 //   - a Worker config in e2e/.output/ (from wrangler.jsonc, with test vars) and its own .dev.vars
 //   - a fresh local D1 in e2e/.output/state with all migrations applied
 //   - a stand-in for SkyAuth (Pocket ID): a tiny OpenID Connect provider on MOCK_OIDC_PORT
+//   - a stand-in for a browser push service on MOCK_PUSH_PORT that keeps what it receives
 //   - `vite dev` on APP_PORT, its output also written to e2e/.output/dev.log (the tests read the
 //     registration codes from the mails logged there)
 // Playwright starts this file as its webServer (playwright.config.ts).
 
 import { spawn, spawnSync } from "node:child_process"
-import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto"
+import { createHash, generateKeyPairSync, randomBytes, sign, webcrypto } from "node:crypto"
 import { createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
 import path from "node:path"
 import ts from "typescript"
-import { APP_PORT, MOCK_OIDC_PORT, OUTPUT_DIR, SKYAUTH_CLIENT_ID, SKYAUTH_CLIENT_SECRET } from "./env.mjs"
+import { APP_PORT, MOCK_OIDC_PORT, MOCK_PUSH_PORT, OUTPUT_DIR, SKYAUTH_CLIENT_ID, SKYAUTH_CLIENT_SECRET } from "./env.mjs"
 
 const root = path.resolve(import.meta.dirname, "..")
 const out = path.resolve(root, OUTPUT_DIR)
@@ -41,6 +42,11 @@ config.vars = {
   SKYAUTH_CLIENT_ID,
   ADMIN_USER_IDS: "",
 }
+// A VAPID pair for Web Push, like `pnpm vapid:generate`.
+const vapid = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"])
+const vapidPublic = Buffer.from(await webcrypto.subtle.exportKey("raw", vapid.publicKey)).toString("base64url")
+const { d: vapidPrivate } = await webcrypto.subtle.exportKey("jwk", vapid.privateKey)
+config.vars.VAPID_PUBLIC_KEY = vapidPublic
 const configPath = path.join(out, "wrangler.jsonc")
 writeFileSync(configPath, JSON.stringify(config, null, 2))
 writeFileSync(
@@ -49,6 +55,7 @@ writeFileSync(
     `BETTER_AUTH_SECRET=${randomBytes(32).toString("base64url")}`,
     "TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA",
     `SKYAUTH_CLIENT_SECRET=${SKYAUTH_CLIENT_SECRET}`,
+    `VAPID_PRIVATE_KEY=${vapidPrivate}`,
     "",
   ].join("\n"),
 )
@@ -191,6 +198,31 @@ createServer(async (req, res) => {
   json(res, 404, { error: "not_found" })
 })
   .listen(MOCK_OIDC_PORT, "127.0.0.1")
+
+// ── Push service stand-in ───────────────────────────────────────────
+// POST /push/<id> stores the message (headers and encrypted body, base64); GET /received/<id>
+// returns what arrived for that subscription. /push/gone/<id> answers 410 like a dropped one.
+
+const pushed = new Map()
+createServer(async (req, res) => {
+  const url = new URL(req.url, `http://localhost:${MOCK_PUSH_PORT}`)
+  if (req.method === "POST" && url.pathname.startsWith("/push/")) {
+    const chunks = []
+    for await (const chunk of req) chunks.push(chunk)
+    if (url.pathname.startsWith("/push/gone/")) {
+      res.writeHead(410)
+      return res.end()
+    }
+    const id = url.pathname.slice("/push/".length)
+    const list = pushed.get(id) ?? []
+    list.push({ headers: req.headers, body: Buffer.concat(chunks).toString("base64") })
+    pushed.set(id, list)
+    res.writeHead(201)
+    return res.end()
+  }
+  if (url.pathname.startsWith("/received/")) return json(res, 200, pushed.get(url.pathname.slice("/received/".length)) ?? [])
+  json(res, 404, { error: "not_found" })
+}).listen(MOCK_PUSH_PORT, "127.0.0.1")
 
 // ── The app ─────────────────────────────────────────────────────────
 
