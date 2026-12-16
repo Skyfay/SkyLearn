@@ -38,7 +38,18 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      # Headless runs only need Chromium's headless shell. Its system libraries come with the runner
+      # image (it ships Google Chrome), so no apt-get here: that step alone took up to 7 minutes on
+      # a slow mirror. The browser is cached per Playwright version.
+      - id: playwright
+        run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-shell
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --only-shell chromium
       - run: pnpm e2e
       - if: failure()
         uses: actions/upload-artifact@v4
