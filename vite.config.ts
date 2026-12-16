@@ -14,30 +14,34 @@ import { defineConfig } from "vite"
 const e2eConfig = process.env.SKYLEARN_WRANGLER_CONFIG
 const e2eState = process.env.SKYLEARN_STATE_DIR
 
-export default defineConfig({
-  plugins: [
-    paraglideVitePlugin({
-      project: "./project.inlang",
-      outdir: "./src/client/paraglide",
-      emitTsDeclarations: true,
-      // URL first (/de/...), then the cookie, then the browser language.
-      strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
-    }),
-    tanstackRouter({
-      target: "react",
-      routesDirectory: "./src/client/routes",
-      generatedRouteTree: "./src/client/routeTree.gen.ts",
-      autoCodeSplitting: true,
-    }),
-    react(),
-    tailwindcss(),
-    cloudflare(e2eConfig ? { configPath: e2eConfig, persistState: e2eState ? { path: e2eState } : true } : undefined),
-  ],
-  resolve: {
-    alias: {
-      "@": path.resolve(import.meta.dirname, "src/client"),
-      "@shared": path.resolve(import.meta.dirname, "src/shared"),
+export default defineConfig(({ command }) => {
+  // A build with the test config would carry localhost settings into a deploy.
+  if (e2eConfig && command === "build") throw new Error("SKYLEARN_WRANGLER_CONFIG is only for `vite dev` in the e2e tests")
+  return {
+    plugins: [
+      paraglideVitePlugin({
+        project: "./project.inlang",
+        outdir: "./src/client/paraglide",
+        emitTsDeclarations: true,
+        // URL first (/de/...), then the cookie, then the browser language.
+        strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
+      }),
+      tanstackRouter({
+        target: "react",
+        routesDirectory: "./src/client/routes",
+        generatedRouteTree: "./src/client/routeTree.gen.ts",
+        autoCodeSplitting: true,
+      }),
+      react(),
+      tailwindcss(),
+      cloudflare(e2eConfig ? { configPath: e2eConfig, persistState: e2eState ? { path: e2eState } : true } : undefined),
+    ],
+    resolve: {
+      alias: {
+        "@": path.resolve(import.meta.dirname, "src/client"),
+        "@shared": path.resolve(import.meta.dirname, "src/shared"),
+      },
     },
-  },
-  build: { outDir: "dist" },
+    build: { outDir: "dist" },
+  }
 })

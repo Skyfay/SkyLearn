@@ -175,7 +175,7 @@ createServer(async (req, res) => {
   }
   json(res, 404, { error: "not_found" })
 })
-  .listen(MOCK_OIDC_PORT)
+  .listen(MOCK_OIDC_PORT, "127.0.0.1")
 
 // ── The app ─────────────────────────────────────────────────────────
 

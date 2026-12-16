@@ -3,14 +3,11 @@ import { authClient } from "./auth-client"
 import { m } from "@/paraglide/messages.js"
 import { localizeHref } from "@/paraglide/runtime.js"
 
-/**
- * Better Auth's OAuth callback reports failures as ?error=<code>. "No account" and "an account
- * with this email exists but is not linked" get the same text, so SkyAuth cannot be used to find
- * out which addresses have an account.
- */
+/** Better Auth's OAuth callback reports failures as ?error=<code>. */
 export function skyAuthErrorMessage(code: string | undefined): string | null {
   if (!code) return null
-  if (code === "account_not_linked" || code === "signup_disabled") return m.error_skyauth_not_linked()
+  // The Worker turns "account_not_linked" and "signup_disabled" into this one code (src/worker/app.ts).
+  if (code === "skyauth_not_linked") return m.error_skyauth_not_linked()
   if (code === "account_already_linked_to_different_user") return m.error_skyauth_taken()
   if (code === "banned") return m.error_banned()
   return m.error_skyauth()

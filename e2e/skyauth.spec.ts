@@ -29,6 +29,7 @@ async function link(page: Page, sub: string, email: string) {
 test("SkyAuth never creates an account", async ({ page, uid }) => {
   await continueWithSkyAuth(page, `sub-${uid()}`, `new-${uid()}@example.com`)
   await page.waitForURL(/\/login/)
+  expect(new URL(page.url()).searchParams.get("error")).toBe("skyauth_not_linked")
   await expect(page.getByText(NOT_LINKED)).toBeVisible()
   // Still signed out (the overview is open to guests, the settings are not).
   await page.goto("/settings")
@@ -61,6 +62,8 @@ test("a Pocket ID user with someone else's email gets no access", async ({ page,
   // The attacker set the victim's address as their own Pocket ID email.
   await continueWithSkyAuth(page, `attacker-${uid()}`, victim.email)
   await page.waitForURL(/\/login/)
+  // Same answer as for an address without an account (see "SkyAuth never creates an account").
+  expect(new URL(page.url()).searchParams.get("error")).toBe("skyauth_not_linked")
   await expect(page.getByText(NOT_LINKED)).toBeVisible()
   await page.goto("/settings")
   await page.waitForURL(/\/login/)

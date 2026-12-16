@@ -65,6 +65,8 @@ export function safeRedirect(target: unknown, fallback = "/dashboard", origin = 
   try {
     const url = new URL(target, origin)
     if (url.origin !== new URL(origin).origin) return fallback
+    // Dot segments can turn "/.//host" into "//host", which a browser reads as another site.
+    if (url.pathname.startsWith("//")) return fallback
     return url.pathname + url.search + url.hash
   } catch {
     return fallback

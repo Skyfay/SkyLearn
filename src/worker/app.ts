@@ -58,7 +58,25 @@ app.use("*", async (c, next) => {
   }
 })
 
-app.on(["GET", "POST"], "/auth/*", (c) => c.var.auth.handler(c.req.raw))
+app.on(["GET", "POST"], "/auth/*", async (c) => hideAccountExistence(await c.var.auth.handler(c.req.raw)))
+
+/**
+ * A failed SkyAuth callback says "account_not_linked" when some account has the email Pocket ID
+ * sent and "signup_disabled" when none has. Pocket ID users can set any email, so both become one
+ * code, or the redirect would tell them which addresses are registered.
+ */
+function hideAccountExistence(response: Response): Response {
+  const location = response.headers.get("Location")
+  if (!location || response.status < 300 || response.status >= 400) return response
+  const url = new URL(location, "http://placeholder")
+  const error = url.searchParams.get("error")
+  if (error !== "account_not_linked" && error !== "signup_disabled") return response
+  url.searchParams.set("error", "skyauth_not_linked")
+  url.searchParams.delete("error_description")
+  const headers = new Headers(response.headers)
+  headers.set("Location", location.startsWith("/") ? url.pathname + url.search + url.hash : url.toString())
+  return new Response(response.body, { status: response.status, headers })
+}
 
 // Public settings the SPA needs before sign-in.
 app.get("/config", (c) =>
