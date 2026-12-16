@@ -52,7 +52,7 @@
     // Comma-separated user ids that are always admins (Better Auth admin plugin, adminUserIds).
     "ADMIN_USER_IDS": "",
     // Web Push: public VAPID key (base64url). Empty hides push; the private key is a secret.
-    "VAPID_PUBLIC_KEY": ""
+    "VAPID_PUBLIC_KEY": "BNaaJ3b7gIhbliIGgnla3h0aQ9-T7AD7ePqI73VwGH2GaVSDCEpBZjCJeCXB_5wLbRjYazHzQD4aHi2gmFM_wSE"
   },
   // Secrets (dashboard or `wrangler secret put`, never in this file):
   //   BETTER_AUTH_SECRET     random string, at least 32 characters
