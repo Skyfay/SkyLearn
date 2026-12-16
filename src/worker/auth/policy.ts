@@ -98,7 +98,8 @@ const rules: Record<string, EndpointRule> = {
     checkBody: onlySkyAuth("provider"),
   },
   "/list-accounts": { access: "session" },
-  "/unlink-account": { access: "session", fresh: true, bodyKeys: ["providerId", "accountId"], checkBody: onlySkyAuth("providerId") },
+  // accountId is the account row id; auth.ts checks that the row is the user's SkyAuth link.
+  "/unlink-account": { access: "session", fresh: true, bodyKeys: ["accountId"] },
 
   // Sessions and account deletion
   "/list-sessions": { access: "session" },

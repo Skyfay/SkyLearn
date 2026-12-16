@@ -9,3 +9,4 @@ dist
 src/client/paraglide
 src/worker/db/generated
 prisma/dev.db
+.tanstack/

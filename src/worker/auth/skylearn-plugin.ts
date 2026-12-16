@@ -41,6 +41,8 @@ interface Deps {
   db: D1Database
   secret: string
   skyAuthEnabled: boolean
+  /** ADMIN_USER_IDS: admins regardless of their role column. */
+  adminUserIds: string[]
 }
 
 const RECOVER_LIMIT = { attempts: 5, windowSeconds: 3600 }
@@ -80,6 +82,7 @@ export function skylearnAccount(deps: Deps) {
             methods,
             recoveryCodesLeft,
             skyAuthAvailable: deps.skyAuthEnabled,
+            isAdmin: deps.adminUserIds.includes(user.id) || (user as { role?: string | null }).role === "admin",
           })
         },
       ),

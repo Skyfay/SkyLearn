@@ -4,7 +4,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from "b
 import { admin, captcha, emailOTP, genericOAuth, twoFactor } from "better-auth/plugins"
 import { passkey } from "@better-auth/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
-import { findSignInMethods, findUserByEmail, switchToPasskey, touchLastLogin } from "./db/accounts"
+import { findAccountProvider, findSignInMethods, findUserByEmail, switchToPasskey, touchLastLogin } from "./db/accounts"
 import type { PrismaClient } from "./db/client"
 import { clearThrottle, hitThrottle, peekThrottle } from "./db/throttle"
 import { requestLocale } from "./i18n"
@@ -48,6 +48,7 @@ export function skyAuthEnabled(env: Env): boolean {
 }
 
 export function createAuth({ env, prisma, background, request }: AuthDeps) {
+  const adminUserIds = env.ADMIN_USER_IDS.split(",").map((id) => id.trim()).filter(Boolean)
   const appUrl = new URL(env.APP_URL)
   const isTestTurnstile = /^[123]x0{20,}/.test(env.TURNSTILE_SECRET_KEY ?? "")
   // The SkyAuth plugin fetches Pocket ID's discovery document when Better Auth starts. Auth is
@@ -226,6 +227,11 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           }
           case "/unlink-account": {
             if (!current) return
+            // Only the SkyAuth link may be removed here, never the password (credential) row.
+            const provider = typeof body.accountId === "string" ? await findAccountProvider(prisma, current.user.id, body.accountId) : null
+            if (provider !== SKYAUTH_PROVIDER_ID) {
+              throw new APIError("BAD_REQUEST", { message: "Only SkyAuth can be unlinked", code: "UNSUPPORTED_PROVIDER" })
+            }
             const m = await findSignInMethods(prisma, current.user.id)
             if (m.passkeyCount === 0 && !m.hasPassword) {
               throw new APIError("BAD_REQUEST", { message: "This is your last way to sign in", code: "LAST_SIGN_IN_METHOD" })
@@ -286,7 +292,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
       twoFactor({ issuer: "SkyLearn" }),
       admin({
         defaultRole: "user",
-        adminUserIds: env.ADMIN_USER_IDS.split(",").map((id) => id.trim()).filter(Boolean),
+        adminUserIds,
       }),
       captcha({
         provider: "cloudflare-turnstile",
@@ -295,7 +301,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         // Cloudflare's test keys report a placeholder hostname; real keys must match the app.
         ...(isTestTurnstile ? {} : { allowedHostnames: [appUrl.hostname] }),
       }),
-      skylearnAccount({ prisma, db: env.DB, secret: env.BETTER_AUTH_SECRET, skyAuthEnabled: skyAuthEnabled(env) }),
+      skylearnAccount({ prisma, db: env.DB, secret: env.BETTER_AUTH_SECRET, skyAuthEnabled: skyAuthEnabled(env), adminUserIds }),
       ...(withSkyAuth ? [skyAuth] : []),
     ],
   } satisfies BetterAuthOptions

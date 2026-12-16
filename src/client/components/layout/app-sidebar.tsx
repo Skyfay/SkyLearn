@@ -1,6 +1,7 @@
 import { useEffect } from "react"
-import { Link, useRouterState } from "@tanstack/react-router"
-import { PanelLeftIcon } from "lucide-react"
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { LogOutIcon, PanelLeftIcon, SettingsIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Sidebar,
@@ -15,7 +16,16 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { LogoMark } from "@/components/layout/logo"
-import { mainNav, settingsNav, type NavItem } from "@/components/layout/nav"
+import { adminNav, mainNav, settingsNav, type NavItem } from "@/components/layout/nav"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { overviewQuery, sessionQuery, signOut } from "@/lib/session"
 import { m } from "@/paraglide/messages.js"
 
 // Sidebar of the design canvas: 264 px open, a 68 px icon rail when collapsed (toggle top left,
@@ -24,6 +34,9 @@ export function AppSidebar() {
   const { toggleSidebar, state, setOpenMobile } = useSidebar()
   const collapsed = state === "collapsed"
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const { data: session } = useQuery(sessionQuery)
+  const { data: overview } = useQuery({ ...overviewQuery, enabled: !!session })
+  const isAdmin = !!session && !!overview?.isAdmin
 
   // Close the phone sheet after navigating.
   useEffect(() => setOpenMobile(false), [pathname, setOpenMobile])
@@ -71,22 +84,67 @@ export function AppSidebar() {
 
       <SidebarFooter className="gap-1.5 px-3 pb-3.5 group-data-[collapsible=icon]:px-[15px]">
         <SidebarMenu>
+          {isAdmin && <NavLink item={adminNav} />}
           <NavLink item={settingsNav} />
         </SidebarMenu>
-        <Link
-          to="/login"
-          className="flex items-center gap-2.5 rounded-[10px] border bg-card p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-1"
-        >
-          <span className="inline-flex size-[30px] flex-none items-center justify-center rounded-full bg-secondary text-[13px] font-semibold">
-            ?
-          </span>
-          <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-            <span className="text-[13px] font-medium">{m.guest()}</span>
-            <span className="font-mono text-[11px] text-muted-foreground">{m.not_signed_in()}</span>
-          </span>
-        </Link>
+        <AccountCard />
       </SidebarFooter>
     </Sidebar>
+  )
+}
+
+const cardClass =
+  "flex w-full items-center gap-2.5 rounded-[10px] border bg-card p-2 text-left group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-1"
+
+function AccountCard() {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const { data: session } = useQuery(sessionQuery)
+
+  if (!session) {
+    return (
+      <Link to="/login" className={cardClass}>
+        <span className="inline-flex size-[30px] flex-none items-center justify-center rounded-full bg-secondary text-[13px] font-semibold">
+          ?
+        </span>
+        <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
+          <span className="text-[13px] font-medium">{m.guest()}</span>
+          <span className="font-mono text-[11px] text-muted-foreground">{m.not_signed_in()}</span>
+        </span>
+      </Link>
+    )
+  }
+
+  const username = session.user.username ?? session.user.email
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className={cardClass} aria-label={m.account_menu()}>
+        <span className="inline-flex size-[30px] flex-none items-center justify-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand-text uppercase">
+          {username.slice(0, 1)}
+        </span>
+        <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
+          <span className="truncate text-[13px] font-medium">{session.user.username ? `@${session.user.username}` : username}</span>
+          <span className="truncate font-mono text-[11px] text-muted-foreground">{session.user.email}</span>
+        </span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="w-56">
+        <DropdownMenuLabel className="truncate">{session.user.email}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link to="/settings" />}>
+          <SettingsIcon aria-hidden="true" />
+          {m.nav_settings()}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={async () => {
+            await signOut(queryClient)
+            await navigate({ to: "/login" })
+          }}
+        >
+          <LogOutIcon aria-hidden="true" />
+          {m.sign_out()}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 

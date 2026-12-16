@@ -22,6 +22,12 @@ export async function findSignInMethods(prisma: PrismaClient, userId: string): P
   }
 }
 
+/** Provider of one of the user's account rows, or null if the row is not theirs. */
+export async function findAccountProvider(prisma: PrismaClient, userId: string, accountRowId: string): Promise<string | null> {
+  const row = await prisma.account.findFirst({ where: { id: accountRowId, userId }, select: { providerId: true } })
+  return row?.providerId ?? null
+}
+
 export async function findUserByEmail(prisma: PrismaClient, email: string) {
   return prisma.user.findUnique({
     where: { email: email.toLowerCase() },

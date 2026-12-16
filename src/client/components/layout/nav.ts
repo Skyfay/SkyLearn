@@ -15,5 +15,5 @@ export const mainNav: NavItem[] = [
 ]
 
 export const settingsNav: NavItem = { to: "/settings", label: m.nav_settings, icon: SettingsIcon }
-// Shown to instance admins only, once roles exist.
+// Shown to instance admins only.
 export const adminNav: NavItem = { to: "/admin", label: m.nav_admin, icon: ShieldIcon }

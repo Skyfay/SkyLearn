@@ -60,7 +60,7 @@ describe("endpoint policy", () => {
     expect(allowed("/sign-in/social", { provider: "skyauth", callbackURL: "/dashboard" }, null).allow).toBe(true)
     expect(allowed("/sign-in/social", { provider: "google" }, null)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
     expect(allowed("/sign-in/social", { provider: "skyauth", idToken: { token: "x" } }, null)).toMatchObject({ code: "UNEXPECTED_FIELD" })
-    expect(allowed("/unlink-account", { providerId: "credential" }, fresh)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
+    expect(allowed("/unlink-account", { accountId: "x", providerId: "skyauth" }, fresh)).toMatchObject({ code: "UNEXPECTED_FIELD" })
   })
 
   it("requires a session where needed", () => {
@@ -100,7 +100,7 @@ describe("endpoint policy", () => {
       ["/two-factor/disable", { password: "x" }],
       ["/change-password", { currentPassword: "a", newPassword: "b" }],
       ["/link-social", { provider: "skyauth" }],
-      ["/unlink-account", { providerId: "skyauth" }],
+      ["/unlink-account", { accountId: "x" }],
       ["/delete-user", {}],
       ["/account/recovery-codes", {}],
     ] as const) {

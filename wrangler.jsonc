@@ -43,10 +43,10 @@
     "MAIL_FROM": "no-reply@mail.skylearn.app",
     "MAIL_REPLY_TO": "support@skylearn.ch",
     // Public Turnstile site key (the secret key is a Worker secret).
-    "TURNSTILE_SITE_KEY": "",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGy4jMQ6XB7pDUb_",
     // SkyAuth (Pocket ID). Empty issuer or client id hides "Continue with SkyAuth".
-    "SKYAUTH_ISSUER": "",
-    "SKYAUTH_CLIENT_ID": "",
+    "SKYAUTH_ISSUER": "https://skyauth.ch",
+    "SKYAUTH_CLIENT_ID": "skylearn",
     // Comma-separated user ids that are always admins (Better Auth admin plugin, adminUserIds).
     "ADMIN_USER_IDS": ""
   },

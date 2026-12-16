@@ -1,0 +1,67 @@
+import { queryOptions, type QueryClient } from "@tanstack/react-query"
+import { apiFetch } from "./api"
+import { authClient, type SessionData } from "./auth-client"
+
+// Session and account state through React Query, so route guards (beforeLoad) and components
+// share one cached copy. Invalidate "session" after anything that signs in or out.
+
+export const sessionQuery = queryOptions({
+  queryKey: ["session"],
+  queryFn: async (): Promise<SessionData | null> => {
+    const { data } = await authClient.getSession()
+    return data ?? null
+  },
+  staleTime: 60_000,
+})
+
+export interface AccountOverview {
+  email: string
+  username: string | null
+  usernameChangeAllowedAt: string | null
+  onboardingCompleted: boolean
+  restriction: "setup" | "recovery" | null
+  twoFactorEnabled: boolean
+  methods: { hasPassword: boolean; passkeyCount: number; hasSkyAuth: boolean }
+  recoveryCodesLeft: number
+  skyAuthAvailable: boolean
+  isAdmin: boolean
+}
+
+export const overviewQuery = queryOptions({
+  queryKey: ["session", "overview"],
+  queryFn: async () => {
+    const { data, error } = await apiFetch<AccountOverview>("/api/auth/account/overview")
+    if (error) throw error
+    return data
+  },
+})
+
+export interface PublicConfig {
+  turnstileSiteKey: string | null
+  skyAuth: boolean
+}
+
+export const configQuery = queryOptions({
+  queryKey: ["config"],
+  queryFn: async () => {
+    const { data } = await apiFetch<PublicConfig>("/api/config")
+    return data ?? { turnstileSiteKey: null, skyAuth: false }
+  },
+  staleTime: Infinity,
+})
+
+export function isRestricted(session: SessionData | null | undefined): boolean {
+  const restriction = (session?.session as { restriction?: string | null } | undefined)?.restriction
+  return restriction === "setup" || restriction === "recovery"
+}
+
+export async function refreshSession(queryClient: QueryClient) {
+  await queryClient.invalidateQueries({ queryKey: ["session"] })
+  return queryClient.fetchQuery(sessionQuery)
+}
+
+export async function signOut(queryClient: QueryClient) {
+  await authClient.signOut()
+  queryClient.setQueryData(sessionQuery.queryKey, null)
+  queryClient.removeQueries({ queryKey: ["session", "overview"] })
+}
