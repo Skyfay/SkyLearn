@@ -52,8 +52,21 @@ export function toApiError(error: { status?: number; code?: string; message?: st
   return { status: error.status ?? 0, code: error.code ?? (error.status === 429 ? "TOO_MANY_REQUESTS" : "UNKNOWN"), message: error.message }
 }
 
-/** Only same-site paths, so ?redirect= cannot send people to another site. */
-export function safeRedirect(target: unknown, fallback = "/dashboard"): string {
-  if (typeof target !== "string" || !target.startsWith("/") || target.startsWith("//") || target.startsWith("/\\")) return fallback
-  return target
+/**
+ * Only plain paths of this site, so ?redirect= cannot send people elsewhere: no scheme, no
+ * protocol-relative or backslash tricks (browsers read "\\" as "/"), no control characters, and
+ * the resolved URL must stay on this origin.
+ */
+export function safeRedirect(target: unknown, fallback = "/dashboard", origin = globalThis.location?.origin ?? "http://localhost"): string {
+  if (typeof target !== "string" || target.length > 2048) return fallback
+  if (!target.startsWith("/") || target.startsWith("//")) return fallback
+  // eslint-disable-next-line no-control-regex -- control characters are exactly what is refused
+  if (/[\\\u0000-\u001f\u007f]/.test(target) || /%(2f|5c|0[0-9a-f]|1[0-9a-f])/i.test(target)) return fallback
+  try {
+    const url = new URL(target, origin)
+    if (url.origin !== new URL(origin).origin) return fallback
+    return url.pathname + url.search + url.hash
+  } catch {
+    return fallback
+  }
 }

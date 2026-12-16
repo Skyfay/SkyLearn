@@ -35,6 +35,14 @@ export async function findUserByEmail(prisma: PrismaClient, email: string) {
   })
 }
 
+/** What decides the restriction of a new session (setup or recovery). */
+export async function findSessionState(prisma: PrismaClient, userId: string) {
+  return prisma.user.findUnique({
+    where: { id: userId },
+    select: { onboardingCompleted: true, recoveryStartedAt: true },
+  })
+}
+
 export async function findUserProfile(prisma: PrismaClient, userId: string) {
   return prisma.user.findUnique({
     where: { id: userId },
@@ -98,78 +106,90 @@ export async function replaceRecoveryCodes(db: D1Database, userId: string, codeH
 
 /**
  * Marks the code as used if it belongs to the user and is unused. Returns false otherwise.
- * The conditional update makes a code single-use even under parallel requests.
+ * One conditional UPDATE, so a code is single-use even under parallel requests.
  */
-export async function consumeRecoveryCode(prisma: PrismaClient, userId: string, codeHash: string): Promise<boolean> {
-  const { count } = await prisma.recoveryCode.updateMany({
-    where: { codeHash, userId, usedAt: null },
-    data: { usedAt: new Date() },
-  })
-  return count === 1
+export async function consumeRecoveryCode(db: D1Database, userId: string, codeHash: string): Promise<boolean> {
+  const result = await db
+    .prepare('UPDATE "recovery_code" SET "used_at" = ? WHERE "code_hash" = ? AND "user_id" = ? AND "used_at" IS NULL')
+    .bind(new Date().toISOString(), codeHash, userId)
+    .run()
+  return result.meta.changes === 1
 }
 
 // ── Changing the sign-in method ─────────────────────────────────────
 
+/** "Remember this device" rows of the two-factor plugin (verification table, value = user id). */
+function deleteTrustedDevices(db: D1Database, userId: string): D1PreparedStatement {
+  return db.prepare('DELETE FROM "verification" WHERE "identifier" LIKE \'trust-device-%\' AND "value" = ?').bind(userId)
+}
+
+function removeTwoFactor(db: D1Database, userId: string): D1PreparedStatement[] {
+  return [
+    db.prepare('DELETE FROM "two_factor" WHERE "user_id" = ?').bind(userId),
+    db.prepare('UPDATE "user" SET "two_factor_enabled" = false WHERE "id" = ?').bind(userId),
+    deleteTrustedDevices(db, userId),
+  ]
+}
+
+/** After a password change or turning off two-factor: remembered devices ask for the code again. */
+export async function forgetTrustedDevices(db: D1Database, userId: string): Promise<void> {
+  await deleteTrustedDevices(db, userId).run()
+}
+
 /**
- * A passkey replaces the password: removes the password, the TOTP secret and backup codes, and
- * signs out every other session. Runs only after the new passkey is stored.
+ * A passkey replaces the password: removes the password, the TOTP secret, backup codes and
+ * remembered devices, and signs out every other session. Runs only after the new passkey is stored.
  */
 export async function switchToPasskey(db: D1Database, userId: string, keepSessionToken: string): Promise<void> {
   await db.batch([
     db.prepare('DELETE FROM "account" WHERE "user_id" = ? AND "provider_id" = \'credential\'').bind(userId),
-    db.prepare('DELETE FROM "two_factor" WHERE "user_id" = ?').bind(userId),
-    db.prepare('UPDATE "user" SET "two_factor_enabled" = false WHERE "id" = ?').bind(userId),
+    ...removeTwoFactor(db, userId),
     db.prepare('DELETE FROM "session" WHERE "user_id" = ? AND "token" <> ?').bind(userId, keepSessionToken),
   ])
 }
 
 /**
- * Ends a recovery: keeps only the credential created during it (a passkey or a password; a linked
- * SkyAuth account stays), and signs out every other session.
+ * Starts a recovery after a valid recovery code: every old way in is removed at once (passkeys,
+ * password, SkyAuth link, two-factor, remembered devices, sessions), and new sessions of this
+ * account stay restricted to recovery until finish-setup. Runs before the recovery session exists.
  */
-export async function finishRecovery(
-  db: D1Database,
-  userId: string,
-  keep: { passkeyIds: string[]; password: boolean },
-  keepSessionToken: string,
-): Promise<void> {
-  const statements: D1PreparedStatement[] = []
-  const placeholders = keep.passkeyIds.map(() => "?").join(", ")
-  statements.push(
-    keep.passkeyIds.length
-      ? db.prepare(`DELETE FROM "passkey" WHERE "user_id" = ? AND "id" NOT IN (${placeholders})`).bind(userId, ...keep.passkeyIds)
-      : db.prepare('DELETE FROM "passkey" WHERE "user_id" = ?').bind(userId),
-  )
-  if (!keep.password) {
-    statements.push(db.prepare('DELETE FROM "account" WHERE "user_id" = ? AND "provider_id" = \'credential\'').bind(userId))
-  }
-  statements.push(
-    db.prepare('DELETE FROM "two_factor" WHERE "user_id" = ?').bind(userId),
-    db.prepare('UPDATE "user" SET "two_factor_enabled" = false WHERE "id" = ?').bind(userId),
+export async function startRecovery(db: D1Database, userId: string): Promise<void> {
+  await db.batch([
+    db.prepare('DELETE FROM "passkey" WHERE "user_id" = ?').bind(userId),
+    db.prepare('DELETE FROM "account" WHERE "user_id" = ?').bind(userId),
+    ...removeTwoFactor(db, userId),
+    db.prepare('DELETE FROM "session" WHERE "user_id" = ?').bind(userId),
+    db.prepare('UPDATE "user" SET "recovery_started_at" = ? WHERE "id" = ?').bind(new Date().toISOString(), userId),
+  ])
+}
+
+/**
+ * The email code resumes an unfinished setup: whoever started it before (perhaps someone else
+ * with this address) loses everything they added, and only the session that proved the email
+ * stays.
+ */
+export async function resetUnfinishedAccount(db: D1Database, userId: string, keepSessionToken: string): Promise<void> {
+  await db.batch([
+    db.prepare('DELETE FROM "passkey" WHERE "user_id" = ?').bind(userId),
+    db.prepare('DELETE FROM "account" WHERE "user_id" = ?').bind(userId),
+    db.prepare('DELETE FROM "recovery_code" WHERE "user_id" = ?').bind(userId),
+    ...removeTwoFactor(db, userId),
     db.prepare('DELETE FROM "session" WHERE "user_id" = ? AND "token" <> ?').bind(userId, keepSessionToken),
-  )
-  await db.batch(statements)
+    db
+      .prepare('UPDATE "user" SET "username" = NULL, "name" = \'\', "username_changed_at" = NULL WHERE "id" = ? AND "onboarding_completed" = false')
+      .bind(userId),
+  ])
 }
 
-/** Passkeys created after a point in time (the start of a recovery session). */
-export async function findPasskeysCreatedAfter(prisma: PrismaClient, userId: string, after: Date): Promise<string[]> {
-  const rows = await prisma.passkey.findMany({ where: { userId, createdAt: { gt: after } }, select: { id: true } })
-  return rows.map((r) => r.id)
-}
-
-export async function findPasswordUpdatedAt(prisma: PrismaClient, userId: string): Promise<Date | null> {
-  const account = await prisma.account.findFirst({
-    where: { userId, providerId: "credential", password: { not: null } },
-    select: { updatedAt: true },
-  })
-  return account?.updatedAt ?? null
-}
-
-/** Marks setup as done and lifts the restriction of the session that finished it. */
+/**
+ * Ends setup or recovery: marks the account as finished, lifts the restriction of the session
+ * that finished it and signs out every other session.
+ */
 export async function completeSetup(db: D1Database, userId: string, sessionToken: string): Promise<void> {
   await db.batch([
-    db.prepare('UPDATE "user" SET "onboarding_completed" = true WHERE "id" = ?').bind(userId),
+    db.prepare('UPDATE "user" SET "onboarding_completed" = true, "recovery_started_at" = NULL WHERE "id" = ?').bind(userId),
     db.prepare('UPDATE "session" SET "restriction" = NULL WHERE "token" = ? AND "user_id" = ?').bind(sessionToken, userId),
+    db.prepare('DELETE FROM "session" WHERE "user_id" = ? AND "token" <> ?').bind(userId, sessionToken),
   ])
 }
 

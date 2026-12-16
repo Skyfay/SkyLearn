@@ -26,9 +26,11 @@ model User {
   // SkyLearn: unique public handle, stored lower case; null until chosen during setup.
   username            String?         @unique
   usernameChangedAt   DateTime?       @map("username_changed_at")
-  // SkyLearn: false until the account has a username and a sign-in method; see auth/setup.ts.
+  // SkyLearn: false until the account has a username and a sign-in method; see auth/skylearn-plugin.ts.
   onboardingCompleted Boolean         @default(false) @map("onboarding_completed")
   lastLoginAt         DateTime?       @map("last_login_at")
+  /// Set by /account/recover: every old sign-in method is gone and new sessions stay restricted until finish-setup.
+  recoveryStartedAt   DateTime?       @map("recovery_started_at")
   // admin plugin
   role                String?         @default("user")
   banned              Boolean?        @default(false)

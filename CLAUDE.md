@@ -71,9 +71,22 @@ From the design canvas, round 3: graphite surfaces with a single accent, ultrama
 - TypeScript stays on 6.0 until `typescript-eslint` supports 7.
 - Production and preview are separate Workers (`skylearn`, `skylearn-preview` via `env.preview`) with their own D1, because preview versions of one Worker would share the production database.
 
+## Auth
+
+Better Auth with SkyLearn's own plugin (`src/worker/auth/skylearn-plugin.ts`). The invariants below are security rules; keep them when changing anything in auth.
+
+- **Allowlist:** every request to `/api/auth/*` passes `checkEndpoint()` in `src/worker/auth/policy.ts`. An endpoint that is not listed (also one a new plugin brings) is refused, so add it there with its access level, freshness and allowed body keys.
+- **Restricted sessions:** a new session takes its restriction from the account in `databaseHooks.session.create.before`, whatever the sign-in method: `setup` until the account has a username and a method, `recovery` while `user.recovery_started_at` is set. Restricted sessions reach only the setup endpoints.
+- **Email code:** it only creates accounts or resumes an unfinished setup, and resuming removes everything added before. It never signs in a finished account; that refusal sits at session creation and answers like a wrong code.
+- **Recovery:** a valid recovery code removes every old sign-in method, two-factor, remembered device and session at once (`startRecovery()`); finish-setup ends the recovery.
+- **Credential changes** (passkey replaces password, password change, two-factor off) also delete the two-factor "remember this device" rows.
+- **SkyAuth** (Pocket ID): redirect URI `https://skylearn.app/api/auth/callback/skyauth`, PKCE on. It signs up only addresses the provider reports as verified and links only on request while signed in.
+- **Admins:** user ids in `ADMIN_USER_IDS` (comma-separated) or `role = 'admin'`.
+- **Secrets:** the Worker refuses to start auth with a `BETTER_AUTH_SECRET` shorter than 32 characters. Cloudflare's Turnstile test keys are accepted only when `APP_URL` is localhost.
+
 ## Deploy setup
 
-Both D1 databases exist with jurisdiction `eu` (data stays in the EU); any new database must be created the same way (`wrangler d1 create <name> --jurisdiction eu`). Still to do before the first deploy: set `BETTER_AUTH_SECRET` per Worker and connect the repository to Workers Builds with build command `pnpm build` and deploy command `pnpm db:migrate:remote && pnpm exec wrangler deploy` (for preview: `CLOUDFLARE_ENV=preview` and `--env preview` on the migration).
+Both D1 databases exist with jurisdiction `eu` (data stays in the EU); any new database must be created the same way (`wrangler d1 create <name> --jurisdiction eu`). Still to do before the first deploy: set the secrets `BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY` and `SKYAUTH_CLIENT_SECRET` per Worker and connect the repository to Workers Builds with build command `pnpm build` and deploy command `pnpm db:migrate:remote && pnpm exec wrangler deploy` (for preview: `CLOUDFLARE_ENV=preview` and `--env preview` on the migration).
 
 ## Keeping this file useful
 

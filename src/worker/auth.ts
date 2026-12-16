@@ -4,9 +4,18 @@ import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from "b
 import { admin, captcha, emailOTP, genericOAuth, twoFactor } from "better-auth/plugins"
 import { passkey } from "@better-auth/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
-import { findAccountProvider, findSignInMethods, findUserByEmail, switchToPasskey, touchLastLogin } from "./db/accounts"
+import {
+  findAccountProvider,
+  findSessionState,
+  findSignInMethods,
+  findUserByEmail,
+  forgetTrustedDevices,
+  resetUnfinishedAccount,
+  switchToPasskey,
+  touchLastLogin,
+} from "./db/accounts"
 import type { PrismaClient } from "./db/client"
-import { clearThrottle, hitThrottle, peekThrottle } from "./db/throttle"
+import { clearThrottle, hitThrottle } from "./db/throttle"
 import { requestLocale } from "./i18n"
 import { accountExistsMail, registrationCodeMail } from "./mail/templates"
 import { sendMail } from "./mail/send-mail"
@@ -32,7 +41,7 @@ const LIMITS = {
 /** Endpoints that need Turnstile (header x-captcha-response). */
 export const CAPTCHA_ENDPOINTS = ["/email-otp/send-verification-otp", "/sign-in/email", "/account/recover"]
 
-const OAUTH_PATH = /^\/api\/auth\/(sign-in\/social|callback\/|link-social)/
+const OAUTH_PATH = new RegExp(`^/api/auth/(sign-in/social|link-social|callback/${SKYAUTH_PROVIDER_ID})$`)
 
 export interface AuthDeps {
   env: Env
@@ -47,10 +56,19 @@ export function skyAuthEnabled(env: Env): boolean {
   return !!(env.SKYAUTH_ISSUER && env.SKYAUTH_CLIENT_ID && env.SKYAUTH_CLIENT_SECRET)
 }
 
+/** Hosts where Cloudflare's Turnstile test keys are accepted. */
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"])
+
 export function createAuth({ env, prisma, background, request }: AuthDeps) {
   const adminUserIds = env.ADMIN_USER_IDS.split(",").map((id) => id.trim()).filter(Boolean)
   const appUrl = new URL(env.APP_URL)
-  const isTestTurnstile = /^[123]x0{20,}/.test(env.TURNSTILE_SECRET_KEY ?? "")
+  const isLocal = LOCAL_HOSTS.has(appUrl.hostname)
+  // Session cookies, recovery-code HMACs and trusted-device tokens all hang on this secret.
+  const secret = env.BETTER_AUTH_SECRET ?? ""
+  if (secret.length < 32 || (!isLocal && /change|example|placeholder/i.test(secret))) {
+    throw new Error("BETTER_AUTH_SECRET is missing or too weak (at least 32 random characters)")
+  }
+  const isTestTurnstile = isLocal && /^[123]x0{20,}/.test(env.TURNSTILE_SECRET_KEY ?? "")
   // The SkyAuth plugin fetches Pocket ID's discovery document when Better Auth starts. Auth is
   // built per request, so it is only loaded where OAuth happens instead of on every API call.
   const withSkyAuth = skyAuthEnabled(env) && (!request || OAUTH_PATH.test(new URL(request.url).pathname))
@@ -76,7 +94,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
     appName: "SkyLearn",
     baseURL: env.APP_URL,
     basePath: "/api/auth",
-    secret: env.BETTER_AUTH_SECRET,
+    secret,
     trustedOrigins: [appUrl.origin],
     database: prismaAdapter(withoutInteractiveTransactions(prisma), { provider: "sqlite", transaction: false }),
 
@@ -146,14 +164,36 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
       useSecureCookies: appUrl.protocol === "https:",
     },
 
+    onAPIError: {
+      // Failed OAuth callbacks land on the sign-in page instead of Better Auth's error page.
+      errorURL: `${appUrl.origin}/login`,
+    },
+
     databaseHooks: {
+      user: {
+        create: {
+          // The email code creates accounts with a proven address. Anything else (a SkyAuth sign-up)
+          // must come with an address the provider has verified, or someone could claim another
+          // person's email.
+          before: async (user) => {
+            if (!user.emailVerified) return false
+          },
+        },
+      },
       session: {
         create: {
-          // New accounts (and SkyAuth sign-ups) start in setup until they have a username and a method.
-          before: async (session) => {
-            if ((session as { restriction?: string }).restriction) return
-            const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { onboardingCompleted: true } })
-            if (user && !user.onboardingCompleted) return { data: { ...session, restriction: "setup" } }
+          // Every new session gets its restriction from the account: setup until a username and a
+          // method exist, recovery while a recovery is open, whatever the sign-in method was.
+          before: async (session, ctx) => {
+            const state = await findSessionState(prisma, session.userId)
+            if (!state) return
+            // The email code never signs in a finished account. Checked here, at the moment the
+            // session would exist, so the answer is the same as for a wrong code and no race helps.
+            if (ctx?.path === "/sign-in/email-otp" && state.onboardingCompleted) {
+              throw new APIError("BAD_REQUEST", { message: "Invalid OTP", code: "INVALID_OTP" })
+            }
+            if (state.recoveryStartedAt) return { data: { ...session, restriction: "recovery" } }
+            if (!state.onboardingCompleted) return { data: { ...session, restriction: "setup" } }
           },
           after: async (session) => {
             await touchLastLogin(prisma, session.userId)
@@ -189,15 +229,11 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             if (!hourly.allowed) throw tooMany("TOO_MANY_CODES", hourly.retryAfter)
             return
           }
-          case "/sign-in/email-otp": {
-            // The email code only creates accounts or resumes an unfinished setup.
-            const user = await findUserByEmail(prisma, email)
-            if (user?.onboardingCompleted) throw new APIError("BAD_REQUEST", { message: "Invalid OTP", code: "INVALID_OTP" })
-            return
-          }
           case "/sign-in/email": {
-            const failures = await peekThrottle(prisma, `password-fail:${await sha256Hex(email)}`, LIMITS.passwordFailures.attempts, LIMITS.passwordFailures.windowSeconds)
-            if (!failures.allowed) throw tooMany("TOO_MANY_ATTEMPTS", failures.retryAfter)
+            // Every attempt counts before the password is checked (so parallel guesses cannot
+            // slip through); a successful sign-in clears the counter.
+            const attempts = await hitThrottle(prisma, `password-fail:${await sha256Hex(email)}`, LIMITS.passwordFailures.attempts, LIMITS.passwordFailures.windowSeconds)
+            if (!attempts.allowed) throw tooMany("TOO_MANY_ATTEMPTS", attempts.retryAfter)
             return
           }
           case "/change-password": {
@@ -247,10 +283,25 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         const body = (ctx.body ?? {}) as Record<string, unknown>
         switch (ctx.path) {
           case "/sign-in/email": {
+            if (failed) return
             const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : ""
-            const key = `password-fail:${await sha256Hex(email)}`
-            if (failed) await hitThrottle(prisma, key, LIMITS.passwordFailures.attempts, LIMITS.passwordFailures.windowSeconds)
-            else await clearThrottle(prisma, key)
+            await clearThrottle(prisma, `password-fail:${await sha256Hex(email)}`)
+            return
+          }
+          case "/sign-in/email-otp": {
+            // Resuming an unfinished setup: only the address was proven, so whatever was added
+            // before (by this person or by someone else who started with this address) is removed.
+            const created = ctx.context.newSession
+            if (failed || !created) return
+            if ((created.session as { restriction?: string | null }).restriction !== "setup") return
+            await resetUnfinishedAccount(env.DB, created.user.id, created.session.token)
+            return
+          }
+          case "/change-password":
+          case "/two-factor/disable": {
+            if (failed) return
+            const current = ctx.context.session ?? (await getSessionFromCtx(ctx).catch(() => null))
+            if (current) await forgetTrustedDevices(env.DB, current.user.id)
             return
           }
           case "/passkey/verify-registration": {
@@ -301,7 +352,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         // Cloudflare's test keys report a placeholder hostname; real keys must match the app.
         ...(isTestTurnstile ? {} : { allowedHostnames: [appUrl.hostname] }),
       }),
-      skylearnAccount({ prisma, db: env.DB, secret: env.BETTER_AUTH_SECRET, skyAuthEnabled: skyAuthEnabled(env), adminUserIds }),
+      skylearnAccount({ prisma, db: env.DB, secret, skyAuthEnabled: skyAuthEnabled(env), adminUserIds }),
       ...(withSkyAuth ? [skyAuth] : []),
     ],
   } satisfies BetterAuthOptions

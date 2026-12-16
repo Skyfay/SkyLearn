@@ -8,15 +8,13 @@ import {
   completeSetup,
   consumeRecoveryCode,
   countUnusedRecoveryCodes,
-  findPasskeysCreatedAfter,
-  findPasswordUpdatedAt,
   findSignInMethods,
   findUserByEmail,
   findUserProfile,
-  finishRecovery,
   isUsernameTaken,
   replaceRecoveryCodes,
   saveUsername,
+  startRecovery,
   storePasswordHash,
 } from "../db/accounts"
 import type { PrismaClient } from "../db/client"
@@ -163,23 +161,10 @@ export function skylearnAccount(deps: Deps) {
           const profile = await findUserProfile(prisma, user.id)
           if (!profile?.username) throw APIError.from("BAD_REQUEST", { message: "Choose a username first", code: "USERNAME_REQUIRED" })
 
-          if (restriction === "setup") {
-            const methods = await findSignInMethods(prisma, user.id)
-            if (!methods.hasPassword && methods.passkeyCount === 0 && !methods.hasSkyAuth) {
-              throw APIError.from("BAD_REQUEST", { message: "Add a passkey or a password first", code: "SIGN_IN_METHOD_REQUIRED" })
-            }
-          } else {
-            // Recovery replaces every credential: keep only what was created in this session.
-            const startedAt = new Date(session.createdAt)
-            const [newPasskeys, passwordUpdatedAt] = await Promise.all([
-              findPasskeysCreatedAfter(prisma, user.id, startedAt),
-              findPasswordUpdatedAt(prisma, user.id),
-            ])
-            const newPassword = !!passwordUpdatedAt && passwordUpdatedAt > startedAt
-            if (newPasskeys.length === 0 && !newPassword) {
-              throw APIError.from("BAD_REQUEST", { message: "Add a passkey or a password first", code: "SIGN_IN_METHOD_REQUIRED" })
-            }
-            await finishRecovery(db, user.id, { passkeyIds: newPasskeys, password: newPasskeys.length === 0 && newPassword }, session.token)
+          // In recovery every old method was removed when it started, so whatever exists is new.
+          const methods = await findSignInMethods(prisma, user.id)
+          if (!methods.hasPassword && methods.passkeyCount === 0 && !methods.hasSkyAuth) {
+            throw APIError.from("BAD_REQUEST", { message: "Add a passkey or a password first", code: "SIGN_IN_METHOD_REQUIRED" })
           }
 
           await completeSetup(db, user.id, session.token)
@@ -214,13 +199,15 @@ export function skylearnAccount(deps: Deps) {
           const codeHash = await hashRecoveryCode(secret, code ?? "invalid")
           const found = await findUserByEmail(prisma, email)
           // Same queries whether or not the address exists, so timing does not reveal accounts.
-          const userId = found?.onboardingCompleted ? found.id : "no-such-user"
-          const consumed = await consumeRecoveryCode(prisma, userId, codeHash)
+          const userId = found?.onboardingCompleted && !found.banned ? found.id : "no-such-user"
+          const consumed = await consumeRecoveryCode(db, userId, codeHash)
           if (!code || !found || !consumed) throw invalid()
 
           const user = await ctx.context.internalAdapter.findUserById(found.id)
           if (!user) throw invalid()
-          // The admin plugin's session hook refuses banned users here.
+          // From here on only this recovery can sign in: every old method and session is gone, and
+          // any session of this account stays restricted to recovery until finish-setup.
+          await startRecovery(db, user.id)
           const session = await ctx.context.internalAdapter.createSession(user.id, false, { restriction: "recovery" })
           if (!session) throw APIError.from("INTERNAL_SERVER_ERROR", { message: "Could not sign in", code: "SESSION_FAILED" })
           await setSessionCookie(ctx, { session, user })

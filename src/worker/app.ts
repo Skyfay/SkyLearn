@@ -2,6 +2,7 @@ import { Hono } from "hono"
 import { secureHeaders } from "hono/secure-headers"
 import { createAuth, skyAuthEnabled, type Auth } from "./auth"
 import { createPrisma, type PrismaClient } from "./db/client"
+import { limiterKey } from "./limiter-key"
 
 export type AppEnv = {
   Bindings: Env
@@ -28,7 +29,7 @@ app.use("*", async (c, next) => {
 
 // Coarse per-IP limits (Workers Rate Limiting): all API calls, and stricter for auth POSTs.
 app.use("*", async (c, next) => {
-  const ip = c.req.header("cf-connecting-ip") ?? "local"
+  const ip = limiterKey(c.req.header("cf-connecting-ip"))
   const checks = [c.env.API_LIMITER.limit({ key: ip })]
   if (c.req.method === "POST" && c.req.path.startsWith("/api/auth/")) checks.push(c.env.AUTH_LIMITER.limit({ key: ip }))
   const results = await Promise.all(checks)
@@ -69,3 +70,4 @@ app.get("/config", (c) =>
 app.get("/health", (c) => c.json({ ok: true }))
 
 app.notFound((c) => c.json({ error: "not_found" }, 404))
+

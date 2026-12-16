@@ -80,7 +80,7 @@ function Welcome() {
         ) : step === "username" ? (
           <UsernameStep overview={overview} onDone={() => setStep("method")} />
         ) : (
-          <MethodStep overview={overview} recovery={recovery} onBack={() => setStep("username")} onFinished={setCodes} />
+          <MethodStep overview={overview} onBack={() => setStep("username")} onFinished={setCodes} />
         )}
       </div>
     </AuthShell>
@@ -132,20 +132,18 @@ function UsernameStep({ overview, onDone }: { overview: AccountOverview; onDone:
 
 function MethodStep({
   overview,
-  recovery,
   onBack,
   onFinished,
 }: {
   overview: AccountOverview
-  recovery: boolean
   onBack: () => void
   onFinished: (codes: string[]) => void
 }) {
   const queryClient = useQueryClient()
-  // In setup an existing method counts (a reload after creating it); in recovery only a new one.
-  const existing = recovery
-    ? null
-    : overview.methods.passkeyCount > 0
+  // An existing method counts (a reload after creating it). A recovery removed every old one when
+  // it started, so in recovery too, whatever exists was added in it.
+  const existing =
+    overview.methods.passkeyCount > 0
       ? "passkey"
       : overview.methods.hasPassword
         ? "password"
