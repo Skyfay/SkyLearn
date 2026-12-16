@@ -293,3 +293,18 @@ model PersonalBest {
   @@id([userId, packId, exerciseId, format, difficulty, filterHash])
   @@map("personal_best")
 }
+
+/// Every admin action (who, what, when, on whom). No foreign keys, so the log outlives deleted
+/// accounts; it keeps ids and the target's username, never answers or emails.
+model AdminAuditLog {
+  id           String   @id
+  actorUserId  String   @map("actor_user_id")
+  action       String // ban | unban | revoke_session | revoke_sessions | set_role | delete_user
+  targetUserId String?  @map("target_user_id")
+  detail       String? // JSON
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([targetUserId, createdAt])
+  @@index([createdAt])
+  @@map("admin_audit_log")
+}

@@ -1,5 +1,6 @@
 import { Hono } from "hono"
 import { secureHeaders } from "hono/secure-headers"
+import { admin } from "./admin/routes"
 import { createAuth, skyAuthEnabled, type Auth } from "./auth"
 import { createPrisma, type PrismaClient } from "./db/client"
 import { learning } from "./learning/routes"
@@ -93,6 +94,7 @@ app.get("/config", (c) =>
 )
 
 app.route("/", learning)
+app.route("/admin", admin)
 
 app.get("/health", (c) => c.json({ ok: true }))
 

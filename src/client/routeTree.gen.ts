@@ -18,9 +18,11 @@ import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppStatsRouteImport } from './routes/_app/stats'
+import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
 import { Route as AppLearnIndexRouteImport } from './routes/_app/learn/index'
 import { Route as AppLearnPackIdRouteImport } from './routes/_app/learn/$packId'
 import { Route as AppTopicsPackIdRouteImport } from './routes/_app/topics/$packId'
+import { Route as AppAdminUsersUserIdRouteImport } from './routes/_app/admin/users.$userId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -66,6 +68,11 @@ const AppStatsRoute = AppStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppAdminRoute,
+} as any)
 const AppLearnIndexRoute = AppLearnIndexRouteImport.update({
   id: '/learn/',
   path: '/learn/',
@@ -81,32 +88,40 @@ const AppTopicsPackIdRoute = AppTopicsPackIdRouteImport.update({
   path: '/topics/$packId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminUsersUserIdRoute = AppAdminUsersUserIdRouteImport.update({
+  id: '/users/$userId',
+  path: '/users/$userId',
+  getParentRoute: () => AppAdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/recover': typeof RecoverRoute
   '/welcome': typeof WelcomeRoute
-  '/admin': typeof AppAdminRoute
+  '/admin': typeof AppAdminRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
   '/learn/$packId': typeof AppLearnPackIdRoute
   '/topics/$packId': typeof AppTopicsPackIdRoute
+  '/admin/': typeof AppAdminIndexRoute
   '/learn/': typeof AppLearnIndexRoute
+  '/admin/users/$userId': typeof AppAdminUsersUserIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/recover': typeof RecoverRoute
   '/welcome': typeof WelcomeRoute
-  '/admin': typeof AppAdminRoute
   '/dashboard': typeof AppDashboardRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
   '/learn/$packId': typeof AppLearnPackIdRoute
   '/topics/$packId': typeof AppTopicsPackIdRoute
+  '/admin': typeof AppAdminIndexRoute
   '/learn': typeof AppLearnIndexRoute
+  '/admin/users/$userId': typeof AppAdminUsersUserIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -115,13 +130,15 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/recover': typeof RecoverRoute
   '/welcome': typeof WelcomeRoute
-  '/_app/admin': typeof AppAdminRoute
+  '/_app/admin': typeof AppAdminRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/stats': typeof AppStatsRoute
   '/_app/learn/$packId': typeof AppLearnPackIdRoute
   '/_app/topics/$packId': typeof AppTopicsPackIdRoute
+  '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/learn/': typeof AppLearnIndexRoute
+  '/_app/admin/users/$userId': typeof AppAdminUsersUserIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -136,20 +153,23 @@ export interface FileRouteTypes {
     | '/stats'
     | '/learn/$packId'
     | '/topics/$packId'
+    | '/admin/'
     | '/learn/'
+    | '/admin/users/$userId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/recover'
     | '/welcome'
-    | '/admin'
     | '/dashboard'
     | '/settings'
     | '/stats'
     | '/learn/$packId'
     | '/topics/$packId'
+    | '/admin'
     | '/learn'
+    | '/admin/users/$userId'
   id:
     | '__root__'
     | '/'
@@ -163,7 +183,9 @@ export interface FileRouteTypes {
     | '/_app/stats'
     | '/_app/learn/$packId'
     | '/_app/topics/$packId'
+    | '/_app/admin/'
     | '/_app/learn/'
+    | '/_app/admin/users/$userId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -239,6 +261,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStatsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/admin/': {
+      id: '/_app/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AppAdminIndexRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
     '/_app/learn/': {
       id: '/_app/learn/'
       path: '/learn'
@@ -260,11 +289,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTopicsPackIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/admin/users/$userId': {
+      id: '/_app/admin/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AppAdminUsersUserIdRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
   }
 }
 
+interface AppAdminRouteChildren {
+  AppAdminIndexRoute: typeof AppAdminIndexRoute
+  AppAdminUsersUserIdRoute: typeof AppAdminUsersUserIdRoute
+}
+
+const AppAdminRouteChildren: AppAdminRouteChildren = {
+  AppAdminIndexRoute: AppAdminIndexRoute,
+  AppAdminUsersUserIdRoute: AppAdminUsersUserIdRoute,
+}
+
+const AppAdminRouteWithChildren = AppAdminRoute._addFileChildren(
+  AppAdminRouteChildren,
+)
+
 interface AppRouteChildren {
-  AppAdminRoute: typeof AppAdminRoute
+  AppAdminRoute: typeof AppAdminRouteWithChildren
   AppDashboardRoute: typeof AppDashboardRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppStatsRoute: typeof AppStatsRoute
@@ -274,7 +324,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppAdminRoute: AppAdminRoute,
+  AppAdminRoute: AppAdminRouteWithChildren,
   AppDashboardRoute: AppDashboardRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppStatsRoute: AppStatsRoute,
