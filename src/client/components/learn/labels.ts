@@ -73,6 +73,19 @@ export function groupTitle(id: string): string {
   return groups.find(([group]) => group === id)?.[1]() ?? id
 }
 
+/** Kind of a pack within its collection ("countries", "flags"), from its English short title. */
+export function packKind(pack: { shortTitle?: Record<string, string>; title: Record<string, string> }): string {
+  return (pack.shortTitle?.en ?? pack.title.en ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+}
+
+/** Kinds in the order the sidebar and the overview show them; others follow by id. */
+const KIND_ORDER = ["countries", "flags", "capitals"]
+
+export function kindOrder(kind: string): number {
+  const index = KIND_ORDER.indexOf(kind)
+  return index === -1 ? KIND_ORDER.length : index
+}
+
 /** Sort key of a group: known groups in their order, others after them by id. */
 export function groupOrder(id: string): number {
   const index = groups.findIndex(([group]) => group === id)

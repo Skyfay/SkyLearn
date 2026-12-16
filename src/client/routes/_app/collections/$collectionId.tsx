@@ -3,28 +3,27 @@ import { ArrowRightIcon } from "lucide-react"
 import { GEM_THRESHOLDS, type GemTier } from "@shared/awards"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
-import { collectionIcon, collectionTitle, groupTitle } from "@/components/learn/labels"
+import { collectionIcon, collectionTitle, groupTitle, packKind } from "@/components/learn/labels"
 import { localized } from "@/lib/content"
 import { collectionGroups, GAME_MODES, knownInMode, modeRow, type CollectionGroup, type GameMode, type ModeRow } from "@/lib/learning/collections"
-import { useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
+import { useLearnerStats, usePackSummaries, type LearnerStats } from "@/lib/learning/stats"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 
-// The overview of a collection, from the design canvas ("Geografie nach Regionen" and "nach
-// Übungsart"): a card per region with a row per pack (countries, flags, capitals) showing how
-// well it is known and its best gem in the chosen game mode, or the packs grouped by exercise.
-
-type View = "group" | "kind"
+// The overview of a collection, from the design canvas ("Geografie nach Regionen"): a card per
+// region with a row per pack (countries, flags, capitals) showing how well it is known and its
+// best gem in the chosen game mode. With ?kind=flags (the sidebar's entries under a collection)
+// only the packs of that kind, still a card per region.
 
 interface CollectionSearch {
-  view?: View
+  kind?: string
   mode?: GameMode
 }
 
 export const Route = createFileRoute("/_app/collections/$collectionId")({
   staticData: { title: m.nav_topics },
   validateSearch: (search: Record<string, unknown>): CollectionSearch => ({
-    view: search.view === "kind" ? "kind" : undefined,
+    kind: typeof search.kind === "string" && /^[a-z0-9-]+$/.test(search.kind) ? search.kind : undefined,
     mode: (GAME_MODES as readonly unknown[]).includes(search.mode) ? (search.mode as GameMode) : undefined,
   }),
   component: CollectionPage,
@@ -39,23 +38,22 @@ const modeTitle: Record<GameMode, () => string> = {
 function CollectionPage() {
   const { collectionId } = Route.useParams()
   const search = Route.useSearch()
-  const view = search.view ?? "group"
   const mode = search.mode ?? "map-tap"
   const summaries = usePackSummaries()
   const stats = useLearnerStats(summaries.userId, !!summaries.userId)
   const bests = stats.data?.bests
-  const exists = summaries.index?.packs.some((pack) => pack.collection === collectionId)
-  if (summaries.index && !exists) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
+  const own = summaries.index?.packs.filter((pack) => pack.collection === collectionId && (!search.kind || packKind(pack) === search.kind)) ?? []
+  if (summaries.index && !own.length) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
 
-  const groups = collectionGroups(summaries.packs, collectionId, summaries.datasets)
+  const groups = collectionGroups(summaries.packs, collectionId, search.kind)
   const packs = groups.flatMap((group) => group.packs)
   const cards = groups.reduce((sum, group) => sum + group.cards, 0)
   const known = groups.reduce((sum, group) => sum + group.levels.consolidated + group.levels.mastered, 0)
   const due = groups.reduce((sum, group) => sum + group.due, 0)
   const next = [...packs].sort((a, b) => b.due - a.due).find((pack) => pack.due > 0) ?? packs.find((pack) => pack.levels.new > 0)
   const Icon = collectionIcon(collectionId)
-  const packCount = summaries.index?.packs.filter((pack) => pack.collection === collectionId).length ?? 0
-  const groupCount = new Set(summaries.index?.packs.filter((pack) => pack.collection === collectionId).map((pack) => pack.group)).size
+  const groupCount = new Set(own.map((pack) => pack.group)).size
+  const kindPack = search.kind ? own[0] : undefined
 
   return (
     <div className="flex flex-col gap-7">
@@ -67,8 +65,11 @@ function CollectionPage() {
             <Icon aria-hidden="true" className="size-[30px]" />
           </span>
           <div className="flex flex-col gap-1">
-            <h1 className="text-[30px] font-semibold tracking-[-0.03em]">{collectionTitle(collectionId)}</h1>
-            <span className="text-sm text-muted-foreground">{m.collection_summary({ groups: groupCount, packs: packCount })}</span>
+            <h1 className="text-[30px] font-semibold tracking-[-0.03em]">{kindPack ? localized(kindPack.shortTitle ?? kindPack.title) : collectionTitle(collectionId)}</h1>
+            <span className="text-sm text-muted-foreground">
+              {kindPack ? `${collectionTitle(collectionId)} · ` : ""}
+              {m.collection_summary({ groups: groupCount, packs: own.length })}
+            </span>
           </div>
         </div>
         <div className="relative flex flex-wrap items-center gap-[22px]">
@@ -92,23 +93,13 @@ function CollectionPage() {
       {!summaries.userId && summaries.ready && <p className="-mt-3 text-[13px] text-muted-foreground">{m.guest_note()}</p>}
       {summaries.progressError && <p className="-mt-3 text-[13px] text-warning">{m.progress_error()}</p>}
 
-      <div className="flex flex-wrap items-center justify-between gap-3.5">
-        <Segmented
-          label={m.collection_view()}
-          name="view"
-          value={view}
-          options={[
-            ["group", m.collection_view_group()],
-            ["kind", m.collection_view_kind()],
-          ]}
-          to={(id) => ({ view: id === "kind" ? ("kind" as const) : undefined, mode: search.mode })}
-        />
+      <div className="flex flex-wrap items-center justify-end gap-3.5">
         <Segmented
           label={m.collection_mode()}
           name="mode"
           value={mode}
           options={GAME_MODES.map((id) => [id, modeTitle[id]()] as [GameMode, string])}
-          to={(id) => ({ view: search.view, mode: id === "map-tap" ? undefined : id })}
+          to={(id) => ({ kind: search.kind, mode: id === "map-tap" ? undefined : id })}
         />
       </div>
 
@@ -116,14 +107,12 @@ function CollectionPage() {
         <p className="text-sm text-muted-foreground" role="status">
           {m.session_loading()}
         </p>
-      ) : view === "group" ? (
+      ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3.5">
           {groups.map((group) => (
             <GroupCard key={group.id} group={group} mode={mode} bests={bests} signedIn={!!summaries.userId} />
           ))}
         </div>
-      ) : (
-        <KindSections groups={groups} mode={mode} bests={bests} signedIn={!!summaries.userId} />
       )}
 
       {summaries.ready && <Legend />}
@@ -184,7 +173,15 @@ function GroupCard({ group, mode, bests, signedIn }: { group: CollectionGroup; m
     <section id={group.id} className="flex scroll-mt-20 flex-col overflow-hidden rounded-2xl border bg-card shadow-card" data-testid={`group-${group.id}`}>
       <div className="flex h-32 flex-col justify-between gap-2 border-b bg-secondary px-4 py-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[17px] font-semibold tracking-[-0.02em]">{groupTitle(group.id)}</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.02em]">
+            {group.packs.length === 1 ? (
+              <Link to="/topics/$packId" params={{ packId: group.packs[0].pack.id }} className="hover:underline">
+                {groupTitle(group.id)}
+              </Link>
+            ) : (
+              groupTitle(group.id)
+            )}
+          </h2>
           <span className="font-mono text-[11px] text-muted-foreground">{m.pack_items({ count })}</span>
         </div>
         <div aria-hidden="true" className={cn("flex flex-wrap content-end", count > 100 ? "gap-[3px]" : "gap-1")}>
@@ -228,76 +225,6 @@ function PackRow({ row, mode, title, signedIn }: { row: ModeRow; mode: GameMode;
       {row.due > 0 && <span className="relative rounded-full bg-brand-soft px-2 py-px text-[11px] font-medium text-brand-text">{m.learn_due({ count: row.due })}</span>}
       <span className={cn("relative font-mono text-[13px] font-semibold", row.percent ? "text-foreground" : "text-muted-foreground-2")}>{row.percent}%</span>
       {signedIn && <Gem tier={row.gem} size={22} label={`${m.gem_shelf()}: ${gemName(row.gem)}`} className="relative" />}
-    </Link>
-  )
-}
-
-/** "By exercise": one section per kind of pack (countries, flags, capitals), a card per region. */
-function KindSections({ groups, mode, bests, signedIn }: { groups: CollectionGroup[]; mode: GameMode; bests: LearnerStats["bests"] | undefined; signedIn: boolean }) {
-  const kinds: { title: string; packs: PackSummary[] }[] = []
-  for (const pack of groups.flatMap((group) => group.packs)) {
-    const title = localized(pack.pack.shortTitle ?? pack.pack.title)
-    const kind = kinds.find((entry) => entry.title === title)
-    if (kind) kind.packs.push(pack)
-    else kinds.push({ title, packs: [pack] })
-  }
-  const order = new Map(groups.map((group, index) => [group.id, index]))
-  return (
-    <>
-      {kinds.map((kind) => {
-        const rows = kind.packs.sort((a, b) => order.get(a.pack.group)! - order.get(b.pack.group)!).map((pack) => modeRow(pack, mode, bests))
-        const cards = rows.reduce((sum, row) => sum + row.exerciseIds.length * row.pack.keys.length, 0)
-        const percent = cards ? Math.round(rows.reduce((sum, row) => sum + row.percent * row.exerciseIds.length * row.pack.keys.length, 0) / cards) : 0
-        return (
-          <section key={kind.title} className="flex flex-col gap-3.5" data-testid={`kind-${kind.packs[0].pack.id}`}>
-            <div className="flex flex-wrap items-end justify-between gap-2.5">
-              <h2 className="text-lg font-semibold tracking-[-0.02em]">{kind.title}</h2>
-              <div className="flex min-w-[200px] items-center gap-2.5">
-                <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-secondary">
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
-                </div>
-                <span className="font-mono text-xs text-muted-foreground">{percent}%</span>
-              </div>
-            </div>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3.5">
-              {rows.map((row) => (
-                <KindCard key={row.pack.pack.id} row={row} signedIn={signedIn} />
-              ))}
-            </div>
-          </section>
-        )
-      })}
-    </>
-  )
-}
-
-function KindCard({ row, signedIn }: { row: ModeRow; signedIn: boolean }) {
-  const available = row.exerciseIds.length > 0
-  return (
-    <Link
-      to="/topics/$packId"
-      params={{ packId: row.pack.pack.id }}
-      className={cn("flex flex-col gap-2.5 rounded-2xl border bg-card px-4 pt-3.5 pb-4 shadow-card transition-opacity hover:opacity-85", !available && "opacity-60")}
-      data-testid={`card-${row.pack.pack.id}`}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <strong className="text-[15px] font-semibold">{groupTitle(row.pack.pack.group)}</strong>
-        {(!available || row.due > 0) && (
-          <span className={cn("flex-none rounded-full px-2 py-0.5 text-xs font-medium", row.due ? "bg-brand-soft text-brand-text" : "bg-secondary text-muted-foreground")}>
-            {available ? m.learn_due({ count: row.due }) : m.collection_soon()}
-          </span>
-        )}
-      </div>
-      <span className="text-[13px] text-muted-foreground">{localized(row.pack.pack.title)}</span>
-      <div className="flex items-center gap-2.5">
-        <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-secondary">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${row.percent}%` }} />
-        </div>
-        <span className="font-mono text-xs text-muted-foreground">
-          {m.pack_items({ count: row.pack.keys.length })} · {row.percent}%
-        </span>
-        {signedIn && <Gem tier={row.gem} size={20} label={`${m.gem_shelf()}: ${gemName(row.gem)}`} />}
-      </div>
     </Link>
   )
 }

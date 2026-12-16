@@ -1,7 +1,7 @@
-import { expect, test } from "./fixtures"
+import { expect, registerWithPasskey, test } from "./fixtures"
 
 // The geography overview: a card per region with a row per pack, the game mode switch and the
-// "by exercise" view, reached from the sidebar.
+// sidebar entries per kind of pack, which fold away.
 
 test("the geography overview lists every region and follows the game mode", async ({ page }) => {
   await page.goto("/dashboard")
@@ -25,11 +25,20 @@ test("the geography overview lists every region and follows the game mode", asyn
   await expect(page).toHaveURL(/\/learn\/capitals-europe\?.*answer=type-in/)
   await expect(page.getByText("What is the capital?")).toBeVisible()
 
-  // By exercise: a section per kind, a card per region that opens the pack.
-  await page.goto("/collections/geography?view=kind")
-  await expect(page.getByTestId("card-flags-world")).toBeVisible()
-  await page.getByTestId("card-flags-oceania").click()
+  // The sidebar's "Flags" entry: only the flags, a card per region whose title opens the pack.
+  await page.goto("/collections/geography")
+  await page.getByTestId("nav-kind-flags").click()
+  await expect(page).toHaveURL(/\/collections\/geography\?kind=flags/)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Flags")
+  await expect(page.getByTestId("group-world").locator("[data-testid^='row-']")).toHaveCount(1)
+  await page.getByTestId("group-oceania").getByRole("link", { name: "Oceania", exact: true }).click()
   await expect(page).toHaveURL(/\/topics\/flags-oceania$/)
+
+  // The entries fold away and stay folded.
+  await page.getByRole("button", { name: "Show or hide the entries of Geography" }).click()
+  await expect(page.getByTestId("nav-kind-flags")).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByTestId("nav-kind-flags")).toHaveCount(0)
 })
 
 test("a flag is found on the map", async ({ page }) => {
@@ -39,4 +48,11 @@ test("a flag is found on the map", async ({ page }) => {
   const key = await page.getByTestId("map-target").getAttribute("data-key")
   await expect(page.locator(`section img[src*="/flags/${key}."]`)).toBeVisible()
   await expect(page.locator("h1")).toHaveCount(0)
+})
+
+test("the account menu opens", async ({ page, uid }) => {
+  await registerWithPasskey(page, uid())
+  await page.goto("/dashboard")
+  await page.getByRole("button", { name: "Account menu" }).click()
+  await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible()
 })

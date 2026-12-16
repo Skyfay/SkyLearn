@@ -1,7 +1,6 @@
 import { gemTier, type GemTier } from "@shared/awards"
 import type { ExerciseModuleType } from "@shared/exercises/registry"
-import type { DatasetFile } from "@/lib/content"
-import { groupOrder } from "@/components/learn/labels"
+import { groupOrder, kindOrder, packKind } from "@/components/learn/labels"
 import { knownPercent, type LearnerStats, type LevelCounts, type PackSummary } from "./stats"
 
 // A collection (geography, ...) as its overview page shows it: the packs grouped by their group
@@ -55,9 +54,14 @@ export function knownInMode(row: ModeRow): Set<string> | null {
   return id ? (row.pack.exercises.find((exercise) => exercise.id === id)?.known ?? new Set()) : null
 }
 
-/** The packs of a collection by group, groups in their display order, packs as packRank() orders them. */
-export function collectionGroups(packs: PackSummary[], collection: string, datasets: Map<string, DatasetFile>): CollectionGroup[] {
-  const own = packs.filter((pack) => pack.pack.collection === collection).sort((a, b) => packRank(a, datasets) - packRank(b, datasets))
+/**
+ * The packs of a collection by group, groups and packs in their display order. With `kind`, only
+ * the packs of that kind ("flags").
+ */
+export function collectionGroups(packs: PackSummary[], collection: string, kind?: string): CollectionGroup[] {
+  const own = packs
+    .filter((pack) => pack.pack.collection === collection && (!kind || packKind(pack.pack) === kind))
+    .sort((a, b) => kindOrder(packKind(a.pack)) - kindOrder(packKind(b.pack)))
   const ids = [...new Set(own.map((pack) => pack.pack.group))].sort((a, b) => groupOrder(a) - groupOrder(b) || a.localeCompare(b))
   return ids.map((id) => {
     const members = own.filter((pack) => pack.pack.group === id)
@@ -73,14 +77,6 @@ export function collectionGroups(packs: PackSummary[], collection: string, datas
       due: members.reduce((sum, pack) => sum + pack.due, 0),
     }
   })
-}
-
-/** By a pack's first exercise: the map first, then a picture, then text only. */
-function packRank(pack: PackSummary, datasets: Map<string, DatasetFile>): number {
-  const properties = datasets.get(pack.pack.dataset)?.properties ?? {}
-  const first = pack.pack.exercises[0]
-  const types = [properties[first.prompt]?.type, properties[first.answer]?.type]
-  return types.includes("geo") ? 0 : types.includes("image") ? 1 : 2
 }
 
 function sumLevels(all: LevelCounts[]): LevelCounts {
