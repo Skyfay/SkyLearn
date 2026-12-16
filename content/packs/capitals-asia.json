@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "capitals-asia",
+  "dataset": "countries",
+  "title": { "en": "Capitals of Asia", "de": "Hauptstädte Asiens" },
+  "collection": "geography",
+  "group": "asia",
+  "filter": { "regions": ["asia"] },
+  "exercises": [
+    {
+      "id": "name-to-capital",
+      "prompt": "name",
+      "answer": "capital",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    }
+  ]
+}

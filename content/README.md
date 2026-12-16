@@ -28,8 +28,8 @@ A dataset holds each item and its text exactly once; packs only select from it. 
 `map-tap` exercises name their map in the module config (`{ "type": "map-tap", "config": { "map": "europe" } }`); the check fails if the map lacks a shape for an item of the pack. Maps are cut from Natural Earth with `pnpm maps:build` (`scripts/maps/build.ts`, regions in `src/shared/maps.ts`) and committed; run it again only when a map or its region changes.
 
 - Each shape is named by the item key (Natural Earth's `ISO_A2_EH`, so Kosovo is `xk`). The whole island of Cyprus is `cy`, Åland belongs to `fi`; dependencies (Faroe, Gibraltar, Jersey, ...) are background land that cannot be tapped.
-- Land is cut to the map's frame plus a margin and simplified with `keep-shapes`, so San Marino and the Vatican stay. Shapes too small to tap (smaller than 40 px² on a 1000 px map) are listed as `markers`: the app draws a dot at their label point and takes taps near it first.
-- The app projects with an equal-area azimuthal projection (`rotate`, fitted to `view`) and hit-tests in degrees (`geoContains`); a tap on the sea takes the nearest coast within 22 screen pixels, or zooms in when two are about as near.
+- Land is cut to the map's frame plus a margin (in the projected plane, so a frame may hold a pole or cross the antimeridian; the world map is not cut) and simplified with `keep-shapes`, so San Marino and the Vatican stay. Shapes too small to tap (smaller than 40 px² on a 1000 px map) are listed as `markers`: the app draws a dot at their label point and takes taps near it first.
+- The app projects a region with an equal-area azimuthal projection and the world with Equal Earth (`projection`, `rotate`, fitted to `view`, whose east may pass 180°) and hit-tests in degrees (`geoContains`); a tap on the sea takes the nearest coast within 22 screen pixels, or zooms in when two are about as near.
 
 ## Rules
 

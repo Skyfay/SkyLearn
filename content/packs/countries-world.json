@@ -1,0 +1,16 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "countries-world",
+  "dataset": "countries",
+  "title": { "en": "Countries of the World", "de": "Länder der Welt" },
+  "collection": "geography",
+  "group": "world",
+  "exercises": [
+    {
+      "id": "locate-on-map",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "world" } }]
+    }
+  ]
+}

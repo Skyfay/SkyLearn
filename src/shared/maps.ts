@@ -3,10 +3,21 @@
 //
 // Imported by the content build under plain Node, so keep imports relative with `.ts`.
 
-import { geoAzimuthalEqualArea, geoPath, type GeoProjection } from "d3-geo"
+import { geoAzimuthalEqualArea, geoEqualEarth, geoPath, type GeoProjection } from "d3-geo"
+
+/**
+ * How a map is projected: equal-area azimuthal for a region, Equal Earth for the whole world
+ * (an azimuthal projection cannot show more than a hemisphere without tearing it apart).
+ */
+export type MapProjectionKind = "azimuthal" | "equal-earth"
 
 export interface MapSpec {
-  /** The area shown at first, [[west, south], [east, north]] in degrees. */
+  /** Defaults to "azimuthal". */
+  projection?: MapProjectionKind
+  /**
+   * The area shown at first, [[west, south], [east, north]] in degrees. East may pass 180 for a
+   * view across the antimeridian (Oceania: 110 to 190).
+   */
   view: [[number, number], [number, number]]
   /** Rotation of the equal-area azimuthal projection: minus the centre's [longitude, latitude]. */
   rotate: [number, number]
@@ -21,12 +32,50 @@ export const MAP_SPECS: Record<string, MapSpec> = {
     rotate: [-10, -52],
     simplify: "interval=2500",
   },
+  // North America with Central America and the Caribbean; Greenland is background land.
+  "north-america": {
+    view: [[-150, 6], [-55, 72]],
+    rotate: [100, -42],
+    simplify: "interval=5000",
+  },
+  "south-america": {
+    view: [[-92, -56], [-34, 13]],
+    rotate: [62, 21],
+    simplify: "interval=4000",
+  },
+  // Africa with its island states (Cape Verde to Mauritius and the Seychelles).
+  africa: {
+    view: [[-36, -36], [68, 38]],
+    rotate: [-17, 0],
+    simplify: "interval=5000",
+  },
+  // Asia from Turkey to Japan, with Russia (cut at the frame) and the Maldives.
+  asia: {
+    view: [[30, -11], [148, 54]],
+    rotate: [-90, -24],
+    simplify: "interval=5000",
+  },
+  // Oceania across the antimeridian, Palau to Samoa and Tonga.
+  oceania: {
+    view: [[112, -48], [192, 16]],
+    rotate: [-152, 14],
+    simplify: "interval=3000",
+  },
+  // The whole world, centred on 11° E so the antimeridian falls in the Bering Strait.
+  world: {
+    projection: "equal-earth",
+    view: [[-169, -58], [191, 84]],
+    rotate: [-11, 0],
+    simplify: "interval=8000",
+  },
 }
 
 /** A map file: one TopoJSON object "countries" whose geometries carry the item key as id ("_" is background land). */
 export interface MapFile {
   id: string
   source: string
+  /** Absent in maps built before it existed: "azimuthal". */
+  projection?: MapProjectionKind
   rotate: [number, number]
   view: [[number, number], [number, number]]
   /** Where each shape's name goes, [longitude, latitude] (Natural Earth's label point). */
@@ -56,13 +105,14 @@ export function viewOutline(map: Pick<MapSpec, "view">) {
   return { type: "MultiPoint" as const, coordinates: [[west, south], [east, south], [west, north], [east, north], [mid, north], [mid, south]] }
 }
 
-/** The equal-area azimuthal projection of a map, fitted to its view at `width`. */
-export function mapProjection(map: Pick<MapSpec, "view" | "rotate">, width = MAP_WIDTH): GeoProjection {
-  return geoAzimuthalEqualArea().rotate(map.rotate).fitWidth(width, viewOutline(map))
+/** The projection of a map, fitted to its view at `width`. */
+export function mapProjection(map: Pick<MapSpec, "view" | "rotate" | "projection">, width = MAP_WIDTH): GeoProjection {
+  const projection = map.projection === "equal-earth" ? geoEqualEarth() : geoAzimuthalEqualArea()
+  return projection.rotate(map.rotate).fitWidth(width, viewOutline(map))
 }
 
 /** Size of the map at `width`: the bounds of the view as projected. */
-export function mapFrame(map: Pick<MapSpec, "view" | "rotate">, width = MAP_WIDTH): { width: number; height: number } {
+export function mapFrame(map: Pick<MapSpec, "view" | "rotate" | "projection">, width = MAP_WIDTH): { width: number; height: number } {
   const [[, y0], [, y1]] = geoPath(mapProjection(map, width)).bounds(viewOutline(map))
   return { width, height: Math.round(y1 - y0) }
 }

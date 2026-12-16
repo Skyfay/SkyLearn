@@ -1,0 +1,23 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "flags-oceania",
+  "dataset": "countries",
+  "title": { "en": "Flags of Oceania", "de": "Flaggen Ozeaniens" },
+  "collection": "geography",
+  "group": "oceania",
+  "filter": { "regions": ["oceania"] },
+  "exercises": [
+    {
+      "id": "flag-to-name",
+      "prompt": "flag",
+      "answer": "name",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "name-to-flag",
+      "prompt": "name",
+      "answer": "flag",
+      "modules": [{ "type": "multiple-choice" }]
+    }
+  ]
+}

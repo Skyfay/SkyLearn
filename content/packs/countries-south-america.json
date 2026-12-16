@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "countries-south-america",
+  "dataset": "countries",
+  "title": { "en": "Countries of South America", "de": "Länder Südamerikas" },
+  "collection": "geography",
+  "group": "south-america",
+  "filter": { "regions": ["south-america"] },
+  "exercises": [
+    {
+      "id": "locate-on-map",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "south-america" } }]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "countries-asia",
+  "dataset": "countries",
+  "title": { "en": "Countries of Asia", "de": "Länder Asiens" },
+  "collection": "geography",
+  "group": "asia",
+  "filter": { "regions": ["asia"] },
+  "exercises": [
+    {
+      "id": "locate-on-map",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "asia" } }]
+    }
+  ]
+}

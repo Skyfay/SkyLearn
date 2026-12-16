@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "countries-africa",
+  "dataset": "countries",
+  "title": { "en": "Countries of Africa", "de": "Länder Afrikas" },
+  "collection": "geography",
+  "group": "africa",
+  "filter": { "regions": ["africa"] },
+  "exercises": [
+    {
+      "id": "locate-on-map",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "africa" } }]
+    }
+  ]
+}

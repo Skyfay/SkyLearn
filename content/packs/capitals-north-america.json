@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "capitals-north-america",
+  "dataset": "countries",
+  "title": { "en": "Capitals of North America", "de": "Hauptstädte Nordamerikas" },
+  "collection": "geography",
+  "group": "north-america",
+  "filter": { "regions": ["north-america"] },
+  "exercises": [
+    {
+      "id": "name-to-capital",
+      "prompt": "name",
+      "answer": "capital",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "flags-africa",
+  "dataset": "countries",
+  "title": { "en": "Flags of Africa", "de": "Flaggen Afrikas" },
+  "collection": "geography",
+  "group": "africa",
+  "filter": { "regions": ["africa"] },
+  "exercises": [
+    {
+      "id": "flag-to-name",
+      "prompt": "flag",
+      "answer": "name",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "name-to-flag",
+      "prompt": "name",
+      "answer": "flag",
+      "modules": [{ "type": "multiple-choice" }]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "countries-oceania",
+  "dataset": "countries",
+  "title": { "en": "Countries of Oceania", "de": "Länder Ozeaniens" },
+  "collection": "geography",
+  "group": "oceania",
+  "filter": { "regions": ["oceania"] },
+  "exercises": [
+    {
+      "id": "locate-on-map",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "oceania" } }]
+    }
+  ]
+}
