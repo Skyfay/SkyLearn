@@ -58,7 +58,7 @@ export interface PackSummary {
   due: number
   /** Share of cards at least consolidated, 0–100. */
   percent: number
-  exercises: { id: string; due: number; levels: LevelCounts }[]
+  exercises: { id: string; due: number; levels: LevelCounts; /** Items at least consolidated. */ known: Set<string> }[]
   /** Cards already answered wrong at least once, weakest recall first. */
   weak: WeakCard[]
 }
@@ -119,16 +119,19 @@ export function usePackSummaries(): Summaries {
     const exercises = pack.exercises.map((exercise) => {
       const cards: Map<string, CardState> = byExercise.get(exercise.id) ?? new Map()
       const own = emptyLevels()
+      const known = new Set<string>()
       let ownDue = 0
       for (const key of keys) {
         const card = cards.get(key)
-        own[progressLevel(sched, card, now)]++
+        const level = progressLevel(sched, card, now)
+        own[level]++
+        if (level === "consolidated" || level === "mastered") known.add(key)
         if (isDue(card, now)) ownDue++
         if (card && card.lapses + card.wrongCount > 0) weak.push({ itemKey: key, exerciseId: exercise.id, recall: retrievability(sched, card, now), lapses: card.lapses })
       }
       for (const level of Object.keys(own) as ProgressLevel[]) levels[level] += own[level]
       due += ownDue
-      return { id: exercise.id, due: ownDue, levels: own }
+      return { id: exercise.id, due: ownDue, levels: own, known }
     })
     const cards = keys.length * pack.exercises.length
     weak.sort((a, b) => a.recall - b.recall || b.lapses - a.lapses)

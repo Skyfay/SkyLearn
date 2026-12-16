@@ -3,6 +3,7 @@
   "id": "capitals-world",
   "dataset": "countries",
   "title": { "en": "Capitals of the World", "de": "Hauptstädte der Welt" },
+  "shortTitle": { "en": "Capitals", "de": "Hauptstädte" },
   "collection": "geography",
   "group": "world",
   "exercises": [
@@ -11,6 +12,12 @@
       "prompt": "name",
       "answer": "capital",
       "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "capital-on-map",
+      "prompt": "capital",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "world" } }]
     }
   ]
 }

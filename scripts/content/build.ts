@@ -288,6 +288,7 @@ function writeOutput(root: string, outDir: string, raw: RawContent, content: Val
     collection: pack.collection,
     group: pack.group,
     title: pack.title,
+    ...(pack.shortTitle ? { shortTitle: pack.shortTitle } : {}),
     ...(pack.description ? { description: pack.description } : {}),
     itemCount: pack.items.length,
     exercises: pack.exercises.map((exercise) => ({

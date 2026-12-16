@@ -19,6 +19,7 @@ import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppStatsRouteImport } from './routes/_app/stats'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
+import { Route as AppCollectionsCollectionIdRouteImport } from './routes/_app/collections/$collectionId'
 import { Route as AppLearnIndexRouteImport } from './routes/_app/learn/index'
 import { Route as AppLearnPackIdRouteImport } from './routes/_app/learn/$packId'
 import { Route as AppTopicsPackIdRouteImport } from './routes/_app/topics/$packId'
@@ -73,6 +74,12 @@ const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppAdminRoute,
 } as any)
+const AppCollectionsCollectionIdRoute =
+  AppCollectionsCollectionIdRouteImport.update({
+    id: '/collections/$collectionId',
+    path: '/collections/$collectionId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppLearnIndexRoute = AppLearnIndexRouteImport.update({
   id: '/learn/',
   path: '/learn/',
@@ -103,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AppDashboardRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/learn/$packId': typeof AppLearnPackIdRoute
   '/topics/$packId': typeof AppTopicsPackIdRoute
   '/admin/': typeof AppAdminIndexRoute
@@ -117,6 +125,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AppDashboardRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/learn/$packId': typeof AppLearnPackIdRoute
   '/topics/$packId': typeof AppTopicsPackIdRoute
   '/admin': typeof AppAdminIndexRoute
@@ -134,6 +143,7 @@ export interface FileRoutesById {
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/stats': typeof AppStatsRoute
+  '/_app/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/_app/learn/$packId': typeof AppLearnPackIdRoute
   '/_app/topics/$packId': typeof AppTopicsPackIdRoute
   '/_app/admin/': typeof AppAdminIndexRoute
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/settings'
     | '/stats'
+    | '/collections/$collectionId'
     | '/learn/$packId'
     | '/topics/$packId'
     | '/admin/'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/settings'
     | '/stats'
+    | '/collections/$collectionId'
     | '/learn/$packId'
     | '/topics/$packId'
     | '/admin'
@@ -181,6 +193,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard'
     | '/_app/settings'
     | '/_app/stats'
+    | '/_app/collections/$collectionId'
     | '/_app/learn/$packId'
     | '/_app/topics/$packId'
     | '/_app/admin/'
@@ -268,6 +281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminIndexRouteImport
       parentRoute: typeof AppAdminRoute
     }
+    '/_app/collections/$collectionId': {
+      id: '/_app/collections/$collectionId'
+      path: '/collections/$collectionId'
+      fullPath: '/collections/$collectionId'
+      preLoaderRoute: typeof AppCollectionsCollectionIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/learn/': {
       id: '/_app/learn/'
       path: '/learn'
@@ -318,6 +338,7 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppStatsRoute: typeof AppStatsRoute
+  AppCollectionsCollectionIdRoute: typeof AppCollectionsCollectionIdRoute
   AppLearnPackIdRoute: typeof AppLearnPackIdRoute
   AppTopicsPackIdRoute: typeof AppTopicsPackIdRoute
   AppLearnIndexRoute: typeof AppLearnIndexRoute
@@ -328,6 +349,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppStatsRoute: AppStatsRoute,
+  AppCollectionsCollectionIdRoute: AppCollectionsCollectionIdRoute,
   AppLearnPackIdRoute: AppLearnPackIdRoute,
   AppTopicsPackIdRoute: AppTopicsPackIdRoute,
   AppLearnIndexRoute: AppLearnIndexRoute,

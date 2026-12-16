@@ -3,6 +3,7 @@
   "id": "flags-world",
   "dataset": "countries",
   "title": { "en": "Flags of the World", "de": "Flaggen der Welt" },
+  "shortTitle": { "en": "Flags", "de": "Flaggen" },
   "collection": "geography",
   "group": "world",
   "exercises": [
@@ -17,6 +18,12 @@
       "prompt": "name",
       "answer": "flag",
       "modules": [{ "type": "multiple-choice" }]
+    },
+    {
+      "id": "flag-on-map",
+      "prompt": "flag",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "world" } }]
     }
   ]
 }

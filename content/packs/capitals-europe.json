@@ -3,6 +3,7 @@
   "id": "capitals-europe",
   "dataset": "countries",
   "title": { "en": "Capitals of Europe", "de": "Hauptstädte Europas" },
+  "shortTitle": { "en": "Capitals", "de": "Hauptstädte" },
   "collection": "geography",
   "group": "europe",
   "filter": { "regions": ["europe"] },
@@ -12,6 +13,12 @@
       "prompt": "name",
       "answer": "capital",
       "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "capital-on-map",
+      "prompt": "capital",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "europe" } }]
     }
   ]
 }

@@ -3,6 +3,7 @@
   "id": "countries-asia",
   "dataset": "countries",
   "title": { "en": "Countries of Asia", "de": "Länder Asiens" },
+  "shortTitle": { "en": "Countries", "de": "Länder" },
   "collection": "geography",
   "group": "asia",
   "filter": { "regions": ["asia"] },

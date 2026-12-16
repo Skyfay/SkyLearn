@@ -3,6 +3,7 @@
   "id": "countries-world",
   "dataset": "countries",
   "title": { "en": "Countries of the World", "de": "Länder der Welt" },
+  "shortTitle": { "en": "Countries", "de": "Länder" },
   "collection": "geography",
   "group": "world",
   "exercises": [

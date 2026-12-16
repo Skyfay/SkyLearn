@@ -3,6 +3,7 @@
   "id": "capitals-north-america",
   "dataset": "countries",
   "title": { "en": "Capitals of North America", "de": "Hauptstädte Nordamerikas" },
+  "shortTitle": { "en": "Capitals", "de": "Hauptstädte" },
   "collection": "geography",
   "group": "north-america",
   "filter": { "regions": ["north-america"] },
@@ -12,6 +13,12 @@
       "prompt": "name",
       "answer": "capital",
       "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "capital-on-map",
+      "prompt": "capital",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "north-america" } }]
     }
   ]
 }

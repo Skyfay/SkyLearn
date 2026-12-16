@@ -113,6 +113,7 @@ export const packSchema = z.strictObject({
   id: idSchema,
   dataset: idSchema,
   title: localizedText,
+  shortTitle: localizedText.optional().describe('Name within its group, e.g. "Flags" for "Flags of Europe"'),
   description: localizedText.optional(),
   collection: idSchema.describe('Groups packs on the start page, e.g. "geography"'),
   group: idSchema.describe('Card within the collection, e.g. "europe"'),

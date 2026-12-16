@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { GlobeIcon, LayersIcon, LogOutIcon, PanelLeftIcon, SettingsIcon, type LucideIcon } from "lucide-react"
+import { LogOutIcon, PanelLeftIcon, SettingsIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Sidebar,
@@ -25,8 +25,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { collectionTitle } from "@/components/learn/labels"
-import { contentIndexQuery, localized } from "@/lib/content"
+import { collectionIcon, collectionTitle, groupOrder, groupTitle } from "@/components/learn/labels"
+import { contentIndexQuery } from "@/lib/content"
 import { overviewQuery, sessionQuery, signOut } from "@/lib/session"
 import { m } from "@/paraglide/messages.js"
 
@@ -147,27 +147,32 @@ function AccountCard() {
   )
 }
 
-const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon }
-
-/** The topics from content/index.json, grouped by collection (design canvas: tile, then packs). */
+/**
+ * The topics from content/index.json: a tile per collection that opens its overview, and under it
+ * the collection's groups (regions), which jump to their card there.
+ */
 function TopicsNav() {
   const { data: index } = useQuery(contentIndexQuery)
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const hash = useRouterState({ select: (s) => s.location.hash })
   if (!index?.packs.length) {
     return <p className="px-2 py-1.5 text-[13px] text-muted-foreground-2 group-data-[collapsible=icon]:hidden">{m.nav_topics_empty()}</p>
   }
   const collections = [...new Set(index.packs.map((pack) => pack.collection))]
+  const openPack = index.packs.find((pack) => pathname === `/topics/${pack.id}` || pathname === `/learn/${pack.id}`)
   return (
     <SidebarMenu aria-label={m.nav_topics()}>
       {collections.map((collection) => {
         const packs = index.packs.filter((pack) => pack.collection === collection)
-        const Icon = collectionIcons[collection] ?? LayersIcon
-        const active = packs.some((pack) => pathname === `/topics/${pack.id}` || pathname === `/learn/${pack.id}`)
+        const groups = [...new Set(packs.map((pack) => pack.group))].sort((a, b) => groupOrder(a) - groupOrder(b) || a.localeCompare(b))
+        const Icon = collectionIcon(collection)
+        const onOverview = pathname === `/collections/${collection}`
+        const active = onOverview || openPack?.collection === collection
         return (
           <SidebarMenuItem key={collection}>
             <SidebarMenuButton
               tooltip={collectionTitle(collection)}
-              render={<Link to="/topics/$packId" params={{ packId: packs[0].id }} />}
+              render={<Link to="/collections/$collectionId" params={{ collectionId: collection }} />}
               className="h-10 gap-[11px] rounded-[9px] px-1.5 text-sm text-muted-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! data-active:text-foreground"
               isActive={active}
             >
@@ -183,21 +188,22 @@ function TopicsNav() {
               <span className="ml-auto font-mono text-xs text-muted-foreground-2 group-data-[collapsible=icon]:hidden">{packs.length}</span>
             </SidebarMenuButton>
             <div className="my-0.5 mb-1.5 ml-[23px] flex flex-col gap-px border-l pl-3 group-data-[collapsible=icon]:hidden">
-              {packs.map((pack) => {
-                const current = pathname === `/topics/${pack.id}` || pathname === `/learn/${pack.id}`
+              {groups.map((group) => {
+                const current = openPack ? openPack.collection === collection && openPack.group === group : onOverview && hash === group
                 return (
                   <Link
-                    key={pack.id}
-                    to="/topics/$packId"
-                    params={{ packId: pack.id }}
-                    aria-current={current ? "page" : undefined}
+                    key={group}
+                    to="/collections/$collectionId"
+                    params={{ collectionId: collection }}
+                    hash={group}
+                    aria-current={current ? "location" : undefined}
                     className={
                       "flex h-8 items-center gap-2 rounded-lg px-2.5 text-[13px] " +
                       (current ? "bg-secondary font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")
                     }
                   >
                     <span aria-hidden="true" className={"size-[5px] rounded-full " + (current ? "bg-primary" : "bg-border-strong")} />
-                    {localized(pack.title)}
+                    {groupTitle(group)}
                   </Link>
                 )
               })}
