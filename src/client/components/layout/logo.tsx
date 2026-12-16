@@ -1,18 +1,19 @@
 import { cn } from "@/lib/utils"
 
-/** The SkyLearn mark: a card stack with a check, on the accent tile. */
+/** The SkyLearn mark: a globe under a graduation cap, on the accent tile (source in brand/). */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex size-[30px] flex-none items-center justify-center rounded-[9px] border border-brand-line bg-brand-soft text-brand-text",
+        "inline-flex size-[30px] flex-none items-center justify-center rounded-[7px] bg-primary text-primary-foreground",
         className,
       )}
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3" y="7" width="14" height="13" rx="2.5" />
-        <path d="M7 4h11a3 3 0 0 1 3 3v10" />
-        <path d="M7 13.5l2.5 2.5L13 11" />
+      <svg className="size-full" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M18 41a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z" strokeWidth="4.5" />
+        <path d="M18 41H46M32 27c-7.82 7.7 -7.82 20.3 0 28c7.82 -7.7 7.82 -20.3 0 -28" strokeWidth="3.7" />
+        <path d="M32 8L53 15.5L32 23L11 15.5Z" fill="currentColor" strokeWidth="1.5" />
+        <path d="M50 16.5v9" strokeWidth="3.5" />
       </svg>
     </span>
   )
