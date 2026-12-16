@@ -1,8 +1,218 @@
-import { createFileRoute } from "@tanstack/react-router"
-import { PagePlaceholder } from "@/components/layout/page-placeholder"
+import { createFileRoute, Link } from "@tanstack/react-router"
+import { useQuery } from "@tanstack/react-query"
+import { ArrowRightIcon, GlobeIcon } from "lucide-react"
+import type { GemTier } from "@shared/awards"
+import { daysBefore, streak } from "@shared/learning/streak"
+import { Button } from "@/components/ui/button"
+import { Gem, gemName } from "@/components/awards/gem"
+import { collectionTitle } from "@/components/learn/labels"
+import { localized, type DatasetFile } from "@/lib/content"
+import { datasetText, packGem, today, useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
+import { overviewQuery } from "@/lib/session"
+import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
+// The overview of the design canvas ("Desktop · Übersicht"): greeting, what is due today with a
+// bar per topic, the streak with the last 14 days, the topics with how well they are known and
+// their best gem, and the weak spots.
 export const Route = createFileRoute("/_app/dashboard")({
   staticData: { title: m.page_dashboard_title },
-  component: () => <PagePlaceholder title={m.page_dashboard_title()} />,
+  component: Dashboard,
 })
+
+/** Rough time per card for the "≈ n min" estimate. */
+const SECONDS_PER_CARD = 8
+
+function Dashboard() {
+  const summaries = usePackSummaries()
+  const { userId } = summaries
+  const overview = useQuery({ ...overviewQuery, enabled: !!userId })
+  const stats = useLearnerStats(userId, !!userId)
+  const day = today()
+  const run = stats.data ? streak(stats.data.days.filter((d) => d.reviews > 0).map((d) => d.date), day) : null
+  const packs = summaries.packs
+  const due = packs.reduce((sum, pack) => sum + pack.due, 0)
+  const dueTopics = packs.filter((pack) => pack.due > 0).sort((a, b) => b.due - a.due)
+  const next = dueTopics[0] ?? packs.find((pack) => pack.levels.new > 0)
+  const name = overview.data?.username
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-[28px] font-semibold tracking-[-0.03em]">{userId && name ? m.dashboard_greeting({ name }) : m.dashboard_greeting_guest()}</h1>
+        <span className="text-sm text-muted-foreground">
+          {new Intl.DateTimeFormat(getLocale(), { weekday: "long", day: "numeric", month: "long" }).format(new Date())}
+          {run && ` · ${run.current ? m.dashboard_streak_line({ count: run.current }) : m.dashboard_streak_start()}`}
+        </span>
+      </div>
+      {!userId && <p className="text-[13px] text-muted-foreground">{m.stats_signin()}</p>}
+      {summaries.progressError && <p className="text-[13px] text-warning">{m.progress_error()}</p>}
+
+      <div className="flex flex-wrap gap-4">
+        <section className="relative flex flex-[2_1_480px] flex-wrap items-stretch gap-7 overflow-hidden rounded-2xl border bg-card p-6 shadow-card" data-testid="due-card">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--dots)_1px,transparent_1px)] bg-size-[16px_16px]" />
+          <div aria-hidden="true" className="pointer-events-none absolute -top-[140px] -right-[120px] h-80 w-[360px] bg-[radial-gradient(closest-side,var(--brand-soft),transparent)]" />
+          <div className="relative flex flex-[1_1_200px] flex-col justify-between gap-[18px]">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[13px] text-muted-foreground">{m.dashboard_due()}</span>
+              <div className="flex flex-wrap items-baseline gap-2.5">
+                <strong className="text-[64px] leading-[0.9] font-semibold tracking-[-0.05em]" data-testid="due-count">
+                  {summaries.ready ? due : "–"}
+                </strong>
+                {summaries.ready && due > 0 && (
+                  <span className="text-base text-muted-foreground">{m.dashboard_due_cards({ count: due, minutes: Math.max(1, Math.ceil((due * SECONDS_PER_CARD) / 60)) })}</span>
+                )}
+              </div>
+              {summaries.ready && !due && <span className="text-sm text-muted-foreground">{m.dashboard_nothing_due()}</span>}
+            </div>
+            {next && (
+              <Button
+                nativeButton={false}
+                render={<Link to="/learn/$packId" params={{ packId: next.pack.id }} search={{ exercise: (next.exercises.find((e) => e.due > 0) ?? next.exercises[0]).id }} />}
+                className="h-11 self-start rounded-[10px] px-[18px] font-semibold"
+              >
+                {due ? m.dashboard_learn_now() : m.dashboard_learn_new()}
+                <ArrowRightIcon aria-hidden="true" />
+              </Button>
+            )}
+          </div>
+          {dueTopics.length > 0 && (
+            <div className="relative flex flex-[1_1_240px] flex-col justify-center gap-3">
+              {dueTopics.slice(0, 4).map((pack) => (
+                <div key={pack.pack.id} className="flex flex-col gap-1.5">
+                  <div className="flex justify-between gap-3 text-[13px]">
+                    <span className="truncate">{localized(pack.pack.title)}</span>
+                    <span className="font-mono text-muted-foreground">{m.learn_due({ count: pack.due })}</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${(pack.due / dueTopics[0].due) * 100}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <StreakCard stats={stats.data ?? null} day={day} current={run?.current ?? null} record={run?.record ?? null} />
+      </div>
+
+      <h2 className="mt-1.5 text-[17px] font-semibold">{m.dashboard_topics()}</h2>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3.5">
+        {packs.map((pack) => (
+          <TopicCard key={pack.pack.id} pack={pack} gem={packGem(stats.data?.bests, pack.pack.id)} signedIn={!!userId} />
+        ))}
+        {!summaries.ready && (
+          <p className="text-sm text-muted-foreground" role="status">
+            {m.session_loading()}
+          </p>
+        )}
+      </div>
+
+      {summaries.ready && <WeakSpots packs={packs} datasets={summaries.datasets} />}
+    </div>
+  )
+}
+
+function StreakCard(props: { stats: LearnerStats | null; day: string; current: number | null; record: number | null }) {
+  const reviews = new Map(props.stats?.days.map((d) => [d.date, d.reviews]) ?? [])
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const date = daysBefore(props.day, 13 - i)
+    return { date, count: reviews.get(date) ?? 0 }
+  })
+  const dayLabel = new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "short" })
+  return (
+    <section className="flex flex-[1_1_260px] flex-col gap-3.5 rounded-2xl border bg-card p-6 shadow-card" data-testid="streak-card">
+      <div className="flex items-baseline justify-between">
+        <span className="text-[13px] text-muted-foreground">{m.dashboard_streak()}</span>
+        {props.record !== null && <span className="font-mono text-xs text-muted-foreground-2">{m.dashboard_streak_record({ count: props.record })}</span>}
+      </div>
+      <strong className="text-[40px] leading-none font-semibold tracking-[-0.04em]" data-testid="streak">
+        {props.current === null ? "–" : m.dashboard_days({ count: props.current })}
+      </strong>
+      <div className="mt-auto grid grid-cols-7 gap-[5px]" role="img" aria-label={m.dashboard_activity()}>
+        {days.map((d) => (
+          <span
+            key={d.date}
+            title={m.stats_day({ date: dayLabel.format(new Date(`${d.date}T12:00:00`)), count: d.count })}
+            className={cn("aspect-square rounded-[5px]", d.count === 0 ? "bg-secondary" : d.count < 10 ? "bg-brand-line" : d.count < 30 ? "bg-brand-text" : "bg-primary")}
+          />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function TopicCard({ pack, gem, signedIn }: { pack: PackSummary; gem: GemTier; signedIn: boolean }) {
+  return (
+    <Link
+      to="/topics/$packId"
+      params={{ packId: pack.pack.id }}
+      className="flex flex-col gap-3.5 rounded-2xl border bg-card p-[18px] shadow-card transition-opacity hover:opacity-85"
+      data-testid={`topic-${pack.pack.id}`}
+    >
+      <div className="flex items-start justify-between">
+        <span className="inline-flex size-10 items-center justify-center rounded-[11px] border border-brand-line bg-brand-soft text-brand-text">
+          <GlobeIcon aria-hidden="true" className="size-5" />
+        </span>
+        <span className={cn("rounded-full px-[9px] py-[3px] text-xs font-medium", pack.due ? "bg-brand-soft text-brand-text" : "bg-secondary text-muted-foreground")}>
+          {pack.due ? m.learn_due({ count: pack.due }) : m.dashboard_topic_done()}
+        </span>
+      </div>
+      <div className="flex flex-col gap-[3px]">
+        <strong className="text-[15px] font-semibold">{localized(pack.pack.title)}</strong>
+        <span className="text-[13px] text-muted-foreground">
+          {m.pack_items({ count: pack.keys.length })} · {collectionTitle(pack.pack.collection)}
+        </span>
+      </div>
+      <div className="flex items-center gap-2.5">
+        <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-secondary">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${pack.percent}%` }} />
+        </div>
+        <span className="font-mono text-xs text-muted-foreground" data-testid="topic-percent">
+          {pack.percent}%
+        </span>
+        {signedIn && <Gem tier={gem} size={22} label={`${m.gem_shelf()}: ${gemName(gem)}`} />}
+      </div>
+    </Link>
+  )
+}
+
+function WeakSpots({ packs, datasets }: { packs: PackSummary[]; datasets: Map<string, DatasetFile> }) {
+  const seen = new Set<string>()
+  const weak = packs
+    .flatMap((pack) => pack.weak.map((card) => ({ ...card, pack })))
+    .sort((a, b) => a.recall - b.recall || b.lapses - a.lapses)
+    .filter((card) => {
+      const id = `${card.pack.pack.dataset}:${card.itemKey}`
+      if (seen.has(id)) return false
+      seen.add(id)
+      return true
+    })
+    .slice(0, 6)
+  const first = weak[0]
+  return (
+    <section className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card px-5 py-[18px] shadow-card" data-testid="weak-spots">
+      <strong className="mr-1.5 text-sm font-semibold">{m.dashboard_weak()}</strong>
+      {weak.length === 0 && <span className="text-[13px] text-muted-foreground">{m.dashboard_weak_none()}</span>}
+      {weak.map((card, i) => (
+        <span
+          key={`${card.pack.pack.id}:${card.exerciseId}:${card.itemKey}`}
+          className={cn("rounded-full border px-[11px] py-[5px] text-[13px]", i < 2 ? "border-destructive-line bg-destructive-soft text-destructive" : "bg-secondary")}
+        >
+          {datasetText(datasets, card.pack.pack.dataset, card.itemKey)}
+        </span>
+      ))}
+      {first && (
+        <Button
+          nativeButton={false}
+          variant="outline"
+          render={<Link to="/learn/$packId" params={{ packId: first.pack.pack.id }} search={{ exercise: first.exerciseId }} />}
+          className="ml-auto h-9 rounded-[9px] border-border-strong bg-transparent px-3.5 font-medium"
+        >
+          {m.dashboard_weak_practice()}
+        </Button>
+      )}
+    </section>
+  )
+}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
 import { XIcon } from "lucide-react"
+import { gemTier, nextGem } from "@shared/awards"
 import type { Difficulty, SessionFormat } from "@shared/exercises/registry"
 import type { CardState, Scheduler } from "@shared/learning/fsrs"
 import type { AnswerPreference, Random } from "@shared/learning/plan"
@@ -13,7 +14,8 @@ import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Flag } from "@/components/learn/flag"
 import { MapBoard } from "@/components/learn/map-board"
 import { MatchBoard } from "@/components/learn/match-board"
-import { clock, difficultyTitle, exerciseQuestion, relativeTime } from "@/components/learn/labels"
+import { clock, difficultyTitle, exerciseQuestion, exerciseTitle, relativeTime } from "@/components/learn/labels"
+import { Gem, gemName } from "@/components/awards/gem"
 import { itemText, localized, type ContentExercise, type LoadedPack } from "@/lib/content"
 import { flushOutbox, keepGuestResult, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
 import { useBests, type Best } from "@/lib/learning/bests"
@@ -129,6 +131,8 @@ export function LearningSession(props: SessionProps) {
           weighted={isMap}
           itemCount={props.format ? pack.keys.length : undefined}
           format={props.format}
+          exerciseId={exercise.id}
+          difficulty={props.difficulty}
           bestBefore={bestBefore.current ?? null}
           onRestart={() => props.onRestart(session.cards)}
           onBack={backToTopic}
@@ -530,6 +534,8 @@ function Summary(props: {
   /** Items a time trial should have asked. */
   itemCount: number | undefined
   format: SessionFormat | undefined
+  exerciseId: string
+  difficulty: Difficulty | undefined
   bestBefore: Best | null
   onRestart: () => void
   onBack: () => void
@@ -580,6 +586,14 @@ function Summary(props: {
                 : m.best_kept({ percent: formatPercent(props.bestBefore!.scorePercent), time: clock(props.bestBefore!.timeMs) })}
           </p>
         )}
+        {complete && !props.guest && percent !== null && (
+          <GemResult
+            percent={percent}
+            before={props.bestBefore?.scorePercent ?? null}
+            line={[exerciseTitle(props.exerciseId), props.difficulty ? difficultyTitle(props.difficulty) : null, `${formatPercent(percent)} %`, clock(elapsed)].filter(Boolean).join(" · ")}
+            packTitle={props.packTitle}
+          />
+        )}
         {props.format === "time-trial" && !complete && total > 0 && <p className="text-[13px] text-muted-foreground">{m.best_incomplete()}</p>}
         {status && (
           <p className="text-[13px] text-muted-foreground" role="status" data-testid="save-status" data-status={props.saveStatus}>
@@ -610,6 +624,31 @@ function Summary(props: {
         </section>
       )}
     </>
+  )
+}
+
+/**
+ * The gem after a complete run (design canvas, "Neuer Edelstein"): a new or better stone is
+ * celebrated, otherwise the gem held so far is shown; both say how far the next stone is.
+ */
+function GemResult(props: { percent: number; before: number | null; line: string; packTitle: string }) {
+  const tier = gemTier(props.percent)
+  const held = Math.max(props.percent, props.before ?? 0)
+  const isNew = tier > gemTier(props.before ?? 0)
+  const shown = isNew ? tier : gemTier(held)
+  const next = nextGem(held)
+  return (
+    <div className="relative flex flex-col items-center gap-3 overflow-hidden rounded-2xl border px-5 py-6 text-center" data-testid="gem-result" data-tier={shown} data-new={isNew}>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--dots)_1px,transparent_1px)] bg-size-[18px_18px]" />
+      <span className="relative font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{isNew ? m.gem_new() : m.gem_yours()}</span>
+      <Gem tier={shown} size={84} className="relative" />
+      {shown > 0 && <h2 className="relative text-[22px] font-semibold tracking-[-0.03em]">{m.gem_for({ gem: gemName(shown), pack: props.packTitle })}</h2>}
+      <p className="relative text-sm text-muted-foreground">{props.line}</p>
+      <p className="relative flex items-center gap-2 text-[13px] text-muted-foreground">
+        {next && <Gem tier={next.tier} size={22} decorative />}
+        {next ? m.gem_next({ missing: formatPercent(next.missing), gem: gemName(next.tier) }) : m.gem_top()}
+      </p>
+    </div>
   )
 }
 

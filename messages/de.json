@@ -345,5 +345,113 @@
   "best_first": "Dein erster vollständiger Lauf und damit dein Bestwert.",
   "best_improved": "Neuer Bestwert! Bisher: {percent} % in {time}.",
   "best_kept": "Dein Bestwert bleibt bei {percent} % in {time}.",
-  "best_incomplete": "Nur ein Lauf durch alle Länder zählt als Bestwert."
+  "best_incomplete": "Nur ein Lauf durch alle Karten des Themas zählt als Bestwert.",
+  "gem_none": "Noch offen",
+  "gem_topaz": "Topas",
+  "gem_emerald": "Smaragd",
+  "gem_amethyst": "Amethyst",
+  "gem_ruby": "Rubin",
+  "gem_diamond": "Diamant",
+  "gem_from": "ab {percent} %",
+  "gem_below": "unter {percent} %",
+  "gem_new": "Neuer Edelstein",
+  "gem_yours": "Dein Edelstein",
+  "gem_for": "{gem} für {pack}",
+  "gem_next": "Noch {missing} % bis {gem}",
+  "gem_top": "Mehr geht nicht.",
+  "gem_shelf": "Edelsteine",
+  "dashboard_greeting": "Hallo, {name}",
+  "dashboard_greeting_guest": "Willkommen bei SkyLearn",
+  "dashboard_streak_line": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Tag Serie, weiter so.",
+        "countPlural=*": "{count} Tage Serie, weiter so."
+      }
+    }
+  ],
+  "dashboard_streak_start": "Lerne heute, um eine Serie zu starten.",
+  "dashboard_due": "Heute fällig",
+  "dashboard_due_cards": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Karte · ≈ {minutes} Min.",
+        "countPlural=*": "Karten · ≈ {minutes} Min."
+      }
+    }
+  ],
+  "dashboard_learn_now": "Jetzt lernen",
+  "dashboard_nothing_due": "Nichts fällig. Zeit für etwas Neues?",
+  "dashboard_learn_new": "Neue Karten lernen",
+  "dashboard_streak": "Serie",
+  "dashboard_streak_record": "Rekord {count}",
+  "dashboard_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Tag",
+        "countPlural=*": "{count} Tage"
+      }
+    }
+  ],
+  "dashboard_activity": "Lernaktivität der letzten 14 Tage",
+  "dashboard_topics": "Deine Themen",
+  "dashboard_topic_done": "fertig",
+  "dashboard_weak": "Schwachstellen",
+  "dashboard_weak_practice": "Gezielt üben",
+  "dashboard_weak_none": "Noch keine Schwachstellen. Fehler tauchen hier auf.",
+  "stats_lead": "Wie viel du lernst und wie gut es sitzt.",
+  "stats_answers": "Antworten",
+  "stats_accuracy": "Richtig, letzte 30 Tage",
+  "stats_time": "Lernzeit",
+  "stats_sessions": "Sessions",
+  "stats_activity": "Letzte 30 Tage",
+  "stats_activity_label": "Antworten pro Tag in den letzten 30 Tagen",
+  "stats_day": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{date}: 1 Antwort",
+        "countPlural=*": "{date}: {count} Antworten"
+      }
+    }
+  ],
+  "stats_topics": "Themen",
+  "stats_known": "{percent} % sitzt",
+  "stats_gems_empty": "Schliesse ein Zeitrennen ab, um deinen ersten Edelstein zu holen.",
+  "stats_treasure": "Schatzkiste",
+  "stats_confusions": "Verwechslungen",
+  "stats_confusion": "{wanted}, verwechselt mit {given}",
+  "stats_confusions_empty": "Bisher keine Verwechslungen.",
+  "stats_signin": "Melde dich an, damit Statistik, Serie und Edelsteine gespeichert werden.",
+  "stats_error": "Die Statistik konnte nicht geladen werden.",
+  "duration_hours": "{hours} h {minutes} Min.",
+  "duration_minutes": "{minutes} Min.",
+  "difficulty_none": "Alle"
 }
