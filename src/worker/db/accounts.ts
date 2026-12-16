@@ -199,9 +199,19 @@ export async function touchLastLogin(prisma: PrismaClient, userId: string): Prom
 
 // ── Clean-up (cron) ─────────────────────────────────────────────────
 
-/** Deletes accounts whose setup is still open 24 hours after registration (and all their rows). */
-export async function deleteUnfinishedAccounts(prisma: PrismaClient, olderThan: Date): Promise<number> {
-  const { count } = await prisma.user.deleteMany({ where: { onboardingCompleted: false, createdAt: { lt: olderThan } } })
+/**
+ * Deletes accounts whose setup is still open 24 hours after registration (and all their rows),
+ * which also frees their username and email. An account with a session created or refreshed in the
+ * last hour is left for the next run, so a setup being finished right now is not deleted under it.
+ */
+export async function deleteUnfinishedAccounts(prisma: PrismaClient, olderThan: Date, now = new Date()): Promise<number> {
+  const { count } = await prisma.user.deleteMany({
+    where: {
+      onboardingCompleted: false,
+      createdAt: { lt: olderThan },
+      sessions: { none: { updatedAt: { gt: new Date(now.getTime() - 3_600_000) } } },
+    },
+  })
   return count
 }
 

@@ -12,7 +12,7 @@ export default {
     const prisma = createPrisma(env)
     try {
       const now = new Date()
-      const unfinished = await deleteUnfinishedAccounts(prisma, new Date(now.getTime() - 24 * 3_600_000))
+      const unfinished = await deleteUnfinishedAccounts(prisma, new Date(now.getTime() - 24 * 3_600_000), now)
       const expired = await deleteExpiredAuthRows(prisma, now)
       const throttles = await deleteStaleThrottles(prisma)
       console.log("Auth clean-up", { unfinished, ...expired, throttles })
