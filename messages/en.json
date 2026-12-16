@@ -345,5 +345,113 @@
   "best_first": "Your first complete run: this is your best for now.",
   "best_improved": "New best! Before: {percent} % in {time}.",
   "best_kept": "Your best stays at {percent} % in {time}.",
-  "best_incomplete": "Only a run through every country counts as a best."
+  "best_incomplete": "Only a run through every card of the topic counts as a best.",
+  "gem_none": "Not earned yet",
+  "gem_topaz": "Topaz",
+  "gem_emerald": "Emerald",
+  "gem_amethyst": "Amethyst",
+  "gem_ruby": "Ruby",
+  "gem_diamond": "Diamond",
+  "gem_from": "from {percent} %",
+  "gem_below": "below {percent} %",
+  "gem_new": "New gem",
+  "gem_yours": "Your gem",
+  "gem_for": "{gem} for {pack}",
+  "gem_next": "{missing} % more for {gem}",
+  "gem_top": "The best gem there is.",
+  "gem_shelf": "Gems",
+  "dashboard_greeting": "Hello, {name}",
+  "dashboard_greeting_guest": "Welcome to SkyLearn",
+  "dashboard_streak_line": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 day in a row, keep it up.",
+        "countPlural=*": "{count} days in a row, keep it up."
+      }
+    }
+  ],
+  "dashboard_streak_start": "Learn today to start a streak.",
+  "dashboard_due": "Due today",
+  "dashboard_due_cards": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "card · ≈ {minutes} min",
+        "countPlural=*": "cards · ≈ {minutes} min"
+      }
+    }
+  ],
+  "dashboard_learn_now": "Learn now",
+  "dashboard_nothing_due": "Nothing is due. Time for something new?",
+  "dashboard_learn_new": "Learn new cards",
+  "dashboard_streak": "Streak",
+  "dashboard_streak_record": "Record {count}",
+  "dashboard_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 day",
+        "countPlural=*": "{count} days"
+      }
+    }
+  ],
+  "dashboard_activity": "Learning activity of the last 14 days",
+  "dashboard_topics": "Your topics",
+  "dashboard_topic_done": "done",
+  "dashboard_weak": "Weak spots",
+  "dashboard_weak_practice": "Practise",
+  "dashboard_weak_none": "No weak spots yet. Mistakes show up here.",
+  "stats_lead": "How much you learn and how well it sticks.",
+  "stats_answers": "Answers",
+  "stats_accuracy": "Correct, last 30 days",
+  "stats_time": "Time learned",
+  "stats_sessions": "Sessions",
+  "stats_activity": "Last 30 days",
+  "stats_activity_label": "Answers per day over the last 30 days",
+  "stats_day": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{date}: 1 answer",
+        "countPlural=*": "{date}: {count} answers"
+      }
+    }
+  ],
+  "stats_topics": "Topics",
+  "stats_known": "{percent} % known",
+  "stats_gems_empty": "Finish a time trial to earn your first gem.",
+  "stats_treasure": "Treasure chest",
+  "stats_confusions": "Mix-ups",
+  "stats_confusion": "{wanted}, taken for {given}",
+  "stats_confusions_empty": "No mix-ups so far.",
+  "stats_signin": "Sign in to keep statistics, streaks and gems.",
+  "stats_error": "Statistics could not be loaded.",
+  "duration_hours": "{hours} h {minutes} min",
+  "duration_minutes": "{minutes} min",
+  "difficulty_none": "All"
 }

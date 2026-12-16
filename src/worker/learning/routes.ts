@@ -6,12 +6,14 @@ import { checkUpload, sessionUploadSchema } from "@shared/learning/upload"
 import type { AppEnv } from "../app"
 import { findAuthEpoch } from "../db/accounts"
 import { loadBests, loadCardStates, saveSession } from "../db/learning"
+import { loadLearnerStats } from "../db/stats"
 
 // The learning API. Content is static; the client asks the API only for its progress and to store
 // a finished session.
 //
 //   GET  /api/progress/:dataset   card states of the signed-in user in one dataset
 //   GET  /api/bests/:pack         personal bests of the signed-in user in one pack
+//   GET  /api/stats               daily totals, all bests (gems) and frequent mix-ups of the signed-in user
 //   POST /api/sessions            store a finished session (idempotent by session id)
 
 export const learning = new Hono<AppEnv>()
@@ -50,6 +52,12 @@ learning.get("/bests/:pack", async (c) => {
   const pack = c.req.param("pack")
   if (!Object.hasOwn(contentIndex.packs, pack)) return c.json({ code: "NOT_FOUND" }, 404)
   return c.json({ pack, bests: await loadBests(c.var.prisma, userId, pack) })
+})
+
+learning.get("/stats", async (c) => {
+  const userId = await learner(c)
+  if (!userId) return unauthorized(c)
+  return c.json(await loadLearnerStats(c.var.prisma, userId))
 })
 
 learning.post("/sessions", async (c) => {

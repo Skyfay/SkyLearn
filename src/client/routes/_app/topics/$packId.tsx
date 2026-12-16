@@ -4,7 +4,9 @@ import { GlobeIcon, TimerIcon } from "lucide-react"
 import { DIFFICULTIES, MODULES_WITH_DIFFICULTY, type Difficulty } from "@shared/exercises/registry"
 import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
+import { gemTier } from "@shared/awards"
 import { Button } from "@/components/ui/button"
+import { Gem, gemName } from "@/components/awards/gem"
 import { Flag } from "@/components/learn/flag"
 import { answerText, answerTitle, clock, collectionTitle, difficultyTitle, exerciseText, exerciseTitle, levelTitle, relativeTime } from "@/components/learn/labels"
 import { useBests } from "@/lib/learning/bests"
@@ -68,10 +70,12 @@ function TopicPage() {
   const shown = rows
     .filter((row) => filter === "all" || (filter === "due" ? row.due : filter === "new" ? row.level === "new" : row.level === "learning"))
     .sort((a, b) => (a.recall ?? 2) - (b.recall ?? 2))
-  // Modules with levels (the map) offer a difficulty and a time trial with a best run.
+  // Modules with levels (the map) offer a difficulty; every exercise has a time trial whose best
+  // run earns a gem per difficulty.
   const leveled = modules.some((module) => MODULES_WITH_DIFFICULTY.includes(module))
   const sessionSearch = { exercise: exercise.id, answer: preference, ...(leveled ? { difficulty } : {}) }
-  const best = bests.data?.find((b) => b.exerciseId === exercise.id && b.format === "time-trial" && b.difficulty === difficulty)
+  const bestOf = (level: string) => bests.data?.find((b) => b.exerciseId === exercise.id && b.format === "time-trial" && b.difficulty === level)
+  const best = bestOf(leveled ? difficulty : "")
 
   return (
     <div className="flex flex-col gap-[22px]">
@@ -88,17 +92,15 @@ function TopicPage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {leveled && (
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link to="/learn/$packId" params={{ packId }} search={{ ...sessionSearch, format: "time-trial" }} />}
-              className="h-10 gap-1.5 rounded-[10px] border-border-strong bg-transparent px-4 font-medium"
-            >
-              <TimerIcon aria-hidden="true" />
-              {m.pack_time_trial()}
-            </Button>
-          )}
+          <Button
+            nativeButton={false}
+            variant="outline"
+            render={<Link to="/learn/$packId" params={{ packId }} search={{ ...sessionSearch, format: "time-trial" }} />}
+            className="h-10 gap-1.5 rounded-[10px] border-border-strong bg-transparent px-4 font-medium"
+          >
+            <TimerIcon aria-hidden="true" />
+            {m.pack_time_trial()}
+          </Button>
           <Button
             nativeButton={false}
             variant="outline"
@@ -128,10 +130,23 @@ function TopicPage() {
             </strong>
           </div>
         ))}
-        {leveled && (
+        {states.userId && (
           <div className="flex flex-col gap-1 rounded-[14px] border bg-card px-4 py-3.5 shadow-card">
-            <span className="text-xs text-muted-foreground">
-              {m.pack_best()} · {difficultyTitle(difficulty)}
+            <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span>
+                {m.pack_best()}
+                {leveled && ` · ${difficultyTitle(difficulty)}`}
+              </span>
+              {leveled ? (
+                <span className="flex items-center gap-1" data-testid="pack-gems">
+                  {DIFFICULTIES.map((level) => {
+                    const tier = gemTier(bestOf(level)?.scorePercent ?? 0)
+                    return <Gem key={level} tier={tier} size={level === difficulty ? 24 : 18} label={`${difficultyTitle(level)}: ${gemName(tier)}`} />
+                  })}
+                </span>
+              ) : (
+                <Gem tier={gemTier(best?.scorePercent ?? 0)} size={24} />
+              )}
             </span>
             <strong className={cn("font-mono font-semibold tracking-[-0.03em]", best ? "text-2xl" : "text-[15px] leading-8 text-muted-foreground")} data-testid="pack-best">
               {best ? `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(best.scorePercent)} % · ${clock(best.timeMs)}` : m.pack_best_none()}

@@ -1,0 +1,80 @@
+import type { PrismaClient } from "./client"
+
+// Read-only statistics of one learner for the overview and the statistics page. Card states are
+// not part of it: the client already loads them per dataset (/api/progress) and adds the answers
+// still waiting on the device.
+
+/** Days of daily totals sent at most: about three years, enough for the record streak. */
+const MAX_DAYS = 1100
+/** Most frequent mix-ups sent. */
+const MAX_CONFUSIONS = 8
+
+export interface DayTotals {
+  date: string
+  reviews: number
+  correct: number
+  newCards: number
+  durationMs: number
+}
+
+export interface PackBest {
+  packId: string
+  exerciseId: string
+  format: string
+  difficulty: string
+  scorePercent: number
+  timeMs: number
+  achievedAt: number
+}
+
+export interface Confusion {
+  datasetId: string
+  itemKey: string
+  givenKey: string
+  count: number
+}
+
+export interface LearnerStats {
+  days: DayTotals[]
+  totals: { reviews: number; correct: number; durationMs: number; sessions: number }
+  bests: PackBest[]
+  confusions: Confusion[]
+}
+
+export async function loadLearnerStats(prisma: PrismaClient, userId: string): Promise<LearnerStats> {
+  const [days, totals, sessions, bests, confusions] = await Promise.all([
+    prisma.dailyStat.findMany({ where: { userId }, orderBy: { date: "desc" }, take: MAX_DAYS }),
+    prisma.dailyStat.aggregate({ where: { userId }, _sum: { reviews: true, correct: true, durationMs: true } }),
+    prisma.studySession.count({ where: { userId } }),
+    prisma.personalBest.findMany({ where: { userId, filterHash: "" } }),
+    prisma.review.groupBy({
+      by: ["datasetId", "itemKey", "givenKey"],
+      where: { userId, correct: false, givenKey: { not: null } },
+      _count: { _all: true },
+      orderBy: { _count: { id: "desc" } },
+      take: MAX_CONFUSIONS * 2,
+    }),
+  ])
+  return {
+    days: days.map(({ date, reviews, correct, newCards, durationMs }) => ({ date, reviews, correct, newCards, durationMs })),
+    totals: {
+      reviews: totals._sum.reviews ?? 0,
+      correct: totals._sum.correct ?? 0,
+      durationMs: totals._sum.durationMs ?? 0,
+      sessions,
+    },
+    bests: bests.map((row) => ({
+      packId: row.packId,
+      exerciseId: row.exerciseId,
+      format: row.format,
+      difficulty: row.difficulty,
+      scorePercent: row.scorePercent,
+      timeMs: row.timeMs,
+      achievedAt: row.achievedAt.getTime(),
+    })),
+    confusions: confusions
+      .filter((row) => row.givenKey && row.givenKey !== row.itemKey)
+      .slice(0, MAX_CONFUSIONS)
+      .map((row) => ({ datasetId: row.datasetId, itemKey: row.itemKey, givenKey: row.givenKey!, count: row._count._all })),
+  }
+}

@@ -49,6 +49,27 @@
   --level-learning: #ea580c;
   --level-consolidated: #ca8a04;
   --level-mastered: #059669;
+
+  /*
+   * Gem badges (design variant A2), the same in both themes: each stone in its own hue only,
+   * deep / base / light, plus a white sparkle.
+   */
+  --gem-topaz-deep: #c07607;
+  --gem-topaz: #f2ad32;
+  --gem-topaz-light: #ffe7a8;
+  --gem-emerald-deep: #14855a;
+  --gem-emerald: #34c98a;
+  --gem-emerald-light: #c4f7dc;
+  --gem-amethyst-deep: #7a3fc6;
+  --gem-amethyst: #b07af0;
+  --gem-amethyst-light: #ead6ff;
+  --gem-ruby-deep: #b0122b;
+  --gem-ruby: #ef3f57;
+  --gem-ruby-light: #ffccd2;
+  --gem-diamond-deep: #7389a6;
+  --gem-diamond: #b2c4da;
+  --gem-diamond-light: #e2ecf7;
+  --gem-sparkle: #ffffff;
   --border: #e6e6ea;
   --border-strong: #d6d6dc;
   --input: #d6d6dc;

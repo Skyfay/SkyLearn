@@ -118,6 +118,9 @@ test("hard marks nothing, and a time trial keeps the best run", async ({ page, i
   expect(asked).toEqual(expect.arrayContaining(["va", "sm", "mc", "li", "ad", "mt", "xk"]))
   await expect(summary(page)).toContainText("100 %")
   await expect(page.getByTestId("best")).toHaveAttribute("data-record", "first")
+  await expect(page.getByTestId("gem-result")).toHaveAttribute("data-tier", "5")
+  await expect(page.getByTestId("gem-result")).toHaveAttribute("data-new", "true")
+  await expect(page.getByTestId("gem-result")).toContainText("The best gem there is.")
   await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "done")
 
   const bests = async () => (await (await page.request.get("/api/bests/countries-europe", { headers: { "cf-connecting-ip": ip } })).json()).bests
@@ -135,12 +138,17 @@ test("hard marks nothing, and a time trial keeps the best run", async ({ page, i
   }
   await expect(summary(page)).toContainText("98.9 %")
   await expect(page.getByTestId("best")).toHaveAttribute("data-record", "kept")
+  // The diamond stays; a weaker run earns nothing new.
+  await expect(page.getByTestId("gem-result")).toHaveAttribute("data-tier", "5")
+  await expect(page.getByTestId("gem-result")).toHaveAttribute("data-new", "false")
   await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "done")
   expect(await bests()).toEqual([best])
 
   await page.goto("/topics/countries-europe")
   await page.getByText("Hard", { exact: true }).click()
   await expect(page.getByTestId("pack-best")).toContainText("100 %")
+  await expect(page.getByTestId("pack-gems").locator("[data-gem]")).toHaveCount(3)
+  await expect(page.getByTestId("pack-gems").locator('[data-gem="5"]')).toHaveCount(1)
 })
 
 test("on a touch screen the first tap marks a country and the second confirms it", async ({ browser }) => {
