@@ -50,6 +50,7 @@ model User {
   studySessions       StudySession[]
   reviews             Review[]
   dailyStats          DailyStat[]
+  personalBests       PersonalBest[]
 
   @@index([onboardingCompleted, createdAt])
   @@map("user")
@@ -225,6 +226,10 @@ model StudySession {
   correctCount   Int      @map("correct_count")
   durationMs     Int      @map("duration_ms")
   createdAt      DateTime @default(now()) @map("created_at")
+  difficulty     String? // easy | normal | hard, for modules that have levels
+  format         String? // time-trial
+  scorePercent   Float?   @map("score_percent") // first answer per item, map-tap weighted by attempt
+  complete       Boolean  @default(false) // a time trial that asked every item of the pack once
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   reviews        Review[]
 
@@ -247,6 +252,7 @@ model Review {
   givenKey        String?      @map("given_key")
   durationMs      Int          @map("duration_ms")
   answeredAt      DateTime     @map("answered_at")
+  attempt         Int? // map-tap: the try that found the item (1–3), 0 not found
   session         StudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -268,4 +274,22 @@ model DailyStat {
 
   @@id([userId, date])
   @@map("daily_stat")
+}
+
+/// The best complete time trial per pack, exercise and difficulty: highest percentage, then fastest.
+model PersonalBest {
+  userId       String   @map("user_id")
+  packId       String   @map("pack_id")
+  exerciseId   String   @map("exercise_id")
+  format       String
+  difficulty   String // "" when the module has no levels
+  filterHash   String   @default("") @map("filter_hash") // "" for the whole pack; later for a filtered part of it
+  scorePercent Float    @map("score_percent")
+  timeMs       Int      @map("time_ms")
+  sessionId    String   @map("session_id")
+  achievedAt   DateTime @map("achieved_at")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, packId, exerciseId, format, difficulty, filterHash])
+  @@map("personal_best")
 }

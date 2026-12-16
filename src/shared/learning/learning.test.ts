@@ -3,6 +3,7 @@ import { checkTypedAnswer, editDistance, normalizeAnswer } from "./answer"
 import { applyAnswer, isDue, loadScheduler, progressLevel, replayCard, type AnswerEvent, type CardState } from "./fsrs"
 import { interleave, moduleFor, pickChoices, planSession, requeue, seededRandom } from "./plan"
 import { affectsSchedule, isRatingAllowed, rateAnswer } from "./rating"
+import { beats, isCompleteRun, scorePercent } from "./score"
 import { checkUpload, sessionUploadSchema, type ContentIndex, type SessionUpload } from "./upload"
 
 const DAY = 86_400_000
@@ -78,6 +79,11 @@ describe("rating", () => {
     expect(isRatingAllowed("multiple-choice", true, 4)).toBe(false)
     expect(isRatingAllowed("multiple-choice", false, 3)).toBe(false)
     expect(isRatingAllowed("type-in", true, 4)).toBe(true)
+    expect(rateAnswer("map-tap", { correct: true, durationMs: 1_500 })).toBe(4)
+    expect(rateAnswer("map-tap", { correct: true, durationMs: 1_500, difficulty: "easy" })).toBe(3)
+    expect(rateAnswer("map-tap", { correct: true, durationMs: 5_000 })).toBe(3)
+    expect(isRatingAllowed("map-tap", true, 4, "easy")).toBe(false)
+    expect(isRatingAllowed("map-tap", true, 2)).toBe(false)
     expect(isRatingAllowed("match", false, 1)).toBe(true)
   })
 
@@ -188,6 +194,7 @@ describe("upload", () => {
           { id: "name-to-flag", modules: ["multiple-choice"] },
         ],
       },
+      "countries-europe": { dataset: "countries", items: ["ro", "md", "de"], exercises: [{ id: "locate-on-map", modules: ["map-tap"] }] },
     },
   }
   const now = t0 + 3_600_000
@@ -227,9 +234,56 @@ describe("upload", () => {
     expect(checkUpload({ ...valid, answers: valid.answers.map((a) => ({ ...a, durationMs: 590_000 })) }, index, now)).toBe("bad_duration")
   })
 
+  it("checks map tries and time trials", () => {
+    const map = (attempt: number, rating: number) => ({ itemKey: "ro", exerciseId: "locate-on-map", module: "map-tap" as const, correct: attempt === 1, rating, givenKey: null, durationMs: 1_000, answeredAt: t0 + 4_000, attempt })
+    const trial: SessionUpload = { ...valid, packId: "countries-europe", mode: "practice", format: "time-trial", difficulty: "hard", answers: [map(1, 4)] }
+    expect(checkUpload(trial, index, now)).toBeNull()
+    expect(checkUpload({ ...trial, answers: [map(2, 1)] }, index, now)).toBeNull()
+    expect(checkUpload({ ...trial, answers: [{ ...map(2, 1), correct: true, rating: 3 }] }, index, now)).toBe("bad_attempt")
+    expect(checkUpload({ ...trial, answers: [{ ...map(1, 3), attempt: undefined }] }, index, now)).toBe("bad_attempt")
+    expect(checkUpload({ ...valid, answers: [{ ...valid.answers[0], attempt: 1 }] }, index, now)).toBe("bad_attempt")
+    expect(checkUpload({ ...trial, difficulty: "easy" }, index, now)).toBe("bad_rating")
+    expect(checkUpload({ ...trial, mode: "learn" }, index, now)).toBe("bad_format")
+  })
+
   it("refuses malformed bodies", () => {
     expect(sessionUploadSchema.safeParse({ ...valid, id: "not-a-uuid" }).success).toBe(false)
     expect(sessionUploadSchema.safeParse({ ...valid, answers: [] }).success).toBe(false)
     expect(sessionUploadSchema.safeParse({ ...valid, extra: 1 }).success).toBe(false)
+  })
+})
+
+describe("score", () => {
+  it("weighs map tries 100 / 50 / 25 / 0 and counts only the first answer per item", () => {
+    const answers = [
+      { itemKey: "a", correct: true, attempt: 1 },
+      { itemKey: "b", correct: false, attempt: 2 },
+      { itemKey: "c", correct: false, attempt: 3 },
+      { itemKey: "d", correct: false, attempt: 0 },
+      { itemKey: "d", correct: true, attempt: 1 },
+    ]
+    expect(scorePercent(answers)).toBe(43.8)
+    // 46 countries, three found on the second try: about 97 %.
+    const run = Array.from({ length: 46 }, (_, i) => ({ itemKey: `k${i}`, correct: i >= 3, attempt: i < 3 ? 2 : 1 }))
+    expect(scorePercent(run)).toBe(96.7)
+    // Unanswered items of a time trial count 0.
+    expect(scorePercent(run.slice(0, 23), 46)).toBe(46.7)
+    expect(scorePercent([{ itemKey: "a", correct: true }, { itemKey: "b", correct: false }])).toBe(50)
+  })
+
+  it("counts a time trial only when every item was asked once", () => {
+    const items = ["a", "b"]
+    expect(isCompleteRun("time-trial", [{ itemKey: "a", correct: true }, { itemKey: "b", correct: false }], items)).toBe(true)
+    expect(isCompleteRun("time-trial", [{ itemKey: "a", correct: true }], items)).toBe(false)
+    expect(isCompleteRun("time-trial", [{ itemKey: "a", correct: true }, { itemKey: "a", correct: true }], items)).toBe(false)
+    expect(isCompleteRun(undefined, [{ itemKey: "a", correct: true }, { itemKey: "b", correct: false }], items)).toBe(false)
+  })
+
+  it("ranks runs by percentage, then time", () => {
+    expect(beats({ scorePercent: 90, timeMs: 100_000 }, null)).toBe(true)
+    expect(beats({ scorePercent: 95, timeMs: 200_000 }, { scorePercent: 90, timeMs: 100_000 })).toBe(true)
+    expect(beats({ scorePercent: 90, timeMs: 90_000 }, { scorePercent: 90, timeMs: 100_000 })).toBe(true)
+    expect(beats({ scorePercent: 90, timeMs: 100_000 }, { scorePercent: 90, timeMs: 100_000 })).toBe(false)
+    expect(beats({ scorePercent: 85, timeMs: 10_000 }, { scorePercent: 90, timeMs: 100_000 })).toBe(false)
   })
 })

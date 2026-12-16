@@ -7,6 +7,7 @@
     "name": { "type": "text", "localized": true },
     "capital": { "type": "text", "localized": true },
     "flag": { "type": "image", "source": "flag-icons" },
-    "flagAspect": { "type": "ratio" }
+    "flagAspect": { "type": "ratio" },
+    "shape": { "type": "geo", "source": "natural-earth" }
   }
 }

@@ -1,0 +1,200 @@
+import { randomUUID } from "node:crypto"
+import type { Page } from "@playwright/test"
+import { expect, registerWithPasskey, test } from "./fixtures"
+
+// The map exercise of "Countries of Europe": tapping countries (dots for microstates), three tries
+// per country, the difficulty levels, touch confirmation, and the time trial with its best run.
+
+test.use({ viewport: { width: 1440, height: 900 } })
+
+const target = (page: Page) => page.getByTestId("map-target")
+const summary = (page: Page) => page.getByTestId("summary")
+const shape = (page: Page, key: string) => page.locator(`[data-testid="map"] path[data-key="${key}"]`)
+
+/** Screen position of a country's label point (inside the country; a microstate's dot). */
+async function pointOf(page: Page, key: string): Promise<[number, number]> {
+  return shape(page, key).evaluate((el) => {
+    const path = el as SVGPathElement
+    const m = path.getScreenCTM()!
+    const x = Number(path.dataset.x)
+    const y = Number(path.dataset.y)
+    return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f] as [number, number]
+  })
+}
+
+async function clickCountry(page: Page, key: string) {
+  const [x, y] = await pointOf(page, key)
+  await page.mouse.click(x, y)
+}
+
+async function targetKey(page: Page): Promise<string> {
+  return (await target(page).getAttribute("data-key"))!
+}
+
+/** A country that can be picked now and is not the one asked for. */
+async function wrongCountry(page: Page): Promise<string> {
+  const asked = await targetKey(page)
+  for (const key of ["is", "pt", "no", "fi", "ua", "pl", "es", "se", "ie", "gr", "fr", "de"]) {
+    if (key !== asked && (await shape(page, key).getAttribute("data-state")) === "open") return key
+  }
+  throw new Error("no open country left")
+}
+
+/** Answers every task right until the summary shows. Returns how many were answered. */
+async function playToEnd(page: Page): Promise<number> {
+  for (let step = 0; step < 120; step++) {
+    if (await summary(page).isVisible()) return step
+    const key = await targetKey(page)
+    await clickCountry(page, key)
+    await expect(target(page)).not.toHaveAttribute("data-key", key, { timeout: 2_000 }).catch(() => undefined)
+  }
+  throw new Error("the session did not end")
+}
+
+test("a guest finds countries on the easy map; misses cost tries and come back", async ({ page }) => {
+  await page.goto("/learn/countries-europe?exercise=locate-on-map&difficulty=easy")
+  await expect(page.getByText("Find", { exact: true })).toBeVisible()
+
+  // Right on the first try: green, named, and off the map.
+  const first = await targetKey(page)
+  await clickCountry(page, first)
+  await expect(target(page)).not.toHaveAttribute("data-key", first)
+  await expect(shape(page, first)).toHaveAttribute("data-state", "found")
+  await expect(page.locator('[data-testid="map"] text')).toHaveCount(1)
+
+  // Two misses, then found: late (yellow). Each miss names the country that was hit.
+  const second = await targetKey(page)
+  const wrong = await wrongCountry(page)
+  await clickCountry(page, wrong)
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "2")
+  await expect(page.getByTestId("map-hint")).toContainText("That is")
+  await clickCountry(page, await wrongCountry(page))
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "1")
+  await clickCountry(page, second)
+  await expect(target(page)).not.toHaveAttribute("data-key", second)
+  await expect(shape(page, second)).toHaveAttribute("data-state", "late")
+
+  // Three misses: the country is shown, and the next one is asked.
+  const third = await targetKey(page)
+  for (let i = 0; i < 3; i++) await clickCountry(page, await wrongCountry(page))
+  await expect(target(page)).not.toHaveAttribute("data-key", third)
+  await expect(page.getByTestId("map-hint")).toContainText("is here")
+  await expect(shape(page, third)).toHaveAttribute("data-state", /revealed|failed/)
+
+  // A tap on the open sea is no answer.
+  const now = await targetKey(page)
+  const [x, y] = await pointOf(page, "is")
+  await page.mouse.click(x - 120, y + 160)
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "3")
+  await expect(target(page)).toHaveAttribute("data-key", now)
+
+  // The two missed countries come back later in the session.
+  const answered = await playToEnd(page)
+  expect(answered).toBe(10 - 3 + 2)
+  // 7 + 1 found first try, 0.25 for the third try, 0 for the missed one: 82.5 %.
+  await expect(summary(page)).toContainText("82.5 %")
+  await expect(page.getByTestId("guest-save")).toBeVisible()
+})
+
+test("hard marks nothing, and a time trial keeps the best run", async ({ page, ip, uid }) => {
+  await registerWithPasskey(page, uid())
+  await page.goto("/topics/countries-europe")
+  await expect(page.getByTestId("pack-best")).toHaveText("No run yet")
+  await page.getByText("Hard", { exact: true }).click()
+  await page.getByRole("button", { name: "Time trial" }).click()
+  await expect(page).toHaveURL(/difficulty=hard/)
+  await expect(page.getByTestId("session-count")).toHaveText("0 / 46")
+
+  // Every country once, the microstates through their dots.
+  const asked: string[] = []
+  for (let i = 0; i < 46; i++) {
+    const key = await targetKey(page)
+    asked.push(key)
+    await clickCountry(page, key)
+    if (i === 0) await expect(shape(page, key)).toHaveAttribute("data-state", "open")
+    if (i < 45) await expect(target(page)).not.toHaveAttribute("data-key", key)
+  }
+  expect(new Set(asked).size).toBe(46)
+  expect(asked).toEqual(expect.arrayContaining(["va", "sm", "mc", "li", "ad", "mt", "xk"]))
+  await expect(summary(page)).toContainText("100 %")
+  await expect(page.getByTestId("best")).toHaveAttribute("data-record", "first")
+  await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "done")
+
+  const bests = async () => (await (await page.request.get("/api/bests/countries-europe", { headers: { "cf-connecting-ip": ip } })).json()).bests
+  const [best] = await bests()
+  expect(best).toMatchObject({ exerciseId: "locate-on-map", format: "time-trial", difficulty: "hard", scorePercent: 100 })
+
+  // A second run with one country found on the second try does not replace it.
+  await page.getByRole("button", { name: "Keep learning" }).click()
+  await expect(page.getByTestId("session-count")).toHaveText("0 / 46")
+  await clickCountry(page, await wrongCountry(page))
+  for (let i = 0; i < 46; i++) {
+    const key = await targetKey(page)
+    await clickCountry(page, key)
+    if (i < 45) await expect(target(page)).not.toHaveAttribute("data-key", key)
+  }
+  await expect(summary(page)).toContainText("98.9 %")
+  await expect(page.getByTestId("best")).toHaveAttribute("data-record", "kept")
+  await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "done")
+  expect(await bests()).toEqual([best])
+
+  await page.goto("/topics/countries-europe")
+  await page.getByText("Hard", { exact: true }).click()
+  await expect(page.getByTestId("pack-best")).toContainText("100 %")
+})
+
+test("on a touch screen the first tap marks a country and the second confirms it", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: "en-US" })
+  const page = await context.newPage()
+  await page.goto("/learn/countries-europe?exercise=locate-on-map")
+  const asked = await targetKey(page)
+  // Germany is in view on a phone; pick another country if Germany is the one asked.
+  const key = asked === "de" ? "pl" : "de"
+  const [x, y] = await pointOf(page, key)
+  await page.touchscreen.tap(x, y)
+  await expect(shape(page, key)).toHaveAttribute("data-state", "selected")
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "3")
+  await page.getByTestId("map-confirm").click()
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "2")
+  await expect(page.getByTestId("map-confirm")).toBeHidden()
+
+  // Tapping the same country twice confirms as well.
+  const other = key === "de" ? "fr" : "it"
+  const point = await pointOf(page, other === asked ? "at" : other)
+  await page.touchscreen.tap(...point)
+  await page.waitForTimeout(400)
+  await page.touchscreen.tap(...point)
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "1")
+  await context.close()
+})
+
+test("map answers are checked on upload", async ({ page, ip, uid }) => {
+  await registerWithPasskey(page, uid())
+  const now = Date.now()
+  const body = (answer: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+    id: randomUUID(),
+    packId: "countries-europe",
+    mode: "learn",
+    startedAt: now - 10_000,
+    finishedAt: now - 1_000,
+    locale: "en",
+    contentVersion: 2,
+    utcOffset: 60,
+    difficulty: "normal",
+    ...extra,
+    answers: [{ itemKey: "ro", exerciseId: "locate-on-map", module: "map-tap", correct: true, rating: 3, givenKey: null, durationMs: 2_500, answeredAt: now - 2_000, attempt: 1, ...answer }],
+  })
+  const post = (data: unknown) => page.request.post("/api/sessions", { data, headers: { "cf-connecting-ip": ip, "content-type": "application/json" } })
+  expect((await post(body({}))).status()).toBe(200)
+  expect((await post(body({ correct: false, rating: 1, attempt: 2, givenKey: "md" }))).status()).toBe(200)
+  // Found on the second try is not correct; no try at all is not a map answer.
+  expect((await post(body({ attempt: 2 }))).status()).toBe(422)
+  expect((await post(body({ attempt: undefined }))).status()).toBe(422)
+  // Easy never rates Easy (4); a time trial is never a learn session.
+  expect((await post(body({ rating: 4, durationMs: 1_000 }, { difficulty: "easy" }))).status()).toBe(422)
+  expect((await post(body({}, { format: "time-trial" }))).status()).toBe(422)
+  // An incomplete time trial is stored but is no best.
+  expect((await post(body({}, { mode: "practice", format: "time-trial" }))).status()).toBe(200)
+  const bests = await (await page.request.get("/api/bests/countries-europe", { headers: { "cf-connecting-ip": ip } })).json()
+  expect(bests.bests).toEqual([])
+})

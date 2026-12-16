@@ -1,15 +1,18 @@
 import { useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { GlobeIcon } from "lucide-react"
+import { GlobeIcon, TimerIcon } from "lucide-react"
+import { DIFFICULTIES, MODULES_WITH_DIFFICULTY, type Difficulty } from "@shared/exercises/registry"
 import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
 import { Button } from "@/components/ui/button"
 import { Flag } from "@/components/learn/flag"
-import { answerText, answerTitle, collectionTitle, exerciseText, exerciseTitle, levelTitle, relativeTime } from "@/components/learn/labels"
+import { answerText, answerTitle, clock, collectionTitle, difficultyTitle, exerciseText, exerciseTitle, levelTitle, relativeTime } from "@/components/learn/labels"
+import { useBests } from "@/lib/learning/bests"
 import { itemText, localized, usePack } from "@/lib/content"
 import { useCardStates, useScheduler } from "@/lib/learning/progress"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 // A topic (pack): what it holds, how well it is known, and where a session starts. Layout from the
 // design canvas ("Thema / Paket"): title and actions, level tiles, exercise choice, card table.
@@ -35,6 +38,8 @@ function TopicPage() {
   const [exerciseId, setExerciseId] = useState<string | null>(null)
   const [answer, setAnswer] = useState<AnswerPreference>("auto")
   const [filter, setFilter] = useState<Filter>("all")
+  const [difficulty, setDifficulty] = useState<Difficulty>("normal")
+  const bests = useBests(packId, states.userId)
 
   if (pack.notFound) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
   if (!pack.data) return <p className="text-sm text-muted-foreground" role="status">{m.session_loading()}</p>
@@ -63,7 +68,10 @@ function TopicPage() {
   const shown = rows
     .filter((row) => filter === "all" || (filter === "due" ? row.due : filter === "new" ? row.level === "new" : row.level === "learning"))
     .sort((a, b) => (a.recall ?? 2) - (b.recall ?? 2))
-  const sessionSearch = { exercise: exercise.id, answer: preference }
+  // Modules with levels (the map) offer a difficulty and a time trial with a best run.
+  const leveled = modules.some((module) => MODULES_WITH_DIFFICULTY.includes(module))
+  const sessionSearch = { exercise: exercise.id, answer: preference, ...(leveled ? { difficulty } : {}) }
+  const best = bests.data?.find((b) => b.exerciseId === exercise.id && b.format === "time-trial" && b.difficulty === difficulty)
 
   return (
     <div className="flex flex-col gap-[22px]">
@@ -80,6 +88,17 @@ function TopicPage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
+          {leveled && (
+            <Button
+              nativeButton={false}
+              variant="outline"
+              render={<Link to="/learn/$packId" params={{ packId }} search={{ ...sessionSearch, format: "time-trial" }} />}
+              className="h-10 gap-1.5 rounded-[10px] border-border-strong bg-transparent px-4 font-medium"
+            >
+              <TimerIcon aria-hidden="true" />
+              {m.pack_time_trial()}
+            </Button>
+          )}
           <Button
             nativeButton={false}
             variant="outline"
@@ -109,6 +128,16 @@ function TopicPage() {
             </strong>
           </div>
         ))}
+        {leveled && (
+          <div className="flex flex-col gap-1 rounded-[14px] border bg-card px-4 py-3.5 shadow-card">
+            <span className="text-xs text-muted-foreground">
+              {m.pack_best()} · {difficultyTitle(difficulty)}
+            </span>
+            <strong className={cn("font-mono font-semibold tracking-[-0.03em]", best ? "text-2xl" : "text-[15px] leading-8 text-muted-foreground")} data-testid="pack-best">
+              {best ? `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(best.scorePercent)} % · ${clock(best.timeMs)}` : m.pack_best_none()}
+            </strong>
+          </div>
+        )}
       </div>
 
       <Choice
@@ -118,6 +147,15 @@ function TopicPage() {
         options={info.exercises.map((e) => ({ id: e.id, title: exerciseTitle(e.id), text: exerciseText(e.id) }))}
         onChange={setExerciseId}
       />
+      {leveled && (
+        <Choice
+          heading={m.difficulty_heading()}
+          name="difficulty"
+          value={difficulty}
+          options={DIFFICULTIES.map((id) => ({ id, title: difficultyTitle(id), text: { easy: m.difficulty_easy_text, normal: m.difficulty_normal_text, hard: m.difficulty_hard_text }[id]() }))}
+          onChange={(id) => setDifficulty(id as Difficulty)}
+        />
+      )}
       {modules.length > 1 && (
         <Choice
           heading={m.answer_heading()}

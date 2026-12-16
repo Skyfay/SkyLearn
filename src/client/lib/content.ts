@@ -30,6 +30,8 @@ export interface ContentIndexFile {
   baseLocale: string
   datasets: Record<string, { version: number; files: Record<string, string> }>
   packs: ContentPack[]
+  /** Map files by map id. */
+  maps?: Record<string, string>
 }
 
 export interface DatasetItem {

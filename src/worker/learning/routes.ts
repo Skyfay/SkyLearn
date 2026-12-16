@@ -5,12 +5,13 @@ import { loadScheduler } from "@shared/learning/fsrs"
 import { checkUpload, sessionUploadSchema } from "@shared/learning/upload"
 import type { AppEnv } from "../app"
 import { findAuthEpoch } from "../db/accounts"
-import { loadCardStates, saveSession } from "../db/learning"
+import { loadBests, loadCardStates, saveSession } from "../db/learning"
 
 // The learning API. Content is static; the client asks the API only for its progress and to store
 // a finished session.
 //
 //   GET  /api/progress/:dataset   card states of the signed-in user in one dataset
+//   GET  /api/bests/:pack         personal bests of the signed-in user in one pack
 //   POST /api/sessions            store a finished session (idempotent by session id)
 
 export const learning = new Hono<AppEnv>()
@@ -43,6 +44,14 @@ learning.get("/progress/:dataset", async (c) => {
   return c.json({ dataset, now: Date.now(), cards })
 })
 
+learning.get("/bests/:pack", async (c) => {
+  const userId = await learner(c)
+  if (!userId) return unauthorized(c)
+  const pack = c.req.param("pack")
+  if (!Object.hasOwn(contentIndex.packs, pack)) return c.json({ code: "NOT_FOUND" }, 404)
+  return c.json({ pack, bests: await loadBests(c.var.prisma, userId, pack) })
+})
+
 learning.post("/sessions", async (c) => {
   const userId = await learner(c)
   if (!userId) return unauthorized(c)
@@ -65,8 +74,8 @@ learning.post("/sessions", async (c) => {
   const problem = checkUpload(upload, contentIndex, Date.now())
   if (problem) return c.json({ code: "INVALID_SESSION", reason: problem }, 422)
 
-  const datasetId = contentIndex.packs[upload.packId].dataset
-  const result = await saveSession(c.env.DB, c.var.prisma, await loadScheduler(), userId, datasetId, upload)
+  const pack = contentIndex.packs[upload.packId]
+  const result = await saveSession(c.env.DB, c.var.prisma, await loadScheduler(), userId, pack.dataset, upload, pack.items)
   if (result.status === "conflict") return c.json({ code: "CONFLICT" }, 409)
   if (result.status === "duplicate") return c.json({ status: "duplicate" })
   return c.json({ status: "saved", cards: result.cards })

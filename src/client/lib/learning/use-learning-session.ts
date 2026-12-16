@@ -1,9 +1,9 @@
 import { useCallback, useReducer, useRef } from "react"
-import type { ExerciseModuleType } from "@shared/exercises/registry"
+import type { Difficulty, ExerciseModuleType, SessionFormat } from "@shared/exercises/registry"
 import { checkTypedAnswer, type TypedCandidate } from "@shared/learning/answer"
 import { applyAnswer, type CardState, type Scheduler } from "@shared/learning/fsrs"
 import { MATCH_PAIRS, MAX_REPEATS, moduleFor, pickChoices, planSession, requeue, shuffle, type AnswerPreference, type Random } from "@shared/learning/plan"
-import { affectsSchedule, rateAnswer, type SessionMode } from "@shared/learning/rating"
+import { affectsSchedule, MAP_ATTEMPTS, rateAnswer, type SessionMode } from "@shared/learning/rating"
 import type { SessionUpload, UploadAnswer } from "@shared/learning/upload"
 import { itemText, type ContentExercise, type LoadedPack } from "@/lib/content"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -17,6 +17,23 @@ export type SingleModule = Exclude<ExerciseModuleType, "match" | "flashcard" | "
 export type Task =
   | { kind: "single"; key: string; module: SingleModule; choices: string[] }
   | { kind: "match"; keys: string[]; names: string[] }
+  | { kind: "map"; key: string }
+
+/** map-tap: how each item asked in this session ended: the try that found it (1–3), 0 not found. */
+export type MapResults = Record<string, number>
+
+export interface MapState {
+  /** Wrong picks for the current item, in order. */
+  misses: string[]
+  results: MapResults
+  /** The item just missed three times, shown blinking; and the last wrong pick, flashed. */
+  revealed: string | null
+  wrong: string | null
+  /** Changes with every pick, so the board can replay its flash. */
+  pickId: number
+  /** When the learner last stopped zooming or panning; the answer time starts there. */
+  zoomedAt: number
+}
 
 export interface Feedback {
   correct: boolean
@@ -52,6 +69,7 @@ export interface SessionState {
   matched: string[]
   missed: string[]
   lastMatchAt: number
+  map: MapState
 }
 
 export interface SessionSetup {
@@ -62,6 +80,8 @@ export interface SessionSetup {
   cards: Map<string, CardState>
   sched: Scheduler
   random: Random
+  difficulty?: Difficulty
+  format?: SessionFormat
   /** Called with the session record after every answer and once at the end. */
   onRecord: (upload: SessionUpload, open: boolean) => void
 }
@@ -73,7 +93,7 @@ export function candidate(pack: LoadedPack, key: string, property: string): Type
 }
 
 export function useLearningSession(setup: SessionSetup) {
-  const { pack, exercise, mode, preference, sched, random, onRecord } = setup
+  const { pack, exercise, mode, preference, sched, random, onRecord, difficulty, format } = setup
   const cards = useRef(new Map(setup.cards))
   const repeats = useRef(new Map<string, number>())
   const modules = exercise.modules.map((m) => m.type)
@@ -84,6 +104,7 @@ export function useLearningSession(setup: SessionSetup) {
       if (!queue.length) return { task: null, queue }
       const [key, ...rest] = queue
       const module = moduleFor(modules, preference, cards.current.get(key))
+      if (module === "map-tap") return { task: { kind: "map", key }, queue: rest }
       if (module === "match") {
         // A board takes the next items that are not already on it; at least two pairs.
         const keys = [key]
@@ -125,6 +146,7 @@ export function useLearningSession(setup: SessionSetup) {
       matched: [],
       missed: [],
       lastMatchAt: now,
+      map: { misses: [], results: {}, revealed: null, wrong: null, pickId: 0, zoomedAt: now },
     }
   }
   const state = ref.current
@@ -151,18 +173,21 @@ export function useLearningSession(setup: SessionSetup) {
           locale: getLocale(),
           contentVersion: pack.dataset.version,
           utcOffset: -new Date().getTimezoneOffset(),
+          ...(difficulty ? { difficulty } : {}),
+          ...(format ? { format } : {}),
           answers,
         },
         open,
       )
     },
-    [onRecord, pack, mode],
+    [onRecord, pack, mode, difficulty, format],
   )
 
   /** Stores one answer: rating, local card update, requeue after a mistake. */
-  const commit = (s: SessionState, key: string, module: ExerciseModuleType, correct: boolean, givenKey: string | null, durationMs: number, typo: boolean, at: number) => {
-    const rating = rateAnswer(module, { correct, durationMs, typo })
+  const commit = (s: SessionState, key: string, module: ExerciseModuleType, correct: boolean, givenKey: string | null, durationMs: number, typo: boolean, at: number, attempt?: number) => {
+    const rating = rateAnswer(module, { correct, durationMs, typo, difficulty })
     const answer: UploadAnswer = { itemKey: key, exerciseId: exercise.id, module, correct, rating, givenKey, durationMs: Math.min(durationMs, 600_000), answeredAt: at }
+    if (attempt !== undefined) answer.attempt = attempt
     const affects = affectsSchedule(mode, correct)
     const next = applyAnswer(sched, cards.current.get(key), { correct, rating, affectsSchedule: affects, answeredAt: at })
     cards.current.set(key, next)
@@ -238,6 +263,43 @@ export function useLearningSession(setup: SessionSetup) {
     return fits
   }
 
+  /**
+   * map-tap: the learner picked a country. Right, or the third miss, ends the item and the next
+   * one follows at once (no feedback step, as in the GeoGuessr quiz).
+   */
+  const pick = (givenKey: string) => {
+    setState((s) => {
+      if (s.phase !== "task" || s.task?.kind !== "map") return s
+      const at = Date.now()
+      const key = s.task.key
+      const map: MapState = { ...s.map, pickId: s.map.pickId + 1, revealed: null, wrong: null }
+      if (givenKey !== key) {
+        map.misses = [...s.map.misses, givenKey]
+        map.wrong = givenKey
+        if (map.misses.length < MAP_ATTEMPTS) return { ...s, map }
+      }
+      const found = givenKey === key
+      const attempt = found ? map.misses.length + 1 : 0
+      const c = commit(s, key, "map-tap", attempt === 1, map.misses[0] ?? null, at - Math.max(s.shownAt, s.map.zoomedAt), false, at, attempt)
+      const answers = [...s.answers, c.answer]
+      record(answers, s.startedAt, s.id, true)
+      map.results = { ...s.map.results, [key]: attempt }
+      map.revealed = found ? null : key
+      map.misses = []
+      const following = makeTask(c.queue)
+      if (!following.task) {
+        record(answers, s.startedAt, s.id, false)
+        return { ...s, phase: "done", task: null, queue: following.queue, answers, done: s.done + 1, map }
+      }
+      return { ...s, task: following.task, queue: following.queue, answers, done: s.done + 1, shownAt: at, map }
+    })
+  }
+
+  /** map-tap: zooming or panning ended; the answer time runs from here. */
+  const zoomed = () => {
+    if (ref.current?.phase === "task") ref.current = { ...ref.current, map: { ...ref.current.map, zoomedAt: Date.now() } }
+  }
+
   const next = () => {
     setState((s) => {
       if (s.phase !== "feedback") return s
@@ -267,5 +329,5 @@ export function useLearningSession(setup: SessionSetup) {
   }
 
   const remaining = state.queue.length + (state.task ? (state.task.kind === "match" ? state.task.keys.length - state.matched.length : state.phase === "task" ? 1 : 0) : 0)
-  return { state, choose, type, pair, next, quit, close, total: state.done + remaining, cards: cards.current }
+  return { state, choose, type, pair, pick, zoomed, next, quit, close, total: state.done + remaining, cards: cards.current }
 }

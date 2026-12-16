@@ -23,6 +23,7 @@ function content(items: string[], exercises: string[]): ValidatedContent {
         items,
       },
     ],
+    maps: {},
   }
 }
 
@@ -75,7 +76,7 @@ describe("checkHistory", () => {
   })
 
   it("never lets a dataset disappear", () => {
-    const empty: ValidatedContent = { datasets: {}, packs: [] }
+    const empty: ValidatedContent = { datasets: {}, packs: [], maps: {} }
     expect(messages(checkHistory(empty, lock, undefined))).toEqual([
       "the dataset is gone; progress hangs on it, so datasets are never removed",
     ])

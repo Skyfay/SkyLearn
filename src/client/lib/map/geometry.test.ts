@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest"
+import type { MapFile } from "@shared/maps"
+import europe from "../../../../content/maps/europe.json?raw"
+import { hitTest, MARKER_HIT_PX, NEAR_PX, prepareMap } from "./geometry"
+
+const file = JSON.parse(europe) as MapFile
+const map = prepareMap(file)
+const all = new Set(map.shapes.map((shape) => shape.key))
+const at = (lonLat: [number, number]) => map.projection(lonLat)!
+
+describe("the Europe map", () => {
+  it("has a shape for every country of Europe and dots for the microstates", () => {
+    for (const key of ["xk", "va", "sm", "mc", "li", "ad", "mt", "cy", "ru", "is"]) expect(map.byKey.has(key), key).toBe(true)
+    expect(file.markers).toEqual(expect.arrayContaining(["va", "sm", "mc", "li", "ad", "mt"]))
+  })
+
+  it("finds the country under every label point", () => {
+    for (const shape of map.shapes) {
+      if (!shape.label || shape.marker) continue
+      // Label points of cut-off neighbours outside the frame do not matter.
+      if (shape.label[0] < 0 || shape.label[0] > map.width || shape.label[1] < 0 || shape.label[1] > map.height) continue
+      expect(hitTest(map, shape.label, 1, all), shape.key).toEqual({ kind: "hit", key: shape.key })
+    }
+  })
+})
+
+describe("hitTest", () => {
+  it("prefers a microstate's dot over the country around it", () => {
+    expect(hitTest(map, at([12.4534, 41.9029]), 1, all)).toEqual({ kind: "hit", key: "va" })
+    expect(hitTest(map, at([12.4578, 43.9424]), 1, all)).toEqual({ kind: "hit", key: "sm" })
+    // Rome is a few kilometres from the Vatican: at a high zoom it is Italy.
+    const rome = at([12.55, 41.85])
+    expect(hitTest(map, rome, 1, all)).toEqual({ kind: "hit", key: "va" })
+    expect(hitTest(map, rome, 40, all)).toEqual({ kind: "hit", key: "it" })
+  })
+
+  it("ignores a tap inside a country that cannot be chosen", () => {
+    const paris = at([2.35, 48.86])
+    const withoutFrance = new Set([...all].filter((key) => key !== "fr"))
+    expect(hitTest(map, paris, 1, withoutFrance)).toEqual({ kind: "none" })
+  })
+
+  it("takes the nearest coast on the sea, and zooms in when two are about as near", () => {
+    // Bay of Biscay, near France only.
+    const nearFrance = at([-2.6, 46.6])
+    expect(hitTest(map, nearFrance, 1, all)).toEqual({ kind: "hit", key: "fr" })
+    // Far out in the Atlantic: nothing.
+    expect(hitTest(map, at([-20, 45]), 1, all)).toEqual({ kind: "none" })
+    // The Strait of Dover between England and France.
+    expect(hitTest(map, at([1.45, 51.0]), 1, all)).toEqual({ kind: "zoom" })
+  })
+
+  it("keeps its screen distances", () => {
+    expect(MARKER_HIT_PX).toBeLessThan(NEAR_PX)
+  })
+})

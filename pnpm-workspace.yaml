@@ -3,3 +3,6 @@ onlyBuiltDependencies:
   - esbuild
   - prisma
   - workerd
+ignoredBuiltDependencies:
+  - better-sqlite3
+  - msgpackr-extract

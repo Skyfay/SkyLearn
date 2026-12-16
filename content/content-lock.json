@@ -1,8 +1,8 @@
 {
   "datasets": {
     "countries": {
-      "version": 1,
-      "hash": "710c417977f9d93a",
+      "version": 2,
+      "hash": "483c79bcab0d0836",
       "items": [
         "ad",
         "ae",
@@ -204,6 +204,7 @@
       ],
       "exercises": [
         "flag-to-name",
+        "locate-on-map",
         "name-to-flag"
       ]
     }
