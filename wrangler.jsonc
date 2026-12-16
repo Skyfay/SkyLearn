@@ -1,0 +1,62 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "skylearn",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // The SPA from the Vite build. Unknown paths fall back to index.html; /api/* always reaches the Worker.
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "routes": [{ "pattern": "skylearn.app", "custom_domain": true }],
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "skylearn",
+      // Created with jurisdiction "eu": data is stored and processed only in the EU.
+      "database_id": "148ac3b6-8701-4c17-b3d6-bb08be0196ac",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Cloudflare Email Service. `vite dev` only logs mails; set "remote": true to send real ones locally.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.skylearn.app"] }],
+
+  "vars": {
+    "APP_URL": "https://skylearn.app",
+    "MAIL_FROM": "no-reply@mail.skylearn.app",
+    "MAIL_REPLY_TO": "support@skylearn.ch"
+  },
+  // Secrets (dashboard or `wrangler secret put`, never in this file):
+  //   BETTER_AUTH_SECRET  random string, at least 32 characters
+
+  "env": {
+    // A separate Worker with its own D1, so preview data never touches production.
+    // Build with CLOUDFLARE_ENV=preview.
+    "preview": {
+      "name": "skylearn-preview",
+      "routes": [{ "pattern": "preview.skylearn.app", "custom_domain": true }],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "skylearn-preview",
+          // Jurisdiction "eu", like production.
+          "database_id": "2d5e20ff-de72-4b68-850e-7e87a6f54973",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.skylearn.app"] }],
+      "vars": {
+        "APP_URL": "https://preview.skylearn.app",
+        "MAIL_FROM": "no-reply@mail.skylearn.app",
+        "MAIL_REPLY_TO": "support@skylearn.ch"
+      }
+    }
+  }
+}

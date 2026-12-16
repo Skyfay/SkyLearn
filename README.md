@@ -1,0 +1,22 @@
+# SkyLearn
+
+A mobile-first learning app that shows how well you know something and plans your reviews with spaced repetition. Runs on Cloudflare Workers and D1 at [skylearn.app](https://skylearn.app).
+
+**Status:** early development. The app skeleton is in place; features follow.
+
+## Stack
+
+React 19 SPA (TanStack Router and Query, Tailwind 4, shadcn/ui on Base UI, Paraglide i18n) and a Hono API with Better Auth in one Cloudflare Worker. D1 through Prisma 7. Spaced repetition with ts-fsrs.
+
+## Development
+
+Requires Node 24 and pnpm 10.
+
+```bash
+pnpm install
+cp .dev.vars.example .dev.vars
+pnpm db:migrate:local
+pnpm dev               # http://localhost:5173
+```
+
+`pnpm validate` runs lint, typecheck and tests. See [CLAUDE.md](CLAUDE.md) for conventions and project layout.
