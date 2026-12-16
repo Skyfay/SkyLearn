@@ -241,6 +241,10 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             if (ctx?.path === "/sign-in/email-otp" && state.onboardingCompleted) {
               throw new APIError("BAD_REQUEST", { message: "Invalid OTP", code: "INVALID_OTP" })
             }
+            // A pin for another account means the credential that was checked no longer belongs to
+            // the account signing in (it moved while the request ran). Only a SkyAuth sign-in may
+            // carry the session of another account; its link is checked again after the insert.
+            if (pinned && pinned.userId !== session.userId && !ctx?.path?.startsWith("/callback/")) throw credentialsChanged()
             const pin = pinned?.userId === session.userId ? pinned : null
             if (pin && pin.authEpoch !== state.authEpoch) throw credentialsChanged()
             const authEpoch = pin?.authEpoch ?? state.authEpoch
@@ -428,7 +432,9 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             const current = ctx.context.session ?? (await getSessionFromCtx(ctx).catch(() => null))
             if (!current) {
               // The session was removed while the passkey was being stored (recovery or resume).
-              if (pinned) await evictStaleWrites(prisma, env.DB, pinned.userId, requestStartedAt)
+              if (pinned && (await epochChanged(pinned.userId, pinned.authEpoch))) {
+                await evictStaleWrites(prisma, env.DB, pinned.userId, requestStartedAt)
+              }
               return
             }
             if (pinned && (await epochChanged(pinned.userId, pinned.authEpoch))) {
