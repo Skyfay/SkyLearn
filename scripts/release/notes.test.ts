@@ -5,6 +5,10 @@ import {
   UNRELEASED_LINE,
   bumpOf,
   changelogSection,
+  compareVersions,
+  releaseVersion,
+  resolveVersion,
+  withVersion,
   coAuthors,
   loginFromEmail,
   reportedBy,
@@ -269,5 +273,30 @@ describe("changelog page", () => {
     expect(page.trimEnd().endsWith(":::")).toBe(true)
     expect(renderChangelogPage([])).toContain("No release yet.")
     expect(renderChangelogPage([{ tag: "v1.0.0", name: null, body: "- Allow <details> and `<kbd>`" }])).toContain("- Allow &lt;details> and `<kbd>`")
+  })
+})
+
+describe("versions", () => {
+  it("compares versions, a suffix before its release", () => {
+    expect(compareVersions("1.0.0", "v0.9.9")).toBeGreaterThan(0)
+    expect(compareVersions("1.0.0-beta.1", "1.0.0")).toBeLessThan(0)
+    expect(compareVersions("v1.2.0", "1.2.0")).toBe(0)
+    expect(compareVersions("1.10.0", "1.9.0")).toBeGreaterThan(0)
+  })
+
+  it("takes the version someone set above the last tag, else the labels' step", () => {
+    expect(releaseVersion("2.0.0", "v1.4.0", "patch")).toBe("2.0.0")
+    expect(releaseVersion("1.4.0", "v1.4.0", "minor")).toBe("1.5.0")
+    expect(releaseVersion("1.3.0", "v1.4.0", "patch")).toBe("1.4.1")
+  })
+
+  it("resolves what set asks for and keeps the rest of package.json", () => {
+    expect(resolveVersion("minor", "1.4.2")).toBe("1.5.0")
+    expect(resolveVersion("v2.0.0-beta.1", "1.4.2")).toBe("2.0.0-beta.1")
+    expect(() => resolveVersion("next", "1.4.2")).toThrow()
+    expect(withVersion('{\n  "name": "x",\n  "version": "1.0.0",\n  "dependencies": { "a": "1.0.0" }\n}\n', "1.1.0")).toBe(
+      '{\n  "name": "x",\n  "version": "1.1.0",\n  "dependencies": { "a": "1.0.0" }\n}\n',
+    )
+    expect(() => withVersion('{ "name": "x" }', "1.0.0")).toThrow()
   })
 })

@@ -1,0 +1,53 @@
+# Sets the version of the next release on dev, before the release pull request (dev → main):
+# Actions > Set version > Run workflow. `auto` takes the step the changelog labels of the pull
+# requests merged since the last tag ask for; patch, minor, major or an exact version like 2.0.0
+# overrule it. The build compiles the version in, and the release draft and its tag follow it.
+# See scripts/release/README.md.
+name: Set version
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "auto, patch, minor, major or a version like 2.0.0"
+        required: true
+        default: auto
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: set-version
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: dev
+          # The step needs every merge commit and tag since the last release.
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          # Only node runs here: no pnpm, so no package manager cache either.
+          package-manager-cache: false
+      - id: set
+        run: node scripts/release/cli.ts version "$WANTED" --write
+        env:
+          WANTED: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Commit to dev
+        if: steps.set.outputs.version != ''
+        run: |
+          if git diff --quiet; then
+            echo "The version is ${{ steps.set.outputs.version }} already."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Set the version to ${{ steps.set.outputs.version }}"
+          git push origin HEAD:dev

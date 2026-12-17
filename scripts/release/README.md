@@ -5,8 +5,9 @@ A release is a version tag on `main` with its notes on GitHub. The notes come fr
 ## How a release happens
 
 1. Every pull request gets one **changelog label** when it is opened. A check (`.github/workflows/changelog-label.yml`) fails while it has none. Pull requests between `dev` and `main` need none.
-2. Merging into `main` (the release pull request from `dev`) starts `.github/workflows/release-draft.yml`. It writes a **draft release** under *Releases*: title and tag are the next version, the body lists the changes by section and ends with a "🐳 Docker" section: the image `skyfay/skylearn:vX.Y.Z`, its other tags and the platforms, as in DBackup and SkySend. Publishing the release also builds and pushes that image (`.github/workflows/release.yml`); `release-published.yml` stamps the date and writes `docs/changelog.md`.
-3. The owner opens the draft in GitHub, changes the version or text if wanted, and presses **Publish**. That creates the tag on `main`; the workflow replaces the placeholder line with the release date (Europe/Zurich) and writes every published release into [`docs/changelog.md`](../../docs/changelog.md) on `dev` and `main`, the changelog page of the documentation. That page is generated: change a release on GitHub and run *Actions > Release published > Run workflow* instead of editing it.
+2. **Set the version** on `dev` before the release pull request: *Actions > Set version > Run workflow*. `auto` (the default) takes the step the changelog labels of the merged pull requests ask for; `patch`, `minor`, `major` or an exact version like `2.0.0` or `2.0.0-beta.1` overrule it. It writes the version into `package.json` and `docs/package.json` and commits it to `dev`, like `version:bump` in DBackup and SkySend. Locally, `pnpm version:set <version|auto> --write` does the same. The app compiles the version in (admin area), so it has to be set before `main` is built; the release pull request's check fails while `package.json` is not above the last tag.
+3. Merging into `main` (the release pull request from `dev`) starts `.github/workflows/release-draft.yml`. It writes a **draft release** under *Releases*: title and tag are the version in `package.json` (or, if nobody set one above the last tag, the last tag raised by the labels), the body lists the changes by section and ends with a "🐳 Docker" section: the image `skyfay/skylearn:vX.Y.Z`, its other tags and the platforms, as in DBackup and SkySend. Publishing the release also builds and pushes that image (`.github/workflows/release.yml`); `release-published.yml` stamps the date and writes `docs/changelog.md`.
+4. The owner opens the draft in GitHub, changes the version or text if wanted, and presses **Publish**. That creates the tag on `main`; the workflow replaces the placeholder line with the release date (Europe/Zurich) and writes every published release into [`docs/changelog.md`](../../docs/changelog.md) on `dev` and `main`, the changelog page of the documentation. That page is generated: change a release on GitHub and run *Actions > Release published > Run workflow* instead of editing it.
 
 Nothing runs on the owner's machine. If a label of a merged pull request changes later, *Actions > Release draft > Run workflow* rewrites the draft.
 
@@ -69,6 +70,7 @@ Rename `SKYAUTH_CLIENT_SECRET` to `OIDC_CLIENT_SECRET_SKYAUTH` before you deploy
 
 ```bash
 pnpm release:preview   # the draft the workflow would write for HEAD, printed only (needs gh logged in)
+pnpm version:set auto --write   # sets the next version in package.json and docs/package.json (without --write it only prints it)
 pnpm release:labels    # creates or updates the labels of the config in the GitHub repository
 node scripts/release/cli.ts changelog   # prints docs/changelog.md as the published releases make it
 pnpm exec vitest run scripts/release
