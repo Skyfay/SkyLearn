@@ -7,10 +7,7 @@
   "nav_statistics": "Statistik",
   "nav_topics": "Themen",
   "nav_topics_empty": "Noch keine Themen",
-  "nav_settings": "Einstellungen",
-  "nav_admin": "Admin",
   "nav_admin_dashboard": "Admin-Dashboard",
-  "nav_more": "Mehr",
   "nav_search": "Suchen",
   "sidebar_toggle": "Seitenleiste ein- oder ausklappen",
   "sidebar_fold": "Einträge von {topic} ein- oder ausklappen",
@@ -830,7 +827,6 @@
   "settings_summary_2fa_off": "Authenticator aus",
   "settings_summary_reminder": "Erinnerung {time}",
   "settings_summary_devices": "Angemeldete Geräte: {count}",
-  "settings_summary_leave": "Abmelden oder Konto löschen",
   "mode_order": "Ordnen",
   "order_hint": "Tippe die Einträge der Reihe nach an, beginnend mit Platz 1. Ein gesetzter Eintrag geht mit einem Tipp zurück.",
   "order_places": "Plätze",
@@ -880,5 +876,78 @@
         "packsPlural=*": "{packs} Pakete"
       }
     }
-  ]
+  ],
+  "nav_me": "Ich",
+  "page_me_title": "Ich",
+  "account_profile": "Profil",
+  "account_admin_badge": "Admin",
+  "account_section_admin": "Administration",
+  "account_sign_in": "Anmelden",
+  "account_sign_in_text": "Melde dich an, damit SkyLearn deinen Fortschritt speichert und Wiederholungen plant.",
+  "page_topics_title": "Themen",
+  "topics_search": "Thema suchen",
+  "topics_filter": "Themen filtern",
+  "topics_filter_all": "Alle",
+  "topics_filter_started": "Angefangen",
+  "topics_continue": "Weiterlernen",
+  "topics_all": "Alle Themen",
+  "topics_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Thema",
+        "countPlural=*": "{count} Themen"
+      }
+    }
+  ],
+  "topics_started_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 angefangen",
+        "countPlural=*": "{count} angefangen"
+      }
+    }
+  ],
+  "topics_none_started": "Du hast noch kein Thema angefangen. Wähle eines unter „Alle“.",
+  "topics_no_match": "Kein Thema passt zu deiner Suche.",
+  "topics_new": "neu",
+  "collection_kind": "Übungsart",
+  "collection_by_region": "{kind} nach Region",
+  "mode_table": "Periodensystem",
+  "collection_chemistry": "Chemie",
+  "group_periodic_table": "Periodensystem",
+  "table_label": "Periodensystem. Tippe das gesuchte Element an.",
+  "table_cell": "Periode {period}, Gruppe {group}",
+  "table_cell_lanthanides": "Periode 6, Lanthanoide",
+  "table_cell_actinides": "Periode 7, Actinoide",
+  "table_was_here": "{name} steht hier.",
+  "exercise_symbol_to_element_title": "Symbol zum Namen",
+  "exercise_symbol_to_element_text": "Ein Elementsymbol wird gezeigt, du wählst oder tippst den Namen des Elements.",
+  "exercise_symbol_to_element_question": "Welches Element hat dieses Symbol?",
+  "exercise_element_to_symbol_title": "Name zum Symbol",
+  "exercise_element_to_symbol_text": "Ein Element wird genannt, du wählst oder tippst sein Symbol.",
+  "exercise_element_to_symbol_question": "Wie lautet das Symbol dieses Elements?",
+  "exercise_locate_in_table_title": "Im Periodensystem finden",
+  "exercise_locate_in_table_text": "Ein Element wird genannt, du tippst seinen Platz im Periodensystem an.",
+  "exercise_locate_in_table_question": "Finde im Periodensystem",
+  "exercise_element_to_number_title": "Ordnungszahl",
+  "exercise_element_to_number_text": "Ein Element wird genannt, du tippst seine Ordnungszahl.",
+  "exercise_element_to_number_question": "Welche Ordnungszahl hat dieses Element?",
+  "exercise_element_to_category_title": "Elementgruppe",
+  "exercise_element_to_category_text": "Ein Element wird genannt, du wählst seine Gruppe: Alkalimetall, Halogen, Edelgas und so weiter.",
+  "exercise_element_to_category_question": "Zu welcher Gruppe gehört dieses Element?",
+  "stats_table_label": "Periodensystem, gefärbt nach deinem Wissensstand"
 }

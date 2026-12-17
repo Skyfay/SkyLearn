@@ -6,6 +6,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Horizontal strips (filter chips, "continue") scroll without a visible bar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /*
  * SkyLearn design tokens ("graphite", one accent: ultramarine). Source: the design canvas, round 3.
  * Dark is the default theme. shadcn components read the standard variables; the extra ones

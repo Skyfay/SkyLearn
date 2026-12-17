@@ -1,0 +1,492 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "hydrogen": {
+      "name": "Hydrogen",
+      "category": "Nonmetal"
+    },
+    "helium": {
+      "name": "Helium",
+      "category": "Noble gas"
+    },
+    "lithium": {
+      "name": "Lithium",
+      "category": "Alkali metal"
+    },
+    "beryllium": {
+      "name": "Beryllium",
+      "category": "Alkaline earth metal"
+    },
+    "boron": {
+      "name": "Boron",
+      "category": "Metalloid"
+    },
+    "carbon": {
+      "name": "Carbon",
+      "category": "Nonmetal"
+    },
+    "nitrogen": {
+      "name": "Nitrogen",
+      "category": "Nonmetal"
+    },
+    "oxygen": {
+      "name": "Oxygen",
+      "category": "Nonmetal"
+    },
+    "fluorine": {
+      "name": "Fluorine",
+      "category": "Halogen"
+    },
+    "neon": {
+      "name": "Neon",
+      "category": "Noble gas"
+    },
+    "sodium": {
+      "name": "Sodium",
+      "category": "Alkali metal"
+    },
+    "magnesium": {
+      "name": "Magnesium",
+      "category": "Alkaline earth metal"
+    },
+    "aluminium": {
+      "name": "Aluminium",
+      "category": "Post-transition metal",
+      "aliases": {
+        "name": [
+          "Aluminum"
+        ]
+      }
+    },
+    "silicon": {
+      "name": "Silicon",
+      "category": "Metalloid"
+    },
+    "phosphorus": {
+      "name": "Phosphorus",
+      "category": "Nonmetal"
+    },
+    "sulfur": {
+      "name": "Sulfur",
+      "category": "Nonmetal",
+      "aliases": {
+        "name": [
+          "Sulphur"
+        ]
+      }
+    },
+    "chlorine": {
+      "name": "Chlorine",
+      "category": "Halogen"
+    },
+    "argon": {
+      "name": "Argon",
+      "category": "Noble gas"
+    },
+    "potassium": {
+      "name": "Potassium",
+      "category": "Alkali metal"
+    },
+    "calcium": {
+      "name": "Calcium",
+      "category": "Alkaline earth metal"
+    },
+    "scandium": {
+      "name": "Scandium",
+      "category": "Transition metal"
+    },
+    "titanium": {
+      "name": "Titanium",
+      "category": "Transition metal"
+    },
+    "vanadium": {
+      "name": "Vanadium",
+      "category": "Transition metal"
+    },
+    "chromium": {
+      "name": "Chromium",
+      "category": "Transition metal"
+    },
+    "manganese": {
+      "name": "Manganese",
+      "category": "Transition metal"
+    },
+    "iron": {
+      "name": "Iron",
+      "category": "Transition metal"
+    },
+    "cobalt": {
+      "name": "Cobalt",
+      "category": "Transition metal"
+    },
+    "nickel": {
+      "name": "Nickel",
+      "category": "Transition metal"
+    },
+    "copper": {
+      "name": "Copper",
+      "category": "Transition metal"
+    },
+    "zinc": {
+      "name": "Zinc",
+      "category": "Transition metal"
+    },
+    "gallium": {
+      "name": "Gallium",
+      "category": "Post-transition metal"
+    },
+    "germanium": {
+      "name": "Germanium",
+      "category": "Metalloid"
+    },
+    "arsenic": {
+      "name": "Arsenic",
+      "category": "Metalloid"
+    },
+    "selenium": {
+      "name": "Selenium",
+      "category": "Nonmetal"
+    },
+    "bromine": {
+      "name": "Bromine",
+      "category": "Halogen"
+    },
+    "krypton": {
+      "name": "Krypton",
+      "category": "Noble gas"
+    },
+    "rubidium": {
+      "name": "Rubidium",
+      "category": "Alkali metal"
+    },
+    "strontium": {
+      "name": "Strontium",
+      "category": "Alkaline earth metal"
+    },
+    "yttrium": {
+      "name": "Yttrium",
+      "category": "Transition metal"
+    },
+    "zirconium": {
+      "name": "Zirconium",
+      "category": "Transition metal"
+    },
+    "niobium": {
+      "name": "Niobium",
+      "category": "Transition metal"
+    },
+    "molybdenum": {
+      "name": "Molybdenum",
+      "category": "Transition metal"
+    },
+    "technetium": {
+      "name": "Technetium",
+      "category": "Transition metal"
+    },
+    "ruthenium": {
+      "name": "Ruthenium",
+      "category": "Transition metal"
+    },
+    "rhodium": {
+      "name": "Rhodium",
+      "category": "Transition metal"
+    },
+    "palladium": {
+      "name": "Palladium",
+      "category": "Transition metal"
+    },
+    "silver": {
+      "name": "Silver",
+      "category": "Transition metal"
+    },
+    "cadmium": {
+      "name": "Cadmium",
+      "category": "Transition metal"
+    },
+    "indium": {
+      "name": "Indium",
+      "category": "Post-transition metal"
+    },
+    "tin": {
+      "name": "Tin",
+      "category": "Post-transition metal"
+    },
+    "antimony": {
+      "name": "Antimony",
+      "category": "Metalloid"
+    },
+    "tellurium": {
+      "name": "Tellurium",
+      "category": "Metalloid"
+    },
+    "iodine": {
+      "name": "Iodine",
+      "category": "Halogen"
+    },
+    "xenon": {
+      "name": "Xenon",
+      "category": "Noble gas"
+    },
+    "caesium": {
+      "name": "Caesium",
+      "category": "Alkali metal",
+      "aliases": {
+        "name": [
+          "Cesium"
+        ]
+      }
+    },
+    "barium": {
+      "name": "Barium",
+      "category": "Alkaline earth metal"
+    },
+    "lanthanum": {
+      "name": "Lanthanum",
+      "category": "Lanthanide"
+    },
+    "cerium": {
+      "name": "Cerium",
+      "category": "Lanthanide"
+    },
+    "praseodymium": {
+      "name": "Praseodymium",
+      "category": "Lanthanide"
+    },
+    "neodymium": {
+      "name": "Neodymium",
+      "category": "Lanthanide"
+    },
+    "promethium": {
+      "name": "Promethium",
+      "category": "Lanthanide"
+    },
+    "samarium": {
+      "name": "Samarium",
+      "category": "Lanthanide"
+    },
+    "europium": {
+      "name": "Europium",
+      "category": "Lanthanide"
+    },
+    "gadolinium": {
+      "name": "Gadolinium",
+      "category": "Lanthanide"
+    },
+    "terbium": {
+      "name": "Terbium",
+      "category": "Lanthanide"
+    },
+    "dysprosium": {
+      "name": "Dysprosium",
+      "category": "Lanthanide"
+    },
+    "holmium": {
+      "name": "Holmium",
+      "category": "Lanthanide"
+    },
+    "erbium": {
+      "name": "Erbium",
+      "category": "Lanthanide"
+    },
+    "thulium": {
+      "name": "Thulium",
+      "category": "Lanthanide"
+    },
+    "ytterbium": {
+      "name": "Ytterbium",
+      "category": "Lanthanide"
+    },
+    "lutetium": {
+      "name": "Lutetium",
+      "category": "Lanthanide"
+    },
+    "hafnium": {
+      "name": "Hafnium",
+      "category": "Transition metal"
+    },
+    "tantalum": {
+      "name": "Tantalum",
+      "category": "Transition metal"
+    },
+    "tungsten": {
+      "name": "Tungsten",
+      "category": "Transition metal"
+    },
+    "rhenium": {
+      "name": "Rhenium",
+      "category": "Transition metal"
+    },
+    "osmium": {
+      "name": "Osmium",
+      "category": "Transition metal"
+    },
+    "iridium": {
+      "name": "Iridium",
+      "category": "Transition metal"
+    },
+    "platinum": {
+      "name": "Platinum",
+      "category": "Transition metal"
+    },
+    "gold": {
+      "name": "Gold",
+      "category": "Transition metal"
+    },
+    "mercury": {
+      "name": "Mercury",
+      "category": "Transition metal"
+    },
+    "thallium": {
+      "name": "Thallium",
+      "category": "Post-transition metal"
+    },
+    "lead": {
+      "name": "Lead",
+      "category": "Post-transition metal"
+    },
+    "bismuth": {
+      "name": "Bismuth",
+      "category": "Post-transition metal"
+    },
+    "polonium": {
+      "name": "Polonium",
+      "category": "Post-transition metal"
+    },
+    "astatine": {
+      "name": "Astatine",
+      "category": "Halogen"
+    },
+    "radon": {
+      "name": "Radon",
+      "category": "Noble gas"
+    },
+    "francium": {
+      "name": "Francium",
+      "category": "Alkali metal"
+    },
+    "radium": {
+      "name": "Radium",
+      "category": "Alkaline earth metal"
+    },
+    "actinium": {
+      "name": "Actinium",
+      "category": "Actinide"
+    },
+    "thorium": {
+      "name": "Thorium",
+      "category": "Actinide"
+    },
+    "protactinium": {
+      "name": "Protactinium",
+      "category": "Actinide"
+    },
+    "uranium": {
+      "name": "Uranium",
+      "category": "Actinide"
+    },
+    "neptunium": {
+      "name": "Neptunium",
+      "category": "Actinide"
+    },
+    "plutonium": {
+      "name": "Plutonium",
+      "category": "Actinide"
+    },
+    "americium": {
+      "name": "Americium",
+      "category": "Actinide"
+    },
+    "curium": {
+      "name": "Curium",
+      "category": "Actinide"
+    },
+    "berkelium": {
+      "name": "Berkelium",
+      "category": "Actinide"
+    },
+    "californium": {
+      "name": "Californium",
+      "category": "Actinide"
+    },
+    "einsteinium": {
+      "name": "Einsteinium",
+      "category": "Actinide"
+    },
+    "fermium": {
+      "name": "Fermium",
+      "category": "Actinide"
+    },
+    "mendelevium": {
+      "name": "Mendelevium",
+      "category": "Actinide"
+    },
+    "nobelium": {
+      "name": "Nobelium",
+      "category": "Actinide"
+    },
+    "lawrencium": {
+      "name": "Lawrencium",
+      "category": "Actinide"
+    },
+    "rutherfordium": {
+      "name": "Rutherfordium",
+      "category": "Transition metal"
+    },
+    "dubnium": {
+      "name": "Dubnium",
+      "category": "Transition metal"
+    },
+    "seaborgium": {
+      "name": "Seaborgium",
+      "category": "Transition metal"
+    },
+    "bohrium": {
+      "name": "Bohrium",
+      "category": "Transition metal"
+    },
+    "hassium": {
+      "name": "Hassium",
+      "category": "Transition metal"
+    },
+    "meitnerium": {
+      "name": "Meitnerium",
+      "category": "Transition metal"
+    },
+    "darmstadtium": {
+      "name": "Darmstadtium",
+      "category": "Transition metal"
+    },
+    "roentgenium": {
+      "name": "Roentgenium",
+      "category": "Transition metal"
+    },
+    "copernicium": {
+      "name": "Copernicium",
+      "category": "Transition metal"
+    },
+    "nihonium": {
+      "name": "Nihonium",
+      "category": "Post-transition metal"
+    },
+    "flerovium": {
+      "name": "Flerovium",
+      "category": "Post-transition metal"
+    },
+    "moscovium": {
+      "name": "Moscovium",
+      "category": "Post-transition metal"
+    },
+    "livermorium": {
+      "name": "Livermorium",
+      "category": "Post-transition metal"
+    },
+    "tennessine": {
+      "name": "Tennessine",
+      "category": "Halogen"
+    },
+    "oganesson": {
+      "name": "Oganesson",
+      "category": "Noble gas"
+    }
+  }
+}

@@ -7,10 +7,7 @@
   "nav_statistics": "Statistics",
   "nav_topics": "Topics",
   "nav_topics_empty": "No topics yet",
-  "nav_settings": "Settings",
-  "nav_admin": "Admin",
   "nav_admin_dashboard": "Admin dashboard",
-  "nav_more": "More",
   "nav_search": "Search",
   "sidebar_toggle": "Collapse or expand the sidebar",
   "sidebar_fold": "Show or hide the entries of {topic}",
@@ -830,7 +827,6 @@
   "settings_summary_2fa_off": "Authenticator off",
   "settings_summary_reminder": "Reminder {time}",
   "settings_summary_devices": "Devices signed in: {count}",
-  "settings_summary_leave": "Sign out or delete your account",
   "mode_order": "Order",
   "order_hint": "Tap the items in order, starting with place 1. Tap a placed item to take it back.",
   "order_places": "Places",
@@ -880,5 +876,78 @@
         "packsPlural=*": "{packs} packs"
       }
     }
-  ]
+  ],
+  "nav_me": "Me",
+  "page_me_title": "Me",
+  "account_profile": "Profile",
+  "account_admin_badge": "Admin",
+  "account_section_admin": "Administration",
+  "account_sign_in": "Sign in",
+  "account_sign_in_text": "Sign in to keep your progress and plan reviews.",
+  "page_topics_title": "Topics",
+  "topics_search": "Search topics",
+  "topics_filter": "Filter topics",
+  "topics_filter_all": "All",
+  "topics_filter_started": "Started",
+  "topics_continue": "Continue",
+  "topics_all": "All topics",
+  "topics_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 topic",
+        "countPlural=*": "{count} topics"
+      }
+    }
+  ],
+  "topics_started_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 started",
+        "countPlural=*": "{count} started"
+      }
+    }
+  ],
+  "topics_none_started": "You have not started a topic yet. Pick one below “All”.",
+  "topics_no_match": "No topic matches your search.",
+  "topics_new": "new",
+  "collection_kind": "Exercise type",
+  "collection_by_region": "{kind} by region",
+  "mode_table": "Periodic table",
+  "collection_chemistry": "Chemistry",
+  "group_periodic_table": "Periodic table",
+  "table_label": "Periodic table. Tap the element asked for.",
+  "table_cell": "Period {period}, group {group}",
+  "table_cell_lanthanides": "Period 6, lanthanides",
+  "table_cell_actinides": "Period 7, actinides",
+  "table_was_here": "{name} is here.",
+  "exercise_symbol_to_element_title": "Symbol to name",
+  "exercise_symbol_to_element_text": "An element symbol is shown, you pick or type the element's name.",
+  "exercise_symbol_to_element_question": "Which element has this symbol?",
+  "exercise_element_to_symbol_title": "Name to symbol",
+  "exercise_element_to_symbol_text": "An element is named, you pick or type its symbol.",
+  "exercise_element_to_symbol_question": "What is the symbol of this element?",
+  "exercise_locate_in_table_title": "Find in the table",
+  "exercise_locate_in_table_text": "An element is named, you tap its place in the periodic table.",
+  "exercise_locate_in_table_question": "Find in the periodic table",
+  "exercise_element_to_number_title": "Atomic number",
+  "exercise_element_to_number_text": "An element is named, you type its atomic number.",
+  "exercise_element_to_number_question": "What is the atomic number of this element?",
+  "exercise_element_to_category_title": "Element family",
+  "exercise_element_to_category_text": "An element is named, you pick its family: alkali metal, halogen, noble gas and so on.",
+  "exercise_element_to_category_question": "Which family does this element belong to?",
+  "stats_table_label": "Periodic table coloured by how well you know each element"
 }

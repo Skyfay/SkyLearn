@@ -1,0 +1,90 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "elements-common-metals",
+  "dataset": "elements",
+  "title": {
+    "en": "Everyday metals",
+    "de": "Bekannte Metalle"
+  },
+  "shortTitle": {
+    "en": "Metals",
+    "de": "Metalle"
+  },
+  "description": {
+    "en": "Twenty metals from everyday life, from iron to uranium.",
+    "de": "Zwanzig Metalle aus dem Alltag, von Eisen bis Uran."
+  },
+  "collection": "chemistry",
+  "group": "periodic-table",
+  "filter": {
+    "include": [
+      "iron",
+      "copper",
+      "silver",
+      "gold",
+      "mercury",
+      "lead",
+      "zinc",
+      "tin",
+      "aluminium",
+      "nickel",
+      "platinum",
+      "titanium",
+      "chromium",
+      "cobalt",
+      "magnesium",
+      "sodium",
+      "potassium",
+      "calcium",
+      "tungsten",
+      "uranium"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "symbol-to-element",
+      "prompt": "symbol",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "element-to-symbol",
+      "prompt": "name",
+      "answer": "symbol",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "locate-in-table",
+      "prompt": "name",
+      "answer": "number",
+      "modules": [
+        {
+          "type": "table-tap",
+          "config": {
+            "table": "periodic"
+          }
+        }
+      ]
+    }
+  ]
+}

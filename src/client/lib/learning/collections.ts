@@ -7,7 +7,7 @@ import { knownPercent, type LearnerStats, type LevelCounts, type PackSummary } f
 // (region), each pack as a row per game mode. A game mode is an answer module: a pack row counts
 // only the exercises that can be asked that way, so "Type" leaves the map out.
 
-export const GAME_MODES = ["map-tap", "type-in", "multiple-choice", "order"] as const satisfies readonly ExerciseModuleType[]
+export const GAME_MODES = ["map-tap", "table-tap", "type-in", "multiple-choice", "order"] as const satisfies readonly ExerciseModuleType[]
 export type GameMode = (typeof GAME_MODES)[number]
 
 export interface ModeRow {
