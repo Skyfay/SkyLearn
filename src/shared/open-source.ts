@@ -7,5 +7,5 @@ export const SOURCE_CODE = { url: "https://github.com/Skyfay/SkyLearn", public: 
 /** Documentation, with the self-hosting guide. */
 export const DOCS = { url: "https://docs.skylearn.app", selfHostingPath: "/self-hosting", available: false } as const
 
-/** SPDX id of the licence, null until one is chosen (it comes with the public repository). */
-export const LICENSE: string | null = null
+/** SPDX id of the licence (LICENSE in the repository). */
+export const LICENSE: string | null = "AGPL-3.0-only"

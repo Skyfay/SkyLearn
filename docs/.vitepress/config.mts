@@ -89,5 +89,9 @@ export default defineConfig({
       text: "Last updated",
       formatOptions: { dateStyle: "medium" },
     },
+
+    footer: {
+      message: 'Released under the <a href="https://github.com/Skyfay/SkyLearn/blob/main/LICENSE">GNU Affero General Public License v3.0</a>.',
+    },
   },
 })

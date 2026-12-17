@@ -20,3 +20,7 @@ If you only want to learn, use skylearn.app. If you want control over the data, 
 ## What it is built with
 
 A React single-page app and a Hono API with Better Auth, served together by one Cloudflare Worker. D1 (SQLite at the edge) is the only database. The learning content is plain JSON in the repository, checked on every build. The [developer guide](/developer-guide/) has the details.
+
+## Licence
+
+SkyLearn is free software under the [GNU Affero General Public License v3.0](https://github.com/Skyfay/SkyLearn/blob/main/LICENSE). You may use, change and run it, also for others. If you run a changed version that other people use over the network, you have to offer them its source code; every instance links to the source in its footer.
