@@ -6,9 +6,9 @@ A release is a version tag on `main` with its notes on GitHub. The notes come fr
 
 1. Every pull request gets one **changelog label** when it is opened. A check (`.github/workflows/changelog-label.yml`) fails while it has none. Pull requests between `dev` and `main` need none.
 2. Merging into `main` (the release pull request from `dev`) starts `.github/workflows/release-draft.yml`. It writes a **draft release** under *Releases*: title and tag are the next version, the body lists the changes by section and ends with a "🐳 Docker" section: the image `skyfay/skylearn:vX.Y.Z`, its other tags and the platforms, as in DBackup and SkySend. Publishing the release also builds and pushes that image (`.github/workflows/docker.yml`).
-3. The owner opens the draft in GitHub, changes the version or text if wanted, and presses **Publish**. That creates the tag on `main`, and the workflow replaces the placeholder line with the release date (Europe/Zurich).
+3. The owner opens the draft in GitHub, changes the version or text if wanted, and presses **Publish**. That creates the tag on `main`; the workflow replaces the placeholder line with the release date (Europe/Zurich) and writes every published release into [`docs/changelog.md`](../../docs/changelog.md) on `dev` and `main`, the changelog page of the documentation. That page is generated: change a release on GitHub and run *Actions > Release draft > Run workflow* with `changelog` instead of editing it.
 
-Nothing runs on the owner's machine. If a label of a merged pull request changes later, *Actions > Release draft > Run workflow* rewrites the draft.
+Nothing runs on the owner's machine. If a label of a merged pull request changes later, *Actions > Release draft > Run workflow* with `draft` rewrites the draft.
 
 ## Labels
 
@@ -52,13 +52,26 @@ When the title does not fit, or one pull request has several changes, a section 
 - Group the lines of a section by area.
 ```
 
-Every line gets a link to its pull request and thanks everyone outside `maintainers` in the config (and the repository owner) who helped: the author, the authors and `Co-authored-by` co-authors of its commits (when the address is a GitHub noreply address), and the people named in a `Reported-by: @login` line of the description, for example whoever reported a security issue. Bots are never thanked. The maintainer fixes the title or adds the section before merging a pull request from someone else.
+A line ends like in DBackup and SkySend: first the issue the pull request closes (`Fixes #88` in the description or a linked issue), then the thanks with the pull request, for example `- **server**: Cap the storage ([#88](…)) Thanks @MicLieg ([#118](…))`. A line with neither links its pull request. The thanks go to everyone outside `maintainers` in the config (and the repository owner) who helped: the author, the authors and `Co-authored-by` co-authors of its commits (when the address is a GitHub noreply address), and the people named in a `Reported-by: @login` line of the description, for example whoever reported a security issue. Bots are never thanked. The maintainer fixes the title or adds the section before merging a pull request from someone else.
+
+## Before updating
+
+A change that someone running an instance must act on (a renamed variable, a migration that cannot be undone, a dropped setting) gets a section in its description:
+
+```markdown
+## Before updating
+
+Rename `SKYAUTH_CLIENT_SECRET` to `OIDC_CLIENT_SECRET_SKYAUTH` before you deploy.
+```
+
+`## Upgrade notes` works too. Its text goes above the first section of the release as a quote, `> ⚠️ **Breaking:** …` for a pull request labelled `changelog: breaking` (listed first) and `> ⚠️ **Before updating:** …` for any other. The label check refuses `changelog: breaking` without the section.
 
 ## Commands
 
 ```bash
 pnpm release:preview   # the draft the workflow would write for HEAD, printed only (needs gh logged in)
 pnpm release:labels    # creates or updates the labels of the config in the GitHub repository
+node scripts/release/cli.ts changelog   # prints docs/changelog.md as the published releases make it
 pnpm exec vitest run scripts/release
 ```
 

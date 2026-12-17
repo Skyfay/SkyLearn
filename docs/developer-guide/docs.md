@@ -18,3 +18,5 @@ pnpm build:local   # static site into docs/.vitepress/dist
 - Nothing about a particular instance: examples use `example.com`.
 
 Pull requests that only change the documentation get the label `changelog: docs`.
+
+The [changelog](/changelog) page (`docs/changelog.md`) is generated from the published GitHub releases when a release is published; do not edit it by hand (see `scripts/release/README.md` in the repository).
