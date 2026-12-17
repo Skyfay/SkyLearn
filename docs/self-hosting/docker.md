@@ -35,7 +35,7 @@ browser ──HTTPS──▶ reverse proxy ──HTTP──▶ skylearn containe
 
 ## Configuration
 
-The container reads the same settings as the Worker, as environment variables: every variable and secret of the [Configuration reference](/self-hosting/configuration) goes into `.env`. Values that are JSON in `wrangler.jsonc` (`OIDC_PROVIDERS`, `SERVICES_LINKS`, `FOOTER_NOTE`) are written as a JSON string on one line. A variable that is not set is empty: unlike on skylearn.app, nothing is preset.
+The container reads the same settings as the Worker, as environment variables: every variable and secret goes into `.env`. [Environment variables](/self-hosting/environment-variables) lists them all, with what applies to Docker. Values that are JSON in `wrangler.jsonc` (`OIDC_PROVIDERS`, `SERVICES_LINKS`, `FOOTER_NOTE`) are written as a JSON string on one line. A variable that is not set is empty: unlike on skylearn.app, nothing is preset.
 
 A few settings exist only in the container:
 
@@ -50,7 +50,7 @@ A few settings exist only in the container:
 
 And these differ from Cloudflare:
 
-- **Mail:** `MAIL_PROVIDER` is `smtp`, `resend`, `postmark`, `brevo` or `none`; Cloudflare Email Service only exists on Workers. Unset means `none`. SMTP can use any port, 25 included.
+- **Mail:** `MAIL_PROVIDER` is `smtp`, `resend`, `postmark`, `brevo` or `none`; Cloudflare Email Service only exists on Workers. Unset means `none`. SMTP uses port 587 or 465 as on Workers; port 25 is refused.
 - **Turnstile** stays optional. It works the same way if you set it up.
 - **Rate limits** are counted in the container's memory and start fresh after a restart. The finer limits per address and account are kept in the database, as on Cloudflare.
 - **Scheduled work** (daily reminders, cleaning up unfinished registrations and old data) runs inside the container every 15 minutes.

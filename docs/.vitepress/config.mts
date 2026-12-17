@@ -58,6 +58,7 @@ export default defineConfig({
         {
           text: "Configuration",
           items: [
+            { text: "Environment variables", link: "/self-hosting/environment-variables" },
             { text: "Reference", link: "/self-hosting/configuration" },
             { text: "Mail", link: "/self-hosting/mail" },
             { text: "Registration", link: "/self-hosting/registration" },
