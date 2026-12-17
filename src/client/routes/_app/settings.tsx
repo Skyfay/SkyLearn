@@ -43,7 +43,7 @@ import { errorMessage, needsReauth, passkeyErrorMessage } from "@/lib/errors"
 import { describeDevice, suggestPasskeyName } from "@/lib/device"
 import { registerPasskey } from "@/lib/passkey"
 import { overviewQuery, sessionListQuery, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
-import { linkSkyAuth, skyAuthErrorMessage } from "@/lib/skyauth"
+import { linkOidc, oidcErrorMessage, oidcProviderName, oidcProviders } from "@/lib/oidc"
 import { useAppearance } from "@/lib/appearance"
 import { THEME_PREFERENCES, type ThemePreference } from "@/lib/theme"
 import { cn } from "@/lib/utils"
@@ -76,7 +76,7 @@ const categoryIcon: Record<CategoryId, LucideIcon> = {
 
 // One category at a time: the list on the left; on phones the "Me" page (/me) is the list and
 // the back link returns there.
-// /settings?section=security opens a category; SkyAuth sends errors back with ?error=.
+// /settings?section=security opens a category; a provider sends link errors back with ?error=.
 export const Route = createFileRoute("/_app/settings")({
   staticData: { title: m.page_settings_title },
   validateSearch: (search: Record<string, unknown>): { section?: CategoryId; error?: string } => ({
@@ -153,7 +153,7 @@ function Settings() {
             <ChevronLeftIcon aria-hidden="true" className="size-4" />
             {m.settings_back()}
           </Link>
-          {search.error && <FormError>{skyAuthErrorMessage(search.error)}</FormError>}
+          {search.error && <FormError>{oidcErrorMessage(search.error)}</FormError>}
           <CategoryContent category={current} overview={overview} report={report} onChange={reload} />
         </div>
       </div>
@@ -176,7 +176,7 @@ function CategoryContent({ category, overview, report, onChange }: { category: C
           <PasskeySection overview={overview} report={report} onChange={onChange} />
           {overview.methods.hasPassword && <PasswordSection overview={overview} report={report} />}
           {overview.methods.hasPassword && <TwoFactorSection overview={overview} report={report} onChange={onChange} />}
-          {(overview.skyAuthAvailable || overview.methods.hasSkyAuth) && <SkyAuthSection overview={overview} report={report} onChange={onChange} />}
+          <ProviderSections overview={overview} report={report} onChange={onChange} />
           <RecoverySection overview={overview} report={report} onChange={onChange} />
         </Category>
       )
@@ -899,15 +899,24 @@ function TwoFactorSection({ overview, report, onChange }: { overview: AccountOve
   )
 }
 
-function SkyAuthSection({ overview, report, onChange }: { overview: AccountOverview; report: Report; onChange: () => void }) {
+/** One card per provider: those this instance offers, and links to providers it no longer offers. */
+function ProviderSections({ overview, report, onChange }: { overview: AccountOverview; report: Report; onChange: () => void }) {
+  const linked = overview.methods.linkedProviders
+  const ids = [...oidcProviders.map((provider) => provider.id), ...linked.filter((id) => !oidcProviders.some((provider) => provider.id === id))]
+  return ids.map((id) => (
+    <ProviderSection key={id} id={id} linked={linked.includes(id)} available={oidcProviders.some((provider) => provider.id === id)} report={report} onChange={onChange} />
+  ))
+}
+
+function ProviderSection({ id, linked, available, report, onChange }: { id: string; linked: boolean; available: boolean; report: Report; onChange: () => void }) {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const linked = overview.methods.hasSkyAuth
+  const name = oidcProviderName(id)
 
   const link = async () => {
     setError(null)
     setBusy(true)
-    const problem = await linkSkyAuth()
+    const problem = await linkOidc(id)
     if (problem) {
       setBusy(false)
       setError(report(problem))
@@ -918,7 +927,7 @@ function SkyAuthSection({ overview, report, onChange }: { overview: AccountOverv
     setError(null)
     setBusy(true)
     const { data: accounts } = await authClient.listAccounts()
-    const account = accounts?.find((item) => item.providerId === "skyauth")
+    const account = accounts?.find((item) => item.providerId === id)
     if (!account) {
       setBusy(false)
       return onChange()
@@ -931,19 +940,19 @@ function SkyAuthSection({ overview, report, onChange }: { overview: AccountOverv
 
   return (
     <Section
-      title={m.settings_skyauth(brand)}
-      lead={m.settings_skyauth_lead(brand)}
+      title={name}
+      lead={m.settings_provider_lead({ provider: name })}
       status={<StatusPill active={linked}>{linked ? m.settings_status_active() : m.settings_status_inactive()}</StatusPill>}
     >
       <FormError>{error}</FormError>
       {linked ? (
         <Button variant="outline" className="h-11" disabled={busy} onClick={unlink}>
-          {m.settings_skyauth_unlink()}
+          {m.settings_provider_unlink()}
         </Button>
       ) : (
-        overview.skyAuthAvailable && (
+        available && (
           <Button variant="outline" className="h-11" disabled={busy} onClick={link}>
-            {m.settings_skyauth_link()}
+            {m.settings_provider_link()}
           </Button>
         )
       )}

@@ -33,7 +33,7 @@ jobs:
     # locally before opening a pull request.
     if: github.event_name != 'pull_request'
     # Account features in a real browser against a production build in `vite preview` with a fresh
-    # local D1 and a SkyAuth stand-in (e2e/server.mjs). Needs network for Turnstile's test widget.
+    # local D1 and an OpenID Connect stand-in (e2e/server.mjs). Needs network for Turnstile's test widget.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

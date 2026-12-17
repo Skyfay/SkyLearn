@@ -3,6 +3,8 @@
 // environment (wrangler.jsonc vars, see readInstance()) and hands it to the SPA inside index.html
 // (src/worker/html.ts), so the first paint already has the right name and colour.
 
+import type { OidcProviderInfo } from "./oidc"
+
 /** Shown everywhere when the instance sets no name of its own. */
 export const DEFAULT_APP_NAME = "SkyLearn"
 
@@ -37,8 +39,9 @@ export interface Instance {
   footerNote: LocalizedText | null
   /** Address users can write to; taken from MAIL_REPLY_TO. */
   supportEmail: string | null
-  /** Label of the OpenID Connect sign-in ("Continue with SkyAuth"). */
-  skyAuthName: string
+  /** The OpenID Connect sign-in providers. The Worker fills them in (src/worker/html.ts), since they
+   * depend on secrets; readInstance() leaves the list empty. */
+  oidcProviders: OidcProviderInfo[]
 }
 
 /** The environment variables readInstance() looks at; every one is optional. */
@@ -51,7 +54,6 @@ export interface InstanceEnv {
   SERVICES_LINKS?: unknown
   FOOTER_NOTE?: unknown
   MAIL_REPLY_TO?: unknown
-  SKYAUTH_NAME?: unknown
 }
 
 const HEX = /^#[0-9a-f]{6}$/i
@@ -128,7 +130,7 @@ export function readInstance(env: InstanceEnv): Instance {
     servicesLinks: links(env.SERVICES_LINKS).slice(0, 12),
     footerNote: localized(env.FOOTER_NOTE),
     supportEmail: text(env.MAIL_REPLY_TO),
-    skyAuthName: text(env.SKYAUTH_NAME)?.slice(0, 40) ?? "SkyAuth",
+    oidcProviders: [],
   }
 }
 

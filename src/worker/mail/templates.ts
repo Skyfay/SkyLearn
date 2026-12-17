@@ -8,9 +8,8 @@ interface Context {
   locale: Locale
   appUrl: string
   support: string
-  /** The instance's name (APP_NAME) and the name of its OpenID Connect sign-in (SKYAUTH_NAME). */
+  /** The instance's name (APP_NAME). */
   app: string
-  provider: string
 }
 
 /** The 6-digit code that confirms the address of a new account. */
@@ -29,7 +28,7 @@ export function accountExistsMail(to: string, ctx: Context): Mail {
   const lines = [
     m.mail_exists_body(b, o),
     "",
-    m.mail_exists_signin({ url: signInUrl, provider: ctx.provider }, o),
+    m.mail_exists_signin({ url: signInUrl }, o),
     m.mail_exists_recover({}, o),
     "",
     m.mail_exists_ignore({}, o),

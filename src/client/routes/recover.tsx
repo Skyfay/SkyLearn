@@ -54,7 +54,7 @@ function Recover() {
       <form className="flex flex-col gap-5" onSubmit={submit}>
         <div>
           <h1 className="text-2xl font-semibold tracking-[-0.02em]">{m.recover_title()}</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">{m.recover_lead(brand)}</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">{m.recover_lead()}</p>
         </div>
         <FormError>{error}</FormError>
         <Field id="recover-email" label={m.auth_email()}>
