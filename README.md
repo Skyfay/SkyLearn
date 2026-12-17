@@ -17,10 +17,12 @@
 
 <p align="center">
   <a href="https://skylearn.app">Website</a> •
-  <a href="docs/guide/introduction.md">Documentation</a> •
-  <a href="docs/self-hosting/index.md">Self-Hosting</a> •
-  <a href="docs/developer-guide/index.md">Developer Guide</a> •
-  <a href="https://github.com/Skyfay/SkyLearn/releases">Changelog</a>
+  <a href="https://docs.skylearn.app">Documentation</a> •
+  <a href="https://docs.skylearn.app/self-hosting/docker">Quick Start</a> •
+  <a href="https://docs.skylearn.app/self-hosting/">Self-Hosting</a> •
+  <a href="https://docs.skylearn.app/self-hosting/environment-variables">Configuration</a> •
+  <a href="https://docs.skylearn.app/developer-guide/">Developer Guide</a> •
+  <a href="https://docs.skylearn.app/changelog">Changelog</a>
 </p>
 
 <!-- Premium Sponsors ($500 a month): their logo at the very top, linking to their site. Kept by hand,
@@ -40,7 +42,7 @@
 
 SkyLearn is for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
 
-Use it on [skylearn.app](https://skylearn.app), the official instance, or run your own for a school, a family, a club or a company. It runs as one Cloudflare Worker with one D1 database, under your name, your colours and your sign-in.
+Use it on [skylearn.app](https://skylearn.app), the official instance, or run your own for a school, a family, a club or a company. It runs as one Cloudflare Worker with one D1 database, or as one Docker container with a SQLite file, under your name, your colours and your sign-in. The [documentation](https://docs.skylearn.app) covers both.
 
 **Status:** early development. Features land on `dev` first and reach skylearn.app with each release.
 
@@ -65,16 +67,22 @@ Use it on [skylearn.app](https://skylearn.app), the official instance, or run yo
 
 ## 🚀 Quick Start
 
-Requires Node 24 and pnpm 10.
+Run your own instance with Docker Compose. Put a reverse proxy with HTTPS in front of it: passkeys need it.
 
 ```bash
-pnpm install
-cp .dev.vars.example .dev.vars
-pnpm db:migrate:local
-pnpm dev               # http://localhost:5173
+mkdir skylearn && cd skylearn
+curl -fsSLO https://raw.githubusercontent.com/Skyfay/SkyLearn/main/compose.yaml
+curl -fsSL https://raw.githubusercontent.com/Skyfay/SkyLearn/main/.env.example -o .env
+# set APP_URL, BETTER_AUTH_SECRET and the mail settings in .env
+docker compose up -d
 ```
 
-`pnpm validate` runs the content check, lint, typecheck and tests. To run your own instance on Cloudflare, follow the [self-hosting guide](docs/self-hosting/index.md); the [configuration reference](docs/self-hosting/configuration.md) lists every variable and secret.
+The first account you register becomes admin. Everything else is in the documentation:
+
+- [Run with Docker](https://docs.skylearn.app/self-hosting/docker): reverse proxy, Web Push, updates, backups
+- [Deploy on Cloudflare](https://docs.skylearn.app/self-hosting/cloudflare): a fork of this repository as a Cloudflare Worker with D1
+- [Environment variables](https://docs.skylearn.app/self-hosting/environment-variables): every setting of both deployments in one table
+- [Mail](https://docs.skylearn.app/self-hosting/mail), [Registration](https://docs.skylearn.app/self-hosting/registration) and [OpenID Connect](https://docs.skylearn.app/self-hosting/oidc)
 
 ## 🧱 Built with
 
@@ -122,7 +130,16 @@ SkyLearn is free and open source. [Sponsoring it](https://github.com/sponsors/Sk
 
 ## 🛠️ Contributing
 
-Pull requests go into the `dev` branch, never into `main`. [CONTRIBUTING.md](CONTRIBUTING.md) explains the workflow and the pull request titles, [CLAUDE.md](CLAUDE.md) the conventions for code, content and tests, and [content/README.md](content/README.md) the format of a pack.
+Pull requests go into the `dev` branch, never into `main`. To run the app locally you need Node 24 and pnpm 10:
+
+```bash
+pnpm install
+cp .dev.vars.example .dev.vars
+pnpm db:migrate:local
+pnpm dev               # http://localhost:5173
+```
+
+`pnpm validate` runs the content check, lint, typecheck and tests. The [developer guide](https://docs.skylearn.app/developer-guide/) covers the setup, [CONTRIBUTING.md](CONTRIBUTING.md) explains the workflow and the pull request titles, [CLAUDE.md](CLAUDE.md) the conventions for code, content and tests, and [content/README.md](content/README.md) the format of a pack.
 
 ## 💬 Community & Support
 
