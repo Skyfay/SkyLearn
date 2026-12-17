@@ -79,11 +79,16 @@ function Header() {
                 nativeButton={false}
                 render={<Link to="/login" />}
                 variant="outline"
-                className="hidden h-9 rounded-[9px] bg-card px-3.5 min-[480px]:inline-flex"
+                className="h-9 rounded-[9px] bg-card px-3.5"
               >
                 {m.sign_in()}
               </Button>
-              <Button nativeButton={false} render={<Link to="/login" search={{ tab: "register" }} />} className="h-9 rounded-[9px] px-3.5 font-semibold">
+              {/* On phones the hero's own button starts the registration, the header keeps sign-in. */}
+              <Button
+                nativeButton={false}
+                render={<Link to="/login" search={{ tab: "register" }} />}
+                className="hidden h-9 rounded-[9px] px-3.5 font-semibold min-[480px]:inline-flex"
+              >
                 {m.landing_start_free()}
               </Button>
             </>
