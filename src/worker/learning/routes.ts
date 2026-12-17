@@ -8,6 +8,7 @@ import { currentUser } from "../current-user"
 import { loadBests, loadCardStates, saveSession } from "../db/learning"
 import { loadLearnSelection, setLearnChoice } from "../db/selection"
 import { loadLearnerStats } from "../db/stats"
+import { hitThrottle } from "../db/throttle"
 import { notify } from "../notifications/service"
 
 // The learning API. Content is static; the client asks the API only for its progress and to store
@@ -24,6 +25,9 @@ export const learning = new Hono<AppEnv>()
 
 /** Largest accepted upload body: 500 answers of about 250 bytes, with room to spare. */
 const MAX_BODY_BYTES = 256 * 1024
+
+/** Answers one account may store per 24 hours (POST /api/sessions). */
+const DAILY_ANSWER_LIMIT = 20_000
 
 /** The signed-in learner, or null (see currentUser). */
 async function learner(c: Context<AppEnv>): Promise<string | null> {
@@ -98,6 +102,14 @@ learning.post("/sessions", async (c) => {
   const upload = parsed.data
   const problem = checkUpload(upload, contentIndex, Date.now())
   if (problem) return c.json({ code: "INVALID_SESSION", reason: problem }, 422)
+
+  // Far above what anyone answers in a day (20,000 answers at 3 seconds each are 16 hours); it
+  // only stops scripts that would fill the shared database. A 429 keeps the session in the
+  // client's outbox, so nothing is lost.
+  const daily = await hitThrottle(c.var.prisma, `answers:${userId}`, DAILY_ANSWER_LIMIT, 86_400, upload.answers.length)
+  if (!daily.allowed) {
+    return c.json({ code: "DAILY_ANSWER_LIMIT", retryAfter: daily.retryAfter }, 429, { "Retry-After": String(daily.retryAfter) })
+  }
 
   const pack = contentIndex.packs[upload.packId]
   const result = await saveSession(c.env.DB, c.var.prisma, await loadScheduler(), userId, pack.dataset, upload, pack.items)

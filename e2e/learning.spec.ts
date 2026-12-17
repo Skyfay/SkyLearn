@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import type { APIRequestContext, Page } from "@playwright/test"
-import { expect, registerWithPasskey, test } from "./fixtures"
+import { countDailyAnswers, expect, registerWithPasskey, test } from "./fixtures"
 
 // Learning sessions of the "Flags of Europe" pack: guest mode, the three answer modules, the
 // upload (idempotent, checked, card states computed by the server) and the guest's result moving
@@ -273,4 +273,15 @@ test("a guest who creates an account keeps the result", async ({ page, ip, uid }
   await expect
     .poll(async () => (await progress(page, ip)).cards.length, { message: "the guest's answers arrive" })
     .toBe(10)
+})
+
+test("an account stores at most 20,000 answers a day", async ({ page, ip, uid }) => {
+  const account = await registerWithPasskey(page, uid())
+  const now = Date.now()
+  countDailyAnswers(account.email, 19_999)
+  expect((await upload(page, ip, sessionBody([{ itemKey: "ro", correct: true, at: now - 2_000 }]))).status()).toBe(200)
+  const over = await upload(page, ip, sessionBody([{ itemKey: "ro", correct: true, at: now - 1_000 }]))
+  expect(over.status()).toBe(429)
+  expect((await over.json()).code).toBe("DAILY_ANSWER_LIMIT")
+  expect(Number(over.headers()["retry-after"])).toBeGreaterThan(0)
 })
