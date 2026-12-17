@@ -23,6 +23,15 @@
   <a href="https://github.com/Skyfay/SkyLearn/releases">Changelog</a>
 </p>
 
+<!-- Premium Sponsors ($500 a month): their logo at the very top, linking to their site. Kept by hand,
+     uncomment and fill in, one link per sponsor:
+<p align="center">
+  <sub>🏆 Premium Sponsors · $500 a month</sub>
+  <br>
+  <a href="https://example.com"><img src="https://example.com/logo.svg" alt="Company" height="60"></a>
+</p>
+-->
+
 <div align="center">
   <img src=".github/assets/banner.png" alt="The SkyLearn overview on a desktop and a flag question on a phone, with the topics to learn" width="800">
 </div>
@@ -73,16 +82,43 @@ React 19 (TanStack Router and Query, Tailwind 4, shadcn/ui on Base UI, Paraglide
 
 ## 💖 Sponsors
 
-SkyLearn is free. [Sponsoring Skyfay](https://github.com/sponsors/Skyfay) keeps it that way.
+SkyLearn is free and open source. [Sponsoring it](https://github.com/sponsors/Skyfay) keeps it that way, and from $15 a month or $100 once your name shows up here by itself.
+
+<!-- Company Sponsors ($150 a month): their logo shown large, linking to their site. Kept by hand,
+     uncomment and fill in, one link per sponsor:
+<p align="center">
+  <strong>🏢 Company Sponsors</strong> · $150 a month
+  <br><br>
+  <a href="https://example.com"><img src="https://example.com/logo.svg" alt="Company" height="80"></a>
+</p>
+-->
 
 <p align="center">
   <a href="https://github.com/sponsors/Skyfay">
-    <img src="https://raw.githubusercontent.com/Skyfay/DBackup/sponsors/sponsors.svg" alt="The monthly sponsors of Skyfay" width="800">
+    <img src="https://raw.githubusercontent.com/Skyfay/DBackup/sponsors/sponsors.svg" alt="The monthly sponsors of SkyLearn" width="800">
   </a>
 </p>
 
-<!-- The image is drawn every night by the Sponsors workflow of Skyfay/DBackup, which publishes the
-     GitHub Sponsors of Skyfay to its sponsors branch. -->
+### One-time Sponsors
+
+<!-- Patrons ($500 once): the image below draws them with their avatar. Kay sponsored while this
+     tier still came with a logo, so his stays here by hand and the image leaves him out. -->
+<p align="center">
+  <strong>🏆 Patrons</strong> · $500 once
+  <br><br>
+  <a href="https://www.ictwebsolution.nl"><img src="https://ictwebsolution.nl/wp-content/uploads/2021/05/Logo-ICTWebSolution.png" alt="ICT WebSolution" height="60"></a>
+  <br>
+  <a href="https://www.ictwebsolution.nl"><sub>Kay van Aarssen</sub></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/Skyfay">
+    <img src="https://raw.githubusercontent.com/Skyfay/DBackup/sponsors/sponsors-onetime.svg" alt="The one-time sponsors of SkyLearn" width="800">
+  </a>
+</p>
+
+<!-- The two images are drawn every night by the Sponsors workflow of Skyfay/DBackup, which publishes
+     the GitHub Sponsors of Skyfay to its sponsors branch for the READMEs of all Skyfay projects. -->
 
 ## 🛠️ Contributing
 
