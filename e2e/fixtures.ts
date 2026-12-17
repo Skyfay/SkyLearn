@@ -272,7 +272,7 @@ export async function registerWithPassword(page: Page, uid: string): Promise<Acc
 }
 
 export async function signOut(page: Page): Promise<void> {
-  await page.goto("/settings")
+  await page.goto("/settings?section=leave")
   await page.getByRole("button", { name: "Sign out" }).last().click()
   await page.waitForURL(/\/login/)
 }
@@ -287,7 +287,7 @@ export async function signInWithPassword(page: Page, email: string, password: st
 
 /** Turns on the authenticator app in the settings; returns its secret and backup codes. */
 export async function enableTotp(page: Page, password: string): Promise<{ secret: string; backupCodes: string[] }> {
-  await page.goto("/settings")
+  await page.goto("/settings?section=security")
   await page.getByRole("button", { name: "Set up" }).click()
   await page.getByRole("dialog").getByLabel("Password").fill(password)
   await page.getByRole("dialog").getByRole("button", { name: "Continue" }).click()
@@ -300,9 +300,9 @@ export async function enableTotp(page: Page, password: string): Promise<{ secret
   return { secret, backupCodes }
 }
 
-/** One section of the settings page, by its heading. */
+/** One part of the settings page (a category or a card in it), by its heading. Open its category first (/settings?section=...). */
 export function settingsSection(page: Page, title: string) {
-  return page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: title, exact: true }) })
+  return page.getByRole("region", { name: title, exact: true })
 }
 
 export async function signInWithPasskey(page: Page): Promise<void> {

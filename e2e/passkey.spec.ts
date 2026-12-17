@@ -3,7 +3,7 @@ import { enableTotp, expect, registerWithPasskey, registerWithPassword, settings
 
 test("the last passkey cannot be removed, a second one can", async ({ page, authenticator, uid }) => {
   await registerWithPasskey(page, uid())
-  await page.goto("/settings")
+  await page.goto("/settings?section=security")
   const passkeys = settingsSection(page, "Passkeys")
   await passkeys.getByRole("button", { name: "Remove" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click()
@@ -32,7 +32,7 @@ test("a passkey replaces the password after a warning", async ({ page, newDevice
   await signInWithPassword(other, account.email, account.password!)
   await expect(other.getByText("Two-step sign-in")).toBeVisible()
 
-  await page.goto("/settings")
+  await page.goto("/settings?section=security")
   await addPasskey(page)
   const warning = page.getByRole("alertdialog")
   await expect(warning.getByText("Replace your password with a passkey?")).toBeVisible()
@@ -55,7 +55,7 @@ test("a passkey replaces the password after a warning", async ({ page, newDevice
 
 test("a passkey gets a name from the device and can be renamed", async ({ page, uid }) => {
   await registerWithPasskey(page, uid())
-  await page.goto("/settings")
+  await page.goto("/settings?section=security")
   const passkeys = settingsSection(page, "Passkeys")
   // Setup names the first passkey after the device (the "Desktop Chrome" profile reports Windows).
   await expect(passkeys.getByText("Windows PC · Chrome", { exact: true })).toBeVisible()

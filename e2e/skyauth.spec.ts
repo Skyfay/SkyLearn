@@ -21,7 +21,7 @@ async function continueWithSkyAuth(page: Page, sub: string, email: string) {
 }
 
 async function link(page: Page, sub: string, email: string) {
-  await page.goto("/settings")
+  await page.goto("/settings?section=security")
   await settingsSection(page, "SkyAuth").getByRole("button", { name: "Link", exact: true }).click()
   await atSkyAuth(page, sub, email)
   await page.waitForURL(/\/settings/)
@@ -48,7 +48,7 @@ test("link SkyAuth, sign in with it, unlink it", async ({ page, uid }) => {
   await continueWithSkyAuth(page, sub, `changed-${uid()}@example.com`)
   await page.waitForURL(/\/dashboard/)
 
-  await page.goto("/settings")
+  await page.goto("/settings?section=security")
   await settingsSection(page, "SkyAuth").getByRole("button", { name: "Unlink" }).click()
   await expect(settingsSection(page, "SkyAuth").getByRole("button", { name: "Link", exact: true })).toBeVisible()
   await signOut(page)

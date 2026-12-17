@@ -27,8 +27,8 @@ export async function startSkyAuth(target: string): Promise<ApiError | null> {
 export async function linkSkyAuth(): Promise<ApiError | null> {
   const { error } = await authClient.linkSocial({
     provider: "skyauth",
-    callbackURL: localizeHref("/settings"),
-    errorCallbackURL: localizeHref("/settings"),
+    callbackURL: localizeHref("/settings?section=security"),
+    errorCallbackURL: localizeHref("/settings?section=security"),
   })
   return toApiError(error)
 }

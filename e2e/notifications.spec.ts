@@ -97,7 +97,7 @@ test("a test notice reaches the inbox and an encrypted push with VAPID", async (
   const browser = subscriber()
   expect((await post(page, ip, "/api/notifications/push/subscribe", { endpoint: browser.endpoint, keys: browser.keys })).status()).toBe(200)
 
-  await page.goto("/settings")
+  await page.goto("/settings?section=notifications")
   const section = settingsSection(page, "Notifications")
   await section.getByTestId("notification-test").click()
   await expect(section.getByText("Test sent. It should appear in a moment.")).toBeVisible()
@@ -118,14 +118,14 @@ test("a test notice reaches the inbox and an encrypted push with VAPID", async (
   expect(browser.decrypt(Buffer.from(messages[0].body, "base64"))).toEqual({
     title: "SkyLearn test",
     body: "Notifications work on this device.",
-    url: "/settings",
+    url: "/settings?section=notifications",
     tag: "test",
   })
 })
 
 test("notification settings are kept, and only push services are accepted", async ({ page, ip, uid }) => {
   await registerWithPasskey(page, uid())
-  await page.goto("/settings")
+  await page.goto("/settings?section=notifications")
   const section = settingsSection(page, "Notifications")
   await section.getByLabel("Daily reminder").selectOption({ label: "07:30" })
   await expect(section.getByText("Saved.")).toBeVisible()
