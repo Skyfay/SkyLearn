@@ -15,6 +15,8 @@ const FALLBACK: Instance = {
   footerNote: null,
   supportEmail: null,
   oidcProviders: [],
+  privacyUrl: null,
+  imprintUrl: null,
 }
 
 function read(): Instance {

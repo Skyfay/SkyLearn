@@ -50,9 +50,13 @@ function shortHash(value: string): string {
   return hash.toString(36)
 }
 
-/** index.html (or any other HTML asset) with the instance's settings written in. */
+/** index.html (or any other HTML asset) with the instance's settings written in; unknown pages get index.html. */
 export async function servePage(request: Request, env: Env): Promise<Response> {
-  const response = await env.ASSETS.fetch(request)
+  let response = await env.ASSETS.fetch(request)
+  // The SPA fallback lives here, not in wrangler.jsonc (not_found_handling stays "none"): there it
+  // would also answer a missing /assets/* chunk with index.html under the immutable cache header of
+  // public/_headers, and a request made while a deploy spreads would keep that HTML for a year.
+  if (response.status === 404) response = await env.ASSETS.fetch(new Request(new URL("/", request.url), request))
   if (!response.headers.get("Content-Type")?.includes("text/html")) return response
   const instance = instanceFromEnv(env)
   const accent = isAccentId(instance.accent) ? instance.accent : "custom"

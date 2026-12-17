@@ -11,7 +11,8 @@
   // files are served directly.
   "assets": {
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    // Missing files answer 404; the SPA fallback for pages is in src/worker/html.ts (servePage).
+    "not_found_handling": "none",
     "run_worker_first": [
       "/*",
       "!/assets/*",
@@ -21,6 +22,7 @@
       "!/icons/*",
       "!/sw.js",
       "!/theme-init.js",
+      "!/asset-recovery.js",
       "!/favicon.ico",
       "!/icon.svg",
       "!/apple-touch-icon.png"
@@ -77,6 +79,10 @@
       { "label": "SkyChess", "url": "https://skychess.ch" }
     ],
     "FOOTER_NOTE": { "en": "Made in Switzerland", "de": "Made in Switzerland" },
+    // Privacy policy and imprint on another site. Empty: the pages admins write in the admin area
+    // (shown at /privacy and /imprint), or no link while there is none.
+    "PRIVACY_URL": "",
+    "IMPRINT_URL": "",
     "APP_URL": "https://skylearn.app",
     "MAIL_FROM": "no-reply@mail.skylearn.app",
     "MAIL_REPLY_TO": "support@skylearn.app",
@@ -135,6 +141,8 @@
           { "label": "SkyChess", "url": "https://skychess.ch" }
         ],
         "FOOTER_NOTE": { "en": "Made in Switzerland", "de": "Made in Switzerland" },
+        "PRIVACY_URL": "",
+        "IMPRINT_URL": "",
         "APP_URL": "https://dev.skylearn.app",
         "MAIL_FROM": "no-reply@mail.skylearn.app",
         "MAIL_REPLY_TO": "support@skylearn.app",
