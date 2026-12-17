@@ -21,9 +21,16 @@ test("the geography overview lists every region and follows the game mode", asyn
   await page.getByTestId("mode-type-in").click()
   await expect(page).toHaveURL(/mode=type-in/)
   await expect(page.getByTestId("row-countries-europe")).toHaveAttribute("data-available", "false")
+  // A row opens the pack with the mode already chosen, to start from there.
   await page.getByTestId("row-capitals-europe").click()
-  await expect(page).toHaveURL(/\/learn\/capitals-europe\?.*answer=type-in/)
-  await expect(page.getByText("What is the capital?")).toBeVisible()
+  await expect(page).toHaveURL(/\/topics\/capitals-europe\?.*answer=type-in/)
+  await expect(page.locator("input[name='answer'][value='type-in']")).toBeChecked()
+
+  // The region's name opens its countries, with the difficulty to pick.
+  await page.goto("/collections/geography")
+  await page.getByTestId("group-link-europe").click()
+  await expect(page).toHaveURL(/\/topics\/countries-europe$/)
+  await expect(page.locator("input[name='difficulty'][value='hard']")).toHaveCount(1)
 
   // The sidebar's "Flags" entry: only the flags, a card per region whose title opens the pack.
   await page.goto("/collections/geography")
