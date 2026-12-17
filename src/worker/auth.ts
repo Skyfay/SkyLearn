@@ -31,6 +31,7 @@ import { limiterKey } from "./limiter-key"
 import { accountExistsMail, registrationCodeMail } from "./mail/templates"
 import { readMailConfig, type MailEnv } from "./mail/config"
 import { sendMail } from "./mail/send-mail"
+import { authCookieOptions } from "./auth/cookies"
 import { readOidcProviders } from "./auth/oidc"
 import { checkEndpoint, isRestricted, type PolicySession } from "./auth/policy"
 import { isPwnedPassword } from "./auth/pwned"
@@ -226,7 +227,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
     advanced: {
       ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
       backgroundTasks: { handler: background },
-      useSecureCookies: appUrl.protocol === "https:",
+      ...authCookieOptions(appUrl),
     },
 
     onAPIError: {
