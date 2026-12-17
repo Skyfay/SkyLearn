@@ -571,6 +571,7 @@
   "dashboard_topics": "Your topics",
   "dashboard_topic_done": "done",
   "dashboard_weak": "Weak spots",
+  "dashboard_weak_hint": "What went wrong most often lately",
   "dashboard_weak_practice": "Practise",
   "dashboard_weak_none": "No weak spots yet. Mistakes show up here.",
   "stats_lead": "How much you learn and how well it sticks.",

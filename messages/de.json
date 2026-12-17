@@ -571,6 +571,7 @@
   "dashboard_topics": "Deine Themen",
   "dashboard_topic_done": "fertig",
   "dashboard_weak": "Schwachstellen",
+  "dashboard_weak_hint": "Was dir zuletzt am schwersten fiel",
   "dashboard_weak_practice": "Gezielt üben",
   "dashboard_weak_none": "Noch keine Schwachstellen. Fehler tauchen hier auf.",
   "stats_lead": "Wie viel du lernst und wie gut es sitzt.",
