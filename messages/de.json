@@ -388,6 +388,8 @@
   "feedback_next_review": "Nächste Wiederholung {when}.",
   "feedback_again": "Die Karte kommt heute nochmal.",
   "feedback_similar": "Tipp: {given} sieht sehr ähnlich aus.",
+  "feedback_aspect": "Flagge von {name}: Seitenverhältnis {ratio}",
+  "aspect_ratio_label": "Seitenverhältnis",
   "feedback_practice": "Üben: Diese Karte ist noch nicht fällig, darum bleibt ihr Lernplan gleich.",
   "typein_label": "Deine Antwort",
   "typein_placeholder": "Antwort eintippen",

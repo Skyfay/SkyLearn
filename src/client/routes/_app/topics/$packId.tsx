@@ -32,7 +32,7 @@ import {
   relativeTime,
 } from "@/components/learn/labels"
 import { useBests } from "@/lib/learning/bests"
-import { itemText, localized, pictureProperty, usePack } from "@/lib/content"
+import { itemAspect, itemText, localized, pictureProperty, usePack } from "@/lib/content"
 import { useCardStates, useScheduler } from "@/lib/learning/progress"
 import { useLearnToday } from "@/lib/learning/selection"
 import { cn } from "@/lib/utils"
@@ -85,13 +85,15 @@ function TopicPage() {
   const preference = answer === "auto" || modules.includes(answer) ? answer : "auto"
   const cards = states.cards.get(exercise.id) ?? new Map<string, CardState>()
   const now = Date.now()
-  const picture = pictureProperty(pack.data.dataset)
+  const dataset = pack.data.dataset
+  const picture = pictureProperty(dataset)
   const rows = keys.map((key) => {
     const card = cards.get(key)
     return {
       key,
       name: itemText(items.get(key), "name"),
       flag: picture ? itemText(items.get(key), picture) : "",
+      aspect: itemAspect(dataset, items.get(key)),
       card,
       level: sched ? progressLevel(sched, card, now) : ("new" as ProgressLevel),
       recall: sched && card ? retrievability(sched, card, now) : null,
@@ -201,6 +203,12 @@ function TopicPage() {
                     <span className="flex items-center gap-3">
                       {row.flag && <Flag src={row.flag} label="" className="h-6 rounded-[4px]" />}
                       {row.name}
+                      {row.aspect && (
+                        <span className="font-mono text-xs font-normal text-muted-foreground" title={m.aspect_ratio_label()}>
+                          <span className="sr-only">{m.aspect_ratio_label()} </span>
+                          {row.aspect}
+                        </span>
+                      )}
                     </span>
                   </th>
                   <td className="px-4 py-2.5">

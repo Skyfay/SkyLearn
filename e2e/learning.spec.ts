@@ -104,6 +104,19 @@ test("a guest plays a session; nothing is stored and the end offers an account",
   expect(uploads).toEqual([])
 })
 
+test("the feedback names the flag's official aspect ratio, and the pack lists it", async ({ page, request }) => {
+  const index = await (await request.get("/content/index.json")).json()
+  const dataset = await (await request.get(index.datasets.countries.files.en)).json()
+  const aspects = new Map<string, string>(dataset.items.map((item: { key: string; flagAspect: string }) => [item.key, item.flagAspect]))
+  await page.goto("/learn/flags-europe?answer=multiple-choice&mode=practice")
+  const key = await promptKey(page)
+  await page.locator(`button[data-key="${key}"][data-state="open"]`).click()
+  await expect(page.getByTestId("feedback-aspect")).toContainText(`aspect ratio ${aspects.get(key)}`)
+
+  await page.goto("/topics/flags-europe")
+  await expect(page.getByRole("rowheader", { name: /Switzerland/ })).toContainText("1:1")
+})
+
 test("a missed card comes back in the same session, and the result is saved", async ({ page, ip, uid }) => {
   await registerWithPasskey(page, uid())
   await page.goto("/learn/flags-europe?answer=multiple-choice")

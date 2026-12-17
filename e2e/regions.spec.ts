@@ -43,6 +43,7 @@ test("a coat of arms is named, and a wrong pick names the arms that were picked"
   await expect(page.locator('section button[data-key] img[src*="/images/german-states/"]')).toHaveCount(4)
   await page.locator("section button[data-key]").first().click()
   await expect(page.getByTestId("feedback")).toContainText("coat of arms of")
+  await expect(page.getByTestId("feedback-aspect")).toHaveCount(0)
 })
 
 test("German cities are dots on the map of Germany", async ({ page }) => {
