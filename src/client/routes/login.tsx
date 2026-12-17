@@ -15,6 +15,7 @@ import { skyAuthErrorMessage, startSkyAuth } from "@/lib/skyauth"
 import { useCountdown } from "@/lib/use-countdown"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+import { brand } from "@/lib/instance"
 
 type Tab = "sign-in" | "register"
 
@@ -106,12 +107,12 @@ function SkyAuthButton({ target, onError }: { target: string; onError: (message:
         const error = await startSkyAuth(target)
         if (error) {
           setBusy(false)
-          onError(errorMessage(error) ?? m.error_skyauth())
+          onError(errorMessage(error) ?? m.error_skyauth(brand))
         }
       }}
     >
       <KeyRoundIcon aria-hidden="true" />
-      {m.auth_continue_skyauth()}
+      {m.auth_continue_skyauth(brand)}
     </Button>
   )
 }

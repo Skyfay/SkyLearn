@@ -12,6 +12,7 @@ import { contentIndexQuery, localized } from "@/lib/content"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import { brand } from "@/lib/instance"
 
 // Admin overview of the design canvas ("Admin · Übersicht & Nutzer"): figures of the instance,
 // active users per day, the content packs this build ships, and the user list with search and
@@ -238,7 +239,7 @@ const chip = "inline-flex items-center rounded-full border px-2 py-0.5 text-xs f
 function UserRow({ user }: { user: AdminUserRow }) {
   const status = userStatus(user)
   const name = user.username ?? user.email
-  const secondFactor = user.methods.passkeys ? m.admin_method_passkey() : user.twoFactor ? m.admin_2fa_app() : user.methods.skyAuth && !user.methods.password ? m.admin_2fa_skyauth() : null
+  const secondFactor = user.methods.passkeys ? m.admin_method_passkey() : user.twoFactor ? m.admin_2fa_app() : user.methods.skyAuth && !user.methods.password ? m.admin_2fa_skyauth(brand) : null
   return (
     <tr className="[&:not(:last-child)>*]:border-b" data-testid={`admin-user-${user.username ?? user.id}`}>
       <th scope="row" className="px-5 py-2.5 text-left font-medium">
@@ -257,7 +258,7 @@ function UserRow({ user }: { user: AdminUserRow }) {
       </th>
       <td className="px-3 py-2.5">
         <span className="flex flex-wrap gap-1">
-          {user.methods.skyAuth && <span className={cn(chip, "bg-secondary")}>{m.admin_method_skyauth()}</span>}
+          {user.methods.skyAuth && <span className={cn(chip, "bg-secondary")}>{m.admin_method_skyauth(brand)}</span>}
           {user.methods.passkeys > 0 && <span className={cn(chip, "bg-secondary")}>{m.admin_method_passkey()}</span>}
           {user.methods.password && <span className={cn(chip, "bg-secondary")}>{m.admin_method_password()}</span>}
         </span>

@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { InstanceLinks } from "@/components/layout/instance-links"
 import { LANGUAGE_NAMES, LanguageFlag } from "@/components/layout/language-switch"
 import { useAppearance } from "@/lib/appearance"
 import { localeChoice } from "@/lib/locale"
@@ -31,6 +32,7 @@ import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale, locales, type Locale } from "@/paraglide/runtime.js"
 import { formatMinute } from "@shared/notifications"
+import { brand } from "@/lib/instance"
 
 // The account menu of the design canvas ("Kontomenü A"): settings are no sidebar entry any more.
 // The account card at the bottom of the sidebar opens a popover with the settings pages, theme and
@@ -264,6 +266,7 @@ export function AccountMenu() {
             <span className="flex-1 text-left">{m.sign_out()}</span>
           </button>
         </div>
+        <InstanceLinks className="mt-1.5 border-t px-4 pt-2.5 pb-1" />
       </PopoverContent>
     </Popover>
   )
@@ -314,7 +317,7 @@ function useSettingsSummary(overview: AccountOverview | undefined): Record<Setti
     security: [
       overview.methods.passkeyCount > 0 && m.settings_passkeys(),
       overview.methods.hasPassword && m.settings_password(),
-      overview.methods.hasSkyAuth && m.settings_skyauth(),
+      overview.methods.hasSkyAuth && m.settings_skyauth(brand),
       overview.methods.hasPassword && (overview.twoFactorEnabled ? m.settings_summary_2fa_on() : m.settings_summary_2fa_off()),
     ]
       .filter(Boolean)
@@ -351,7 +354,7 @@ export function AccountPage() {
             <Avatar account={null} className="size-[52px] text-xl" />
             <div className="min-w-0 flex-1">
               <p className="text-lg font-semibold">{m.guest()}</p>
-              <p className="text-[13px] text-muted-foreground">{m.account_sign_in_text()}</p>
+              <p className="text-[13px] text-muted-foreground">{m.account_sign_in_text(brand)}</p>
             </div>
           </div>
           <Link to="/login" className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-foreground">
@@ -397,6 +400,7 @@ export function AccountPage() {
           <PageLink to="/settings" search={{ section: "leave" }} icon={Trash2Icon} label={m.settings_delete()} />
         </PageGroup>
       )}
+      <InstanceLinks className="justify-center pt-1" />
     </div>
   )
 }

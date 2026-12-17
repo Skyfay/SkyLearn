@@ -12,6 +12,7 @@ import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 import type { GemTier } from "@shared/awards"
 import type { InboxItem } from "@shared/notifications"
+import { brand } from "@/lib/instance"
 
 // The bell in the top bar: the in-app inbox of the notification service. Opening it marks every
 // notice read.
@@ -117,7 +118,7 @@ function NoticeText({ item }: { item: InboxItem }) {
       break
     }
     default:
-      title = m.notify_test_title()
+      title = m.notify_test_title(brand)
       body = m.notify_test_body()
   }
   return (

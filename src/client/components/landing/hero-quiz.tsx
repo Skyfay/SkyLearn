@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { split } from "./text"
+import { brand } from "@/lib/instance"
 
 // The playable three-question quiz in the hero of the landing page (design board "Website
 // Startseite"). It runs only in the browser and stores nothing.
@@ -106,7 +107,7 @@ export function HeroQuiz() {
               <CheckIcon className="size-7" aria-hidden="true" />
             </span>
             <h3 className="text-[26px] font-semibold tracking-[-0.03em]">{m.landing_quiz_score({ score, total })}</h3>
-            <p className="max-w-[340px] text-[15px] leading-normal text-muted-foreground">{m.landing_quiz_done_text()}</p>
+            <p className="max-w-[340px] text-[15px] leading-normal text-muted-foreground">{m.landing_quiz_done_text(brand)}</p>
             <div className="flex flex-wrap justify-center gap-2.5">
               <Button nativeButton={false} render={<Link to="/login" search={{ tab: "register" }} />} className="h-[42px] rounded-[10px] px-[18px] font-semibold">
                 {m.landing_quiz_create_account()}

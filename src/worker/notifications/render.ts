@@ -14,7 +14,8 @@ export interface Rendered {
 
 const num = (value: string | number | undefined) => (typeof value === "number" ? value : Number(value ?? 0))
 
-export function renderNotification(notification: Pick<Outgoing, "type" | "data">, locale: Locale): Rendered {
+/** app: the instance's name, for texts that mention it. */
+export function renderNotification(notification: Pick<Outgoing, "type" | "data">, locale: Locale, app: string): Rendered {
   const o = { locale }
   const d = notification.data
   switch (notification.type) {
@@ -30,7 +31,7 @@ export function renderNotification(notification: Pick<Outgoing, "type" | "data">
       return { title: m.notify_award_title({}, o), body: m.notify_award_body({ gem: gemName(stone, locale), percent: num(d.percent) }, o) }
     }
     case "test":
-      return { title: m.notify_test_title({}, o), body: m.notify_test_body({}, o) }
+      return { title: m.notify_test_title({ app }, o), body: m.notify_test_body({}, o) }
   }
 }
 

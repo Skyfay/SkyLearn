@@ -17,9 +17,11 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Gem } from "@/components/awards/gem"
+import { instanceNote, InstanceLinks } from "@/components/layout/instance-links"
 import { LogoMark } from "@/components/layout/logo"
 import { collectionIcon, collectionTitle } from "@/components/learn/labels"
 import { Button } from "@/components/ui/button"
+import { brand, instance, instanceText } from "@/lib/instance"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { rows, split } from "./text"
@@ -78,7 +80,7 @@ export function Features() {
           <Eyebrow>{m.landing_features_eyebrow()}</Eyebrow>
           <SectionTitle className="max-w-[620px]">{m.landing_features_title()}</SectionTitle>
         </div>
-        <p className="max-w-[380px] text-[17px] leading-normal text-muted-foreground">{m.landing_features_lead()}</p>
+        <p className="max-w-[380px] text-[17px] leading-normal text-muted-foreground">{m.landing_features_lead(brand)}</p>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
         <div className={cn(cardClass, "flex flex-col gap-[18px] p-6 md:col-span-4 md:p-7")}>
@@ -211,7 +213,7 @@ function ForgettingChart() {
         {m.landing_feature_srs_without()}
       </text>
       <text x="560" y="66" fontSize="12" className="fill-brand-text">
-        {m.landing_feature_srs_with()}
+        {m.landing_feature_srs_with(brand)}
       </text>
     </svg>
   )
@@ -375,11 +377,11 @@ export function Mobile() {
       <div className="flex flex-col gap-[22px]">
         <Eyebrow>{m.landing_mobile_eyebrow()}</Eyebrow>
         <SectionTitle className="max-w-[520px]">{m.landing_mobile_title()}</SectionTitle>
-        <p className="max-w-[480px] text-[17px] leading-normal text-muted-foreground">{m.landing_mobile_lead()}</p>
+        <p className="max-w-[480px] text-[17px] leading-normal text-muted-foreground">{m.landing_mobile_lead(brand)}</p>
         <ul className="flex flex-col gap-3.5 pt-1.5">
           <MobilePoint icon={SmartphoneIcon} title={m.landing_mobile_install()} text={m.landing_mobile_install_text()} />
           <MobilePoint icon={BellIcon} title={m.landing_mobile_push()} text={m.landing_mobile_push_text()} />
-          <MobilePoint icon={ShieldCheckIcon} title={m.landing_mobile_account()} text={m.landing_mobile_account_text()} />
+          <MobilePoint icon={ShieldCheckIcon} title={instance.servicesName ? m.landing_mobile_account({ services: instanceText(instance.servicesName) }) : m.landing_mobile_account_plain()} text={m.landing_mobile_account_text(brand)} />
         </ul>
       </div>
     </section>
@@ -403,7 +405,7 @@ function Phone() {
   return (
     <div
       role="img"
-      aria-label={m.landing_phone_label()}
+      aria-label={m.landing_phone_label(brand)}
       className="relative h-[610px] w-[300px] rounded-[44px] border border-border-strong bg-background p-2.5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.5)]"
     >
       <div className="flex h-full flex-col overflow-hidden rounded-[35px] border bg-background" aria-hidden="true">
@@ -449,12 +451,12 @@ function Phone() {
 }
 
 const FAQ: [() => string, () => string][] = [
-  [m.landing_faq_cost_q, m.landing_faq_cost_a],
-  [m.landing_faq_account_q, m.landing_faq_account_a],
-  [m.landing_faq_srs_q, m.landing_faq_srs_a],
-  [m.landing_faq_data_q, m.landing_faq_data_a],
+  [(() => m.landing_faq_cost_q(brand)), (() => m.landing_faq_cost_a(brand))],
+  [m.landing_faq_account_q, (() => m.landing_faq_account_a(brand))],
+  [m.landing_faq_srs_q, (() => m.landing_faq_srs_a(brand))],
+  [m.landing_faq_data_q, (() => m.landing_faq_data_a(brand))],
   [m.landing_faq_languages_q, m.landing_faq_languages_a],
-  [m.landing_faq_app_q, m.landing_faq_app_a],
+  [m.landing_faq_app_q, (() => m.landing_faq_app_a(brand))],
 ]
 
 export function Faq() {
@@ -465,7 +467,7 @@ export function Faq() {
         <div className="flex flex-col gap-3.5">
           <Eyebrow>{m.landing_nav_faq()}</Eyebrow>
           <SectionTitle className="max-w-[400px]">{m.landing_faq_title()}</SectionTitle>
-          <p className="max-w-[320px] text-[17px] leading-normal text-muted-foreground">{m.landing_faq_lead()}</p>
+          <p className="max-w-[320px] text-[17px] leading-normal text-muted-foreground">{instance.supportEmail ? m.landing_faq_lead({ support: instance.supportEmail }) : m.landing_faq_lead_plain()}</p>
         </div>
         <div className="flex flex-col border-t">
           {FAQ.map(([question, answer], index) => {
@@ -519,7 +521,7 @@ export function FinalCta() {
           <div className="flex flex-wrap justify-center gap-2.5">
             <StartButton />
             <Button nativeButton={false} render={<Link to="/login" />} variant="outline" className="h-[46px] rounded-[10px] bg-card px-5 text-[15px]">
-              {m.landing_cta_skyauth()}
+              {m.landing_cta_skyauth(brand)}
             </Button>
           </div>
         </div>
@@ -543,13 +545,9 @@ export function StartButton({ className }: { className?: string }) {
   )
 }
 
-const SERVICES: [string, string][] = [
-  ["SkyAuth", "https://skyauth.ch"],
-  ["SkySend", "https://skysend.app"],
-  ["SkyChess", "https://skychess.ch"],
-]
-
 export function Footer() {
+  const servicesTitle = instanceText(instance.servicesName) ?? m.landing_footer_links()
+  const note = instanceNote()
   return (
     <footer className="border-t bg-sidebar">
       <div className={cn(container, "flex flex-col gap-10 pt-14 pb-8")}>
@@ -557,7 +555,7 @@ export function Footer() {
           <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
             <span className="inline-flex items-center gap-2.5 font-semibold tracking-[-0.02em]">
               <LogoMark />
-              {m.app_name()}
+              {instance.name}
             </span>
             <span className="max-w-[280px] text-sm leading-normal text-muted-foreground">{m.landing_footer_tagline()}</span>
           </div>
@@ -579,18 +577,21 @@ export function Footer() {
               {m.landing_nav_faq()}
             </a>
           </nav>
-          <nav aria-label={m.landing_footer_services()} className="flex flex-col gap-2.5 text-sm">
-            <strong className="font-semibold">{m.landing_footer_services()}</strong>
-            {SERVICES.map(([name, href]) => (
-              <a key={name} href={href} className="text-muted-foreground hover:text-foreground">
-                {name}
-              </a>
-            ))}
-          </nav>
+          {instance.servicesLinks.length > 0 && (
+            <nav aria-label={servicesTitle} className="flex flex-col gap-2.5 text-sm">
+              <strong className="font-semibold">{servicesTitle}</strong>
+              {instance.servicesLinks.map((link) => (
+                <a key={link.url} href={link.url} className="text-muted-foreground hover:text-foreground">
+                  {instanceText(link.label)}
+                </a>
+              ))}
+            </nav>
+          )}
         </div>
         <div className="flex flex-wrap justify-between gap-3 border-t pt-5 text-[13px] text-muted-foreground">
-          <span>{m.landing_footer_made()}</span>
-          <span className="font-mono">skylearn.app</span>
+          {note && <span>{note}</span>}
+          <InstanceLinks />
+          <span className="font-mono">{window.location.host}</span>
         </div>
       </div>
     </footer>

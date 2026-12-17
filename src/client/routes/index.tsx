@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute, Link, redirect } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { HeroQuiz } from "@/components/landing/hero-quiz"
 import { OpenSource } from "@/components/landing/open-source"
@@ -9,9 +9,14 @@ import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { isRestricted, sessionQuery } from "@/lib/session"
 import { m } from "@/paraglide/messages.js"
+import { brand, instance, instanceText } from "@/lib/instance"
 
-// Public start page, after the design board "Website Startseite" (former "Startseite V2").
+// Public start page, after the design board "Website Startseite" (former "Startseite V2"). Only on
+// instances with LANDING_PAGE on; elsewhere "/" leads into the app (guests can learn there too).
 export const Route = createFileRoute("/")({
+  beforeLoad: () => {
+    if (!instance.landingPage) throw redirect({ to: "/dashboard", replace: true })
+  },
   component: Landing,
 })
 
@@ -50,7 +55,7 @@ function Header() {
       <div className="mx-auto flex h-[60px] w-full max-w-[1200px] items-center justify-between gap-3 px-5 md:px-6">
         <a href="#top" className="inline-flex items-center gap-2.5 font-semibold tracking-[-0.02em]">
           <LogoMark />
-          {m.app_name()}
+          {instance.name}
         </a>
         <nav aria-label={m.landing_nav_label()} className="hidden gap-0.5 text-sm text-muted-foreground lg:flex">
           {NAV.map(([href, label]) => (
@@ -64,7 +69,7 @@ function Header() {
           <ThemeToggle />
           {signedIn ? (
             <Button nativeButton={false} render={<Link to="/dashboard" />} className="h-9 rounded-[9px] px-3.5 font-semibold">
-              {m.landing_open_app()}
+              {m.landing_open_app(brand)}
             </Button>
           ) : (
             <>
@@ -98,14 +103,14 @@ function Hero() {
         <div className="flex flex-col items-start gap-6">
           <span className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card px-3 py-[5px] text-[13px] text-muted-foreground">
             <span className="size-[7px] rounded-full bg-primary" aria-hidden="true" />
-            {m.landing_badge()}
+            {instance.servicesName ? m.landing_badge({ services: instanceText(instance.servicesName) }) : m.landing_badge_plain()}
           </span>
           <h1 className="text-[52px] leading-none font-semibold tracking-[-0.05em] md:text-[68px]">
             {m.landing_title_1()}
             <br />
             {m.landing_title_2()}
           </h1>
-          <p className="max-w-[480px] text-[17px] leading-[1.55] text-muted-foreground">{m.landing_lead()}</p>
+          <p className="max-w-[480px] text-[17px] leading-[1.55] text-muted-foreground">{m.landing_lead(brand)}</p>
           <div className="flex flex-wrap gap-2.5">
             <StartButton />
             <Button nativeButton={false} render={<a href="#topics" />} variant="outline" className="h-[46px] rounded-[10px] bg-card px-5 text-[15px]">

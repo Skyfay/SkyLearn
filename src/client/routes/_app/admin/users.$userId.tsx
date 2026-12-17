@@ -25,6 +25,7 @@ import { signOut } from "@/lib/session"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import { brand } from "@/lib/instance"
 
 // One account in the admin area (design canvas "Admin · Nutzer-Detail"): status and actions (ban,
 // delete with the email as confirmation), sign-in methods, active sessions, usage totals, the
@@ -220,7 +221,7 @@ function Security({ data }: { data: AdminUserDetail }) {
         value={String(s.passkeys)}
         tone={s.passkeys ? "ok" : "muted"}
       />
-      <Row icon={<LinkIcon />} title={m.admin_security_skyauth()} text={s.skyAuth ? m.admin_linked() : m.admin_not_linked()} value={s.skyAuth ? m.admin_on() : m.admin_off()} tone={s.skyAuth ? "ok" : "muted"} />
+      <Row icon={<LinkIcon />} title={m.admin_security_skyauth(brand)} text={s.skyAuth ? m.admin_linked() : m.admin_not_linked()} value={s.skyAuth ? m.admin_on() : m.admin_off()} tone={s.skyAuth ? "ok" : "muted"} />
       <Row icon={<ListChecksIcon />} title={m.admin_security_recovery()} text={m.admin_recovery_left({ count: s.recoveryCodes })} value={String(s.recoveryCodes)} />
     </Card>
   )

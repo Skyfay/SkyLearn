@@ -32,6 +32,7 @@ import { checkEndpoint, isRestricted, SKYAUTH_PROVIDER_ID, type PolicySession } 
 import { isPwnedPassword } from "./auth/pwned"
 import { sha256Hex } from "./auth/recovery-codes"
 import { skylearnAccount } from "./auth/skylearn-plugin"
+import { instanceFromEnv } from "./html"
 
 // Better Auth, built per request because D1 is only reachable through the request's env.
 //
@@ -89,6 +90,7 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"])
 export function createAuth({ env, prisma, background, request }: AuthDeps) {
   const adminUserIds = env.ADMIN_USER_IDS.split(",").map((id) => id.trim()).filter(Boolean)
   const appUrl = new URL(env.APP_URL)
+  const instance = instanceFromEnv(env)
   const isLocal = LOCAL_HOSTS.has(appUrl.hostname)
   // Session cookies, recovery-code HMACs and trusted-device tokens all hang on this secret.
   const secret = env.BETTER_AUTH_SECRET ?? ""
@@ -134,7 +136,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
   })
 
   const options = {
-    appName: "SkyLearn",
+    appName: instance.name,
     baseURL: env.APP_URL,
     basePath: "/api/auth",
     secret,
@@ -487,7 +489,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         // Runs in the background, so both answers take the same time.
         async sendVerificationOTP({ email, otp, type }, ctx) {
           if (type !== "sign-in") return
-          const mailCtx = { locale: requestLocale(ctx?.request), appUrl: appUrl.origin, support: env.MAIL_REPLY_TO }
+          const mailCtx = { locale: requestLocale(ctx?.request), appUrl: appUrl.origin, support: env.MAIL_REPLY_TO, app: instance.name, provider: instance.skyAuthName }
           const existing = await findUserByEmail(prisma, email)
           const mail = existing?.onboardingCompleted ? accountExistsMail(email, mailCtx) : registrationCodeMail(email, otp, mailCtx)
           await sendMail(env, mail)
@@ -495,11 +497,11 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
       }),
       passkey({
         rpID: appUrl.hostname,
-        rpName: "SkyLearn",
+        rpName: instance.name,
         origin: appUrl.origin,
         authenticatorSelection: { residentKey: "required", userVerification: "required" },
       }),
-      twoFactor({ issuer: "SkyLearn" }),
+      twoFactor({ issuer: instance.name }),
       admin({
         defaultRole: "user",
         adminUserIds,

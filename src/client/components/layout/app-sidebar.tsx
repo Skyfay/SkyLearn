@@ -21,6 +21,7 @@ import { mainNav, type NavItem } from "@/components/layout/nav"
 import { collectionIcon, collectionIds, collectionTitle, kindOrder, packKind } from "@/components/learn/labels"
 import { contentIndexQuery, localized } from "@/lib/content"
 import { m } from "@/paraglide/messages.js"
+import { instance } from "@/lib/instance"
 
 // Sidebar of the design canvas: 264 px open, a 68 px icon rail when collapsed (toggle top left,
 // or Ctrl/⌘+B). Settings live in the account menu at the bottom. On the rail every entry is a
@@ -39,7 +40,7 @@ export function AppSidebar() {
         <div className="flex items-center justify-between gap-2 px-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-0">
           <Link to="/dashboard" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight">
             <LogoMark />
-            <span className="group-data-[collapsible=icon]:hidden">{m.app_name()}</span>
+            <span className="group-data-[collapsible=icon]:hidden">{instance.name}</span>
           </Link>
           <Button
             variant="outline"
