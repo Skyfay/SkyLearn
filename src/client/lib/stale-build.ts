@@ -1,20 +1,17 @@
 // After a deploy, a tab that still runs the previous build asks for code chunks that no longer
 // exist (or that are not served yet while the new version spreads). Vite reports that as
-// `vite:preloadError`; reloading fetches the new index.html with the current chunk names. The
-// guard stops a reload loop when the chunk is really missing.
-const KEY = "skylearn-stale-build-reload"
-const GUARD_MS = 30_000
+// `vite:preloadError`; public/asset-recovery.js refreshes the failed file and reloads the page,
+// which picks up the current index.html and chunk names, with a limit against reload loops.
+declare global {
+  interface Window {
+    skylearnRecoverAssets?: (url?: string) => boolean
+  }
+}
 
 export function reloadOnStaleBuild(): void {
   window.addEventListener("vite:preloadError", (event) => {
-    try {
-      const last = Number(sessionStorage.getItem(KEY)) || 0
-      if (Date.now() - last < GUARD_MS) return
-      sessionStorage.setItem(KEY, String(Date.now()))
-    } catch {
-      return
-    }
-    event.preventDefault()
-    window.location.reload()
+    const message = event.payload instanceof Error ? event.payload.message : String(event.payload ?? "")
+    const url = /(https?:\/\/\S+|\/assets\/\S+)/.exec(message)?.[1]
+    if (window.skylearnRecoverAssets?.(url ? new URL(url, location.origin).href : undefined)) event.preventDefault()
   })
 }

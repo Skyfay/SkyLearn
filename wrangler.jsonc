@@ -11,7 +11,8 @@
   // files are served directly.
   "assets": {
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    // Missing files answer 404; the SPA fallback for pages is in src/worker/html.ts (servePage).
+    "not_found_handling": "none",
     "run_worker_first": [
       "/*",
       "!/assets/*",
@@ -21,6 +22,7 @@
       "!/icons/*",
       "!/sw.js",
       "!/theme-init.js",
+      "!/asset-recovery.js",
       "!/favicon.ico",
       "!/icon.svg",
       "!/apple-touch-icon.png"
