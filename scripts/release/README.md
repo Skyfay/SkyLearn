@@ -12,30 +12,38 @@ Nothing runs on the owner's machine. If a label of a merged pull request changes
 
 ## Labels
 
+GitHub shares one set of labels between issues and pull requests. The changelog labels all start with `changelog: `, and only those count, so labels for issues (like `bug` or `more votes needed`) never change the notes.
+
 The sections, their order, the version step each asks for and the label colours are in [`.github/changelog.json`](../../.github/changelog.json):
 
 | Label | Section | Version |
 | :--- | :--- | :--- |
-| `breaking` | ⚠️ Breaking Changes | major |
-| `security` | 🔒 Security | patch |
-| `feature` | ✨ Features | minor |
-| `content` | 📚 Content | minor |
-| `design` | 🎨 Design | minor |
-| `fix` | 🐛 Bug Fixes | patch |
-| `performance` | ⚡ Performance | patch |
-| `translations` | 🌐 Translations | patch |
-| `docs` | 📝 Documentation | patch |
-| `internal` | not listed | none |
+| `changelog: breaking` | ⚠️ Breaking Changes | major |
+| `changelog: security` | 🔒 Security | patch |
+| `changelog: feature` | ✨ Features | minor |
+| `changelog: content` | 📚 Content | minor |
+| `changelog: design` | 🎨 Design | minor |
+| `changelog: fix` | 🐛 Bug Fixes | patch |
+| `changelog: performance` | ⚡ Performance | patch |
+| `changelog: translations` | 🌐 Translations | patch |
+| `changelog: docs` | 📝 Documentation | patch |
+| `changelog: internal` | not listed | none |
 
 - One change per pull request. With two labels the first one in this table wins.
-- `internal` is for CI, tests, refactoring and follow-up fixes to work that was not released yet, so nothing appears twice.
-- The largest step of the listed pull requests sets the next version. With only `internal` work there is no draft. The first release uses the version in `package.json` as it is.
+- `changelog: internal` is for CI, tests, refactoring and follow-up fixes to work that was not released yet, so nothing appears twice.
+- The largest step of the listed pull requests sets the next version. With only internal work there is no draft.
 - An optional `area:<name>` label puts `**<name>**:` in front of the line and groups the lines of a section by it.
-- Pull requests merged without a label (the ones before this system) land under *Other Changes* and count as a patch.
+- A pull request merged without a label lands under *Other Changes* and counts as a patch.
+
+## The first release
+
+As long as the repository has no `v*` tag, the draft does not list pull requests. It takes the version in `package.json` and the overview in [`.github/initial-release.md`](../../.github/initial-release.md); edit that file to change the notes of the first release. Every later release lists the pull requests merged since the tag before it.
 
 ## The line in the notes
 
-The pull request title is the line, so it reads like a change a user notices: imperative English, no type prefix. When the title does not fit, or one pull request has several changes, a section in its description replaces it:
+The pull request title is the line in the notes, so it is written for the people who use the app, not for the people who read the code. [CONTRIBUTING.md](../../CONTRIBUTING.md#pull-request-titles) has the rules and examples. The `Changelog label` check refuses what a machine can tell: a type prefix (`feat:`), a tag in brackets, a full stop at the end, more than 90 characters.
+
+When the title does not fit, or one pull request has several changes, a section in its description replaces it:
 
 ```markdown
 ## Changelog
@@ -44,7 +52,7 @@ The pull request title is the line, so it reads like a change a user notices: im
 - Group the lines of a section by area.
 ```
 
-Every line gets a link to its pull request. Pull requests by someone other than the repository owner get `Thanks @author`.
+Every line gets a link to its pull request and thanks everyone outside `maintainers` in the config (and the repository owner) who helped: the author, the authors and `Co-authored-by` co-authors of its commits (when the address is a GitHub noreply address), and the people named in a `Reported-by: @login` line of the description, for example whoever reported a security issue. Bots are never thanked. The maintainer fixes the title or adds the section before merging a pull request from someone else.
 
 ## Commands
 

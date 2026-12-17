@@ -1,10 +1,11 @@
-# Every pull request needs one changelog label (.github/changelog.json), which decides its section
-# in the release notes, or `internal` to stay out of them. Releases (dev → main) need none.
+# Every pull request needs one `changelog: ...` label (.github/changelog.json), which decides its
+# section in the release notes, or `changelog: internal` to stay out of them, and a title without a type prefix or
+# full stop, since it becomes the line in the notes. Releases (dev → main) need neither.
 name: Changelog label
 
 on:
   pull_request:
-    types: [opened, reopened, labeled, unlabeled, synchronize, ready_for_review]
+    types: [opened, reopened, edited, labeled, unlabeled, synchronize, ready_for_review]
 
 permissions:
   contents: read

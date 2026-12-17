@@ -5,14 +5,20 @@ import {
   UNRELEASED_LINE,
   bumpOf,
   changelogSection,
+  coAuthors,
+  loginFromEmail,
+  reportedBy,
+  thanksOf,
   dateIn,
   entriesOf,
   labelProblem,
   mergedPullRequests,
   nextVersion,
   renderBody,
+  renderInitialBody,
   sections,
   stampBody,
+  titleProblem,
   type ChangelogConfig,
   type PullRequest,
 } from "./notes"
@@ -23,7 +29,8 @@ const config = JSON.parse(
 const repo = "Skyfay/SkyLearn"
 
 function pr(number: number, title: string, labels: string[], extra: Partial<PullRequest> = {}): PullRequest {
-  return { number, title, body: null, labels, author: "Skyfay", authorIsBot: false, headRef: `skyfay/b${number}`, baseRef: "dev", ...extra }
+  const prefixed = labels.map((l) => (l.startsWith("area:") ? l : `changelog: ${l}`))
+  return { number, title, body: null, labels: prefixed, author: "Skyfay", contributors: [], headRef: `skyfay/b${number}`, baseRef: "dev", ...extra }
 }
 
 describe("mergedPullRequests", () => {
@@ -41,16 +48,16 @@ describe("mergedPullRequests", () => {
 })
 
 describe("labels", () => {
-  it("accepts a category, an alias or internal and refuses none", () => {
-    expect(labelProblem(["feature"], config)).toBeNull()
-    expect(labelProblem(["bug"], config)).toBeNull()
-    expect(labelProblem(["internal", "area:web"], config)).toBeNull()
-    expect(labelProblem(["area:web", "question"], config)).toContain("feature")
+  it("accepts only prefixed changelog labels, issue labels do not count", () => {
+    expect(labelProblem(["changelog: feature"], config)).toBeNull()
+    expect(labelProblem(["changelog: internal", "area:web"], config)).toBeNull()
+    expect(labelProblem(["feature", "bug", "more votes needed"], config)).toContain("changelog: feature")
   })
 
   it("every label in the config is unique", () => {
-    const names = [...config.categories.flatMap((c) => [c.label, ...(c.aliases ?? [])]), ...config.hidden.map((h) => h.label)]
+    const names = [...config.categories.map((c) => c.label), ...config.hidden.map((h) => h.label)]
     expect(new Set(names).size).toBe(names.length)
+    expect(names.every((n) => n.startsWith("changelog: "))).toBe(true)
   })
 })
 
@@ -80,7 +87,7 @@ describe("entriesOf", () => {
       "- One ([#5](https://github.com/Skyfay/SkyLearn/pull/5))",
       "- Two ([#5](https://github.com/Skyfay/SkyLearn/pull/5))",
     ])
-    expect(entriesOf(pr(6, "Bump deps", ["fix"], { author: "renovate[bot]", authorIsBot: true }), config, repo, "Skyfay")[0]).not.toContain("Thanks")
+    expect(entriesOf(pr(6, "Bump deps", ["fix"], { author: "renovate[bot]" }), config, repo, "Skyfay")[0]).not.toContain("Thanks")
   })
 })
 
@@ -129,5 +136,42 @@ describe("release body", () => {
 
   it("dates in the configured time zone", () => {
     expect(dateIn("Europe/Zurich", new Date("2026-12-17T23:30:00Z"))).toBe("2026-12-18")
+  })
+})
+
+describe("titleProblem", () => {
+  it("accepts a plain imperative title", () => {
+    expect(titleProblem("Show the release date in the notes")).toBeNull()
+    expect(titleProblem("Add flag packs: Europe and Asia")).toBeNull()
+  })
+
+  it("refuses type prefixes, bracket tags, a full stop and long titles", () => {
+    expect(titleProblem("feat: add flags")).toContain("prefix")
+    expect(titleProblem("fix(web)!: map")).toContain("prefix")
+    expect(titleProblem("[WIP] Add flags")).toContain("brackets")
+    expect(titleProblem("Add flags.")).toContain("full stop")
+    expect(titleProblem("A".repeat(91))).toContain("90")
+  })
+})
+
+describe("first release", () => {
+  it("is the placeholder line and the overview", () => {
+    expect(renderInitialBody("First version.\n\n")).toBe(`${UNRELEASED_LINE}\n\nFirst version.\n`)
+  })
+})
+
+describe("thanks", () => {
+  it("thanks commit authors, co-authors and reporters once, never maintainers or bots", () => {
+    const body = "Fixes the leak.\n\nReported-by: @simonerni, @Skyfay\n<!-- Reported-by: @hidden -->"
+    const p = pr(7, "Close the leak", ["security"], { body, contributors: ["MicLieg", "skyfay", "dependabot[bot]", "micLieg"] })
+    expect(thanksOf(p, config, "Skyfay")).toEqual(["MicLieg", "simonerni"])
+    expect(entriesOf(p, config, repo, "Skyfay")[0]).toMatch(/\) Thanks @MicLieg, @simonerni$/)
+  })
+
+  it("reads logins from Reported-by lines and GitHub noreply co-authors", () => {
+    expect(reportedBy("reported-by: @a-b\nReported-by: someone without at")).toEqual(["a-b"])
+    expect(loginFromEmail("12345+MicLieg@users.noreply.github.com")).toBe("MicLieg")
+    expect(loginFromEmail("someone@example.com")).toBeNull()
+    expect(coAuthors("Fix it\n\nCo-authored-by: Mic <1+MicLieg@users.noreply.github.com>\nCo-authored-by: X <x@example.com>")).toEqual(["MicLieg"])
   })
 })

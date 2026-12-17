@@ -9,7 +9,6 @@ export type Category = {
   bump: Bump
   color: string
   description: string
-  aliases?: string[]
 }
 
 export type ChangelogConfig = {
@@ -17,6 +16,8 @@ export type ChangelogConfig = {
   hidden: { label: string; color: string; description: string }[]
   unlabeled: { title: string; bump: Bump }
   areaPrefix: string
+  /** GitHub logins that are never thanked, besides the repository owner. */
+  maintainers: string[]
   /** The time zone of the release date. */
   timeZone: string
 }
@@ -27,7 +28,8 @@ export type PullRequest = {
   body: string | null
   labels: string[]
   author: string
-  authorIsBot: boolean
+  /** Logins of everyone who wrote a commit of the pull request, co-authors included. */
+  contributors: string[]
   headRef: string
   baseRef: string
 }
@@ -57,7 +59,7 @@ export function isChange(pr: PullRequest): boolean {
 
 /** The section of a pull request: a category, "hidden" or "unlabeled". The first category in config order wins. */
 export function sectionOf(labels: string[], config: ChangelogConfig): Category | "hidden" | "unlabeled" {
-  const category = config.categories.find((c) => labels.includes(c.label) || c.aliases?.some((a) => labels.includes(a)))
+  const category = config.categories.find((c) => labels.includes(c.label))
   if (category) return category
   if (config.hidden.some((h) => labels.includes(h.label))) return "hidden"
   return "unlabeled"
@@ -88,12 +90,44 @@ export function changelogSection(body: string | null): string[] {
   return entries
 }
 
+/** `Reported-by: @a, @b` lines in the pull request body (for example a security report), as logins. */
+export function reportedBy(body: string | null): string[] {
+  if (!body) return []
+  const text = body.replace(/<!--[\s\S]*?-->/g, "")
+  return [...text.matchAll(/^\s*reported-by:\s*(.+)$/gim)].flatMap((m) => [...m[1].matchAll(/@([\w-]+(?:\[bot\])?)/g)].map((u) => u[1]))
+}
+
+/** The GitHub login of a co-author from the noreply address GitHub gives every account, or null. */
+export function loginFromEmail(email: string): string | null {
+  return /^(?:\d+\+)?([\w-]+)@users\.noreply\.github\.com$/i.exec(email.trim())?.[1] ?? null
+}
+
+/** `Co-authored-by:` trailers of a commit message, as logins where the address tells. */
+export function coAuthors(message: string): string[] {
+  return [...message.matchAll(/^co-authored-by:.*<([^>]+)>\s*$/gim)].map((m) => loginFromEmail(m[1])).filter((l): l is string => l !== null)
+}
+
+/** Everyone to thank for a pull request: its author, commit authors, co-authors and reporters, without maintainers and bots. */
+export function thanksOf(pr: PullRequest, config: ChangelogConfig, owner: string): string[] {
+  const skip = new Set([owner, ...config.maintainers].map((l) => l.toLowerCase()))
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const login of [pr.author, ...pr.contributors, ...reportedBy(pr.body)]) {
+    const key = login.toLowerCase()
+    if (skip.has(key) || key.endsWith("[bot]") || seen.has(key)) continue
+    seen.add(key)
+    out.push(login)
+  }
+  return out
+}
+
 /** The changelog lines of one pull request, with its area, link and thanks. */
 export function entriesOf(pr: PullRequest, config: ChangelogConfig, repo: string, owner: string): string[] {
   const areas = pr.labels.filter((l) => l.startsWith(config.areaPrefix)).map((l) => l.slice(config.areaPrefix.length))
   const prefix = areas.length ? `**${areas.join(", ")}**: ` : ""
   const link = `([#${pr.number}](https://github.com/${repo}/pull/${pr.number}))`
-  const thanks = !pr.authorIsBot && pr.author.toLowerCase() !== owner.toLowerCase() ? ` Thanks @${pr.author}` : ""
+  const people = thanksOf(pr, config, owner)
+  const thanks = people.length ? ` Thanks ${people.map((p) => `@${p}`).join(", ")}` : ""
   const texts = changelogSection(pr.body)
   return (texts.length ? texts : [pr.title.trim()]).map((text) => `- ${prefix}${text} ${link}${thanks}`)
 }
@@ -144,6 +178,24 @@ export function renderBody(list: Section[], date: string | null = null): string 
   const out = [date ? releasedLine(date) : UNRELEASED_LINE, ""]
   for (const s of list) out.push(`### ${s.title}`, "", ...s.entries, "")
   return out.join("\n").trimEnd() + "\n"
+}
+
+/** The body of the first release: the date line and a hand-written overview. */
+export function renderInitialBody(overview: string): string {
+  return `${UNRELEASED_LINE}\n\n${overview.trim()}\n`
+}
+
+/**
+ * The message of the title check, or null when the title can be a line in the release notes.
+ * Only what a machine can tell: no type prefix like `feat:`, no full stop, no ticket in brackets.
+ */
+export function titleProblem(title: string): string | null {
+  const t = title.trim()
+  if (/^[\w-]+(\([^)]*\))?!?:\s/.test(t)) return "Write the title without a type prefix like `feat:` or `fix(web):`; the label says the kind of change."
+  if (/^\[[^\]]*\]/.test(t)) return "Write the title without a tag in brackets at the start."
+  if (/[.]$/.test(t)) return "Write the title without a full stop at the end."
+  if (t.length > 90) return "Keep the title under 90 characters; longer explanations go in a `## Changelog` section of the description."
+  return null
 }
 
 export function releasedLine(date: string): string {
