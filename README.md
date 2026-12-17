@@ -22,6 +22,10 @@
   <a href="https://github.com/Skyfay/SkyLearn/releases">Changelog</a>
 </p>
 
+<div align="center">
+  <img src=".github/assets/banner.png" alt="The SkyLearn overview on a desktop and a flag question on a phone, with the topics to learn" width="800">
+</div>
+
 ### What is SkyLearn?
 
 SkyLearn is for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
