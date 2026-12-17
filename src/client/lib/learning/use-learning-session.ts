@@ -6,6 +6,7 @@ import { checkOrder, expectedOrder, MATCH_PAIRS, MAX_REPEATS, moduleFor, ORDER_S
 import { affectsSchedule, MAP_ATTEMPTS, rateAnswer, type SessionMode } from "@shared/learning/rating"
 import type { SessionUpload, UploadAnswer } from "@shared/learning/upload"
 import { itemNumber, itemText, type ContentExercise, type LoadedPack } from "@/lib/content"
+import { randomUuid } from "@/lib/uuid"
 import { getLocale } from "@/paraglide/runtime.js"
 
 // One learning session in the browser: plan, tasks, answers, local FSRS updates and the upload
@@ -182,7 +183,7 @@ export function useLearningSession(setup: SessionSetup) {
     const plan = planSession({ mode, items: pack.keys, cards: cards.current, now, random, newLimit })
     const first = makeTask(plan)
     ref.current = {
-      id: crypto.randomUUID(),
+      id: randomUuid(),
       startedAt: now,
       phase: first.task ? "task" : "empty",
       task: first.task,
