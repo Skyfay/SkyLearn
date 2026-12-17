@@ -1,0 +1,87 @@
+# Configuration
+
+An instance is configured with **variables** in the `vars` block of `wrangler.jsonc` and **secrets** stored in the Worker's settings in Cloudflare. Nothing about an instance is hard-coded: name, logo, colours, start page, links and sign-in all come from here.
+
+For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Values that are JSON in `wrangler.jsonc` are written as a JSON string there.
+
+## Instance
+
+| Variable | Default | Meaning |
+| :--- | :--- | :--- |
+| `APP_URL` | (required) | The public URL of the instance, `https://learn.example.com`, without a trailing slash. Links in mails, passkeys and OpenID Connect redirects depend on it. |
+| `APP_NAME` | `SkyLearn` | Name in the app, the browser tab and mails. At most 40 characters. |
+| `APP_LOGO_URL` | built-in mark | URL of a square SVG or PNG logo, or a path on the instance. Empty keeps the built-in mark. |
+| `ACCENT_COLOR` | `ultramarine` | A preset (`ultramarine`, `indigo`, `cobalt`, `violet`, `purple`, `coral`, `teal`, `green`) or a hex colour `#rrggbb`. Users can still pick another preset in their settings. |
+| `LANDING_PAGE` | `false` | `"true"` shows the public start page at `/`. Otherwise `/` leads straight into the app. See [Start and legal pages](/self-hosting/pages). |
+| `SERVICES_NAME` | none | Name of a family of services the instance belongs to, shown above `SERVICES_LINKS`. Text or per-language object. |
+| `SERVICES_LINKS` | `[]` | Links in the start page's footer: `[{ "label": "Docs", "url": "https://…" }]`, at most 12. A label can be a text or per-language object. |
+| `FOOTER_NOTE` | none | One line under the sign-in panel and in the footer, such as `{ "en": "Made in Switzerland", "de": "Made in Switzerland" }`. |
+| `PRIVACY_URL`, `IMPRINT_URL` | none | Privacy policy and imprint on another site. Empty: the pages admins write in the admin dashboard. See [Start and legal pages](/self-hosting/pages). |
+
+Texts that take a per-language object (`{ "en": …, "de": … }`) fall back to English, then to the first entry, for a language that is missing.
+
+## Mail
+
+| Variable | Meaning |
+| :--- | :--- |
+| `MAIL_FROM` | Sender address of every mail, such as `no-reply@mail.example.com`. |
+| `MAIL_REPLY_TO` | Reply-To of every mail, also shown in the app as the support address. |
+
+See [Mail](/self-hosting/mail) for how mail is sent.
+
+## Sign-in
+
+| Variable | Default | Meaning |
+| :--- | :--- | :--- |
+| `OIDC_PROVIDERS` | `[]` | OpenID Connect providers for "Continue with …". See [OpenID Connect](/self-hosting/oidc). |
+| `TURNSTILE_ENABLED` | `false` | `"true"` protects registration, password sign-in and recovery with [Turnstile](#turnstile). |
+| `TURNSTILE_SITE_KEY` | none | Public site key of the Turnstile widget. |
+| `ADMIN_USER_IDS` | none | Comma-separated user ids that are always admins. Only a fallback: normally the first account becomes admin and admins hand out the role in the admin dashboard. |
+
+Registration settings: see [Registration](/self-hosting/registration).
+
+## Web Push
+
+| Variable | Meaning |
+| :--- | :--- |
+| `VAPID_PUBLIC_KEY` | Public key for Web Push, base64url. Empty turns push notifications off; the in-app inbox works either way. |
+
+`pnpm vapid:generate` prints a key pair. Generate it once per instance: a new pair invalidates every existing push subscription.
+
+## Secrets
+
+Set with `pnpm exec wrangler secret put <NAME>` or in the dashboard under **Settings → Variables and Secrets**. Never put them in `wrangler.jsonc`.
+
+| Secret | Required | Meaning |
+| :--- | :--- | :--- |
+| `BETTER_AUTH_SECRET` | yes | Random string of at least 32 characters (`openssl rand -base64 48`). Signs sessions and encrypts stored second factors; the Worker refuses to sign anyone in without it. Do not change it later. |
+| `VAPID_PRIVATE_KEY` | with push | Private half of the VAPID key pair. |
+| `TURNSTILE_SECRET_KEY` | with Turnstile | Secret key of the Turnstile widget. |
+| `OIDC_CLIENT_SECRET_<ID>` | per provider | Client secret of each OpenID Connect provider, named after its id: `pocket-id` → `OIDC_CLIENT_SECRET_POCKET_ID`. |
+
+## Turnstile
+
+[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) keeps bots away from registration, password sign-in and account recovery. Create a widget for your domain in the dashboard under **Turnstile**, then:
+
+```jsonc
+"TURNSTILE_ENABLED": "true",
+"TURNSTILE_SITE_KEY": "0x4AAAA…"
+```
+
+```bash
+pnpm exec wrangler secret put TURNSTILE_SECRET_KEY
+```
+
+Once enabled, the Worker refuses to start sign-in without both keys, so a missing secret shows up at once instead of silently turning protection off.
+
+## Bindings
+
+These keys of `wrangler.jsonc` are infrastructure, not settings. [Deploy on Cloudflare](/self-hosting/cloudflare#_3-adapt-wrangler-jsonc) says what to change.
+
+| Key | What it is |
+| :--- | :--- |
+| `d1_databases` (`DB`) | The database. |
+| `send_email` (`EMAIL`) | Cloudflare Email Service, for sending mail. |
+| `ratelimits` (`API_LIMITER`, `AUTH_LIMITER`) | Coarse per-IP limits in front of the API and the sign-in. |
+| `triggers.crons` | Every 15 minutes: daily reminders, and once an hour the clean-up of unfinished registrations, expired codes and old sessions. Keep it. |
+| `assets` | The built app and content. Do not change. |
