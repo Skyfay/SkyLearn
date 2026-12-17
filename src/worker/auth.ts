@@ -75,6 +75,14 @@ export function skyAuthEnabled(env: Env): boolean {
   return !!(env.SKYAUTH_ISSUER && env.SKYAUTH_CLIENT_ID && env.SKYAUTH_CLIENT_SECRET)
 }
 
+/**
+ * Turnstile is off unless TURNSTILE_ENABLED is "true", so an instance without a Cloudflare widget
+ * (a test instance, a self-hosted one) works without it. Once enabled, both keys are required.
+ */
+export function turnstileEnabled(env: Env): boolean {
+  return env.TURNSTILE_ENABLED === "true"
+}
+
 /** Hosts where Cloudflare's Turnstile test keys are accepted. */
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"])
 
@@ -86,6 +94,10 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
   const secret = env.BETTER_AUTH_SECRET ?? ""
   if (secret.length < 32 || (!isLocal && /change|example|placeholder/i.test(secret))) {
     throw new Error("BETTER_AUTH_SECRET is missing or too weak (at least 32 random characters)")
+  }
+  const withTurnstile = turnstileEnabled(env)
+  if (withTurnstile && !(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY)) {
+    throw new Error("TURNSTILE_ENABLED is true, but TURNSTILE_SITE_KEY or TURNSTILE_SECRET_KEY is missing")
   }
   const isTestTurnstile = isLocal && /^[123]x0{20,}/.test(env.TURNSTILE_SECRET_KEY ?? "")
   // The auth epoch of the account a request acts for, read before any credential is checked.
@@ -492,13 +504,17 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         defaultRole: "user",
         adminUserIds,
       }),
-      captcha({
-        provider: "cloudflare-turnstile",
-        secretKey: env.TURNSTILE_SECRET_KEY,
-        endpoints: CAPTCHA_ENDPOINTS,
-        // Cloudflare's test keys report a placeholder hostname; real keys must match the app.
-        ...(isTestTurnstile ? {} : { allowedHostnames: [appUrl.hostname] }),
-      }),
+      ...(withTurnstile
+        ? [
+            captcha({
+              provider: "cloudflare-turnstile",
+              secretKey: env.TURNSTILE_SECRET_KEY,
+              endpoints: CAPTCHA_ENDPOINTS,
+              // Cloudflare's test keys report a placeholder hostname; real keys must match the app.
+              ...(isTestTurnstile ? {} : { allowedHostnames: [appUrl.hostname] }),
+            }),
+          ]
+        : []),
       skylearnAccount({ prisma, db: env.DB, secret, skyAuthEnabled: skyAuthEnabled(env), adminUserIds }),
       ...(withSkyAuth ? [skyAuth] : []),
     ],

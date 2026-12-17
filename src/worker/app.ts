@@ -1,7 +1,7 @@
 import { Hono } from "hono"
 import { secureHeaders } from "hono/secure-headers"
 import { admin } from "./admin/routes"
-import { createAuth, skyAuthEnabled, type Auth } from "./auth"
+import { createAuth, skyAuthEnabled, turnstileEnabled, type Auth } from "./auth"
 import { createPrisma, type PrismaClient } from "./db/client"
 import { learning } from "./learning/routes"
 import { limiterKey } from "./limiter-key"
@@ -91,7 +91,7 @@ function hideAccountExistence(response: Response): Response {
 
 // Public settings the SPA needs before sign-in.
 app.get("/config", (c) =>
-  c.json({ turnstileSiteKey: c.env.TURNSTILE_SITE_KEY || null, skyAuth: skyAuthEnabled(c.env) }, 200, {
+  c.json({ turnstileSiteKey: (turnstileEnabled(c.env) && c.env.TURNSTILE_SITE_KEY) || null, skyAuth: skyAuthEnabled(c.env) }, 200, {
     "Cache-Control": "public, max-age=300",
   }),
 )

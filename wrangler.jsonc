@@ -44,7 +44,9 @@
     "APP_URL": "https://skylearn.app",
     "MAIL_FROM": "no-reply@mail.skylearn.app",
     "MAIL_REPLY_TO": "support@skylearn.app",
-    // Public Turnstile site key (the secret key is a Worker secret).
+    // Turnstile on the auth endpoints; off unless "true". Public site key (the secret key is a
+    // Worker secret).
+    "TURNSTILE_ENABLED": "true",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGy4jMQ6XB7pDUb_",
     // SkyAuth (Pocket ID). Empty issuer or client id hides "Continue with SkyAuth".
     "SKYAUTH_ISSUER": "https://skyauth.ch",
@@ -57,7 +59,7 @@
   },
   // Secrets (dashboard or `wrangler secret put`, never in this file):
   //   BETTER_AUTH_SECRET     random string, at least 32 characters
-  //   TURNSTILE_SECRET_KEY   Turnstile secret key; without it every protected auth request fails
+  //   TURNSTILE_SECRET_KEY   Turnstile secret key; needed while TURNSTILE_ENABLED is "true"
   //   SKYAUTH_CLIENT_SECRET  client secret of the SkyLearn client in Pocket ID
   //   VAPID_PRIVATE_KEY      private VAPID key, base64url (pnpm vapid:generate makes the pair)
 
@@ -86,8 +88,9 @@
         "APP_URL": "https://dev.skylearn.app",
         "MAIL_FROM": "no-reply@mail.skylearn.app",
         "MAIL_REPLY_TO": "support@skylearn.app",
-        // The Turnstile widget of production; its hostname skylearn.app covers the subdomain.
-        "TURNSTILE_SITE_KEY": "0x4AAAAAAGy4jMQ6XB7pDUb_",
+        // No Turnstile: the test instance is behind Cloudflare Access.
+        "TURNSTILE_ENABLED": "false",
+        "TURNSTILE_SITE_KEY": "",
         // Empty until the test instance has its own Pocket ID client (redirect URI
         // https://dev.skylearn.app/api/auth/callback/skyauth).
         "SKYAUTH_ISSUER": "",
