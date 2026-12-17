@@ -4,6 +4,7 @@ import { GEM_THRESHOLDS, type GemTier } from "@shared/awards"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
 import { CollectionMobile } from "@/components/learn/collection-mobile"
+import { fadeLeft, RegionOutline } from "@/components/learn/motifs"
 import { collectionIcon, collectionSummary, collectionTitle, groupTitle, packKind } from "@/components/learn/labels"
 import { localized } from "@/lib/content"
 import { collectionGroups, GAME_MODES, knownInMode, modeRow, type CollectionGroup, type GameMode, type ModeRow } from "@/lib/learning/collections"
@@ -181,8 +182,9 @@ function GroupCard({ group, mode, bests, signedIn }: { group: CollectionGroup; m
   const size = count > 100 ? 5 : count > 40 ? 8 : 11
   return (
     <section id={group.id} className="flex scroll-mt-20 flex-col overflow-hidden rounded-2xl border bg-card shadow-card" data-testid={`group-${group.id}`}>
-      <div className="flex h-32 flex-col justify-between gap-2 border-b bg-secondary px-4 py-3.5">
-        <div className="flex items-center justify-between gap-2">
+      <div className="relative flex h-32 flex-col justify-between gap-2 overflow-hidden border-b bg-secondary px-4 py-3.5">
+        <RegionOutline id={group.id} className="absolute top-2 -right-3 h-[120px] w-[78%]" style={fadeLeft(45)} />
+        <div className="relative flex items-center justify-between gap-2">
           <h2 className="text-[17px] font-semibold tracking-[-0.02em]">
             {/* The region's first pack (its countries, or the only pack of a kind). */}
             <Link to="/topics/$packId" params={{ packId: group.packs[0].pack.id }} className="hover:underline" data-testid={`group-link-${group.id}`}>
@@ -191,7 +193,7 @@ function GroupCard({ group, mode, bests, signedIn }: { group: CollectionGroup; m
           </h2>
           <span className="font-mono text-[11px] text-muted-foreground">{m.pack_items({ count })}</span>
         </div>
-        <div aria-hidden="true" className={cn("flex flex-wrap content-end", count > 100 ? "gap-[3px]" : "gap-1")}>
+        <div aria-hidden="true" className={cn("relative flex flex-wrap content-end", count > 100 ? "gap-[3px]" : "gap-1")}>
           {group.keys.map((key) => (
             <span key={key} className={cn("rounded-full", known?.has(key) ? "bg-primary" : "bg-border-strong")} style={{ width: size, height: size }} />
           ))}

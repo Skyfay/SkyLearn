@@ -7,6 +7,8 @@ import { checkHistory, nextLock, staleDatasets } from "../../src/shared/content/
 import { JSON_SCHEMAS, lockSchema, renamesSchema, type ContentLock, type Renames } from "../../src/shared/content/schema.ts"
 import { validateContent, type Issue, type RawContent, type ValidatedContent } from "../../src/shared/content/validate.ts"
 import type { ContentIndex } from "../../src/shared/learning/upload.ts"
+import type { MapFile } from "../../src/shared/maps.ts"
+import { regionOutline, type RegionOutline } from "../../src/shared/outlines.ts"
 
 // The content build: reads content/, validates it, keeps content-lock.json and the JSON Schemas
 // in step, and writes what the app loads (public/content/, public/flags/).
@@ -227,6 +229,7 @@ function writeIfChanged(file: string, text: string, written: string[], root: str
  *   content/files/<dataset>.<locale>.<h>.json  items with their text in one language
  *   content/files/<pack>.<h>.json           the item keys of a pack
  *   content/files/map-<id>.<h>.json         a map (TopoJSON with labels and dots)
+ *   content/files/outlines.<h>.json         the outline of each map's region, for the topic cards
  *   flags/<key>.<h>.svg                     the flags the datasets use
  */
 function writeOutput(root: string, outDir: string, raw: RawContent, content: ValidatedContent, lock: ContentLock, written: string[]) {
@@ -301,7 +304,15 @@ function writeOutput(root: string, outDir: string, raw: RawContent, content: Val
   const maps: Record<string, string> = {}
   for (const [id, map] of Object.entries(content.maps)) maps[id] = emit(filesDir, OUTPUT_FILES, `map-${id}`, "json", JSON.stringify(map))
 
-  const index = { locales: raw.locales, baseLocale: raw.baseLocale, datasets, packs, maps }
+  // A region's outline is the land of the items its packs ask for (the map also shows neighbours).
+  const outlines: Record<string, RegionOutline> = {}
+  for (const [id, map] of Object.entries(content.maps)) {
+    const keys = new Set(content.packs.filter((pack) => pack.group === id).flatMap((pack) => pack.items))
+    outlines[id] = regionOutline(map as MapFile, [...keys].filter((key) => key in map.labels))
+  }
+  const outlinesFile = emit(filesDir, OUTPUT_FILES, "outlines", "json", JSON.stringify(outlines))
+
+  const index = { locales: raw.locales, baseLocale: raw.baseLocale, datasets, packs, maps, outlines: outlinesFile }
   const version = sha256(JSON.stringify(index)).slice(0, 16)
   const indexFile = path.join(outDir, "content", "index.json")
   fs.writeFileSync(indexFile, JSON.stringify({ version, ...index }))

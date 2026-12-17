@@ -1,9 +1,11 @@
 import { useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
+import { useQuery } from "@tanstack/react-query"
 import { SearchIcon } from "lucide-react"
 import { isStarted, PackList } from "@/components/learn/pack-list"
-import { collectionIcon, collectionSummary, collectionTitle, groupOrder, kindIcon, kindOrder, packKind } from "@/components/learn/labels"
-import { localized } from "@/lib/content"
+import { CollectionMotif, fadeLeft, RegionOutline, SmallTemple } from "@/components/learn/motifs"
+import { collectionIcon, collectionSummary, collectionTitle, groupOrder, kindOrder, packKind } from "@/components/learn/labels"
+import { contentIndexQuery, localized } from "@/lib/content"
 import { usePackSummaries, type PackSummary } from "@/lib/learning/stats"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
@@ -109,6 +111,7 @@ function TopicsPage() {
 }
 
 function ContinueStrip({ packs }: { packs: PackSummary[] }) {
+  const { data: index } = useQuery(contentIndexQuery)
   if (!packs.length) return null
   return (
     <section className="flex flex-col gap-2.5">
@@ -117,35 +120,37 @@ function ContinueStrip({ packs }: { packs: PackSummary[] }) {
         <span className="text-[13px] text-muted-foreground">{m.topics_count({ count: packs.length })}</span>
       </div>
       <div className="no-scrollbar -mx-[18px] flex gap-2.5 overflow-x-auto px-[18px] pb-1 md:mx-0 md:px-0">
-        {packs.map((pack) => {
-          const Icon = kindIcon(packKind(pack.pack), pack.pack.collection)
-          return (
-            <Link
-              key={pack.pack.id}
-              to="/topics/$packId"
-              params={{ packId: pack.pack.id }}
-              className="flex w-[200px] flex-none flex-col gap-2.5 rounded-[14px] border bg-card p-3.5 shadow-card transition-colors hover:border-brand-line"
-              data-testid={`continue-${pack.pack.id}`}
-            >
-              <span className="inline-flex size-[34px] items-center justify-center rounded-[10px] border border-brand-line bg-brand-soft text-brand-text">
-                <Icon aria-hidden="true" className="size-[15px]" />
+        {packs.map((pack) => (
+          <Link
+            key={pack.pack.id}
+            to="/topics/$packId"
+            params={{ packId: pack.pack.id }}
+            className="relative flex h-[150px] w-[220px] flex-none flex-col justify-between overflow-hidden rounded-[14px] border bg-card p-3.5 shadow-card transition-colors hover:border-brand-line"
+            data-testid={`continue-${pack.pack.id}`}
+          >
+            <PackPicture pack={pack} hasMap={!!index?.maps?.[pack.pack.group]} />
+            <span className="relative flex flex-col gap-0.5">
+              <span className="truncate text-[15px] font-semibold">{localized(pack.pack.title)}</span>
+              <span className="text-xs text-muted-foreground">{pack.due ? m.learn_due({ count: pack.due }) : collectionTitle(pack.pack.collection)}</span>
+            </span>
+            <span className="relative flex items-center gap-2">
+              <span className="h-[5px] flex-1 overflow-hidden rounded-full bg-secondary">
+                <span className="block h-full rounded-full bg-level-mastered" style={{ width: `${pack.percent}%` }} />
               </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="truncate text-[15px] font-semibold">{localized(pack.pack.title)}</span>
-                <span className="text-xs text-muted-foreground">{pack.due ? m.learn_due({ count: pack.due }) : collectionTitle(pack.pack.collection)}</span>
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="h-[5px] flex-1 overflow-hidden rounded-full bg-secondary">
-                  <span className="block h-full rounded-full bg-level-mastered" style={{ width: `${pack.percent}%` }} />
-                </span>
-                <span className="font-mono text-xs">{pack.percent ? `${pack.percent}%` : "–"}</span>
-              </span>
-            </Link>
-          )
-        })}
+              <span className="font-mono text-xs">{pack.percent ? `${pack.percent}%` : "–"}</span>
+            </span>
+          </Link>
+        ))}
       </div>
     </section>
   )
+}
+
+/** Behind a continue card: the region's outline, the temple for mythology, else the collection's motif, smaller. */
+function PackPicture({ pack, hasMap }: { pack: PackSummary; hasMap: boolean }) {
+  if (hasMap) return <RegionOutline id={pack.pack.group} strokeWidth={1.3} className="absolute top-1.5 -right-2 h-[110px] w-[70%]" style={fadeLeft(50)} />
+  if (pack.pack.collection === "mythology") return <SmallTemple />
+  return <CollectionMotif id={pack.pack.collection} className="origin-top-right scale-[0.6] opacity-80" />
 }
 
 function CollectionTile({ id, packs }: { id: string; packs: PackSummary[] }) {
@@ -156,22 +161,27 @@ function CollectionTile({ id, packs }: { id: string; packs: PackSummary[] }) {
     <Link
       to="/collections/$collectionId"
       params={{ collectionId: id }}
-      className="flex flex-col gap-3.5 rounded-2xl border bg-card p-4 shadow-card transition-colors hover:border-brand-line"
+      className="relative flex h-[178px] flex-col justify-between overflow-hidden rounded-2xl border bg-card p-4 shadow-card transition-colors hover:border-brand-line md:h-[210px] md:p-[18px]"
       data-testid={`collection-tile-${id}`}
     >
+      {/* On phones the motif shrinks towards the top right and fades out to the bottom left. */}
+      <CollectionMotif
+        id={id}
+        className="max-md:origin-top-right max-md:scale-[0.6] max-md:opacity-80 max-md:[mask-image:linear-gradient(to_bottom_left,black_35%,transparent_80%)]"
+      />
       <span
         className={cn(
-          "inline-flex size-11 items-center justify-center rounded-[10px] border",
+          "relative inline-flex size-10 items-center justify-center rounded-[10px] border",
           started ? "border-brand-line bg-brand-soft text-brand-text" : "bg-secondary text-muted-foreground",
         )}
       >
-        <Icon aria-hidden="true" className="size-5" />
+        <Icon aria-hidden="true" className="size-[18px]" />
       </span>
-      <span className="flex flex-col gap-0.5">
-        <span className="text-base font-semibold">{collectionTitle(id)}</span>
-        <span className="text-xs text-muted-foreground">{collectionSummary(id, groups, packs.length)}</span>
+      <span className="relative flex flex-col gap-[3px]">
+        <span className="text-base font-semibold md:text-lg">{collectionTitle(id)}</span>
+        <span className="max-w-[150px] text-xs text-muted-foreground md:max-w-[220px] md:text-[13px]">{collectionSummary(id, groups, packs.length)}</span>
+        {started > 0 && <span className="mt-1 text-xs text-brand-text">{m.topics_started_count({ count: started })}</span>}
       </span>
-      {started > 0 && <span className="text-xs text-brand-text">{m.topics_started_count({ count: started })}</span>}
     </Link>
   )
 }
