@@ -134,4 +134,7 @@ test("changing a role needs a recent sign-in", async ({ page, uid, newDevice, ip
   // Forms and unknown body fields are refused.
   expect((await page.request.post(`/api/admin/users/${id}/ban`, { headers: { "cf-connecting-ip": ip }, form: { reason: "x" } })).status()).toBe(415)
   expect((await page.request.post(`/api/admin/users/${id}/ban`, { headers, data: { reason: "x", role: "admin" } })).status()).toBe(400)
+  // Also actions without a body: a form must not lift a ban.
+  expect((await page.request.post(`/api/admin/users/${id}/unban`, { headers: { "cf-connecting-ip": ip }, form: {} })).status()).toBe(415)
+  expect((await page.request.post(`/api/admin/users/${id}/unban`, { headers: { "cf-connecting-ip": ip }, multipart: {} })).status()).toBe(415)
 })
