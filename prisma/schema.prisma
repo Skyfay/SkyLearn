@@ -274,6 +274,7 @@ model Review {
 
   @@index([userId, datasetId, itemKey, exerciseId, answeredAt])
   @@index([userId, datasetId, itemKey, givenKey])
+  @@index([userId, answeredAt])
   @@index([sessionId])
   @@map("review")
 }

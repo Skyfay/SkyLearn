@@ -283,7 +283,10 @@ export async function saveSession(
   }
 
   // Daily totals of every day this session touched, recomputed from review (with each
-  // session's own UTC offset), so repeating or reordering uploads never double counts.
+  // session's own UTC offset), so repeating or reordering uploads never double counts. A card is
+  // new on the day of its first review; reviews at the same moment are told apart by rowid, which
+  // the (user, card, answered_at) index already orders, so the check stays one index step. The
+  // client-chosen review id would make it scan every earlier review with that timestamp.
   const dates = [...new Set(answers.map((answer) => localDate(answer.answeredAt, upload.utcOffset)))]
   const from = iso(Math.min(...answers.map((a) => a.answeredAt)) - 2 * 86_400_000)
   const to = iso(Math.max(...answers.map((a) => a.answeredAt)) + 2 * 86_400_000)
@@ -295,7 +298,7 @@ export async function saveSession(
            SUM(CASE WHEN NOT EXISTS (
              SELECT 1 FROM "review" p WHERE p."user_id" = r."user_id" AND p."dataset_id" = r."dataset_id"
                AND p."item_key" = r."item_key" AND p."exercise_id" = r."exercise_id"
-               AND (p."answered_at" < r."answered_at" OR (p."answered_at" = r."answered_at" AND p."id" < r."id"))
+               AND (p."answered_at" < r."answered_at" OR (p."answered_at" = r."answered_at" AND p."rowid" < r."rowid"))
            ) THEN 1 ELSE 0 END),
            SUM(r."duration_ms")
          FROM "review" r JOIN "study_session" s ON s."id" = r."session_id"
