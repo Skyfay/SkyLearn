@@ -222,7 +222,7 @@ export function nextVersion(current: string, bump: Bump): string {
   return `${major}.${minor}.${patch + 1}`
 }
 
-/** The Docker image of a release on Docker Hub (.github/workflows/docker.yml); also on ghcr.io/skyfay/skylearn. */
+/** The Docker image of a release on Docker Hub (.github/workflows/release.yml); also on ghcr.io/skyfay/skylearn. */
 export const DOCKER_IMAGE = "skyfay/skylearn"
 
 /**
