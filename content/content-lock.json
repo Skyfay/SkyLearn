@@ -203,6 +203,8 @@
         "zw"
       ],
       "exercises": [
+        "capital-on-map",
+        "flag-on-map",
         "flag-to-name",
         "locate-on-map",
         "name-to-capital",

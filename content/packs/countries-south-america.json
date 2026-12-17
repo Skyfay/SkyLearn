@@ -3,6 +3,7 @@
   "id": "countries-south-america",
   "dataset": "countries",
   "title": { "en": "Countries of South America", "de": "Länder Südamerikas" },
+  "shortTitle": { "en": "Countries", "de": "Länder" },
   "collection": "geography",
   "group": "south-america",
   "filter": { "regions": ["south-america"] },

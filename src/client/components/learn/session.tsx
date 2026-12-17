@@ -245,7 +245,12 @@ function MapTask(props: {
   const mapId = String(exercise.modules.find((module) => module.type === "map-tap")?.config.map ?? "")
   const { map, error } = useMap(mapId)
   const nameOf = (key: string) => itemText(pack.items.get(key), "name")
-  const flagOf = (key: string) => itemText(pack.items.get(key), "flag") || undefined
+  // What to find: a country by its name (shown with its flag), or by its flag or capital alone.
+  const byName = exercise.prompt === "name"
+  const imagePrompt = pack.dataset.properties[exercise.prompt]?.type === "image"
+  const promptValue = itemText(pack.items.get(props.target), exercise.prompt)
+  const flagOf = (key: string) => (byName || imagePrompt ? itemText(pack.items.get(key), byName ? "flag" : exercise.prompt) || undefined : undefined)
+  const promptOf = byName ? undefined : (key: string) => (imagePrompt ? "" : itemText(pack.items.get(key), exercise.prompt))
   const flag = flagOf(props.target)
   const left = MAP_ATTEMPTS - props.map.misses.length
   return (
@@ -254,10 +259,13 @@ function MapTask(props: {
         <div className="flex min-w-0 items-center gap-3">
           {flag && <Flag src={flag} label="" className="h-10 flex-none rounded-[8px] md:h-12" />}
           <div className="flex min-w-0 flex-col">
-            <span className="text-[13px] text-muted-foreground">{m.map_find()}</span>
-            <h1 className="truncate text-[22px] font-semibold tracking-[-0.02em] text-brand-text md:text-[26px]" data-testid="map-target" data-key={props.target}>
-              {nameOf(props.target)}
-            </h1>
+            <span className="text-[13px] text-muted-foreground">{byName ? m.map_find() : exerciseQuestion(exercise.id)}</span>
+            {!imagePrompt && (
+              <h1 className="truncate text-[22px] font-semibold tracking-[-0.02em] text-brand-text md:text-[26px]" data-testid="map-target" data-key={props.target}>
+                {byName ? nameOf(props.target) : promptValue}
+              </h1>
+            )}
+            {imagePrompt && <span className="sr-only" data-testid="map-target" data-key={props.target} />}
           </div>
         </div>
         <div className="flex flex-none flex-col items-end gap-1.5">
@@ -281,6 +289,7 @@ function MapTask(props: {
           pickId={props.map.pickId}
           nameOf={nameOf}
           flagOf={flagOf}
+          promptOf={promptOf}
           onPick={props.onPick}
           onZoomEnd={props.onZoomEnd}
         />

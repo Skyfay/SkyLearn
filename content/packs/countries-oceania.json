@@ -3,6 +3,7 @@
   "id": "countries-oceania",
   "dataset": "countries",
   "title": { "en": "Countries of Oceania", "de": "Länder Ozeaniens" },
+  "shortTitle": { "en": "Countries", "de": "Länder" },
   "collection": "geography",
   "group": "oceania",
   "filter": { "regions": ["oceania"] },

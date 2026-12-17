@@ -27,6 +27,17 @@
       },
       "description": "Per locale, \"en\" required"
     },
+    "shortTitle": {
+      "description": "Name within its group, e.g. \"Flags\" for \"Flags of Europe\"",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "description": {
       "type": "object",
       "propertyNames": {

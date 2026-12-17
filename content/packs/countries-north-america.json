@@ -3,6 +3,7 @@
   "id": "countries-north-america",
   "dataset": "countries",
   "title": { "en": "Countries of North America", "de": "Länder Nordamerikas" },
+  "shortTitle": { "en": "Countries", "de": "Länder" },
   "collection": "geography",
   "group": "north-america",
   "filter": { "regions": ["north-america"] },

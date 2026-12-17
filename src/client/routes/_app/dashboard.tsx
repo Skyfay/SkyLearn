@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowRightIcon, GlobeIcon } from "lucide-react"
+import { ArrowRightIcon } from "lucide-react"
 import type { GemTier } from "@shared/awards"
 import { daysBefore, streak } from "@shared/learning/streak"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
-import { collectionTitle } from "@/components/learn/labels"
+import { collectionIcon, collectionTitle } from "@/components/learn/labels"
 import { localized, type DatasetFile } from "@/lib/content"
-import { datasetText, packGem, today, useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
+import { datasetText, knownPercent, packGem, today, useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
 import { overviewQuery } from "@/lib/session"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
@@ -99,8 +99,8 @@ function Dashboard() {
 
       <h2 className="mt-1.5 text-[17px] font-semibold">{m.dashboard_topics()}</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3.5">
-        {packs.map((pack) => (
-          <TopicCard key={pack.pack.id} pack={pack} gem={packGem(stats.data?.bests, pack.pack.id)} signedIn={!!userId} />
+        {[...new Set(packs.map((pack) => pack.pack.collection))].map((collection) => (
+          <TopicCard key={collection} collection={collection} packs={packs.filter((pack) => pack.pack.collection === collection)} bests={stats.data?.bests} signedIn={!!userId} />
         ))}
         {!summaries.ready && (
           <p className="text-sm text-muted-foreground" role="status">
@@ -143,34 +143,41 @@ function StreakCard(props: { stats: LearnerStats | null; day: string; current: n
   )
 }
 
-function TopicCard({ pack, gem, signedIn }: { pack: PackSummary; gem: GemTier; signedIn: boolean }) {
+/** A collection (geography, ...) with how well it is known overall and its best gem. */
+function TopicCard({ collection, packs, bests, signedIn }: { collection: string; packs: PackSummary[]; bests: LearnerStats["bests"] | undefined; signedIn: boolean }) {
+  const Icon = collectionIcon(collection)
+  const due = packs.reduce((sum, pack) => sum + pack.due, 0)
+  const cards = packs.reduce((sum, pack) => sum + pack.cards, 0)
+  const levels = { new: 0, learning: 0, consolidated: 0, mastered: 0 }
+  for (const pack of packs) for (const level of Object.keys(levels) as (keyof typeof levels)[]) levels[level] += pack.levels[level]
+  const percent = knownPercent(levels, cards)
+  const gem = Math.max(0, ...packs.map((pack) => packGem(bests, pack.pack.id))) as GemTier
+  const groups = new Set(packs.map((pack) => pack.pack.group)).size
   return (
     <Link
-      to="/topics/$packId"
-      params={{ packId: pack.pack.id }}
+      to="/collections/$collectionId"
+      params={{ collectionId: collection }}
       className="flex flex-col gap-3.5 rounded-2xl border bg-card p-[18px] shadow-card transition-opacity hover:opacity-85"
-      data-testid={`topic-${pack.pack.id}`}
+      data-testid={`topic-${collection}`}
     >
       <div className="flex items-start justify-between">
         <span className="inline-flex size-10 items-center justify-center rounded-[11px] border border-brand-line bg-brand-soft text-brand-text">
-          <GlobeIcon aria-hidden="true" className="size-5" />
+          <Icon aria-hidden="true" className="size-5" />
         </span>
-        <span className={cn("rounded-full px-[9px] py-[3px] text-xs font-medium", pack.due ? "bg-brand-soft text-brand-text" : "bg-secondary text-muted-foreground")}>
-          {pack.due ? m.learn_due({ count: pack.due }) : m.dashboard_topic_done()}
+        <span className={cn("rounded-full px-[9px] py-[3px] text-xs font-medium", due ? "bg-brand-soft text-brand-text" : "bg-secondary text-muted-foreground")}>
+          {due ? m.learn_due({ count: due }) : m.dashboard_topic_done()}
         </span>
       </div>
       <div className="flex flex-col gap-[3px]">
-        <strong className="text-[15px] font-semibold">{localized(pack.pack.title)}</strong>
-        <span className="text-[13px] text-muted-foreground">
-          {m.pack_items({ count: pack.keys.length })} · {collectionTitle(pack.pack.collection)}
-        </span>
+        <strong className="text-[15px] font-semibold">{collectionTitle(collection)}</strong>
+        <span className="text-[13px] text-muted-foreground">{m.collection_summary({ groups, packs: packs.length })}</span>
       </div>
       <div className="flex items-center gap-2.5">
         <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-secondary">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${pack.percent}%` }} />
+          <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
         </div>
         <span className="font-mono text-xs text-muted-foreground" data-testid="topic-percent">
-          {pack.percent}%
+          {percent}%
         </span>
         {signedIn && <Gem tier={gem} size={22} label={`${m.gem_shelf()}: ${gemName(gem)}`} />}
       </div>

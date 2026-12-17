@@ -1,3 +1,4 @@
+import { GlobeIcon, LayersIcon, type LucideIcon } from "lucide-react"
 import type { Difficulty } from "@shared/exercises/registry"
 import type { ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
@@ -11,6 +12,8 @@ const exercises: Record<string, { title: () => string; text: () => string; quest
   "flag-to-name": { title: m.exercise_flag_to_name_title, text: m.exercise_flag_to_name_text, question: m.exercise_flag_to_name_question },
   "name-to-flag": { title: m.exercise_name_to_flag_title, text: m.exercise_name_to_flag_text, question: m.exercise_name_to_flag_question },
   "locate-on-map": { title: m.exercise_locate_on_map_title, text: m.exercise_locate_on_map_text, question: m.exercise_locate_on_map_question },
+  "flag-on-map": { title: m.exercise_flag_on_map_title, text: m.exercise_flag_on_map_text, question: m.exercise_flag_on_map_question },
+  "capital-on-map": { title: m.exercise_capital_on_map_title, text: m.exercise_capital_on_map_text, question: m.exercise_capital_on_map_question },
   "name-to-capital": { title: m.exercise_name_to_capital_title, text: m.exercise_name_to_capital_text, question: m.exercise_name_to_capital_question },
 }
 
@@ -47,6 +50,46 @@ const collections: Record<string, () => string> = { geography: m.collection_geog
 
 export function collectionTitle(id: string): string {
   return collections[id]?.() ?? id
+}
+
+const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon }
+
+export function collectionIcon(id: string): LucideIcon {
+  return collectionIcons[id] ?? LayersIcon
+}
+
+/** Groups (cards within a collection) in the order the overview shows them. */
+const groups: [string, () => string][] = [
+  ["europe", m.group_europe],
+  ["north-america", m.group_north_america],
+  ["south-america", m.group_south_america],
+  ["africa", m.group_africa],
+  ["asia", m.group_asia],
+  ["oceania", m.group_oceania],
+  ["world", m.group_world],
+]
+
+export function groupTitle(id: string): string {
+  return groups.find(([group]) => group === id)?.[1]() ?? id
+}
+
+/** Kind of a pack within its collection ("countries", "flags"), from its English short title. */
+export function packKind(pack: { shortTitle?: Record<string, string>; title: Record<string, string> }): string {
+  return (pack.shortTitle?.en ?? pack.title.en ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+}
+
+/** Kinds in the order the sidebar and the overview show them; others follow by id. */
+const KIND_ORDER = ["countries", "flags", "capitals"]
+
+export function kindOrder(kind: string): number {
+  const index = KIND_ORDER.indexOf(kind)
+  return index === -1 ? KIND_ORDER.length : index
+}
+
+/** Sort key of a group: known groups in their order, others after them by id. */
+export function groupOrder(id: string): number {
+  const index = groups.findIndex(([group]) => group === id)
+  return index === -1 ? groups.length : index
 }
 
 export function levelTitle(level: ProgressLevel): string {

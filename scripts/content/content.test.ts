@@ -65,7 +65,7 @@ describe("content", () => {
     const pack = content.packs.find((entry) => entry.id === "flags-europe")!
     expect([...pack.items].sort()).toEqual(EUROPE)
     expect(pack.items).not.toContain("tr")
-    expect(pack.exercises.map((exercise) => exercise.id)).toEqual(["flag-to-name", "name-to-flag"])
+    expect(pack.exercises.map((exercise) => exercise.id)).toEqual(["flag-to-name", "name-to-flag", "flag-on-map"])
   })
 })
 

@@ -1,0 +1,58 @@
+import { expect, registerWithPasskey, test } from "./fixtures"
+
+// The geography overview: a card per region with a row per pack, the game mode switch and the
+// sidebar entries per kind of pack, which fold away.
+
+test("the geography overview lists every region and follows the game mode", async ({ page }) => {
+  await page.goto("/dashboard")
+  await page.getByRole("link", { name: "Geography" }).first().click()
+  await expect(page).toHaveURL(/\/collections\/geography$/)
+
+  for (const region of ["europe", "north-america", "south-america", "africa", "asia", "oceania", "world"]) {
+    await expect(page.getByTestId(`group-${region}`)).toBeVisible()
+  }
+  const europe = page.getByTestId("group-europe")
+  await expect(europe.locator("[data-testid^='row-']")).toHaveText([/Countries/, /Flags/, /Capitals/])
+
+  // Pin: every pack has a map exercise.
+  await expect(europe.locator("[data-available='false']")).toHaveCount(0)
+
+  // Type: the map packs cannot be typed.
+  await page.getByTestId("mode-type-in").click()
+  await expect(page).toHaveURL(/mode=type-in/)
+  await expect(page.getByTestId("row-countries-europe")).toHaveAttribute("data-available", "false")
+  await page.getByTestId("row-capitals-europe").click()
+  await expect(page).toHaveURL(/\/learn\/capitals-europe\?.*answer=type-in/)
+  await expect(page.getByText("What is the capital?")).toBeVisible()
+
+  // The sidebar's "Flags" entry: only the flags, a card per region whose title opens the pack.
+  await page.goto("/collections/geography")
+  await page.getByTestId("nav-kind-flags").click()
+  await expect(page).toHaveURL(/\/collections\/geography\?kind=flags/)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Flags")
+  await expect(page.getByTestId("group-world").locator("[data-testid^='row-']")).toHaveCount(1)
+  await page.getByTestId("group-oceania").getByRole("link", { name: "Oceania", exact: true }).click()
+  await expect(page).toHaveURL(/\/topics\/flags-oceania$/)
+
+  // The entries fold away and stay folded.
+  await page.getByRole("button", { name: "Show or hide the entries of Geography" }).click()
+  await expect(page.getByTestId("nav-kind-flags")).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByTestId("nav-kind-flags")).toHaveCount(0)
+})
+
+test("a flag is found on the map", async ({ page }) => {
+  await page.goto("/learn/flags-south-america?exercise=flag-on-map&mode=practice")
+  await expect(page.getByText("Whose flag is this?")).toBeVisible()
+  // The flag is the prompt; the country's name is not shown.
+  const key = await page.getByTestId("map-target").getAttribute("data-key")
+  await expect(page.locator(`section img[src*="/flags/${key}."]`)).toBeVisible()
+  await expect(page.locator("h1")).toHaveCount(0)
+})
+
+test("the account menu opens", async ({ page, uid }) => {
+  await registerWithPasskey(page, uid())
+  await page.goto("/dashboard")
+  await page.getByRole("button", { name: "Account menu" }).click()
+  await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible()
+})

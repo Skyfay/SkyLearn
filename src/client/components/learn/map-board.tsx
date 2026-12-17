@@ -32,6 +32,8 @@ export interface MapBoardProps {
   nameOf: (key: string) => string
   /** Flag image of a country, shown next to the prompt that follows the mouse. */
   flagOf?: (key: string) => string | undefined
+  /** Text of the prompt next to the mouse when it is not the name (a capital); "" shows only the flag. */
+  promptOf?: (key: string) => string
   onPick: (key: string) => void
   onZoomEnd: () => void
 }
@@ -341,7 +343,7 @@ export function MapBoard(props: MapBoardProps) {
             data-shown={cursorShown}
           >
             <span>
-              {m.map_cursor_prompt()} <span className="font-semibold text-foreground">{props.nameOf(target)}</span>
+              {m.map_cursor_prompt()} <span className="font-semibold text-foreground">{props.promptOf ? props.promptOf(target) : props.nameOf(target)}</span>
             </span>
             {props.flagOf?.(target) && <Flag src={props.flagOf(target)!} label="" className="h-5 rounded-[5px]" />}
           </div>

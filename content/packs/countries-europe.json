@@ -3,6 +3,7 @@
   "id": "countries-europe",
   "dataset": "countries",
   "title": { "en": "Countries of Europe", "de": "Länder Europas" },
+  "shortTitle": { "en": "Countries", "de": "Länder" },
   "collection": "geography",
   "group": "europe",
   "filter": { "regions": ["europe"] },

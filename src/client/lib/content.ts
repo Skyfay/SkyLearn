@@ -18,6 +18,8 @@ export interface ContentPack {
   collection: string
   group: string
   title: Record<string, string>
+  /** Name within its group ("Flags"); fall back to the title. */
+  shortTitle?: Record<string, string>
   description?: Record<string, string>
   itemCount: number
   exercises: ContentExercise[]

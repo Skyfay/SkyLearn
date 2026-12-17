@@ -3,6 +3,7 @@
   "id": "flags-africa",
   "dataset": "countries",
   "title": { "en": "Flags of Africa", "de": "Flaggen Afrikas" },
+  "shortTitle": { "en": "Flags", "de": "Flaggen" },
   "collection": "geography",
   "group": "africa",
   "filter": { "regions": ["africa"] },
@@ -18,6 +19,12 @@
       "prompt": "name",
       "answer": "flag",
       "modules": [{ "type": "multiple-choice" }]
+    },
+    {
+      "id": "flag-on-map",
+      "prompt": "flag",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "africa" } }]
     }
   ]
 }

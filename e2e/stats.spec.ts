@@ -44,8 +44,8 @@ test("the overview and statistics follow a learner's sessions and gems", async (
   await expect(page.getByTestId("due-count")).toHaveText("0")
   await expect(page.getByTestId("streak")).toHaveText("0 days")
   await expect(page.getByTestId("weak-spots")).toContainText("No weak spots yet")
-  await expect(page.getByTestId("topic-flags-europe").getByTestId("topic-percent")).toHaveText("0%")
-  await expect(page.getByTestId("topic-flags-europe").locator("[data-gem]")).toHaveAttribute("data-gem", "0")
+  await expect(page.getByTestId("topic-geography").getByTestId("topic-percent")).toHaveText("0%")
+  await expect(page.getByTestId("topic-geography").locator("[data-gem]")).toHaveAttribute("data-gem", "0")
 
   // A learn session with two mistakes.
   await page.goto("/learn/flags-europe?answer=multiple-choice")
@@ -83,7 +83,7 @@ test("the overview and statistics follow a learner's sessions and gems", async (
   await expect(page.getByTestId("stats-flags-europe").getByTestId("gem-flag-to-name-all")).toHaveAttribute("data-tier", "4")
   await expect(page.getByTestId("treasure").locator("[data-gem]")).toHaveCount(1)
   await page.goto("/dashboard")
-  await expect(page.getByTestId("topic-flags-europe").locator("[data-gem]")).toHaveAttribute("data-gem", "4")
+  await expect(page.getByTestId("topic-geography").locator("[data-gem]")).toHaveAttribute("data-gem", "4")
 })
 
 test("guests see their progress but no streak or gems", async ({ page }) => {

@@ -3,6 +3,7 @@
   "id": "capitals-africa",
   "dataset": "countries",
   "title": { "en": "Capitals of Africa", "de": "Hauptstädte Afrikas" },
+  "shortTitle": { "en": "Capitals", "de": "Hauptstädte" },
   "collection": "geography",
   "group": "africa",
   "filter": { "regions": ["africa"] },
@@ -12,6 +13,12 @@
       "prompt": "name",
       "answer": "capital",
       "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "capital-on-map",
+      "prompt": "capital",
+      "answer": "shape",
+      "modules": [{ "type": "map-tap", "config": { "map": "africa" } }]
     }
   ]
 }
