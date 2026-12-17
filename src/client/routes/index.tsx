@@ -9,7 +9,9 @@ import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { isRestricted, sessionQuery } from "@/lib/session"
 import { m } from "@/paraglide/messages.js"
-import { brand, instance, instanceText } from "@/lib/instance"
+import { SOURCE_CODE } from "@shared/open-source"
+import { brand, instance } from "@/lib/instance"
+import { cn } from "@/lib/utils"
 
 // Public start page, after the design board "Website Startseite" (former "Startseite V2"). Only on
 // instances with LANDING_PAGE on; elsewhere "/" leads into the app (guests can learn there too).
@@ -101,10 +103,7 @@ function Hero() {
       />
       <div className="relative mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-14 px-5 pt-14 pb-20 md:px-6 md:pt-20 lg:grid-cols-2">
         <div className="flex flex-col items-start gap-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card px-3 py-[5px] text-[13px] text-muted-foreground">
-            <span className="size-[7px] rounded-full bg-primary" aria-hidden="true" />
-            {instance.servicesName ? m.landing_badge({ services: instanceText(instance.servicesName) }) : m.landing_badge_plain()}
-          </span>
+          <HeroBadge />
           <h1 className="text-[52px] leading-none font-semibold tracking-[-0.05em] md:text-[68px]">
             {m.landing_title_1()}
             <br />
@@ -113,8 +112,14 @@ function Hero() {
           <p className="max-w-[480px] text-[17px] leading-[1.55] text-muted-foreground">{m.landing_lead(brand)}</p>
           <div className="flex flex-wrap gap-2.5">
             <StartButton />
-            <Button nativeButton={false} render={<a href="#topics" />} variant="outline" className="h-[46px] rounded-[10px] bg-card px-5 text-[15px]">
-              {m.landing_see_topics()}
+            <Button
+              nativeButton={false}
+              render={<Link to="/dashboard" />}
+              variant="outline"
+              className="h-[46px] rounded-[10px] bg-card px-5 text-[15px]"
+              data-testid="landing-try-guest"
+            >
+              {m.landing_try_guest()}
             </Button>
           </div>
           <dl className="mt-2 flex w-full flex-wrap gap-7 border-t pt-2">
@@ -135,5 +140,23 @@ function Hero() {
         <HeroQuiz />
       </div>
     </section>
+  )
+}
+
+/** "Open source" above the title; links to the repository once it is public. */
+function HeroBadge() {
+  const className = "inline-flex items-center gap-2 rounded-full border border-border-strong bg-card px-3 py-[5px] text-[13px] text-muted-foreground"
+  const content = (
+    <>
+      <span className="size-[7px] rounded-full bg-primary" aria-hidden="true" />
+      {m.landing_badge_open_source()}
+    </>
+  )
+  return SOURCE_CODE.public ? (
+    <a href={SOURCE_CODE.url} target="_blank" rel="noreferrer" className={cn(className, "hover:text-foreground")}>
+      {content}
+    </a>
+  ) : (
+    <span className={className}>{content}</span>
   )
 }

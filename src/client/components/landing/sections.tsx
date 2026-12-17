@@ -381,7 +381,7 @@ export function Mobile() {
         <ul className="flex flex-col gap-3.5 pt-1.5">
           <MobilePoint icon={SmartphoneIcon} title={m.landing_mobile_install()} text={m.landing_mobile_install_text()} />
           <MobilePoint icon={BellIcon} title={m.landing_mobile_push()} text={m.landing_mobile_push_text()} />
-          <MobilePoint icon={ShieldCheckIcon} title={instance.servicesName ? m.landing_mobile_account({ services: instanceText(instance.servicesName) }) : m.landing_mobile_account_plain()} text={mainProvider ? m.landing_mobile_account_text({ provider: mainProvider }) : m.landing_mobile_account_text_plain()} />
+          <MobilePoint icon={ShieldCheckIcon} title={m.landing_mobile_account_plain()} text={mainProvider ? m.landing_mobile_account_text({ provider: mainProvider }) : m.landing_mobile_account_text_plain()} />
         </ul>
       </div>
     </section>

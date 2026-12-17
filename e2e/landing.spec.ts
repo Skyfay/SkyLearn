@@ -19,6 +19,16 @@ test("the hero quiz plays three questions and offers an account", async ({ page 
   await expect(page).toHaveURL(/\/login\?tab=register/)
 })
 
+test("guests can try the app from the start page and from the sign-in page", async ({ page }) => {
+  await page.goto("/")
+  await page.getByTestId("landing-try-guest").click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Welcome to")
+  await page.goto("/login")
+  await page.getByTestId("login-try-guest").click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+})
+
 test("the topic tabs switch and the page is translated", async ({ page }) => {
   await page.goto("/de")
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Merk dir")

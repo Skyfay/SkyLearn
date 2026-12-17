@@ -953,10 +953,8 @@
   "landing_nav_faq": "FAQ",
   "landing_start_free": "Start for free",
   "landing_open_app": "Open {app}",
-  "landing_badge": "New in {services}",
   "landing_title_1": "Remember",
   "landing_title_2": "the world.",
-  "landing_see_topics": "See topics",
   "landing_fact_minutes": "5 min",
   "landing_fact_minutes_label": "a day is enough",
   "landing_fact_modes": "7",
@@ -1059,7 +1057,6 @@
   "landing_mobile_install_text": "Straight from the browser to your home screen.",
   "landing_mobile_push": "Reminders when it is time",
   "landing_mobile_push_text": "A push message when cards are due or your streak is at risk, with quiet hours.",
-  "landing_mobile_account": "One account for all {services}",
   "landing_mobile_account_text": "Sign in with {provider}, a passkey or email.",
   "landing_mobile_account_text_plain": "Sign in with a passkey or email.",
   "landing_phone_label": "{app} on a phone",
@@ -1142,8 +1139,6 @@
   "landing_oss_docs_ready": "Installation, configuration and the format of the learning packs are in the documentation.",
   "language_auto": "Auto",
   "language_auto_hint": "Follows the language of your browser",
-  "instance_part_of": "Part of {services}",
-  "landing_badge_plain": "Free and without ads",
   "landing_mobile_account_plain": "One account on every device",
   "landing_faq_lead_plain": "Something still unclear?",
   "landing_footer_links": "Links",
@@ -1176,5 +1171,9 @@
   "admin_legal_hint": "Headings with #, lists with -, links as [text](https://…). Save an empty text to remove the page in this language.",
   "admin_legal_error": "Saving failed. Please try again.",
   "auth_registration_closed": "Registration on {app} is closed. If you need an account, ask whoever runs it.",
-  "error_registration_closed": "Registration is closed on this instance."
+  "error_registration_closed": "Registration is closed on this instance.",
+  "landing_badge_open_source": "Open source",
+  "landing_try_guest": "Try without an account",
+  "auth_guest_lead": "Just want to look around?",
+  "auth_guest_link": "Try without an account"
 }

@@ -12,13 +12,9 @@ const legalTitle: Record<LegalKind, () => string> = {
   imprint: m.legal_imprint,
 }
 
-/** "Part of Sky Services · Made in Switzerland": the operator's line, or null without one. */
+/** The operator's line (FOOTER_NOTE), such as "Made in Switzerland", or null without one. */
 export function instanceNote(): string | null {
-  const parts = [
-    instance.servicesName ? m.instance_part_of({ services: instanceText(instance.servicesName) }) : null,
-    instanceText(instance.footerNote),
-  ].filter(Boolean)
-  return parts.length ? parts.join(" · ") : null
+  return instanceText(instance.footerNote) ?? null
 }
 
 /**
@@ -53,7 +49,7 @@ export function InstanceLinks({ className }: { className?: string }) {
 
 export function SourceCodeLink() {
   return (
-    <a href={SOURCE_CODE.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-foreground">
+    <a href={SOURCE_CODE.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[13px] hover:text-foreground" data-source-code>
       <GitHubMark className="size-4" />
       {m.source_code()}
     </a>

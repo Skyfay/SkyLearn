@@ -62,6 +62,7 @@ function Login() {
         <p className="mt-6 text-[13px] text-muted-foreground" data-testid="registration-closed">
           {m.auth_registration_closed(brand)}
         </p>
+        <GuestLink />
       </AuthShell>
     )
   }
@@ -94,7 +95,20 @@ function Login() {
           <Register target={target} />
         )}
       </div>
+      <GuestLink />
     </AuthShell>
+  )
+}
+
+/** Guests can learn without an account; what they learn comes along once they sign up. */
+function GuestLink() {
+  return (
+    <p className="mt-6 text-center text-[13px] text-muted-foreground">
+      {m.auth_guest_lead()}{" "}
+      <Link to="/dashboard" className="font-medium text-brand-text hover:underline" data-testid="login-try-guest">
+        {m.auth_guest_link()}
+      </Link>
+    </p>
   )
 }
 

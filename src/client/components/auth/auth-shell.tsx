@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
-import { instanceNote, InstanceLinks } from "@/components/layout/instance-links"
+import { SOURCE_CODE } from "@shared/open-source"
+import { InstanceLinks, SourceCodeLink } from "@/components/layout/instance-links"
 import { LanguageSwitch } from "@/components/layout/language-switch"
 import { LogoMark } from "@/components/layout/logo"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
@@ -27,7 +28,7 @@ export function AuthShell({ children, panel = true }: { children: ReactNode; pan
         <main className="flex flex-1 items-start justify-center px-5 pt-6 pb-12 md:items-center md:px-8">
           <div className="w-full max-w-[400px]">{children}</div>
         </main>
-        <InstanceLinks className="justify-center px-5 pb-6 md:px-8" />
+        <InstanceLinks className="justify-center px-5 pb-6 md:px-8 lg:[&_[data-source-code]]:hidden" />
       </div>
       {panel && <AuthPanel />}
     </div>
@@ -68,7 +69,8 @@ function AuthPanel() {
         </div>
       </div>
 
-      <p className="relative font-mono text-[11px] text-muted-foreground">{instanceNote()}</p>
+      {/* The source code link, like the start page footer; empty until the repository is public. */}
+      <div className="relative min-h-5 text-muted-foreground">{SOURCE_CODE.public && <SourceCodeLink />}</div>
     </aside>
   )
 }
