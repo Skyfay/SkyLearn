@@ -86,8 +86,8 @@ export function HeroQuiz() {
   }
 
   return (
-    <div className="relative py-[18px] sm:pl-6">
-      <section aria-label={m.landing_quiz_title()} className="relative z-[1] overflow-hidden rounded-[20px] border bg-card shadow-card">
+    <div>
+      <section aria-label={m.landing_quiz_title()} className="overflow-hidden rounded-[20px] border bg-card shadow-card">
         <div className="flex items-center gap-3 border-b px-[18px] py-3.5">
           <span className="text-[13px] font-semibold">{m.landing_quiz_title()}</span>
           <span className="truncate text-[13px] text-muted-foreground">{question.pack()}</span>
@@ -176,26 +176,24 @@ export function HeroQuiz() {
         )}
       </section>
 
-      <div
-        aria-hidden="true"
-        className="absolute -bottom-10 left-0 z-[2] hidden items-center gap-2.5 rounded-[14px] border bg-card py-2.5 pr-3.5 pl-2.5 shadow-card sm:flex sm:-left-3.5"
-      >
-        <span className="inline-flex size-8 items-center justify-center rounded-[9px] border border-brand-line bg-brand-soft text-brand-text">
-          <FlameIcon className="size-4" />
-        </span>
-        <span className="flex flex-col">
-          <strong className="text-sm">{m.landing_float_streak()}</strong>
-          <span className="text-xs text-muted-foreground">{m.landing_float_streak_sub()}</span>
-        </span>
-      </div>
-      <div
-        aria-hidden="true"
-        className="absolute -top-1 -right-3 z-[2] hidden items-center gap-2 rounded-full border bg-card px-3 py-2 text-[13px] shadow-card sm:flex"
-      >
-        <Clock3Icon className="size-[15px]" />
-        <span>
-          {m.landing_float_next_prefix()} <strong>{m.landing_float_next_value()}</strong>
-        </span>
+      <div aria-hidden="true" className="mt-4 flex flex-wrap gap-2.5">
+        <div className="flex items-center gap-2.5 rounded-[14px] border bg-card py-2 pr-3.5 pl-2 shadow-card">
+          <span className="inline-flex size-8 items-center justify-center rounded-[9px] border border-brand-line bg-brand-soft text-brand-text">
+            <FlameIcon className="size-4" />
+          </span>
+          <span className="flex flex-col">
+            <strong className="text-sm">{m.landing_float_streak()}</strong>
+            <span className="text-xs text-muted-foreground">{m.landing_float_streak_sub()}</span>
+          </span>
+        </div>
+        <div className="flex items-center gap-2.5 rounded-[14px] border bg-card py-2 pr-3.5 pl-2 shadow-card">
+          <span className="inline-flex size-8 items-center justify-center rounded-[9px] border bg-muted text-muted-foreground">
+            <Clock3Icon className="size-4" />
+          </span>
+          <span className="text-sm">
+            {m.landing_float_next_prefix()} <strong>{m.landing_float_next_value()}</strong>
+          </span>
+        </div>
       </div>
     </div>
   )
