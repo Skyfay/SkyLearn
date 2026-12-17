@@ -13,6 +13,7 @@ import { getLocale } from "@/paraglide/runtime.js"
 import type { GemTier } from "@shared/awards"
 import type { InboxItem } from "@shared/notifications"
 import { brand } from "@/lib/instance"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 // The bell in the top bar: the in-app inbox of the notification service. Opening it marks every
 // notice read; a notice goes with its × button (or Delete on the focused one), all of them with
@@ -79,24 +80,25 @@ export function NotificationBell({ signedIn }: { signedIn: boolean }) {
           )}
         </div>
         {items.length ? (
-          <div className="flex max-h-[min(420px,70vh)] flex-col overflow-y-auto p-1">
-            {items.map((item) => (
-              <DropdownMenuItem
-                key={item.id}
-                className="group/notice items-start gap-3 rounded-md py-2.5 pr-1.5 pl-2.5"
-                onClick={() => item.url && void navigate({ href: item.url })}
-                onKeyDown={(event) => {
-                  if (event.key !== "Delete" && event.key !== "Backspace") return
-                  event.preventDefault()
-                  remove(item.id)
-                }}
-                data-testid="notification-item"
-                data-type={item.type}
-              >
-                <NoticeIcon item={item} />
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <NoticeText item={item} />
-                  <span className="font-mono text-[11px] text-muted-foreground">{relativeTime(item.createdAt)}</span>
+          <ScrollArea viewportClassName="max-h-[min(420px,70vh)]">
+            <div className="flex flex-col p-1">
+              {items.map((item) => (
+                <DropdownMenuItem
+                  key={item.id}
+                  className="group/notice items-start gap-3 rounded-md py-2.5 pr-1.5 pl-2.5"
+                  onClick={() => item.url && void navigate({ href: item.url })}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Delete" && event.key !== "Backspace") return
+                    event.preventDefault()
+                    remove(item.id)
+                  }}
+                  data-testid="notification-item"
+                  data-type={item.type}
+                >
+                  <NoticeIcon item={item} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <NoticeText item={item} />
+                    <span className="font-mono text-[11px] text-muted-foreground">{relativeTime(item.createdAt)}</span>
                 </div>
                 {!item.read && <span className="mt-1.5 size-2 flex-none rounded-full bg-primary" aria-hidden="true" />}
                 <button
@@ -117,7 +119,8 @@ export function NotificationBell({ signedIn }: { signedIn: boolean }) {
                 </button>
               </DropdownMenuItem>
             ))}
-          </div>
+            </div>
+          </ScrollArea>
         ) : (
           <p className="px-3.5 py-6 text-center text-[13px] text-muted-foreground">{m.notifications_empty()}</p>
         )}

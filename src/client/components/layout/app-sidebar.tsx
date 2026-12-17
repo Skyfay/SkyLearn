@@ -13,6 +13,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { LogoMark } from "@/components/layout/logo"
 import { AccountMenu } from "@/components/layout/account-menu"
 import { mainNav, type NavItem } from "@/components/layout/nav"
@@ -48,23 +49,26 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-1 group-data-[collapsible=icon]:px-0">
-        {isAdminPath(pathname) ? (
-          <AdminNav />
-        ) : (
-          <>
-            <SidebarGroup className={railGroup}>
-              <SidebarMenu aria-label={m.nav_main()} className={railMenu}>
-                {mainNav.map((item) => (
-                  <NavLink key={item.to} item={item} />
-                ))}
-              </SidebarMenu>
-            </SidebarGroup>
+      {/* The ScrollArea scrolls; SidebarContent only lays the groups out. */}
+      <ScrollArea className="flex-1">
+        <SidebarContent className="flex-none overflow-visible px-1 group-data-[collapsible=icon]:overflow-visible group-data-[collapsible=icon]:px-0">
+          {isAdminPath(pathname) ? (
+            <AdminNav />
+          ) : (
+            <>
+              <SidebarGroup className={railGroup}>
+                <SidebarMenu aria-label={m.nav_main()} className={railMenu}>
+                  {mainNav.map((item) => (
+                    <NavLink key={item.to} item={item} />
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
 
-            <PinnedNav />
-          </>
-        )}
-      </SidebarContent>
+              <PinnedNav />
+            </>
+          )}
+        </SidebarContent>
+      </ScrollArea>
 
       <SidebarFooter className="px-3 pb-3.5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
         <AccountMenu />

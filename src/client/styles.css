@@ -79,6 +79,9 @@
   --gem-diamond-light: #e2ecf7;
   --gem-sparkle: #ffffff;
   --border: #e6e6ea;
+  /* Scrollbar thumb: neutral grey with a hint of the indigo accent */
+  --scrollbar: #c9c9d3;
+  --scrollbar-hover: #a5a5b4;
   --border-strong: #d6d6dc;
   --input: #d6d6dc;
   --ring: #4f46e5;
@@ -144,6 +147,8 @@
   --level-consolidated: #facc15;
   --level-mastered: #34d399;
   --border: rgba(255, 255, 255, 0.07);
+  --scrollbar: #3a3a46;
+  --scrollbar-hover: #555564;
   --border-strong: rgba(255, 255, 255, 0.13);
   --input: rgba(255, 255, 255, 0.13);
   --ring: #5b5ef0;
@@ -248,6 +253,8 @@
   --color-map-border: var(--map-border);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-scrollbar: var(--scrollbar);
+  --color-scrollbar-hover: var(--scrollbar-hover);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-brand-text: var(--brand-text);
@@ -294,5 +301,37 @@
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+/*
+ * Native scrollbars (the page itself and any area not wrapped in ScrollArea): slim, with the
+ * theme's thumb colour on a transparent track. Inner scroll areas use the ScrollArea component.
+ */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+  /* Chromium uses the ::-webkit-scrollbar rules only where scrollbar-color is unsupported
+     (Safari); Firefox and Chromium 121+ take the two properties above. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: var(--scrollbar);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-hover);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
   }
 }

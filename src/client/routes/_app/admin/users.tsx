@@ -10,6 +10,7 @@ import { adminUsersQuery, USER_FILTERS, USERS_CSV_URL, type AdminUserRow, type U
 import { oidcProviderName } from "@/lib/oidc"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 // The user list (design canvas "Admin 2"): filters, search and pages; a click on a row opens the
 // account in a side panel next to the list, or in its place on narrow screens. The open account,
@@ -178,7 +179,7 @@ function UserTable({
   onOpen: (id: string) => void
 }) {
   return (
-    <div className="hidden overflow-x-auto md:block">
+    <ScrollArea orientation="horizontal" className="hidden md:block">
       <table className="w-full border-separate border-spacing-0 text-sm">
         <thead>
           <tr className="text-xs text-muted-foreground">
@@ -244,6 +245,6 @@ function UserTable({
           })}
         </tbody>
       </table>
-    </div>
+    </ScrollArea>
   )
 }

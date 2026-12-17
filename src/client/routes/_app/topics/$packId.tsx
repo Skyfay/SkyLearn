@@ -39,6 +39,7 @@ import { useLearnToday } from "@/lib/learning/selection"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 // A topic (pack): what it holds, how well it is known, and where a session starts. Layout from the
 // design canvas ("Themenseite neu", variant D): a calm page with the progress, what comes next and
@@ -191,7 +192,7 @@ function TopicPage() {
             ))}
           </div>
         </div>
-        <div className="overflow-x-auto rounded-[14px] border bg-card shadow-card">
+        <ScrollArea orientation="horizontal" className="rounded-[14px] border bg-card shadow-card">
           <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
             <thead>
               <tr className="text-left text-xs text-muted-foreground">
@@ -242,7 +243,7 @@ function TopicPage() {
               )}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       </section>
 
       {/* Phones: the start button stays above the tab bar. */}
