@@ -2,7 +2,8 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { isSelected, type LearnChoices } from "@shared/learning/selection"
 import { apiFetch } from "@/lib/api"
 import { sessionQuery } from "@/lib/session"
-import { guestResult, outboxEntries } from "./outbox"
+import { guestSessions } from "./guest-sessions"
+import { outboxEntries } from "./outbox"
 
 // "Learn today" holds the packs the learner has started, plus or minus their own choices
 // (src/shared/learning/selection.ts). Signed in, both come from /api/learn-today; a guest's
@@ -90,7 +91,7 @@ export function useLearnToday(): LearnToday {
   })
 
   // Sessions the server does not have yet count as started too.
-  const pending = userId ? outboxEntries(userId).map((entry) => entry.upload.packId) : [guestResult()?.packId].filter((id): id is string => !!id)
+  const pending = userId ? outboxEntries(userId).map((entry) => entry.upload.packId) : guestSessions().map((upload) => upload.packId)
   const started = new Set([...(query.data?.started ?? []), ...pending])
   const choices = query.data?.choices ?? {}
   return {

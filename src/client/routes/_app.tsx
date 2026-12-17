@@ -6,7 +6,9 @@ import { AppSidebar } from "@/components/layout/app-sidebar"
 import { AppTopbar } from "@/components/layout/app-topbar"
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar"
 import { useAccountAppearance } from "@/lib/appearance"
-import { adoptGuestResult, closeLeftoverSessions, flushOutbox } from "@/lib/learning/outbox"
+import { GuestAdoptDialog } from "@/components/learn/guest-adopt-dialog"
+import { guestOffer } from "@/lib/learning/guest-sessions"
+import { adoptGuestSessions, closeLeftoverSessions, flushOutbox } from "@/lib/learning/outbox"
 import { isRestricted, sessionQuery } from "@/lib/session"
 
 // Layout of the app pages: sidebar, top bar, content column of at most 1180 px, tab bar on phones.
@@ -39,12 +41,13 @@ function AppLayout() {
         )}
       </SidebarInset>
       {!immersive && <MobileTabBar />}
+      <GuestAdoptDialog />
     </SidebarProvider>
   )
 }
 
 /**
- * Sends finished sessions that wait on this device: at start (also a guest's result once they
+ * Sends finished sessions that wait on this device: at start (also a guest's sessions once they
  * have an account), when the device is back online and when the tab is shown again.
  */
 function useOutboxSync() {
@@ -58,7 +61,9 @@ function useOutboxSync() {
         if (result === "done") void queryClient.invalidateQueries({ queryKey: ["progress"] })
       })
     closeLeftoverSessions(userId)
-    adoptGuestResult(userId)
+    // A new account takes the guest's sessions along; an older one is asked (GuestAdoptDialog).
+    const offer = guestOffer(userId)
+    if (offer?.claimed) adoptGuestSessions(userId, offer.sessions)
     flush()
     const onVisible = () => document.visibilityState === "visible" && flush()
     window.addEventListener("online", flush)

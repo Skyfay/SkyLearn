@@ -20,7 +20,8 @@ import { TableBoard, type TableItem } from "@/components/learn/table-board"
 import { clock, difficultyTitle, exerciseQuestion, exerciseTitle, relativeTime } from "@/components/learn/labels"
 import { Gem, gemName } from "@/components/awards/gem"
 import { itemAspect, itemNumber, itemText, localized, pictureProperty, type ContentExercise, type LoadedPack } from "@/lib/content"
-import { flushOutbox, keepGuestResult, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
+import { keepGuestSession } from "@/lib/learning/guest-sessions"
+import { flushOutbox, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
 import { useBests, type Best } from "@/lib/learning/bests"
 import { candidate, useLearningSession, type Feedback, type MapState, type Task } from "@/lib/learning/use-learning-session"
 import { useMap } from "@/lib/map/use-map"
@@ -61,7 +62,7 @@ export function LearningSession(props: SessionProps) {
     (upload: SessionUpload, open: boolean) => {
       if (!userId) {
         if (!open) {
-          keepGuestResult(upload)
+          keepGuestSession(upload)
           setSaveStatus("guest")
           void queryClient.invalidateQueries({ queryKey: ["progress"] })
         }

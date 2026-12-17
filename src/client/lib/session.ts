@@ -65,8 +65,12 @@ export const configQuery = queryOptions({
   staleTime: Infinity,
 })
 
+export function sessionRestriction(session: SessionData | null | undefined): string | null {
+  return (session?.session as { restriction?: string | null } | undefined)?.restriction ?? null
+}
+
 export function isRestricted(session: SessionData | null | undefined): boolean {
-  const restriction = (session?.session as { restriction?: string | null } | undefined)?.restriction
+  const restriction = sessionRestriction(session)
   return restriction === "setup" || restriction === "recovery"
 }
 
