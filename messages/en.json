@@ -809,7 +809,7 @@
   "settings_security_lead": "How you sign in. Two ways or more are best, so you are never locked out.",
   "settings_security_no_2fa": "Authenticator app off",
   "settings_appearance": "Appearance",
-  "settings_appearance_lead": "Language and light or dark mode. Kept with your account, so every device you sign in on uses them.",
+  "settings_appearance_lead": "Language, light or dark mode and accent colour. Kept with your account, so every device you sign in on uses them.",
   "settings_language": "Language",
   "settings_theme": "Theme",
   "settings_theme_light": "Light",
@@ -1144,5 +1144,16 @@
   "landing_mobile_account_plain": "One account on every device",
   "landing_faq_lead_plain": "Something still unclear?",
   "landing_footer_links": "Links",
-  "source_code": "Source code"
+  "source_code": "Source code",
+  "settings_accent": "Accent colour",
+  "settings_accent_hint": "Buttons, links and highlights take this colour.",
+  "settings_accent_instance": "Default",
+  "accent_ultramarine": "Ultramarine",
+  "accent_indigo": "Indigo",
+  "accent_cobalt": "Cobalt",
+  "accent_violet": "Violet",
+  "accent_purple": "Purple",
+  "accent_coral": "Coral",
+  "accent_teal": "Teal",
+  "accent_green": "Green"
 }

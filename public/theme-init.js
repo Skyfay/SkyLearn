@@ -1,4 +1,4 @@
-// Applies the saved theme and the instance's accent colour before React starts.
+// Applies the saved theme and accent colour (the user's or the instance's) before React starts.
 // Dark is the default. localStorage (key skylearn-theme) holds "light" or "system" otherwise.
 try {
   var saved = localStorage.getItem("skylearn-theme")
@@ -18,4 +18,11 @@ try {
   }
 } catch {
   // No instance settings: the built-in accent stays.
+}
+// A preset the user picked on this device or with the account (src/client/lib/accent.ts).
+try {
+  var accent = localStorage.getItem("skylearn-accent")
+  if (accent && /^[a-z]+$/.test(accent)) document.documentElement.setAttribute("data-accent", accent)
+} catch {
+  // Storage blocked: keep the instance's accent.
 }

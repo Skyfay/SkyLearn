@@ -90,12 +90,12 @@ export async function hasSkyAuthLink(prisma: PrismaClient, userId: string): Prom
 export async function findUserProfile(prisma: PrismaClient, userId: string) {
   return prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, email: true, username: true, usernameChangedAt: true, onboardingCompleted: true, twoFactorEnabled: true, locale: true, theme: true },
+    select: { id: true, email: true, username: true, usernameChangedAt: true, onboardingCompleted: true, twoFactorEnabled: true, locale: true, theme: true, accent: true },
   })
 }
 
-/** Stores the language and/or theme the person picked; fields left out stay as they are. */
-export async function saveAppearance(prisma: PrismaClient, userId: string, changes: { locale?: string | null; theme?: string }): Promise<void> {
+/** Stores the language, theme and/or accent the person picked; fields left out stay as they are. */
+export async function saveAppearance(prisma: PrismaClient, userId: string, changes: { locale?: string | null; theme?: string; accent?: string | null }): Promise<void> {
   await prisma.user.update({ where: { id: userId }, data: changes })
 }
 

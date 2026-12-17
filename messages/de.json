@@ -809,7 +809,7 @@
   "settings_security_lead": "Wie du dich anmeldest. Mindestens zwei Wege sind empfohlen, damit du nie ausgesperrt bist.",
   "settings_security_no_2fa": "Authenticator-App aus",
   "settings_appearance": "Darstellung",
-  "settings_appearance_lead": "Sprache und Hell/Dunkel. Gilt auf allen deinen Geräten.",
+  "settings_appearance_lead": "Sprache, Hell/Dunkel und Akzentfarbe. Gilt auf allen deinen Geräten.",
   "settings_language": "Sprache",
   "settings_theme": "Erscheinungsbild",
   "settings_theme_light": "Hell",
@@ -1144,5 +1144,16 @@
   "landing_mobile_account_plain": "Ein Konto auf allen Geräten",
   "landing_faq_lead_plain": "Noch etwas unklar?",
   "landing_footer_links": "Links",
-  "source_code": "Quellcode"
+  "source_code": "Quellcode",
+  "settings_accent": "Akzentfarbe",
+  "settings_accent_hint": "Knöpfe, Links und Hervorhebungen erscheinen in dieser Farbe.",
+  "settings_accent_instance": "Standard",
+  "accent_ultramarine": "Ultramarin",
+  "accent_indigo": "Indigo",
+  "accent_cobalt": "Kobalt",
+  "accent_violet": "Violett",
+  "accent_purple": "Purpur",
+  "accent_coral": "Koralle",
+  "accent_teal": "Petrol",
+  "accent_green": "Grün"
 }
