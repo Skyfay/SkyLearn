@@ -265,12 +265,16 @@ export async function completeSetup(db: D1Database, userId: string, sessionToken
 }
 
 /**
- * The first account of an instance becomes admin: only while it is the only account, in one
- * statement, so two registrations at the same moment cannot both get it.
+ * The first account of an instance becomes admin: only while no account has the role yet and no
+ * other account has finished its setup, in one statement, so two registrations at the same moment
+ * cannot both get it. An unfinished first account that the clean-up removes passes the role on to
+ * the next registration; once a finished account exists, only an admin hands out the role.
  */
 export async function grantAdminToFirstUser(db: D1Database, userId: string): Promise<void> {
   await db
-    .prepare('UPDATE "user" SET "role" = \'admin\' WHERE "id" = ? AND NOT EXISTS (SELECT 1 FROM "user" WHERE "id" <> ?)')
+    .prepare(
+      'UPDATE "user" SET "role" = \'admin\' WHERE "id" = ? AND NOT EXISTS (SELECT 1 FROM "user" WHERE "role" = \'admin\') AND NOT EXISTS (SELECT 1 FROM "user" WHERE "id" <> ? AND "onboarding_completed" = true)',
+    )
     .bind(userId, userId)
     .run()
 }

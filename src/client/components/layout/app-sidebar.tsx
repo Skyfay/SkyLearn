@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { ChevronRightIcon, LogOutIcon, PanelLeftIcon, SettingsIcon } from "lucide-react"
+import { ChevronRightIcon, LogOutIcon, PanelLeftIcon, SettingsIcon, ShieldIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Sidebar,
@@ -105,6 +105,7 @@ function AccountCard() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { data: session } = useQuery(sessionQuery)
+  const { data: overview } = useQuery({ ...overviewQuery, enabled: !!session })
 
   if (!session) {
     return (
@@ -138,6 +139,12 @@ function AccountCard() {
           <DropdownMenuLabel className="truncate">{session.user.email}</DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {overview?.isAdmin && (
+          <DropdownMenuItem render={<Link to="/admin" />}>
+            <ShieldIcon aria-hidden="true" />
+            {m.nav_admin_dashboard()}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem render={<Link to="/settings" />}>
           <SettingsIcon aria-hidden="true" />
           {m.nav_settings()}

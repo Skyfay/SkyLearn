@@ -21,6 +21,7 @@ import {
   switchToPasskey,
   touchLastLogin,
 } from "./db/accounts"
+import { isLastAdmin } from "./db/admin"
 import type { PrismaClient } from "./db/client"
 import { clearThrottle, hitThrottle } from "./db/throttle"
 import { requestLocale } from "./i18n"
@@ -139,7 +140,15 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
     },
 
     user: {
-      deleteUser: { enabled: true },
+      deleteUser: {
+        enabled: true,
+        // The last admin hands the role to someone else first, so the instance keeps an admin.
+        beforeDelete: async (user) => {
+          if (await isLastAdmin(prisma, user.id)) {
+            throw APIError.from("BAD_REQUEST", { message: "The last admin cannot delete the account", code: "LAST_ADMIN" })
+          }
+        },
+      },
       additionalFields: {
         username: { type: "string", required: false, input: false },
         usernameChangedAt: { type: "date", required: false, input: false },
