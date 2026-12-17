@@ -11,7 +11,9 @@ import { m } from "@/paraglide/messages.js"
 
 // The map of a map-tap task: countries to tap, zoom and pan with wheel, drag or two fingers.
 // A mouse click answers at once; on a touch screen the first tap marks a country and a second tap
-// (or the button) confirms it, so a slip of the finger does not count as a mistake.
+// (or the button) confirms it, so a slip of the finger does not count as a mistake. After the
+// third miss the country asked for stays marked and is the only one that can be picked: one click
+// or tap on it moves on.
 
 export type ShapeState = "open" | "found" | "late" | "failed" | "wrong" | "revealed" | "selected" | "off"
 
@@ -24,8 +26,9 @@ export interface MapBoardProps {
   /** How each country asked so far ended: try that found it (1–3), 0 not found. */
   results: Record<string, number>
   difficulty: Difficulty
-  /** The last wrong pick and the country shown after the third miss; flashed once per `pickId`. */
+  /** The last wrong pick, flashed once per `pickId`. */
   wrong: string | null
+  /** The country missed three times, marked until it is picked. */
   revealed: string | null
   pickId: number
   /** Names for labels and the "that is ..." hint. */
@@ -49,7 +52,7 @@ export function MapBoard(props: MapBoardProps) {
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null)
   const [transform, setTransform] = useState<ZoomTransform>(zoomIdentity)
   const [selected, setSelected] = useState<string | null>(null)
-  const [flash, setFlash] = useState<{ wrong: string | null; revealed: string | null }>({ wrong: null, revealed: null })
+  const [flash, setFlash] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
   const [hovered, setHovered] = useState<string | null>(null)
   const [cursorShown, setCursorShown] = useState(false)
@@ -67,11 +70,13 @@ export function MapBoard(props: MapBoardProps) {
     for (const [key, attempt] of Object.entries(results)) if (key !== target) out.set(key, attempt)
     return out
   }, [results, target])
+  const revealed = props.revealed
   const pickable = useMemo(() => {
+    if (revealed) return new Set([revealed])
     const out = new Set(items)
     if (difficulty === "easy") for (const key of done.keys()) out.delete(key)
     return out
-  }, [items, done, difficulty])
+  }, [items, done, difficulty, revealed])
   const pickableRef = useRef(pickable)
   pickableRef.current = pickable
 
@@ -79,10 +84,13 @@ export function MapBoard(props: MapBoardProps) {
   useEffect(() => setSelected(null), [target])
   useEffect(() => () => cancelAnimationFrame(hoverFrame.current), [])
 
-  // Flash the last wrong pick and the revealed country, once per pick.
+  // Flash the last wrong pick once per pick; the hint names it, or the country to pick now.
   useEffect(() => {
-    if (!props.wrong && !props.revealed) return
-    setFlash({ wrong: props.wrong, revealed: props.revealed })
+    if (!props.wrong && !props.revealed) {
+      setHint(null)
+      return
+    }
+    setFlash(props.revealed ? null : props.wrong)
     setHint(
       props.revealed
         ? m.map_was_here({ name: props.nameOf(props.revealed) })
@@ -90,7 +98,7 @@ export function MapBoard(props: MapBoardProps) {
           ? m.map_that_is({ name: props.nameOf(props.wrong) })
           : null,
     )
-    const timer = setTimeout(() => setFlash({ wrong: null, revealed: null }), props.revealed ? 2400 : 900)
+    const timer = setTimeout(() => setFlash(null), 900)
     return () => clearTimeout(timer)
     // Only a new pick replays it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -218,7 +226,8 @@ export function MapBoard(props: MapBoardProps) {
       return
     }
     if (result.kind !== "hit") return
-    if (pointerType.current === "touch" && selected !== result.key) {
+    // A second tap guards against slips; the marked country after three misses needs only one.
+    if (pointerType.current === "touch" && !latest.current.revealed && selected !== result.key) {
       setSelected(result.key)
       return
     }
@@ -227,8 +236,8 @@ export function MapBoard(props: MapBoardProps) {
 
   const stateOf = (key: string): ShapeState => {
     if (!itemSet.has(key)) return "off"
-    if (flash.revealed === key) return "revealed"
-    if (flash.wrong === key) return "wrong"
+    if (revealed === key) return "revealed"
+    if (flash === key) return "wrong"
     if (selected === key) return "selected"
     const attempt = done.get(key)
     if (attempt === undefined || difficulty === "hard") return "open"
