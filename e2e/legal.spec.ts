@@ -9,7 +9,7 @@ test("an admin writes the imprint, guests find it at sign-in", async ({ page, ui
   const id = uid()
   const account = await registerWithPasskey(page, id)
   makeAdmin(account.email)
-  await page.goto("/admin")
+  await page.goto("/admin/legal")
   const editor = page.getByTestId("admin-legal")
   await editor.getByRole("button", { name: "Imprint" }).click()
   await editor.getByRole("button", { name: "English" }).click()

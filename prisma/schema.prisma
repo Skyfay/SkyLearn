@@ -321,7 +321,7 @@ model LearnChoice {
 model AdminAuditLog {
   id           String   @id
   actorUserId  String   @map("actor_user_id")
-  action       String // ban | unban | revoke_session | revoke_sessions | set_role | delete_user | edit_page
+  action       String // ban | unban | revoke_session | revoke_sessions | set_role | delete_user | edit_page | test_mail | export_users
   targetUserId String?  @map("target_user_id")
   detail       String? // JSON
   createdAt    DateTime @default(now()) @map("created_at")

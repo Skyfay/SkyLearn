@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process"
+import { readFileSync } from "node:fs"
 import path from "node:path"
 import { cloudflare } from "@cloudflare/vite-plugin"
 import { paraglideVitePlugin } from "@inlang/paraglide-js"
@@ -69,12 +71,29 @@ function content(command: "serve" | "build"): Plugin {
   }
 }
 
+// Version and commit for the admin area (src/shared/build-info.ts). Workers Builds and GitHub Actions
+// name the commit in their environment; a local build asks git.
+function buildCommit(): string | null {
+  const fromCi = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA
+  if (fromCi) return fromCi.slice(0, 7)
+  try {
+    return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || null
+  } catch {
+    return null
+  }
+}
+const appVersion = (JSON.parse(readFileSync(path.join(import.meta.dirname, "package.json"), "utf8")) as { version: string }).version
+
 export default defineConfig(({ command }) => {
   // A build with the test config would carry localhost settings into a deploy.
   if (e2eConfig && command === "build" && !e2eOutDir) {
     throw new Error("SKYLEARN_WRANGLER_CONFIG needs SKYLEARN_E2E_OUT_DIR for a build (e2e/server.mjs sets both)")
   }
   return {
+    define: {
+      __SKYLEARN_VERSION__: JSON.stringify(appVersion),
+      __SKYLEARN_COMMIT__: JSON.stringify(command === "build" ? buildCommit() : null),
+    },
     plugins: [
       content(command),
       paraglideVitePlugin({

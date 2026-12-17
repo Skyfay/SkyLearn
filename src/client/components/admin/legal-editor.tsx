@@ -46,10 +46,6 @@ export function LegalEditor() {
 
   return (
     <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card" data-testid="admin-legal">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-[15px] font-semibold">{m.admin_legal_title()}</h2>
-        <p className="max-w-[720px] text-[13px] text-muted-foreground">{m.admin_legal_lead()}</p>
-      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-1 rounded-[10px] border bg-background p-1">
           {LEGAL_KINDS.map((id) => (

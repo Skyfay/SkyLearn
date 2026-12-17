@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { clientSecretName, publicOidcProviders, readOidcProviders } from "./oidc"
+import { clientSecretName, oidcProviderStatus, publicOidcProviders, readOidcProviders } from "./oidc"
 
 const env = (vars: Record<string, unknown>) => vars as unknown as Env
 
@@ -88,5 +88,21 @@ describe("OpenID Connect providers", () => {
 
   it("names the secret after the id", () => {
     expect(clientSecretName("pocket-id")).toBe("OIDC_CLIENT_SECRET_POCKET_ID")
+  })
+
+  it("tells the admin area which entries work, without the secrets", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    const list = [
+      { id: "pocket-id", name: "Pocket ID", issuer: "https://id.example.com/", clientId: "a" },
+      { id: "keycloak", name: "Keycloak", issuer: "https://sso.example.com/", clientId: "b" },
+      { id: "Broken!", name: "Broken" },
+    ]
+    const status = oidcProviderStatus(env({ OIDC_PROVIDERS: list, OIDC_CLIENT_SECRET_POCKET_ID: "s1" }))
+    expect(status).toEqual([
+      { id: "pocket-id", name: "Pocket ID", state: "ok" },
+      { id: "keycloak", name: "Keycloak", state: "secret_missing" },
+      { id: "Broken!", name: "Broken", state: "invalid" },
+    ])
+    expect(JSON.stringify(status)).not.toContain("s1")
   })
 })
