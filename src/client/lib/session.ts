@@ -50,6 +50,8 @@ export const overviewQuery = queryOptions({
 
 export interface PublicConfig {
   turnstileSiteKey: string | null
+  /** False once REGISTRATION_ENABLED is "false" and the instance has its owner. */
+  registrationOpen: boolean
   /** New accounts confirm their address with a code by email; false on instances without mail. */
   emailCodes: boolean
 }
@@ -58,7 +60,7 @@ export const configQuery = queryOptions({
   queryKey: ["config"],
   queryFn: async () => {
     const { data } = await apiFetch<PublicConfig>("/api/config")
-    return data ?? { turnstileSiteKey: null, emailCodes: true }
+    return data ?? { turnstileSiteKey: null, registrationOpen: true, emailCodes: true }
   },
   staleTime: Infinity,
 })

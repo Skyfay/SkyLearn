@@ -1174,5 +1174,7 @@
   "admin_legal_save": "Speichern",
   "admin_legal_saved": "Gespeichert.",
   "admin_legal_hint": "Überschriften mit #, Listen mit -, Links als [Text](https://…). Speichere einen leeren Text, um die Seite in dieser Sprache zu entfernen.",
-  "admin_legal_error": "Speichern hat nicht geklappt. Bitte versuch es nochmals."
+  "admin_legal_error": "Speichern hat nicht geklappt. Bitte versuch es nochmals.",
+  "auth_registration_closed": "Die Registrierung bei {app} ist geschlossen. Wenn du ein Konto brauchst, frag die Person, die {app} betreibt.",
+  "error_registration_closed": "Die Registrierung ist auf dieser Instanz geschlossen."
 }

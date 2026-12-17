@@ -68,6 +68,9 @@
     "ACCENT_COLOR": "ultramarine",
     // The public start page at "/".
     "LANDING_PAGE": "true",
+    // "false": nobody can register any more once the instance has its first account (which
+    // becomes admin). On unless "false".
+    "REGISTRATION_ENABLED": "true",
     // The family of services the instance belongs to, its links in the start page's footer, and one
     // line under the sign-in panel and in the footer. Texts are a string or one per locale.
     "SERVICES_NAME": "Sky Services",
@@ -142,6 +145,7 @@
         "APP_LOGO_URL": "",
         "ACCENT_COLOR": "ultramarine",
         "LANDING_PAGE": "true",
+        "REGISTRATION_ENABLED": "true",
         "SERVICES_NAME": "Sky Services",
         "SERVICES_LINKS": [
           { "label": "SkyAuth", "url": "https://skyauth.ch" },

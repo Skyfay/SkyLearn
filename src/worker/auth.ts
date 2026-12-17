@@ -16,6 +16,7 @@ import {
   findUserByEmail,
   forgetTrustedDevices,
   grantAdminToFirstUser,
+  registrationOpen,
   hasProviderLink,
   evictStaleWrites,
   resetUnfinishedAccount,
@@ -241,6 +242,8 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           // second time.
           before: async (user, ctx) => {
             if (!user.emailVerified || ctx?.path?.startsWith("/callback/")) return false
+            // A code sent before the registration was closed must not open it again.
+            if (!(await registrationOpen(env))) return false
           },
           // On a fresh instance (also a self-hosted one) the first account is the owner's.
           after: async (user) => {
@@ -336,7 +339,19 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         if (ctx.path && FRESH_START_PATHS.has(ctx.path)) pinned = null
 
         switch (ctx.path) {
+          case "/account/register": {
+            // Without mail as with it: a closed registration answers the same for every address,
+            // before anything could say whether one has an account.
+            if (!(await registrationOpen(env))) {
+              throw new APIError("FORBIDDEN", { message: "registration closed", code: "REGISTRATION_CLOSED" })
+            }
+            return
+          }
           case "/email-otp/send-verification-otp": {
+            // Closed registration: the same answer for every address, so it reveals none of them.
+            if (!(await registrationOpen(env))) {
+              throw new APIError("FORBIDDEN", { message: "registration closed", code: "REGISTRATION_CLOSED" })
+            }
             const subject = await sha256Hex(email)
             const cooldown = await hitThrottle(prisma, `otp-cooldown:${subject}`, LIMITS.codeCooldown.attempts, LIMITS.codeCooldown.windowSeconds)
             if (!cooldown.allowed) throw tooMany("CODE_COOLDOWN", cooldown.retryAfter)

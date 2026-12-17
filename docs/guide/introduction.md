@@ -1,0 +1,22 @@
+# Introduction
+
+SkyLearn is a learning app for facts you want to know by heart: countries on the map, flags, capitals, Roman numerals, the periodic table and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
+
+## Where to use it
+
+**skylearn.app** is the official instance. Create an account there and start learning: nothing to install, and it works on phones as a web app.
+
+**Your own instance** is for people who want to run SkyLearn themselves, for a school, a family, a club or a company. It is the same code, under your name, with your own database and your own accounts. Accounts are not shared between instances: someone with an account on skylearn.app does not have one on yours.
+
+If you only want to learn, use skylearn.app. If you want control over the data, the sign-in or who can register, read [Self-Hosting](/self-hosting/).
+
+## How learning works
+
+- **Topics and packs.** Content is organised in topics (geography, history, numbers, ...) and packs inside them (countries of Europe, flags of Africa, ...).
+- **Exercises.** Each item can be practised in several ways, for example finding a country on the map, naming it, or picking its flag.
+- **Spaced repetition.** Every answer updates a schedule based on [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm). "Learn today" collects what is due.
+- **Progress.** Items move from new to learning, consolidated and mastered. Packs earn gem badges from Topaz (50 %) to Diamond (100 %).
+
+## What it is built with
+
+A React single-page app and a Hono API with Better Auth, served together by one Cloudflare Worker. D1 (SQLite at the edge) is the only database. The learning content is plain JSON in the repository, checked on every build. The [developer guide](/developer-guide/) has the details.

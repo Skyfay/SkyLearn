@@ -1,0 +1,4 @@
+# The documentation is a project of its own, with its own lockfile: this file keeps pnpm from
+# treating docs/ as part of the app at the repository root.
+onlyBuiltDependencies:
+  - esbuild

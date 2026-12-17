@@ -1174,5 +1174,7 @@
   "admin_legal_save": "Save",
   "admin_legal_saved": "Saved.",
   "admin_legal_hint": "Headings with #, lists with -, links as [text](https://…). Save an empty text to remove the page in this language.",
-  "admin_legal_error": "Saving failed. Please try again."
+  "admin_legal_error": "Saving failed. Please try again.",
+  "auth_registration_closed": "Registration on {app} is closed. If you need an account, ask whoever runs it.",
+  "error_registration_closed": "Registration is closed on this instance."
 }
