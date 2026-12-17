@@ -1,9 +1,9 @@
 import { useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { GlobeIcon, TimerIcon } from "lucide-react"
+import { DumbbellIcon, GlobeIcon, GraduationCapIcon, TimerIcon } from "lucide-react"
 import { DIFFICULTIES, MODULES_WITH_DIFFICULTY, type Difficulty } from "@shared/exercises/registry"
 import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel } from "@shared/learning/fsrs"
-import type { AnswerPreference } from "@shared/learning/plan"
+import { NEW_CARD_CHOICES, newCardLimit, type AnswerPreference, type NewCardChoice } from "@shared/learning/plan"
 import { gemTier } from "@shared/awards"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
@@ -41,6 +41,7 @@ function TopicPage() {
   const [answer, setAnswer] = useState<AnswerPreference>("auto")
   const [filter, setFilter] = useState<Filter>("all")
   const [difficulty, setDifficulty] = useState<Difficulty>("normal")
+  const [newCards, setNewCards] = useNewCardChoice()
   const bests = useBests(packId, states.userId)
 
   if (pack.notFound) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
@@ -76,6 +77,7 @@ function TopicPage() {
   const sessionSearch = { exercise: exercise.id, answer: preference, ...(leveled ? { difficulty } : {}) }
   const bestOf = (level: string) => bests.data?.find((b) => b.exerciseId === exercise.id && b.format === "time-trial" && b.difficulty === level)
   const best = bestOf(leveled ? difficulty : "")
+  const learnNew = Math.min(newCount, newCardLimit(newCards))
 
   return (
     <div className="flex flex-col gap-[22px]">
@@ -90,28 +92,6 @@ function TopicPage() {
               {m.pack_items({ count: info.itemCount })} · {collectionTitle(info.collection)}
             </span>
           </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            nativeButton={false}
-            variant="outline"
-            render={<Link to="/learn/$packId" params={{ packId }} search={{ ...sessionSearch, format: "time-trial" }} />}
-            className="h-10 gap-1.5 rounded-[10px] border-border-strong bg-transparent px-4 font-medium"
-          >
-            <TimerIcon aria-hidden="true" />
-            {m.pack_time_trial()}
-          </Button>
-          <Button
-            nativeButton={false}
-            variant="outline"
-            render={<Link to="/learn/$packId" params={{ packId }} search={{ ...sessionSearch, mode: "practice" }} />}
-            className="h-10 rounded-[10px] border-border-strong bg-transparent px-4 font-medium"
-          >
-            {m.pack_practice_all()}
-          </Button>
-          <Button nativeButton={false} render={<Link to="/learn/$packId" params={{ packId }} search={sessionSearch} />} className="h-10 rounded-[10px] px-4 font-semibold">
-            {dueCount > 0 ? m.pack_learn_due({ count: dueCount }) : newCount > 0 ? m.pack_learn_new({ count: Math.min(newCount, 10) }) : m.learn_start()}
-          </Button>
         </div>
       </div>
 
@@ -180,6 +160,66 @@ function TopicPage() {
           onChange={(id) => setAnswer(id as AnswerPreference)}
         />
       )}
+
+      <section className="flex flex-col gap-2.5" aria-labelledby="modes-heading">
+        <h2 id="modes-heading" className="text-[15px] font-semibold">
+          {m.mode_heading()}
+        </h2>
+        <div className="grid gap-3 md:grid-cols-3">
+          <ModeCard icon={GraduationCapIcon} title={m.mode_learn_title()} text={m.mode_learn_text()}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[13px] text-muted-foreground" id="new-cards-label">
+                {m.mode_new_cards()}
+              </span>
+              <div role="radiogroup" aria-labelledby="new-cards-label" className="flex gap-0.5 rounded-[10px] bg-secondary p-[3px] text-[13px]">
+                {NEW_CARD_CHOICES.map((choice) => (
+                  <button
+                    key={choice}
+                    type="button"
+                    role="radio"
+                    aria-checked={newCards === choice}
+                    data-testid={`new-cards-${choice}`}
+                    onClick={() => setNewCards(choice)}
+                    className={cn("h-8 min-w-11 cursor-pointer rounded-lg px-2.5", newCards === choice ? "bg-card text-foreground shadow-card" : "text-muted-foreground")}
+                  >
+                    {choice === "all" ? m.mode_new_all() : choice}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Button
+              nativeButton={false}
+              render={<Link to="/learn/$packId" params={{ packId }} search={{ ...sessionSearch, newCards }} />}
+              className="h-10 w-full rounded-[10px] px-4 font-semibold"
+              data-testid="start-learn"
+            >
+              {dueCount > 0 ? m.pack_learn_due({ count: dueCount }) : learnNew > 0 ? m.pack_learn_new({ count: learnNew }) : m.learn_start()}
+            </Button>
+          </ModeCard>
+          <ModeCard icon={DumbbellIcon} title={m.pack_practice_all()} text={m.mode_practice_text()}>
+            <Button
+              nativeButton={false}
+              variant="outline"
+              render={<Link to="/learn/$packId" params={{ packId }} search={{ ...sessionSearch, mode: "practice" }} />}
+              className="h-10 w-full rounded-[10px] border-border-strong bg-transparent px-4 font-medium"
+              data-testid="start-practice"
+            >
+              {m.pack_practice_all()}
+            </Button>
+          </ModeCard>
+          <ModeCard icon={TimerIcon} title={m.pack_time_trial()} text={m.mode_trial_text()}>
+            <Button
+              nativeButton={false}
+              variant="outline"
+              render={<Link to="/learn/$packId" params={{ packId }} search={{ ...sessionSearch, format: "time-trial" }} />}
+              className="h-10 w-full rounded-[10px] border-border-strong bg-transparent px-4 font-medium"
+              data-testid="start-time-trial"
+            >
+              {m.mode_trial_start()}
+            </Button>
+          </ModeCard>
+        </div>
+      </section>
 
       <section className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -259,6 +299,48 @@ function TopicPage() {
       </section>
     </div>
   )
+}
+
+function ModeCard(props: { icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" }>; title: string; text: string; children: React.ReactNode }) {
+  const Icon = props.icon
+  return (
+    <div className="flex flex-col gap-3 rounded-[14px] border bg-card px-4 py-3.5 shadow-card">
+      <div className="flex items-start gap-3">
+        <span className="inline-flex size-9 flex-none items-center justify-center rounded-[10px] border border-brand-line bg-brand-soft text-brand-text">
+          <Icon aria-hidden="true" className="size-[18px]" />
+        </span>
+        <span className="flex flex-col gap-[3px]">
+          <strong className="text-sm font-semibold">{props.title}</strong>
+          <span className="text-[13px] leading-[1.45] text-muted-foreground">{props.text}</span>
+        </span>
+      </div>
+      <div className="mt-auto flex flex-col gap-3">{props.children}</div>
+    </div>
+  )
+}
+
+const NEW_CARDS_KEY = "skylearn-new-cards"
+
+/** The learner's pick for new cards per learn session, kept on this device. */
+function useNewCardChoice(): [NewCardChoice, (choice: NewCardChoice) => void] {
+  const [choice, setChoice] = useState<NewCardChoice>(() => {
+    try {
+      const saved = localStorage.getItem(NEW_CARDS_KEY)
+      const value = saved === "all" ? "all" : Number(saved)
+      return (NEW_CARD_CHOICES as readonly unknown[]).includes(value) ? (value as NewCardChoice) : NEW_CARD_CHOICES[0]
+    } catch {
+      return NEW_CARD_CHOICES[0]
+    }
+  })
+  const update = (next: NewCardChoice) => {
+    setChoice(next)
+    try {
+      localStorage.setItem(NEW_CARDS_KEY, String(next))
+    } catch {
+      // Storage blocked: the choice lasts until reload.
+    }
+  }
+  return [choice, update]
 }
 
 function Choice(props: { heading: string; name: string; value: string; options: { id: string; title: string; text: string }[]; onChange: (id: string) => void }) {

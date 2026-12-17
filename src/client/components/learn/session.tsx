@@ -40,6 +40,8 @@ export interface SessionProps {
   random: Random
   difficulty?: Difficulty
   format?: SessionFormat
+  /** learn: how many new cards the session takes at most. */
+  newLimit?: number
   /** Starts a new session (same settings) from the card states this one left. */
   onRestart: (cards: Map<string, CardState>) => void
 }

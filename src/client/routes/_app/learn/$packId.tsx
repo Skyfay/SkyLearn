@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { DIFFICULTIES, isExerciseModuleType, MODULES_WITH_DIFFICULTY, SESSION_FORMATS, type Difficulty, type SessionFormat } from "@shared/exercises/registry"
 import type { CardState } from "@shared/learning/fsrs"
-import type { AnswerPreference } from "@shared/learning/plan"
+import { isNewCardChoice, newCardLimit, type AnswerPreference, type NewCardChoice } from "@shared/learning/plan"
 import type { SessionMode } from "@shared/learning/rating"
 import { Button } from "@/components/ui/button"
 import { useSidebar } from "@/components/ui/sidebar"
@@ -17,9 +17,11 @@ export interface SessionSearch {
   answer?: AnswerPreference
   difficulty?: Difficulty
   format?: SessionFormat
+  /** learn: new cards to take (10, 20 or all). */
+  newCards?: NewCardChoice
 }
 
-// /learn/<pack>?exercise=flag-to-name&mode=learn&answer=auto
+// /learn/<pack>?exercise=flag-to-name&mode=learn&answer=auto&newCards=20
 // /learn/<pack>?exercise=locate-on-map&difficulty=hard&format=time-trial
 export const Route = createFileRoute("/_app/learn/$packId")({
   staticData: { title: m.page_learn_title, immersive: true },
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/_app/learn/$packId")({
     answer: search.answer === "auto" || (typeof search.answer === "string" && isExerciseModuleType(search.answer)) ? (search.answer as AnswerPreference) : undefined,
     difficulty: (DIFFICULTIES as readonly unknown[]).includes(search.difficulty) ? (search.difficulty as Difficulty) : undefined,
     format: (SESSION_FORMATS as readonly unknown[]).includes(search.format) ? (search.format as SessionFormat) : undefined,
+    newCards: isNewCardChoice(search.newCards) ? search.newCards : undefined,
   }),
   component: SessionPage,
 })
@@ -71,17 +74,19 @@ function SessionPage() {
   const format = search.format
   const mode = format ? "practice" : (search.mode ?? "learn")
   const difficulty = modules.some((module) => MODULES_WITH_DIFFICULTY.includes(module)) ? (search.difficulty ?? "normal") : undefined
+  const newLimit = newCardLimit(search.newCards)
   const cards = (latest.current?.exercise === exercise.id ? latest.current.cards : null) ?? states.cards.get(exercise.id) ?? new Map<string, CardState>()
 
   return (
     <LearningSession
-      key={`${run}:${exercise.id}:${mode}:${preference}:${difficulty}:${format}`}
+      key={`${run}:${exercise.id}:${mode}:${preference}:${difficulty}:${format}:${newLimit}`}
       pack={pack.data}
       exercise={exercise}
       mode={mode}
       preference={preference}
       difficulty={difficulty}
       format={format}
+      newLimit={newLimit}
       cards={cards}
       sched={sched}
       userId={states.userId}

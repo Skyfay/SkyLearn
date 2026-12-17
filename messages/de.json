@@ -391,7 +391,7 @@
   "feedback_next_review": "Nächste Wiederholung {when}.",
   "feedback_again": "Die Karte kommt heute nochmal.",
   "feedback_similar": "Tipp: {given} sieht sehr ähnlich aus.",
-  "feedback_practice": "Übungsrunde: Richtige Antworten verschieben deinen Lernplan nicht.",
+  "feedback_practice": "Üben: Diese Karte ist noch nicht fällig, darum bleibt ihr Lernplan gleich.",
   "typein_label": "Deine Antwort",
   "typein_placeholder": "Antwort eintippen",
   "typein_check": "Prüfen",
@@ -696,5 +696,13 @@
   "settings_push_test": "Test senden",
   "settings_push_test_sent": "Test gesendet. Er sollte gleich erscheinen.",
   "settings_push_test_inbox": "Test in die App gesendet. Schalte Push ein, um ihn auch auf diesem Gerät zu bekommen.",
-  "settings_saved": "Gespeichert."
+  "settings_saved": "Gespeichert.",
+  "mode_heading": "Wie willst du lernen?",
+  "mode_learn_title": "Lernen",
+  "mode_learn_text": "Wiederholt die fälligen Karten und nimmt neue dazu. Aus deinen Antworten plant die App, wann jede Karte wieder dran ist.",
+  "mode_new_cards": "Neue Karten",
+  "mode_new_all": "Alle",
+  "mode_practice_text": "Alle Karten einmal in zufälliger Reihenfolge, ohne Druck. Zählt für deine Karten, aber nicht für Bestwert und Edelsteine.",
+  "mode_trial_text": "Alle Karten einmal auf Zeit. Dein bester vollständiger Lauf ist dein Bestwert und bringt Edelsteine; er zählt auch für deine Karten.",
+  "mode_trial_start": "Zeitrennen starten"
 }

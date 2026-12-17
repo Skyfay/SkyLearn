@@ -124,7 +124,7 @@ test("hard marks nothing, and a time trial keeps the best run", async ({ page, i
   await page.goto("/topics/countries-europe")
   await expect(page.getByTestId("pack-best")).toHaveText("No run yet")
   await page.getByText("Hard", { exact: true }).click()
-  await page.getByRole("button", { name: "Time trial" }).click()
+  await page.getByRole("button", { name: "Start time trial" }).click()
   await expect(page).toHaveURL(/difficulty=hard/)
   await expect(page.getByTestId("session-count")).toHaveText("0 / 46")
 

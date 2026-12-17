@@ -68,7 +68,7 @@ test("the overview and statistics follow a learner's sessions and gems", async (
 
   // A complete time trial with three misses: 43 of 46 is 93.5 %, a ruby.
   await page.goto("/topics/flags-europe")
-  await expect(page.getByRole("button", { name: "Time trial" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Start time trial" })).toBeVisible()
   await page.goto("/learn/flags-europe?exercise=flag-to-name&answer=multiple-choice&format=time-trial")
   await playChoices(page, 3)
   await expect(page.getByTestId("best")).toHaveAttribute("data-record", "first")
