@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
-import { ChevronRightIcon, PanelLeftIcon } from "lucide-react"
+import { ArrowLeftIcon, ChevronRightIcon, PanelLeftIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Sidebar,
@@ -18,6 +18,7 @@ import {
 import { LogoMark } from "@/components/layout/logo"
 import { AccountMenu } from "@/components/layout/account-menu"
 import { mainNav, type NavItem } from "@/components/layout/nav"
+import { adminNav, isActiveAdminItem, isAdminPath } from "@/components/admin/nav"
 import { collectionIcon, collectionIds, collectionTitle, kindOrder, packKind } from "@/components/learn/labels"
 import { contentIndexQuery, localized } from "@/lib/content"
 import { m } from "@/paraglide/messages.js"
@@ -56,20 +57,26 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-1 group-data-[collapsible=icon]:px-0">
-        <SidebarGroup className={railGroup}>
-          <SidebarMenu aria-label={m.nav_main()} className={railMenu}>
-            {mainNav.map((item) => (
-              <NavLink key={item.to} item={item} />
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
+        {isAdminPath(pathname) ? (
+          <AdminNav />
+        ) : (
+          <>
+            <SidebarGroup className={railGroup}>
+              <SidebarMenu aria-label={m.nav_main()} className={railMenu}>
+                {mainNav.map((item) => (
+                  <NavLink key={item.to} item={item} />
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
 
-        <SidebarGroup className={railGroup}>
-          <SidebarGroupLabel className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground-2 uppercase">
-            {m.nav_topics()}
-          </SidebarGroupLabel>
-          <TopicsNav />
-        </SidebarGroup>
+            <SidebarGroup className={railGroup}>
+              <SidebarGroupLabel className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground-2 uppercase">
+                {m.nav_topics()}
+              </SidebarGroupLabel>
+              <TopicsNav />
+            </SidebarGroup>
+          </>
+        )}
       </SidebarContent>
 
       <SidebarFooter className="px-3 pb-3.5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
@@ -191,6 +198,45 @@ function TopicsNav() {
   )
 }
 
+const navButton =
+  "h-[38px] gap-[11px] rounded-[9px] px-2.5 text-sm text-muted-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! data-active:font-semibold data-active:text-foreground data-active:shadow-card [&_svg]:size-[18px] data-active:[&_svg]:text-brand-text"
+
+/** In the admin area the sidebar holds the admin's own navigation and a way back into the app. */
+function AdminNav() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  return (
+    <>
+      <SidebarGroup className={railGroup}>
+        <SidebarMenu className={railMenu}>
+          <SidebarMenuItem className="group-data-[collapsible=icon]:w-auto">
+            <SidebarMenuButton tooltip={m.admin_back_to_app()} render={<Link to="/dashboard" />} className={navButton}>
+              <ArrowLeftIcon />
+              <span className="group-data-[collapsible=icon]:hidden">{m.admin_back_to_app()}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroup>
+      <SidebarGroup className={railGroup}>
+        <SidebarGroupLabel className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground-2 uppercase">{m.admin_nav()}</SidebarGroupLabel>
+        <SidebarMenu aria-label={m.admin_nav()} className={railMenu}>
+          {adminNav.map((item) => {
+            const Icon = item.icon
+            const label = item.label()
+            return (
+              <SidebarMenuItem key={item.to} className="group-data-[collapsible=icon]:w-auto">
+                <SidebarMenuButton isActive={isActiveAdminItem(item, pathname)} tooltip={label} render={<Link to={item.to} />} className={navButton}>
+                  <Icon />
+                  <span className="group-data-[collapsible=icon]:hidden">{label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )
+          })}
+        </SidebarMenu>
+      </SidebarGroup>
+    </>
+  )
+}
+
 function NavLink({ item }: { item: NavItem }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const active = pathname === item.to || pathname.startsWith(`${item.to}/`)
@@ -203,7 +249,7 @@ function NavLink({ item }: { item: NavItem }) {
         isActive={active}
         tooltip={label}
         render={<Link to={item.to} />}
-        className="h-[38px] gap-[11px] rounded-[9px] px-2.5 text-sm text-muted-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! data-active:font-semibold data-active:text-foreground data-active:shadow-card [&_svg]:size-[18px] data-active:[&_svg]:text-brand-text"
+        className={navButton}
       >
         <Icon />
         <span className="group-data-[collapsible=icon]:hidden">{label}</span>

@@ -24,8 +24,8 @@
   "page_statistics_title": "Statistik",
   "page_settings_title": "Einstellungen",
   "page_admin_title": "Admin",
-  "admin_title": "Instanz-Übersicht",
-  "admin_lead": "Nur für Admins sichtbar. Lerninhalte und Antworten der Nutzer sind hier nicht einsehbar.",
+  "admin_title": "Übersicht",
+  "admin_lead": "Nur für Admins sichtbar. Antworten und Lernstände einzelner Nutzer sind hier nie zu sehen.",
   "admin_kpi_users": "Nutzer",
   "admin_kpi_new": "+{count} diese Woche",
   "admin_kpi_active": "Aktiv (7 Tage)",
@@ -73,8 +73,7 @@
   "admin_2fa_required_text": "Du meldest dich mit Passwort an. Für den Admin-Bereich brauchst du einen zweiten Faktor: Schalte in den Einstellungen die Authenticator-App ein oder wechsle zu einem Passkey.",
   "admin_to_settings": "Zu den Einstellungen",
   "admin_error": "Die Admin-Daten konnten nicht geladen werden.",
-  "admin_back": "Alle Nutzer",
-  "admin_user_meta": "{email} · ID {id} · registriert {date}",
+  "admin_user_meta": "{email} · registriert {date}",
   "admin_ban": "Sperren",
   "admin_unban": "Entsperren",
   "admin_delete": "Konto löschen",
@@ -115,7 +114,6 @@
   "admin_usage_streak": "Serie",
   "admin_usage_note": "Nur Zahlen, keine einzelnen Antworten.",
   "admin_log": "Admin-Protokoll",
-  "admin_log_empty": "Noch keine Admin-Aktionen zu diesem Konto.",
   "admin_log_ban": "Gesperrt",
   "admin_log_unban": "Entsperrt",
   "admin_log_revoke_session": "Sitzung beendet",
@@ -1176,5 +1174,180 @@
   "landing_badge_open_source": "Open Source",
   "landing_try_guest": "Ohne Konto ausprobieren",
   "auth_guest_lead": "Erst mal reinschauen?",
-  "auth_guest_link": "Ohne Konto ausprobieren"
+  "auth_guest_link": "Ohne Konto ausprobieren",
+  "admin_nav": "Admin",
+  "admin_nav_overview": "Übersicht",
+  "admin_nav_users": "Nutzer",
+  "admin_nav_log": "Protokoll",
+  "admin_nav_instance": "Instanz",
+  "admin_nav_legal": "Rechtliche Seiten",
+  "admin_back_to_app": "Zurück zur App",
+  "admin_instance_status": "Einrichtung der Instanz",
+  "admin_status_registration": "Registrierung",
+  "admin_registration_open": "Offen",
+  "admin_registration_closed": "Geschlossen",
+  "admin_registration_open_text": "Alle können ein Konto erstellen.",
+  "admin_registration_closed_text": "Keine neuen Konten. Bestehende Konten melden sich normal an.",
+  "admin_registration_first_text": "Geschlossen, aber die Instanz hat noch keinen Besitzer. Das erste Konto kann sich darum noch registrieren.",
+  "admin_status_mail": "E-Mail",
+  "admin_mail_none": "Aus",
+  "admin_mail_none_text": "Es werden keine Mails verschickt. Neue Konten bestätigen ihre Adresse nicht.",
+  "admin_mail_from": "Absender {address}",
+  "admin_mail_sender": "Absender",
+  "admin_mail_reply_to": "Antwort an",
+  "admin_mail_provider_label": "Mail-Anbieter",
+  "admin_status_broken": "Fehlerhaft",
+  "admin_status_check": "Prüfen",
+  "admin_status_signin": "Anmeldung",
+  "admin_signin_ways": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Weg",
+        "countPlural=*": "{count} Wege"
+      }
+    }
+  ],
+  "admin_method_email_code": "E-Mail-Code",
+  "admin_status_turnstile": "Bot-Schutz",
+  "admin_turnstile_on_text": "Turnstile prüft Registrierung und Code-Anfragen.",
+  "admin_turnstile_off_text": "Turnstile ist aus.",
+  "admin_status_push": "Push-Mitteilungen",
+  "admin_push_ready": "Bereit",
+  "admin_push_off": "Aus",
+  "admin_push_devices": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Gerät angemeldet",
+        "countPlural=*": "{count} Geräte angemeldet"
+      }
+    }
+  ],
+  "admin_push_off_text": "Kein VAPID-Schlüsselpaar gesetzt, Geräte können sich nicht anmelden.",
+  "admin_attention": "Braucht Aufmerksamkeit",
+  "admin_attention_none": "Gerade braucht nichts deine Aufmerksamkeit.",
+  "admin_attention_open": "Öffnen",
+  "admin_attention_show": "Anzeigen",
+  "admin_attention_write": "Schreiben",
+  "admin_attention_mail": "Die Mail-Einrichtung ist fehlerhaft",
+  "admin_attention_oidc": "Anmeldung mit {provider} funktioniert nicht",
+  "admin_attention_no2fa": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Konto ohne zweiten Faktor",
+        "countPlural=*": "{count} Konten ohne zweiten Faktor"
+      }
+    }
+  ],
+  "admin_attention_no2fa_text": "Sie melden sich nur mit Passwort an.",
+  "admin_attention_ban_ends": "Sperre von {name} endet am {date}",
+  "admin_attention_ban_forever": "{name} ist gesperrt, bis die Sperre aufgehoben wird",
+  "admin_attention_ban_no_reason": "Kein Grund angegeben",
+  "admin_attention_legal_missing": "{page} fehlt",
+  "admin_attention_legal_language": "{page} fehlt auf {languages}",
+  "admin_attention_legal_text": "Besucher sehen in dieser Sprache keinen Link dazu.",
+  "admin_recent": "Letzte Admin-Aktionen",
+  "admin_log_whole": "Ganzes Protokoll",
+  "admin_log_none": "Noch keine Admin-Aktionen.",
+  "admin_log_lead": "Jede Admin-Aktion mit Zeit, Admin und betroffenem Konto. Einträge lassen sich nicht ändern oder löschen.",
+  "admin_log_search": "Admin oder Konto suchen",
+  "admin_log_col_time": "Zeit",
+  "admin_log_col_action": "Aktion",
+  "admin_log_col_admin": "Admin",
+  "admin_log_col_target": "Betrifft",
+  "admin_log_col_detail": "Details",
+  "admin_log_group_all": "Alle",
+  "admin_log_group_bans": "Sperren",
+  "admin_log_group_roles": "Rollen",
+  "admin_log_group_deletions": "Löschungen",
+  "admin_log_group_sessions": "Sitzungen",
+  "admin_log_group_instance": "Instanz",
+  "admin_log_instance": "Instanz",
+  "admin_log_deleted_account": "gelöschtes Konto",
+  "admin_log_delete_user": "Konto gelöscht",
+  "admin_log_edit_page": "Rechtliche Seite geändert",
+  "admin_log_removed": "entfernt",
+  "admin_log_test_mail": "Testmail verschickt",
+  "admin_log_test_mail_failed": "Testmail fehlgeschlagen",
+  "admin_log_export_users": "Nutzerliste exportiert",
+  "admin_log_rows": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Konto",
+        "countPlural=*": "{count} Konten"
+      }
+    }
+  ],
+  "admin_log_by_name": "von {name}",
+  "admin_log_all": "Alle Einträge",
+  "admin_filter": "Filter",
+  "admin_filter_inactive": "Inaktiv {count}",
+  "admin_filter_setup": "Einrichtung offen {count}",
+  "admin_users_lead": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Konto",
+        "countPlural=*": "{count} Konten"
+      }
+    }
+  ],
+  "admin_csv": "CSV",
+  "admin_user_panel": "Konto",
+  "admin_close_panel": "Schliessen",
+  "admin_danger": "Gefahrenzone",
+  "admin_delete_hint": "Fragt nach der E-Mail-Adresse und einer Anmeldung aus den letzten 15 Minuten.",
+  "admin_ban_ends": "Endet am {date}",
+  "admin_instance_lead": "Diese Einrichtung kommt aus den Variablen und Secrets des Workers. Zum Ändern die Variable setzen und neu deployen. Secrets erscheinen nur als gesetzt oder fehlend.",
+  "admin_test_mail": "Testmail an mich senden",
+  "admin_test_mail_sent": "An {address} verschickt.",
+  "admin_test_mail_failed": "Senden fehlgeschlagen: {reason}",
+  "admin_test_mail_limit": "Höchstens fünf Testmails pro Stunde. Versuch es später nochmals.",
+  "admin_oidc_none": "Kein OpenID-Connect-Anbieter eingerichtet (OIDC_PROVIDERS).",
+  "admin_oidc_col_provider": "Anbieter",
+  "admin_oidc_col_id": "ID",
+  "admin_oidc_col_linked": "Verknüpfte Konten",
+  "admin_oidc_col_state": "Zustand",
+  "admin_oidc_ok": "Funktioniert",
+  "admin_oidc_secret_missing": "Client-Secret fehlt",
+  "admin_oidc_invalid": "Eintrag unvollständig",
+  "admin_version": "Version",
+  "admin_version_app": "App",
+  "admin_version_migration": "Datenbank",
+  "admin_version_url": "Adresse",
+  "mail_test_subject": "{app}: Testmail",
+  "mail_test_body": "Diese Mail bestätigt, dass {app} E-Mails verschicken kann. Ein Admin hat sie im Admin-Bereich angefordert."
 }

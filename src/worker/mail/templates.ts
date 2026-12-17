@@ -36,6 +36,13 @@ export function accountExistsMail(to: string, ctx: Context): Mail {
   return compose(to, m.mail_exists_subject(b, o), lines, ctx)
 }
 
+/** Sent from the admin area to the admin's own address, to check the mail setup. */
+export function testMail(to: string, ctx: Context): Mail {
+  const o = { locale: ctx.locale }
+  const b = { app: ctx.app }
+  return compose(to, m.mail_test_subject(b, o), [m.mail_test_body(b, o)], ctx)
+}
+
 function compose(to: string, subject: string, lines: string[], ctx: Context, highlight?: string): Mail {
   const footer = m.mail_footer({ support: ctx.support }, { locale: ctx.locale })
   const signature = `${ctx.app} · ${new URL(ctx.appUrl).host}`

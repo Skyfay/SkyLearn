@@ -7,18 +7,35 @@ import type { PrismaClient } from "./client"
 const DAY_MS = 86_400_000
 export const ADMIN_PAGE_SIZE = 25
 
-export type UserFilter = "all" | "no2fa" | "banned" | "admin"
-export const USER_FILTERS: readonly UserFilter[] = ["all", "no2fa", "banned", "admin"]
+export const LOG_PAGE_SIZE = 50
+/** After this long without a sign-in a finished account counts as inactive. */
+export const INACTIVE_AFTER_DAYS = 30
+
+export type UserFilter = "all" | "no2fa" | "banned" | "admin" | "inactive" | "setup"
+export const USER_FILTERS: readonly UserFilter[] = ["all", "no2fa", "banned", "admin", "inactive", "setup"]
 
 /** Accounts with a password and no second factor: the ones an admin may want to remind. */
 const unprotected = { twoFactorEnabled: { not: true }, accounts: { some: { providerId: "credential" } } }
 
-function filterWhere(filter: UserFilter, adminUserIds: readonly string[]) {
+/** A ban that still runs (one with an end date in the past no longer counts). */
+function activeBan(now: number) {
+  return { banned: true, OR: [{ banExpires: null }, { banExpires: { gt: new Date(now) } }] }
+}
+
+function filterWhere(filter: UserFilter, adminUserIds: readonly string[], now: number) {
   switch (filter) {
+    case "inactive":
+      return {
+        onboardingCompleted: true,
+        NOT: activeBan(now),
+        OR: [{ lastLoginAt: null }, { lastLoginAt: { lt: new Date(now - INACTIVE_AFTER_DAYS * DAY_MS) } }],
+      }
+    case "setup":
+      return { onboardingCompleted: false }
     case "no2fa":
       return unprotected
     case "banned":
-      return { banned: true }
+      return activeBan(now)
     case "admin":
       return { OR: [{ role: "admin" }, { id: { in: [...adminUserIds] } }] }
     default:
@@ -32,26 +49,44 @@ export async function loadInstanceOverview(prisma: PrismaClient, now: number) {
   const weekAgo = new Date(now - 7 * DAY_MS)
   const since = dateOnly(now - 13 * DAY_MS)
   const finished = { onboardingCompleted: true }
-  const [users, newThisWeek, active, withoutProtection, banned, perDay] = await Promise.all([
+  const [users, newThisWeek, active, withoutProtection, banned, perDay, bans] = await Promise.all([
     prisma.user.count({ where: finished }),
     prisma.user.count({ where: { ...finished, createdAt: { gte: weekAgo } } }),
     prisma.user.count({ where: { ...finished, OR: [{ lastLoginAt: { gte: weekAgo } }, { dailyStats: { some: { date: { gte: dateOnly(now - 7 * DAY_MS) } } } }] } }),
     prisma.user.count({ where: { ...finished, ...unprotected } }),
-    prisma.user.count({ where: { banned: true } }),
+    prisma.user.count({ where: activeBan(now) }),
     prisma.dailyStat.groupBy({ by: ["date"], where: { date: { gte: since } }, _count: { _all: true } }),
+    prisma.user.findMany({
+      where: activeBan(now),
+      orderBy: { banExpires: "asc" },
+      take: 3,
+      select: { id: true, username: true, email: true, banExpires: true, banReason: true },
+    }),
   ])
   const counts = new Map(perDay.map((row) => [row.date, row._count._all]))
   const activePerDay = Array.from({ length: 14 }, (_, i) => {
     const date = dateOnly(now - (13 - i) * DAY_MS)
     return { date, users: counts.get(date) ?? 0 }
   })
-  return { users, newThisWeek, active, withoutProtection, banned, activePerDay }
+  return {
+    users,
+    newThisWeek,
+    active,
+    withoutProtection,
+    banned,
+    activePerDay,
+    // Bans with an end date first (SQLite sorts NULL first in ascending order).
+    bans: bans
+      .map((row) => ({ id: row.id, name: row.username ?? row.email, expiresAt: row.banExpires?.getTime() ?? null, reason: row.banReason }))
+      .sort((a, b) => (a.expiresAt ?? Infinity) - (b.expiresAt ?? Infinity)),
+  }
 }
 
-export async function listUsers(prisma: PrismaClient, adminUserIds: readonly string[], options: { query: string; filter: UserFilter; page: number }) {
+export async function listUsers(prisma: PrismaClient, adminUserIds: readonly string[], options: { query: string; filter: UserFilter; page: number; now: number }) {
+  const { now } = options
   const query = options.query.trim().toLowerCase()
   const search = query ? { OR: [{ email: { contains: query } }, { username: { contains: query } }] } : {}
-  const where = { AND: [search, filterWhere(options.filter, adminUserIds)] }
+  const where = { AND: [search, filterWhere(options.filter, adminUserIds, now)] }
   const [total, rows, counts] = await Promise.all([
     prisma.user.count({ where }),
     prisma.user.findMany({
@@ -74,7 +109,7 @@ export async function listUsers(prisma: PrismaClient, adminUserIds: readonly str
         _count: { select: { passkeys: true } },
       },
     }),
-    Promise.all(USER_FILTERS.map((filter) => prisma.user.count({ where: { AND: [search, filterWhere(filter, adminUserIds)] } }))),
+    Promise.all(USER_FILTERS.map((filter) => prisma.user.count({ where: { AND: [search, filterWhere(filter, adminUserIds, now)] } }))),
   ])
   return {
     total,
@@ -89,7 +124,7 @@ export async function listUsers(prisma: PrismaClient, adminUserIds: readonly str
       lastLoginAt: row.lastLoginAt?.getTime() ?? null,
       setupDone: row.onboardingCompleted,
       admin: row.role === "admin" || adminUserIds.includes(row.id),
-      banned: !!row.banned && (!row.banExpires || row.banExpires.getTime() > Date.now()),
+      banned: !!row.banned && (!row.banExpires || row.banExpires.getTime() > now),
       twoFactor: !!row.twoFactorEnabled,
       methods: {
         password: row.accounts.some((a) => a.providerId === "credential"),
@@ -258,4 +293,168 @@ export async function deleteUser(db: D1Database, actorUserId: string, userId: st
 export async function passwordWithoutSecondFactor(prisma: PrismaClient, userId: string): Promise<boolean> {
   const count = await prisma.user.count({ where: { id: userId, ...unprotected } })
   return count > 0
+}
+
+// ── Audit log of the whole instance ─────────────────────────────────
+
+/** Groups of actions an admin can filter the log by. */
+export const LOG_GROUPS = {
+  bans: ["ban", "unban"],
+  roles: ["set_role"],
+  deletions: ["delete_user"],
+  sessions: ["revoke_session", "revoke_sessions"],
+  instance: ["edit_page", "test_mail", "export_users"],
+} as const
+export type LogGroup = keyof typeof LOG_GROUPS
+export const LOG_GROUP_IDS = Object.keys(LOG_GROUPS) as LogGroup[]
+
+export interface LogEntry {
+  id: string
+  action: string
+  actor: { id: string; name: string | null }
+  /** The account an action was about; name null once it is deleted. Null for instance actions. */
+  target: { id: string; name: string | null } | null
+  detail: Record<string, unknown> | null
+  createdAt: number
+}
+
+function parseDetail(detail: string | null): Record<string, unknown> | null {
+  if (!detail) return null
+  try {
+    const value: unknown = JSON.parse(detail)
+    return value && typeof value === "object" ? (value as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
+/** One page of the admin log, newest first: optionally one group, or entries about accounts whose name or address matches. */
+export async function loadAuditLog(prisma: PrismaClient, options: { group: LogGroup | null; query: string; page: number; pageSize?: number }) {
+  const pageSize = options.pageSize ?? LOG_PAGE_SIZE
+  const query = options.query.trim().toLowerCase()
+  const conditions: object[] = []
+  if (options.group) conditions.push({ action: { in: [...LOG_GROUPS[options.group]] } })
+  if (query) {
+    const matches = await prisma.user.findMany({
+      where: { OR: [{ username: { contains: query } }, { email: { contains: query } }] },
+      select: { id: true },
+      take: 200,
+    })
+    const ids = matches.map((row) => row.id)
+    // A deleted account keeps its name only in the detail of its delete_user entry.
+    conditions.push({ OR: [{ actorUserId: { in: ids } }, { targetUserId: { in: ids } }, { action: "delete_user", detail: { contains: query } }] })
+  }
+  const where = conditions.length ? { AND: conditions } : {}
+  const [total, rows] = await Promise.all([
+    prisma.adminAuditLog.count({ where }),
+    prisma.adminAuditLog.findMany({ where, orderBy: { createdAt: "desc" }, skip: (options.page - 1) * pageSize, take: pageSize }),
+  ])
+  const ids = [...new Set(rows.flatMap((row) => [row.actorUserId, row.targetUserId]).filter((id): id is string => !!id))]
+  const users = ids.length ? await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, username: true, email: true } }) : []
+  const names = new Map(users.map((user) => [user.id, user.username ?? user.email]))
+  const entries: LogEntry[] = rows.map((row) => {
+    const detail = parseDetail(row.detail)
+    const deletedName = row.action === "delete_user" && typeof detail?.username === "string" ? detail.username : null
+    return {
+      id: row.id,
+      action: row.action,
+      actor: { id: row.actorUserId, name: names.get(row.actorUserId) ?? null },
+      target: row.targetUserId ? { id: row.targetUserId, name: names.get(row.targetUserId) ?? deletedName } : null,
+      detail,
+      createdAt: row.createdAt.getTime(),
+    }
+  })
+  return { total, page: options.page, pageSize, entries }
+}
+
+/** Writes one audit row for an action on the instance itself (no target account). */
+export async function logInstanceAction(db: D1Database, actorUserId: string, action: string, detail: Record<string, unknown>): Promise<void> {
+  await db
+    .prepare('INSERT INTO "admin_audit_log" ("id", "actor_user_id", "action", "target_user_id", "detail", "created_at") VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(crypto.randomUUID(), actorUserId, action, null, JSON.stringify(detail), new Date().toISOString())
+    .run()
+}
+
+/** How often an admin did an action since a moment (a simple limit for test mails). */
+export async function countActions(prisma: PrismaClient, actorUserId: string, action: string, since: Date): Promise<number> {
+  return prisma.adminAuditLog.count({ where: { actorUserId, action, createdAt: { gte: since } } })
+}
+
+// ── CSV export ──────────────────────────────────────────────────────
+
+export const CSV_MAX_ROWS = 10_000
+
+/** One CSV field: quoted, and a leading = + - @ (a spreadsheet formula) defused with an apostrophe. */
+export function csvField(value: string | number | boolean | null): string {
+  if (value === null) return ""
+  let text = String(value)
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`
+  return `"${text.replaceAll('"', '""')}"`
+}
+
+export function csv(rows: (string | number | boolean | null)[][]): string {
+  return rows.map((row) => row.map(csvField).join(",")).join("\r\n") + "\r\n"
+}
+
+/** The user list as CSV rows (header first): sign-in data only, no learning data. */
+export async function usersCsvRows(prisma: PrismaClient, adminUserIds: readonly string[], now: number) {
+  const rows = await prisma.user.findMany({
+    orderBy: { createdAt: "asc" },
+    take: CSV_MAX_ROWS,
+    select: {
+      id: true,
+      email: true,
+      username: true,
+      createdAt: true,
+      lastLoginAt: true,
+      onboardingCompleted: true,
+      role: true,
+      banned: true,
+      banExpires: true,
+      twoFactorEnabled: true,
+      accounts: { select: { providerId: true } },
+      _count: { select: { passkeys: true } },
+    },
+  })
+  const iso = (date: Date | null) => date?.toISOString() ?? null
+  return [
+    ["id", "username", "email", "created_at", "last_login_at", "setup_done", "admin", "banned", "ban_expires", "password", "passkeys", "two_factor", "providers"],
+    ...rows.map((row) => [
+      row.id,
+      row.username,
+      row.email,
+      iso(row.createdAt),
+      iso(row.lastLoginAt),
+      row.onboardingCompleted,
+      row.role === "admin" || adminUserIds.includes(row.id),
+      !!row.banned && (!row.banExpires || row.banExpires.getTime() > now),
+      iso(row.banExpires),
+      row.accounts.some((a) => a.providerId === "credential"),
+      row._count.passkeys,
+      !!row.twoFactorEnabled,
+      row.accounts.filter((a) => a.providerId !== "credential").map((a) => a.providerId).join(" "),
+    ]),
+  ]
+}
+
+// ── Figures for the instance page ───────────────────────────────────
+
+/** Accounts linked to each sign-in provider id (OpenID Connect). */
+export async function countProviderLinks(prisma: PrismaClient): Promise<Record<string, number>> {
+  const rows = await prisma.account.groupBy({ by: ["providerId"], where: { providerId: { not: "credential" } }, _count: { _all: true } })
+  return Object.fromEntries(rows.map((row) => [row.providerId, row._count._all]))
+}
+
+export async function countPushSubscriptions(prisma: PrismaClient): Promise<number> {
+  return prisma.pushSubscription.count()
+}
+
+/** The newest migration Wrangler applied, or null where the table is not there. */
+export async function latestMigration(db: D1Database): Promise<string | null> {
+  try {
+    const row = await db.prepare('SELECT "name" FROM "d1_migrations" ORDER BY "id" DESC LIMIT 1').first<{ name: string }>()
+    return row?.name ?? null
+  } catch {
+    return null
+  }
 }

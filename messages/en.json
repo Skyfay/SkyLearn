@@ -24,8 +24,8 @@
   "page_statistics_title": "Statistics",
   "page_settings_title": "Settings",
   "page_admin_title": "Admin",
-  "admin_title": "Instance overview",
-  "admin_lead": "Only admins see this. Learning content and answers of the users are not visible here.",
+  "admin_title": "Overview",
+  "admin_lead": "Only admins see this. Answers and the learning progress of single users are never shown here.",
   "admin_kpi_users": "Users",
   "admin_kpi_new": "+{count} this week",
   "admin_kpi_active": "Active (7 days)",
@@ -73,8 +73,7 @@
   "admin_2fa_required_text": "You sign in with a password. The admin area needs a second factor: turn on the authenticator app in the settings, or switch to a passkey.",
   "admin_to_settings": "Open settings",
   "admin_error": "The admin data could not be loaded.",
-  "admin_back": "All users",
-  "admin_user_meta": "{email} · ID {id} · registered {date}",
+  "admin_user_meta": "{email} · registered {date}",
   "admin_ban": "Ban",
   "admin_unban": "Unban",
   "admin_delete": "Delete account",
@@ -115,7 +114,6 @@
   "admin_usage_streak": "streak",
   "admin_usage_note": "Totals only, no single answers.",
   "admin_log": "Admin log",
-  "admin_log_empty": "No admin actions on this account yet.",
   "admin_log_ban": "Banned",
   "admin_log_unban": "Unbanned",
   "admin_log_revoke_session": "Session ended",
@@ -1176,5 +1174,180 @@
   "landing_badge_open_source": "Open source",
   "landing_try_guest": "Try without an account",
   "auth_guest_lead": "Just want to look around?",
-  "auth_guest_link": "Try without an account"
+  "auth_guest_link": "Try without an account",
+  "admin_nav": "Admin",
+  "admin_nav_overview": "Overview",
+  "admin_nav_users": "Users",
+  "admin_nav_log": "Log",
+  "admin_nav_instance": "Instance",
+  "admin_nav_legal": "Legal pages",
+  "admin_back_to_app": "Back to the app",
+  "admin_instance_status": "Setup of the instance",
+  "admin_status_registration": "Registration",
+  "admin_registration_open": "Open",
+  "admin_registration_closed": "Closed",
+  "admin_registration_open_text": "Anyone can create an account.",
+  "admin_registration_closed_text": "No new accounts. Existing accounts sign in as usual.",
+  "admin_registration_first_text": "Closed, but the instance has no owner yet, so the first account can still register.",
+  "admin_status_mail": "Email",
+  "admin_mail_none": "Off",
+  "admin_mail_none_text": "No mail is sent. New accounts start without confirming their address.",
+  "admin_mail_from": "Sender {address}",
+  "admin_mail_sender": "Sender",
+  "admin_mail_reply_to": "Reply-To",
+  "admin_mail_provider_label": "Mail provider",
+  "admin_status_broken": "Broken",
+  "admin_status_check": "Check",
+  "admin_status_signin": "Sign-in",
+  "admin_signin_ways": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 way",
+        "countPlural=*": "{count} ways"
+      }
+    }
+  ],
+  "admin_method_email_code": "Email code",
+  "admin_status_turnstile": "Bot protection",
+  "admin_turnstile_on_text": "Turnstile checks registration and code requests.",
+  "admin_turnstile_off_text": "Turnstile is off.",
+  "admin_status_push": "Push notifications",
+  "admin_push_ready": "Ready",
+  "admin_push_off": "Off",
+  "admin_push_devices": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 device subscribed",
+        "countPlural=*": "{count} devices subscribed"
+      }
+    }
+  ],
+  "admin_push_off_text": "No VAPID key pair set, so devices cannot subscribe.",
+  "admin_attention": "Needs attention",
+  "admin_attention_none": "Nothing needs attention right now.",
+  "admin_attention_open": "Open",
+  "admin_attention_show": "Show",
+  "admin_attention_write": "Write",
+  "admin_attention_mail": "The mail setup is broken",
+  "admin_attention_oidc": "Sign-in with {provider} does not work",
+  "admin_attention_no2fa": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 account without a second factor",
+        "countPlural=*": "{count} accounts without a second factor"
+      }
+    }
+  ],
+  "admin_attention_no2fa_text": "They sign in with a password only.",
+  "admin_attention_ban_ends": "Ban of {name} ends on {date}",
+  "admin_attention_ban_forever": "{name} is banned until lifted",
+  "admin_attention_ban_no_reason": "No reason given",
+  "admin_attention_legal_missing": "{page} is missing",
+  "admin_attention_legal_language": "{page} is missing in {languages}",
+  "admin_attention_legal_text": "Visitors see no link for it in that language.",
+  "admin_recent": "Latest admin actions",
+  "admin_log_whole": "Whole log",
+  "admin_log_none": "No admin actions yet.",
+  "admin_log_lead": "Every admin action with its time, the admin and the account it was about. Entries cannot be changed or removed.",
+  "admin_log_search": "Search admin or account",
+  "admin_log_col_time": "Time",
+  "admin_log_col_action": "Action",
+  "admin_log_col_admin": "Admin",
+  "admin_log_col_target": "Concerns",
+  "admin_log_col_detail": "Details",
+  "admin_log_group_all": "All",
+  "admin_log_group_bans": "Bans",
+  "admin_log_group_roles": "Roles",
+  "admin_log_group_deletions": "Deletions",
+  "admin_log_group_sessions": "Sessions",
+  "admin_log_group_instance": "Instance",
+  "admin_log_instance": "Instance",
+  "admin_log_deleted_account": "deleted account",
+  "admin_log_delete_user": "Account deleted",
+  "admin_log_edit_page": "Legal page changed",
+  "admin_log_removed": "removed",
+  "admin_log_test_mail": "Test mail sent",
+  "admin_log_test_mail_failed": "Test mail failed",
+  "admin_log_export_users": "User list exported",
+  "admin_log_rows": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 account",
+        "countPlural=*": "{count} accounts"
+      }
+    }
+  ],
+  "admin_log_by_name": "by {name}",
+  "admin_log_all": "All entries",
+  "admin_filter": "Filter",
+  "admin_filter_inactive": "Inactive {count}",
+  "admin_filter_setup": "Setup open {count}",
+  "admin_users_lead": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 account",
+        "countPlural=*": "{count} accounts"
+      }
+    }
+  ],
+  "admin_csv": "CSV",
+  "admin_user_panel": "Account",
+  "admin_close_panel": "Close",
+  "admin_danger": "Danger zone",
+  "admin_delete_hint": "Asks for the email address and a sign-in from the last 15 minutes.",
+  "admin_ban_ends": "Ends on {date}",
+  "admin_instance_lead": "This setup comes from the Worker's variables and secrets. To change it, set the variable and deploy again. Secrets are only shown as set or missing.",
+  "admin_test_mail": "Send a test mail to me",
+  "admin_test_mail_sent": "Sent to {address}.",
+  "admin_test_mail_failed": "Sending failed: {reason}",
+  "admin_test_mail_limit": "Five test mails per hour at most. Try again later.",
+  "admin_oidc_none": "No OpenID Connect provider is set up (OIDC_PROVIDERS).",
+  "admin_oidc_col_provider": "Provider",
+  "admin_oidc_col_id": "ID",
+  "admin_oidc_col_linked": "Linked accounts",
+  "admin_oidc_col_state": "State",
+  "admin_oidc_ok": "Works",
+  "admin_oidc_secret_missing": "Client secret missing",
+  "admin_oidc_invalid": "Entry incomplete",
+  "admin_version": "Version",
+  "admin_version_app": "App",
+  "admin_version_migration": "Database",
+  "admin_version_url": "Address",
+  "mail_test_subject": "{app}: test mail",
+  "mail_test_body": "This mail confirms that {app} can send email. An admin asked for it in the admin area."
 }

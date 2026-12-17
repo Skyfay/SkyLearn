@@ -126,3 +126,25 @@ export function readOidcProviders(env: Env): OidcProvider[] {
 export function publicOidcProviders(env: Env): OidcProviderInfo[] {
   return readOidcProviders(env).map(({ id, name, iconUrl }) => ({ id, name, iconUrl }))
 }
+
+export interface OidcProviderStatus {
+  id: string
+  name: string | null
+  /** ok: offered at sign-in; secret_missing: OIDC_CLIENT_SECRET_<ID> not set; invalid: the entry is broken. */
+  state: "ok" | "secret_missing" | "invalid"
+}
+
+/** Every entry of OIDC_PROVIDERS and whether it works, for the admin area. Never the secret itself. */
+export function oidcProviderStatus(env: Env): OidcProviderStatus[] {
+  const vars = env as unknown as Record<string, unknown>
+  const usable = new Set(readOidcProviders(env).map((provider) => provider.id))
+  return parseList(vars.OIDC_PROVIDERS)
+    .slice(0, MAX_PROVIDERS * 2)
+    .map((entry) => {
+      const item = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>
+      const id = text(item.id)?.slice(0, 40) ?? "?"
+      const name = text(item.name)?.slice(0, 40) ?? null
+      const state = usable.has(id) ? "ok" : OIDC_PROVIDER_ID.test(id) && !text(vars[clientSecretName(id)]) ? "secret_missing" : "invalid"
+      return { id, name, state }
+    })
+}
