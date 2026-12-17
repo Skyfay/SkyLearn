@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowLeftIcon, ChevronRightIcon, PanelLeftIcon } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { ArrowLeftIcon, ChevronRightIcon } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -24,12 +23,11 @@ import { contentIndexQuery, localized } from "@/lib/content"
 import { m } from "@/paraglide/messages.js"
 import { instance } from "@/lib/instance"
 
-// Sidebar of the design canvas: 264 px open, a 68 px icon rail when collapsed (toggle top left,
-// or Ctrl/⌘+B). Settings live in the account menu at the bottom. On the rail every entry is a
+// Sidebar of the design canvas: 264 px open, a 68 px icon rail when collapsed (toggle in the top
+// bar in front of the breadcrumb, or Ctrl/⌘+B). Settings live in the account menu at the bottom. On the rail every entry is a
 // 40 px square centred on the same axis.
 export function AppSidebar() {
-  const { toggleSidebar, state, setOpenMobile } = useSidebar()
-  const collapsed = state === "collapsed"
+  const { setOpenMobile } = useSidebar()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
 
   // Close the phone sheet after navigating.
@@ -38,21 +36,11 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="px-3 pt-3.5 group-data-[collapsible=icon]:px-0">
-        <div className="flex items-center justify-between gap-2 px-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-0">
+        <div className="flex h-8 items-center gap-2 px-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
           <Link to="/dashboard" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight">
             <LogoMark />
             <span className="group-data-[collapsible=icon]:hidden">{instance.name}</span>
           </Link>
-          <Button
-            variant="outline"
-            size="icon"
-            className="hidden size-8 rounded-lg bg-transparent text-muted-foreground md:inline-flex"
-            onClick={toggleSidebar}
-            aria-label={m.sidebar_toggle()}
-            aria-expanded={!collapsed}
-          >
-            <PanelLeftIcon />
-          </Button>
         </div>
       </SidebarHeader>
 

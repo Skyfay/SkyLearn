@@ -105,6 +105,12 @@ test("notifications, their settings and push subscriptions stay with their accou
   await json(post(other, "/api/notifications/read"))
   expect(await json(post(owner, "/api/notifications/push/status", { endpoint: browser.endpoint }))).toEqual({ subscribed: true })
   expect((await json<{ unread: number }>(get(owner, "/api/notifications"))).unread).toBe(1)
+
+  // Knowing the id of the owner's notice does not delete it, nor does clearing one's own inbox.
+  const [notice] = (await json<{ items: { id: string }[] }>(get(owner, "/api/notifications"))).items
+  expect((await post(other, "/api/notifications/delete", { id: notice.id })).status()).toBe(404)
+  await json(post(other, "/api/notifications/clear"))
+  expect((await json<{ items: { id: string }[] }>(get(owner, "/api/notifications"))).items.map((item) => item.id)).toEqual([notice.id])
 })
 
 test("passkeys and sessions of another account cannot be renamed, removed or ended", async ({ page, ip, uid, newDevice }) => {

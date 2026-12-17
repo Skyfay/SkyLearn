@@ -28,11 +28,22 @@ WORKDIR /app
 # One bundle with every dependency (vite.server.config.ts): no node_modules in the image.
 COPY --from=build /src/dist/client ./client
 COPY --from=build /src/dist/server ./server
-RUN mkdir -p /data && chown node:node /data
-USER node
+# su-exec drops to the user skylearn after the entrypoint fixed the owner of /data (as in SkySend
+# and DBackup): a bind mount like ./data:/data that Docker creates belongs to root.
+RUN apk add --no-cache su-exec && \
+    addgroup -g 1001 skylearn && \
+    adduser -u 1001 -G skylearn -s /bin/sh -D skylearn && \
+    chmod -R a+rX /app && \
+    mkdir -p /data && chown skylearn:skylearn /data
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+ENV PUID=1001 \
+    PGID=1001 \
+    SKIP_CHOWN=false
 VOLUME /data
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
-# `docker run … skylearn migrate` only migrates the database and exits.
-ENTRYPOINT ["node", "/app/server/index.mjs"]
+ENTRYPOINT ["docker-entrypoint.sh"]
+# `docker run … skylearn migrate` only migrates the database and exits; `vapid` prints a key pair.
+CMD ["serve"]

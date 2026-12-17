@@ -12,7 +12,7 @@ async function openUser(page: Page, username: string) {
   await page.getByLabel("Search name or email").fill(username)
   await expect(page.getByTestId("admin-users").locator("tbody tr")).toHaveCount(1)
   await page.getByTestId(`admin-user-${username}`).getByRole("link").click()
-  await expect(page.getByTestId("admin-user-panel").getByRole("heading", { name: `@${username}` })).toBeVisible()
+  await expect(page.getByTestId("admin-user-panel").getByRole("heading", { name: username })).toBeVisible()
 }
 
 test("users without the admin role get no admin area", async ({ page, uid, ip }) => {
@@ -241,7 +241,7 @@ test.describe("on a phone", () => {
     await page.getByLabel("Search name or email").fill(target.username)
     await page.getByTestId(`admin-user-card-${target.username}`).click()
     const panel = page.getByTestId("admin-user-panel")
-    await expect(panel.getByRole("heading", { name: `@${target.username}` })).toBeVisible()
+    await expect(panel.getByRole("heading", { name: target.username })).toBeVisible()
     await expect(page.getByTestId("admin-users")).toBeHidden()
     await panel.getByRole("button", { name: "Close" }).click()
     await expect(page.getByTestId("admin-users")).toBeVisible()

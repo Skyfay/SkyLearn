@@ -1,5 +1,7 @@
 import { isAccentId, readInstance, type Instance } from "@shared/instance"
 import { publicOidcProviders } from "./auth/oidc"
+import { headTags } from "./seo/head"
+import { describePage, seoSettings, splitUrl, type ContentIndex } from "./seo/pages"
 
 // Pages of the SPA pass through the Worker (wrangler.jsonc → assets.run_worker_first) so each
 // instance gets its own name, logo and accent colour in index.html before the first paint, and its
@@ -50,21 +52,45 @@ function shortHash(value: string): string {
   return hash.toString(36)
 }
 
-/** index.html (or any other HTML asset) with the instance's settings written in; unknown pages get index.html. */
+/** index.html (or any other HTML asset) with the instance's settings and the page's head written in; unknown pages get index.html. */
 export async function servePage(request: Request, env: Env): Promise<Response> {
   let response = await env.ASSETS.fetch(request)
   // The SPA fallback lives here, not in wrangler.jsonc (not_found_handling stays "none"): there it
   // would also answer a missing /assets/* chunk with index.html under the immutable cache header of
   // public/_headers, and a request made while a deploy spreads would keep that HTML for a year.
-  if (response.status === 404) response = await env.ASSETS.fetch(new Request(new URL("/", request.url), request))
+  const fallback = response.status === 404
+  if (fallback) response = await env.ASSETS.fetch(new Request(new URL("/", request.url), request))
   if (!response.headers.get("Content-Type")?.includes("text/html")) return response
-  const page = renderPage(await response.text(), instanceFromEnv(env))
+  const instance = instanceFromEnv(env)
+  const settings = seoSettings(env, request)
+  const url = new URL(request.url)
+  // Only topic and collection pages need the packs.
+  const content = /^\/(topics|collections)\/./.test(splitUrl(url).path) ? await loadContentIndex(request, env) : null
+  const meta = describePage(url, instance, settings, content)
+  const page = renderPage(await response.text(), instance, { locale: meta.locale, title: meta.title, head: headTags(meta, instance, settings) })
   const headers = new Headers(response.headers)
   headers.delete("Content-Length")
   headers.delete("ETag")
   // The settings can change with a deploy; the page itself is small.
   headers.set("Cache-Control", "no-cache")
-  return new Response(page, { status: response.status, statusText: response.statusText, headers })
+  if (!meta.index) headers.set("X-Robots-Tag", "noindex")
+  const status = fallback && meta.status === 404 ? 404 : response.status
+  return new Response(page, { status, statusText: status === 404 ? "Not Found" : response.statusText, headers })
+}
+
+/** public/content/index.json (the packs), or null if it cannot be read. */
+export async function loadContentIndex(request: Request, env: Env): Promise<ContentIndex | null> {
+  const response = await env.ASSETS.fetch(new Request(new URL("/content/index.json", request.url))).catch(() => null)
+  if (!response?.ok) return null
+  const index = (await response.json().catch(() => null)) as ContentIndex | null
+  return index && Array.isArray(index.packs) ? index : null
+}
+
+/** What renderPage writes for the page itself: its language, title and the tags of seo/head.ts. */
+export interface PageHead {
+  locale: string
+  title: string
+  head: string
 }
 
 /**
@@ -73,12 +99,17 @@ export async function servePage(request: Request, env: Env): Promise<Response> {
  * icon. Plain string edits on the one page this repository builds, so the Worker and the Node
  * server (Docker image) render it the same way.
  */
-export function renderPage(html: string, instance: Instance): string {
+export function renderPage(html: string, instance: Instance, head?: PageHead): string {
   const accent = isAccentId(instance.accent) ? instance.accent : "custom"
   let page = html
-    .replace(/<html\b([^>]*)>/i, (_tag, attributes: string) => `<html${withAttribute(attributes, "data-accent", accent)}>`)
+    .replace(/<html\b([^>]*)>/i, (_tag, attributes: string) => {
+      const withAccent = withAttribute(attributes, "data-accent", accent)
+      return `<html${head ? withAttribute(withAccent, "lang", head.locale) : withAccent}>`
+    })
     .replace(/<head\b([^>]*)>/i, (tag) => `${tag}<meta name="${INSTANCE_META}" content="${escapeAttribute(JSON.stringify(instance))}">`)
-    .replace(/<title\b([^>]*)>[\s\S]*?<\/title>/i, (_tag, attributes: string) => `<title${attributes}>${escapeText(instance.name)}</title>`)
+    .replace(/<title\b([^>]*)>[\s\S]*?<\/title>/i, (_tag, attributes: string) => `<title${attributes}>${escapeText(head?.title ?? instance.name)}</title>`)
+  // A function as replacement, so "$" in a text stays literal.
+  if (head) page = page.replace(/<\/head>/i, () => `${head.head}</head>`)
   if (instance.logoUrl) {
     const logo = instance.logoUrl
     page = page.replace(/<link\b([^>]*)>/gi, (tag, attributes: string) => {

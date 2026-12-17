@@ -78,6 +78,17 @@ export async function markAllRead(prisma: PrismaClient, userId: string, now: Dat
   await prisma.notification.updateMany({ where: { userId, readAt: null }, data: { readAt: now } })
 }
 
+/** Deletes one notice of the user; a notice of another account is left alone. Returns whether one was deleted. */
+export async function deleteNotice(prisma: PrismaClient, userId: string, id: string): Promise<boolean> {
+  const { count } = await prisma.notification.deleteMany({ where: { id, userId } })
+  return count > 0
+}
+
+/** Empties the user's inbox. */
+export async function deleteAllNotices(prisma: PrismaClient, userId: string): Promise<void> {
+  await prisma.notification.deleteMany({ where: { userId } })
+}
+
 export async function deleteOldNotices(prisma: PrismaClient, now: Date): Promise<number> {
   const { count } = await prisma.notification.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - INBOX_KEEP_DAYS * 86_400_000) } } })
   return count

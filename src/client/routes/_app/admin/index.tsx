@@ -246,10 +246,10 @@ function RecentActions() {
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[13.5px]">
                   <span className="font-semibold">{action.label}</span>
-                  {entry.target && <> · {entry.target.name ? `@${entry.target.name}` : m.admin_log_deleted_account()}</>}
+                  {entry.target && <> · {entry.target.name ?? m.admin_log_deleted_account()}</>}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {[detail, m.admin_log_by_name({ name: entry.actor.name ? `@${entry.actor.name}` : "–" })].filter(Boolean).join(" · ")}
+                  {[detail, m.admin_log_by_name({ name: entry.actor.name ?? "–" })].filter(Boolean).join(" · ")}
                 </span>
               </div>
               <span className="font-mono text-[11.5px] whitespace-nowrap text-muted-foreground">{formatDateTime(entry.createdAt)}</span>

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { ACCENTS, contrastRatio, foregroundFor, parseAccent, readInstance, relativeLuminance } from "../src/shared/instance"
+import { ACCENTS, accentProblem, contrastRatio, foregroundFor, parseAccent, readInstance, relativeLuminance } from "../src/shared/instance"
 
 // The accent presets live in src/client/styles.css; every one needs both themes, and the text on
 // the accent (buttons, the logo tile) must stay readable: at least 4.5:1 (WCAG AA).
@@ -40,6 +40,13 @@ describe("instance", () => {
     expect(parseAccent("Teal")).toBe("teal")
     expect(parseAccent("#12AB34")).toBe("#12ab34")
     expect(parseAccent("red; background: url(x)")).toBe("indigo")
+  })
+
+  it("checks an own accent against both themes", () => {
+    expect(accentProblem("#0e7490")).toBeNull()
+    expect(accentProblem("#6366f1")).toBe("text")
+    expect(accentProblem("#ffd400")).toBe("light")
+    expect(accentProblem("#222222")).toBe("dark")
   })
 
   it("picks the readable foreground for a custom accent", () => {

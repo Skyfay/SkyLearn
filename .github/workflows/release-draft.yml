@@ -1,23 +1,14 @@
-# Keeps a draft release of the next version up to date: version, release notes from the pull
-# requests merged since the last tag, the date once published. Publishing the draft in GitHub
-# creates the tag on main; then the release is written into docs/changelog.md on dev and main.
-# See scripts/release/README.md.
+# Keeps a draft release of the next version up to date: version and release notes from the pull
+# requests merged since the last tag. Publishing the draft in GitHub creates the tag on main; then
+# release-published.yml stamps the date and writes docs/changelog.md, and release.yml pushes the
+# Docker image. See scripts/release/README.md.
 name: Release draft
 
 on:
   push:
     branches: [main]
-  # Actions > Release draft > Run workflow: rewrites the draft (after relabelling a merged pull
-  # request) or docs/changelog.md (after editing a published release).
+  # Actions > Release draft > Run workflow: rewrites the draft after relabelling a merged pull request.
   workflow_dispatch:
-    inputs:
-      task:
-        description: What to rewrite
-        type: choice
-        options: [draft, changelog]
-        default: draft
-  release:
-    types: [published]
 
 permissions:
   contents: write
@@ -29,7 +20,6 @@ concurrency:
 
 jobs:
   draft:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.task == 'draft')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -43,24 +33,5 @@ jobs:
           # Only node runs here: no pnpm, so no package manager cache either.
           package-manager-cache: false
       - run: node scripts/release/cli.ts draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-  published:
-    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.task == 'changelog')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          # Only node runs here: no pnpm, so no package manager cache either.
-          package-manager-cache: false
-      - if: github.event_name == 'release'
-        run: node scripts/release/cli.ts publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - if: github.event_name == 'workflow_dispatch'
-        run: node scripts/release/cli.ts changelog --write
         env:
           GH_TOKEN: ${{ github.token }}

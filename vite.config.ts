@@ -6,7 +6,7 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js"
 import tailwindcss from "@tailwindcss/vite"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite"
 import { content } from "./scripts/content/vite-plugin.ts"
 
 // One build for both: the React SPA (src/client) and the Worker (src/worker).
@@ -30,6 +30,19 @@ function buildCommit(): string | null {
     return null
   }
 }
+// Preloads the Latin cuts of Geist and Geist Mono, which every page uses: without it the text first
+// shows in a fallback font and moves when they arrive (layout shift on the start page).
+function preloadFonts(): Plugin {
+  return {
+    name: "skylearn:preload-fonts",
+    apply: "build",
+    transformIndexHtml(_html, ctx) {
+      const files = Object.keys(ctx.bundle ?? {}).filter((file) => /\/geist(-mono)?-latin-wght-normal-[\w-]+\.woff2$/.test(file))
+      return files.map((file) => ({ tag: "link", attrs: { rel: "preload", href: `/${file}`, as: "font", type: "font/woff2", crossorigin: "" }, injectTo: "head" }))
+    },
+  }
+}
+
 const appVersion = (JSON.parse(readFileSync(path.join(import.meta.dirname, "package.json"), "utf8")) as { version: string }).version
 
 export default defineConfig(({ command }) => {
@@ -44,6 +57,7 @@ export default defineConfig(({ command }) => {
     },
     plugins: [
       content(command),
+      preloadFonts(),
       paraglideVitePlugin({
         project: "./project.inlang",
         outdir: "./src/client/paraglide",

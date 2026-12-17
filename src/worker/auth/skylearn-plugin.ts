@@ -3,7 +3,7 @@ import { APIError, createAuthEndpoint, sessionMiddleware } from "better-auth/api
 import { setSessionCookie } from "better-auth/cookies"
 import * as z from "zod"
 import { readAppearance, THEME_PREFERENCES } from "@shared/appearance"
-import { ACCENTS } from "@shared/instance"
+import { ACCENTS, accentProblem } from "@shared/instance"
 import { locales } from "@shared/i18n"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 import { checkUsername, nextUsernameChange, normalizeUsername } from "@shared/username"
@@ -112,7 +112,10 @@ export function skylearnAccount(deps: Deps) {
           body: z.object({
             locale: z.enum(["auto", ...locales] as [string, ...string[]]).optional(),
             theme: z.enum(THEME_PREFERENCES).optional(),
-            accent: z.enum(["instance", ...ACCENTS]).optional(),
+            // A preset, or the user's own colour if it works in both themes (accentProblem()).
+            accent: z
+              .union([z.enum(["instance", ...ACCENTS]), z.string().regex(/^#[0-9a-f]{6}$/).refine((hex) => accentProblem(hex) === null)])
+              .optional(),
           }),
         },
         async (ctx) => {

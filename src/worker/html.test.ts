@@ -34,4 +34,11 @@ describe("renderPage", () => {
     ])
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />')
   })
+
+  it("writes the page's language, title and head tags", () => {
+    const html = renderPage(page, instance({}), { locale: "de", title: "Themen · $& SkyLearn", head: '<meta name="description" content="$1">' })
+    expect(html).toContain('<html class="dark" data-accent="ultramarine" lang="de">')
+    expect(html).toContain("<title>Themen · $&#38; SkyLearn</title>")
+    expect(html).toContain('<meta name="description" content="$1"></head>')
+  })
 })

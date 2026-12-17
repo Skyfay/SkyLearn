@@ -45,6 +45,8 @@ A few settings exist only in the container:
 | `HOST` | `0.0.0.0` | Address it listens on. |
 | `DATABASE_PATH` | `/data/skylearn.db` | The SQLite file. Keep it in the `/data` volume. |
 | `CLIENT_IP_HEADER` | none | The header a trusted reverse proxy sets to the client's address. Empty: the address of the connection. |
+| `PUID`, `PGID` | `1001` | User and group the server runs as. On start the container gives the data folder to them, so a bind mount such as `./data:/data` works even when Docker created it as root. |
+| `SKIP_CHOWN` | `false` | `true` leaves the owner of the data folder as it is, e.g. on a network share that refuses `chown`. |
 
 And these differ from Cloudflare:
 
