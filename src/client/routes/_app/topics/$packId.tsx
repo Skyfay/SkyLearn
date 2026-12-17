@@ -4,10 +4,11 @@ import {
   ArrowRightIcon,
   ChevronDownIcon,
   DumbbellIcon,
-  EllipsisIcon,
   GraduationCapIcon,
+  PinIcon,
   SlidersHorizontalIcon,
   TimerIcon,
+  ZapIcon,
   type LucideIcon,
 } from "lucide-react"
 import { DIFFICULTIES, isExerciseModuleType, MODULES_WITH_DIFFICULTY, type Difficulty } from "@shared/exercises/registry"
@@ -17,7 +18,7 @@ import { gemTier } from "@shared/awards"
 import { NotFoundContent } from "@/components/layout/not-found"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Gem, gemName } from "@/components/awards/gem"
 import { Flag } from "@/components/learn/flag"
 import {
@@ -35,6 +36,7 @@ import {
 import { useBests } from "@/lib/learning/bests"
 import { itemAspect, itemText, localized, pictureProperty, usePack } from "@/lib/content"
 import { useCardStates, useScheduler } from "@/lib/learning/progress"
+import { usePins } from "@/lib/learning/pins"
 import { useLearnToday } from "@/lib/learning/selection"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
@@ -138,7 +140,7 @@ function TopicPage() {
             </span>
           </div>
         </div>
-        <PackMenu packId={packId} />
+        <PackActions packId={packId} title={localized(info.title)} />
       </div>
 
       {!states.userId && <p className="text-[13px] text-muted-foreground">{m.guest_note()}</p>}
@@ -278,32 +280,84 @@ function TopicPage() {
   )
 }
 
-/** The ⋯ menu of a topic: whether it is part of "Learn today". */
-function PackMenu({ packId }: { packId: string }) {
+/**
+ * The two switches of a topic, next to its title: pinned to the sidebar (the same pins as the
+ * topics search) and part of "Learn today". Each shows its state by a filled icon on the accent
+ * surface; the tooltip says what a press does and, for Learn today, why it is on.
+ */
+function PackActions({ packId, title }: { packId: string; title: string }) {
+  const pins = usePins()
   const learnToday = useLearnToday()
+  const pinned = pins.has(packId)
   const inToday = learnToday.has(packId)
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="outline" size="icon" className="size-10 flex-none rounded-[10px] bg-transparent" aria-label={m.pack_more()} />}
+    <div className="flex flex-none items-center gap-2">
+      <ToggleAction
+        icon={PinIcon}
+        active={pinned}
+        disabled={!pins.ready}
+        onToggle={() => pins.setPinned(packId, !pinned)}
+        label={pinned ? m.topics_unpin({ topic: title }) : m.topics_pin({ topic: title })}
+        testId="pack-pin"
+      />
+      <ToggleAction
+        icon={ZapIcon}
+        active={inToday}
+        disabled={!learnToday.ready}
+        onToggle={() => learnToday.setIncluded(packId, !inToday)}
+        label={inToday ? m.pack_learn_today_remove() : m.pack_learn_today_add()}
+        hint={inToday ? (learnToday.byStart(packId) ? m.pack_learn_today_started() : m.pack_learn_today_on()) : m.pack_learn_today_off()}
+        testId="pack-learn-today"
+      />
+    </div>
+  )
+}
+
+function ToggleAction({
+  icon: Icon,
+  active,
+  disabled,
+  onToggle,
+  label,
+  hint,
+  testId,
+}: {
+  icon: LucideIcon
+  active: boolean
+  disabled: boolean
+  onToggle: () => void
+  label: string
+  hint?: string
+  testId: string
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="outline"
+            size="icon"
+            aria-pressed={active}
+            aria-label={label}
+            disabled={disabled}
+            onClick={onToggle}
+            className={cn(
+              "size-10 rounded-[10px] max-md:size-9",
+              active
+                ? "border-brand-line bg-brand-soft text-brand-text hover:bg-brand-soft hover:text-brand-text dark:border-brand-line dark:bg-brand-soft dark:hover:bg-brand-soft"
+                : "bg-transparent text-muted-foreground dark:bg-transparent",
+            )}
+            data-testid={testId}
+          />
+        }
       >
-        <EllipsisIcon aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72">
-        <DropdownMenuCheckboxItem
-          checked={inToday}
-          disabled={!learnToday.ready}
-          onCheckedChange={(checked) => learnToday.setIncluded(packId, checked)}
-          className="flex-col items-start gap-0.5 py-2"
-          data-testid="pack-learn-today"
-        >
-          <span className="font-medium">{m.pack_learn_today()}</span>
-          <span className="text-xs text-muted-foreground">
-            {inToday ? (learnToday.byStart(packId) ? m.pack_learn_today_started() : m.pack_learn_today_on()) : m.pack_learn_today_off()}
-          </span>
-        </DropdownMenuCheckboxItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <Icon aria-hidden="true" className={cn("size-[18px]", active && "fill-current")} />
+      </TooltipTrigger>
+      <TooltipContent side="bottom" className="flex-col items-start gap-0.5">
+        <span className="font-medium">{label}</span>
+        {hint && <span className="opacity-80">{hint}</span>}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { PinIcon, SearchIcon } from "lucide-react"
 import { isStarted, PackList } from "@/components/learn/pack-list"
 import { ProgressRing } from "@/components/learn/progress-ring"
-import { CollectionMotif, fadeLeft, RegionOutline, SmallTemple } from "@/components/learn/motifs"
+import { CollectionMotif, fadeLeft, RegionOutline } from "@/components/learn/motifs"
 import { collectionIcon, collectionIds, collectionSummary, collectionTitle, groupOrder, kindIcon, kindOrder, packKind } from "@/components/learn/labels"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { contentIndexQuery, localized } from "@/lib/content"
@@ -284,11 +284,10 @@ function ContinueStrip({ packs }: { packs: PackSummary[] }) {
   )
 }
 
-/** Behind a continue card: the region's outline, the temple for mythology, else the collection's motif, smaller. */
+/** Behind a continue card: the region's outline, else the collection's motif. */
 function PackPicture({ pack, hasMap }: { pack: PackSummary; hasMap: boolean }) {
   if (hasMap) return <RegionOutline id={pack.pack.group} strokeWidth={1.3} className="absolute top-1.5 -right-2 h-[110px] w-[70%]" style={fadeLeft(50)} />
-  if (pack.pack.collection === "mythology") return <SmallTemple />
-  return <CollectionMotif id={pack.pack.collection} className="origin-top-right scale-[0.6] opacity-80" />
+  return <CollectionMotif id={pack.pack.collection} className="h-[96px] w-[62%] opacity-60" />
 }
 
 function CollectionTile({ id, packs }: { id: string; packs: PackSummary[] }) {
@@ -302,11 +301,7 @@ function CollectionTile({ id, packs }: { id: string; packs: PackSummary[] }) {
       className="relative flex h-[178px] flex-col justify-between overflow-hidden rounded-2xl border bg-card p-4 shadow-card transition-colors hover:border-brand-line md:h-[210px] md:p-[18px]"
       data-testid={`collection-tile-${id}`}
     >
-      {/* On phones the motif shrinks towards the top right and fades out to the bottom left. */}
-      <CollectionMotif
-        id={id}
-        className="max-md:origin-top-right max-md:scale-[0.6] max-md:opacity-80 max-md:[mask-image:linear-gradient(to_bottom_left,black_35%,transparent_80%)]"
-      />
+      <CollectionMotif id={id} className="max-md:h-[96px]" />
       <span
         className={cn(
           "relative inline-flex size-10 items-center justify-center rounded-[10px] border",

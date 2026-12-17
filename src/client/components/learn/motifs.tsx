@@ -44,40 +44,53 @@ export function RegionOutline({ id, className, style, strokeWidth = 1.1 }: { id:
   )
 }
 
-/** The motif of a collection, positioned for a tile (scale it down with `className`). */
-export function CollectionMotif({ id, className }: { id: string; className?: string }) {
-  const motif = motifs[id]
-  if (!motif) return null
-  return <span className={cn("pointer-events-none absolute inset-0 text-primary", className)}>{motif}</span>
+/**
+ * The motif of a collection as a faint watermark in the top right corner of a tile, the way a
+ * region's outline sits on the group cards of a collection: small, at low opacity and fading out
+ * towards the text. `className` and `style` override the box (absolute, size, opacity).
+ */
+export function CollectionMotif({ id, className, style }: { id: string; className?: string; style?: CSSProperties }) {
+  const Motif = motifs[id]
+  if (!Motif) return null
+  return (
+    <span
+      className={cn("pointer-events-none absolute -top-1 -right-2 h-[120px] w-[60%] text-primary opacity-45", className)}
+      style={{ ...fadeLeft(50), ...style }}
+      data-testid={`collection-motif-${id}`}
+    >
+      <Motif className="absolute inset-0 size-full [&_*]:[vector-effect:non-scaling-stroke]" />
+    </span>
+  )
 }
-
-const motifSvg = "absolute"
-
-const Globe = (
-  <svg aria-hidden="true" viewBox="0 0 200 200" className={cn(motifSvg, "-top-[30px] -right-[50px] size-[230px]")}>
-    <g stroke="currentColor" strokeOpacity={0.5} fill="none" strokeWidth={1}>
-      <circle cx="100" cy="100" r="90" />
-      <ellipse cx="100" cy="100" rx="30" ry="90" />
-      <ellipse cx="100" cy="100" rx="60" ry="90" />
-      <line x1="100" y1="10" x2="100" y2="190" />
-      <line x1="31" y1="40" x2="169" y2="40" />
-      <line x1="15" y1="70" x2="185" y2="70" />
-      <line x1="10" y1="100" x2="190" y2="100" />
-      <line x1="15" y1="130" x2="185" y2="130" />
-      <line x1="31" y1="160" x2="169" y2="160" />
-    </g>
-  </svg>
-)
 
 interface MotifProps {
   className?: string
   style?: CSSProperties
 }
 
-/** A temple front: pediment, entablature, five columns, steps; with `meander` a Greek key band under it. */
-function Temple({ className, style, meander }: MotifProps & { meander?: boolean }) {
+/** A wireframe globe. */
+function Globe({ className, style }: MotifProps) {
   return (
-    <svg aria-hidden="true" viewBox={meander ? "0 0 200 172" : "0 0 200 150"} preserveAspectRatio="xMaxYMid meet" className={className} style={style}>
+    <svg aria-hidden="true" viewBox="0 0 200 200" preserveAspectRatio="xMaxYMid meet" className={className} style={style}>
+      <g stroke="currentColor" strokeOpacity={0.5} fill="none" strokeWidth={1}>
+        <circle cx="100" cy="100" r="90" />
+        <ellipse cx="100" cy="100" rx="30" ry="90" />
+        <ellipse cx="100" cy="100" rx="60" ry="90" />
+        <line x1="100" y1="10" x2="100" y2="190" />
+        <line x1="31" y1="40" x2="169" y2="40" />
+        <line x1="15" y1="70" x2="185" y2="70" />
+        <line x1="10" y1="100" x2="190" y2="100" />
+        <line x1="15" y1="130" x2="185" y2="130" />
+        <line x1="31" y1="160" x2="169" y2="160" />
+      </g>
+    </svg>
+  )
+}
+
+/** A temple front: pediment, entablature, five columns, steps. */
+function Temple({ className, style }: MotifProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 200 150" preserveAspectRatio="xMaxYMid meet" className={className} style={style}>
       <g stroke="currentColor" strokeOpacity={0.5} fill="none" strokeWidth={1.2} strokeLinejoin="round">
         <path d="M20 52 L100 14 L180 52 Z" className="fill-foreground" fillOpacity={0.04} />
         <line x1="16" y1="58" x2="184" y2="58" />
@@ -91,27 +104,9 @@ function Temple({ className, style, meander }: MotifProps & { meander?: boolean 
         ))}
         <circle cx="100" cy="38" r="5" />
       </g>
-      {meander && (
-        <g stroke="currentColor" strokeOpacity={0.45} fill="none" strokeWidth={1.2}>
-          {Array.from({ length: 12 }, (_, i) => (
-            <path key={i} transform={`translate(${4 + i * 16} 152)`} d="M0 14 V2 H12 V10 H6 V6 M0 14 H16" />
-          ))}
-        </g>
-      )}
     </svg>
   )
 }
-
-/** A Greek key band along the bottom edge. */
-const Meander = (
-  <svg aria-hidden="true" viewBox="0 0 240 16" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-3.5 w-full opacity-60">
-    <g stroke="currentColor" strokeOpacity={0.55} fill="none" strokeWidth={1.2}>
-      {Array.from({ length: 15 }, (_, i) => (
-        <path key={i} transform={`translate(${i * 16} 0)`} d="M0 14 V2 H12 V10 H6 V6 M0 14 H16" />
-      ))}
-    </g>
-  </svg>
-)
 
 /** Cells of the periodic table: [column, row], the f-block in rows 8.5 and 9.5. */
 const PERIODIC_CELLS: [number, number][] = (() => {
@@ -178,50 +173,39 @@ function Orbits({ className, style }: MotifProps) {
 /** Accent dots of the numbers grid (a small "multiplication" shape). */
 const NUMBER_ACCENTS = new Set(["6-6", "7-6", "6-7", "7-7", "8-7", "7-8", "8-8"])
 
-const Numbers = (
-  <svg aria-hidden="true" viewBox="0 0 200 170" className={cn(motifSvg, "top-0 -right-2 h-[186px] w-[220px]")}>
-    {Array.from({ length: 100 }, (_, i) => {
-      const col = i % 10
-      const row = Math.floor(i / 10)
-      const accent = NUMBER_ACCENTS.has(`${col}-${row}`)
-      return <circle key={i} cx={64 + col * 13} cy={20 + row * 13} r={accent ? 3 : 1.6} className={accent ? "fill-primary" : "fill-foreground"} fillOpacity={accent ? 0.9 : 0.18} />
-    })}
-    <text x="8" y="150" fontFamily="var(--font-mono)" fontSize="54" fontWeight="600" fill="none" stroke="currentColor" strokeOpacity={0.55} strokeWidth={1.2}>
-      XII
-    </text>
-  </svg>
-)
-
-/** The countries of the regions collection as outlines: Germany, and Switzerland south of it. */
-const Regions = (
-  <>
-    <RegionOutline id="germany" className={cn(motifSvg, "top-2 right-2 h-[124px] w-[104px] opacity-75")} />
-    <RegionOutline id="switzerland" className={cn(motifSvg, "top-[124px] right-[58px] h-[38px] w-[72px] opacity-75")} />
-  </>
-)
-
-const motifs: Record<string, ReactNode> = {
-  geography: Globe,
-  regions: Regions,
-  mythology: (
-    <>
-      <Temple className={cn(motifSvg, "top-1.5 -right-3.5 h-[158px] w-[210px]")} />
-      {Meander}
-    </>
-  ),
-  chemistry: <PeriodicTable className={cn(motifSvg, "top-[18px] -right-1.5 h-[130px] w-[216px]")} />,
-  space: <Orbits className={cn(motifSvg, "-top-1.5 -right-10 h-[204px] w-[240px]")} />,
-  numbers: Numbers,
+function Numbers({ className, style }: MotifProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 200 170" preserveAspectRatio="xMaxYMid meet" className={className} style={style}>
+      {Array.from({ length: 100 }, (_, i) => {
+        const col = i % 10
+        const row = Math.floor(i / 10)
+        const accent = NUMBER_ACCENTS.has(`${col}-${row}`)
+        return <circle key={i} cx={64 + col * 13} cy={20 + row * 13} r={accent ? 3 : 1.6} className={accent ? "fill-primary" : "fill-foreground"} fillOpacity={accent ? 0.9 : 0.18} />
+      })}
+      <text x="8" y="150" fontFamily="var(--font-mono)" fontSize="54" fontWeight="600" fill="none" stroke="currentColor" strokeOpacity={0.55} strokeWidth={1.2}>
+        XII
+      </text>
+    </svg>
+  )
 }
 
-/** The temple of mythology, sized for a continue card. */
-export function SmallTemple() {
+/** The countries of the regions collection as outlines: Germany, and Switzerland south of it. */
+function Regions({ className, style }: MotifProps) {
   return (
-    <span className="pointer-events-none absolute inset-0 text-primary">
-      <Temple className={cn(motifSvg, "top-1 -right-[30px] h-28 w-[150px]")} />
-      {Meander}
+    <span className={className} style={style}>
+      <RegionOutline id="germany" strokeWidth={1.3} className="absolute top-[8%] right-[8%] h-[68%] w-[50%]" />
+      <RegionOutline id="switzerland" strokeWidth={1.3} className="absolute right-[30%] bottom-[2%] h-[22%] w-[36%]" />
     </span>
   )
+}
+
+const motifs: Record<string, (props: MotifProps) => ReactNode> = {
+  geography: Globe,
+  regions: Regions,
+  mythology: Temple,
+  chemistry: PeriodicTable,
+  space: Orbits,
+  numbers: Numbers,
 }
 
 /**
@@ -230,7 +214,7 @@ export function SmallTemple() {
  * cards of a collection. Lines keep their width however small the box is.
  */
 const groupMotifs: Record<string, (props: MotifProps) => ReactNode> = {
-  mythology: (props) => <Temple meander {...props} />,
+  mythology: Temple,
   space: Orbits,
   chemistry: PeriodicTable,
 }
