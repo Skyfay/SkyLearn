@@ -42,6 +42,9 @@ export interface Instance {
   /** The OpenID Connect sign-in providers. The Worker fills them in (src/worker/html.ts), since they
    * depend on secrets; readInstance() leaves the list empty. */
   oidcProviders: OidcProviderInfo[]
+  /** Privacy policy and imprint elsewhere; null: the instance's own page, if admins wrote one. */
+  privacyUrl: string | null
+  imprintUrl: string | null
 }
 
 /** The environment variables readInstance() looks at; every one is optional. */
@@ -54,6 +57,8 @@ export interface InstanceEnv {
   SERVICES_LINKS?: unknown
   FOOTER_NOTE?: unknown
   MAIL_REPLY_TO?: unknown
+  PRIVACY_URL?: unknown
+  IMPRINT_URL?: unknown
 }
 
 const HEX = /^#[0-9a-f]{6}$/i
@@ -131,6 +136,8 @@ export function readInstance(env: InstanceEnv): Instance {
     footerNote: localized(env.FOOTER_NOTE),
     supportEmail: text(env.MAIL_REPLY_TO),
     oidcProviders: [],
+    privacyUrl: safeUrl(env.PRIVACY_URL),
+    imprintUrl: safeUrl(env.IMPRINT_URL),
   }
 }
 

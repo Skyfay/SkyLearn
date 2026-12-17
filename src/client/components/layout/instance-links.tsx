@@ -1,7 +1,16 @@
+import { Link } from "@tanstack/react-router"
+import { useQuery } from "@tanstack/react-query"
+import { LEGAL_KINDS, type LegalKind } from "@shared/legal"
 import { SOURCE_CODE } from "@shared/open-source"
 import { instance, instanceText } from "@/lib/instance"
+import { legalHref, legalLinksQuery } from "@/lib/legal"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+
+const legalTitle: Record<LegalKind, () => string> = {
+  privacy: m.legal_privacy,
+  imprint: m.legal_imprint,
+}
 
 /** "Part of Sky Services · Made in Switzerland": the operator's line, or null without one. */
 export function instanceNote(): string | null {
@@ -13,14 +22,31 @@ export function instanceNote(): string | null {
 }
 
 /**
- * The small links every page frame carries (start page footer, sign-in, account menu): the source
- * code of SkyLearn. It stays whatever name and logo the instance has.
+ * The small links every page frame carries (start page footer, sign-in, account menu, legal pages):
+ * the instance's privacy policy and imprint, where it has them, and the source code of SkyLearn,
+ * which stays whatever name and logo the instance has.
  */
 export function InstanceLinks({ className }: { className?: string }) {
-  if (!SOURCE_CODE.public) return null
+  const { data: links } = useQuery(legalLinksQuery)
+  const legal = LEGAL_KINDS.flatMap((kind) => {
+    const href = legalHref(links, kind)
+    return href ? [{ kind, href }] : []
+  })
+  if (!legal.length && !SOURCE_CODE.public) return null
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted-foreground", className)}>
-      <SourceCodeLink />
+    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted-foreground", className)} data-testid="instance-links">
+      {legal.map(({ kind, href }) =>
+        "external" in href ? (
+          <a key={kind} href={href.external} className="hover:text-foreground">
+            {legalTitle[kind]()}
+          </a>
+        ) : (
+          <Link key={kind} to={href.route} className="hover:text-foreground">
+            {legalTitle[kind]()}
+          </Link>
+        ),
+      )}
+      {SOURCE_CODE.public && <SourceCodeLink />}
     </div>
   )
 }

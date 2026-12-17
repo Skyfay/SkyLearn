@@ -1,6 +1,8 @@
 import type { Context } from "hono"
 import { Hono } from "hono"
 import { z } from "zod"
+import { isLegalKind, LEGAL_MAX_CHARS } from "@shared/legal"
+import { isLocale } from "../../client/paraglide/runtime.js"
 import type { AppEnv } from "../app"
 import { FRESH_SESSION_SECONDS } from "../auth/policy"
 import { currentUser, readJson, type CurrentUser } from "../current-user"
@@ -18,6 +20,7 @@ import {
   USER_FILTERS,
   type UserFilter,
 } from "../db/admin"
+import { allLegalPages, saveLegalPage } from "../db/legal"
 
 // The admin API. Every request checks on the server that the caller is an admin (role "admin",
 // or listed in the optional ADMIN_USER_IDS fallback) with an unrestricted session of the current auth epoch; an admin who signs in
@@ -34,6 +37,8 @@ import {
 //   POST /api/admin/users/:id/revoke-sessions    { sessionId? }  one session or all
 //   POST /api/admin/users/:id/role               { role }        fresh sign-in, never from the last admin
 //   POST /api/admin/users/:id/delete             { email }       fresh sign-in, the account's email as confirmation
+//   GET  /api/admin/legal                        the instance's legal pages in every language
+//   POST /api/admin/legal/:kind/:locale          { body }        Markdown; empty removes the page
 
 export const admin = new Hono<AppEnv>()
 
@@ -69,8 +74,8 @@ async function guardAction(c: Context<AppEnv>, options: { fresh?: boolean; notAd
   return { ...guarded, target }
 }
 
-async function parseBody<T extends z.ZodType>(c: Context<AppEnv>, schema: T): Promise<z.output<T> | Response> {
-  const read = await readJson(c, MAX_BODY_BYTES)
+async function parseBody<T extends z.ZodType>(c: Context<AppEnv>, schema: T, maxBytes = MAX_BODY_BYTES): Promise<z.output<T> | Response> {
+  const read = await readJson(c, maxBytes)
   if ("response" in read) return read.response
   const parsed = schema.safeParse(read.body)
   return parsed.success ? parsed.data : c.json({ code: "INVALID_BODY" }, 400)
@@ -149,5 +154,24 @@ admin.post("/users/:id/delete", async (c) => {
   const user = await c.var.prisma.user.findUnique({ where: { id: guarded.target.id }, select: { email: true } })
   if (!user || user.email !== body.email.trim().toLowerCase()) return c.json({ code: "CONFIRMATION_MISMATCH" }, 400)
   await deleteUser(c.env.DB, guarded.actor.id, guarded.target.id, guarded.target.username)
+  return c.json({ ok: true })
+})
+
+admin.get("/legal", async (c) => {
+  const guarded = await guard(c)
+  if (guarded instanceof Response) return guarded
+  return c.json({ pages: await allLegalPages(c.var.prisma) })
+})
+
+admin.post("/legal/:kind/:locale", async (c) => {
+  const guarded = await guard(c)
+  if (guarded instanceof Response) return guarded
+  const kind = c.req.param("kind")
+  const locale = c.req.param("locale")
+  if (!isLegalKind(kind) || !isLocale(locale)) return c.json({ code: "NOT_FOUND" }, 404)
+  // Up to four bytes per character in UTF-8, plus the JSON around it.
+  const body = await parseBody(c, z.strictObject({ body: z.string().max(LEGAL_MAX_CHARS) }), LEGAL_MAX_CHARS * 4 + 1024)
+  if (body instanceof Response) return body
+  await saveLegalPage(c.env.DB, guarded.actor.id, kind, locale, body.body.trim())
   return c.json({ ok: true })
 })
