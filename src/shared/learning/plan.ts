@@ -1,5 +1,5 @@
 import type { ExerciseModuleType } from "../exercises/registry.ts"
-import { isDue, type CardState } from "./fsrs.ts"
+import { CONSOLIDATED_MIN_STABILITY_DAYS, isDue, type CardState } from "./fsrs.ts"
 import type { SessionMode } from "./rating.ts"
 
 // Session planning: which items a session asks, in which order, with which module, and the
@@ -92,15 +92,24 @@ export function interleave<T>(a: readonly T[], b: readonly T[]): T[] {
 /** Which way the learner answers: one module for the whole session, or chosen per card. */
 export type AnswerPreference = "auto" | ExerciseModuleType
 
-/** Cards this stable are asked by typing in "auto"; younger ones by multiple choice. */
-export const TYPE_IN_MIN_STABILITY_DAYS = 4
-
+/**
+ * "auto" moves a card from recognising to recalling: new cards are asked by multiple choice, cards
+ * already seen by typing with suggestions, and consolidated ones (the progress level, see
+ * progressLevel) by typing without help.
+ */
 export function moduleFor(available: readonly ExerciseModuleType[], preference: AnswerPreference, card: CardState | undefined): ExerciseModuleType {
   if (preference !== "auto" && available.includes(preference)) return preference
-  const recall = card && card.state === 2 && card.stability >= TYPE_IN_MIN_STABILITY_DAYS
-  if (recall && available.includes("type-in")) return "type-in"
+  const seen = !!card && card.state !== 0
+  if (seen && available.includes("type-in")) return "type-in"
   if (available.includes("multiple-choice")) return "multiple-choice"
   return available.find((module) => module !== "match") ?? available[0]
+}
+
+/** Typing help: suggestions from the pack while typing, or none once the card is consolidated. */
+export type TypeInHelp = "suggest" | "free"
+
+export function typeInHelp(card: CardState | undefined): TypeInHelp {
+  return card && card.state === 2 && card.stability >= CONSOLIDATED_MIN_STABILITY_DAYS ? "free" : "suggest"
 }
 
 export const MATCH_PAIRS = 6

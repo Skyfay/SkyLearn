@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
 import { XIcon } from "lucide-react"
 import { gemTier, nextGem } from "@shared/awards"
 import type { Difficulty, SessionFormat } from "@shared/exercises/registry"
+import { suggestAnswers, type TypedCandidate } from "@shared/learning/answer"
 import type { CardState, Scheduler } from "@shared/learning/fsrs"
 import type { AnswerPreference, Random } from "@shared/learning/plan"
 import { MAP_ATTEMPTS, type SessionMode } from "@shared/learning/rating"
@@ -19,7 +20,7 @@ import { Gem, gemName } from "@/components/awards/gem"
 import { itemText, localized, type ContentExercise, type LoadedPack } from "@/lib/content"
 import { flushOutbox, keepGuestResult, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
 import { useBests, type Best } from "@/lib/learning/bests"
-import { useLearningSession, type Feedback, type MapState, type Task } from "@/lib/learning/use-learning-session"
+import { candidate, useLearningSession, type Feedback, type MapState, type Task } from "@/lib/learning/use-learning-session"
 import { useMap } from "@/lib/map/use-map"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
@@ -379,6 +380,12 @@ function SingleTask(props: {
   const imageAnswer = pack.dataset.properties[exercise.answer]?.type === "image"
   const answered = !!feedback
   const packTitle = localized(pack.pack.title)
+  const textAnswer = pack.dataset.properties[exercise.answer]?.type === "text"
+  // Suggestions come from every item of the pack, so they never give the answer away on their own.
+  const candidates = useMemo(
+    () => (task.module === "type-in" && task.help === "suggest" ? pack.keys.map((key) => candidate(pack, key, exercise.answer)) : null),
+    [pack, exercise.answer, task.module, task.help],
+  )
 
   return (
     <>
@@ -401,7 +408,7 @@ function SingleTask(props: {
         </div>
         <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] md:text-[22px]">{exerciseQuestion(exercise.id)}</h1>
         {task.module === "type-in" ? (
-          <TypeIn answered={answered} onType={props.onType} />
+          <TypeIn answered={answered} onType={props.onType} candidates={candidates} freeHint={task.help === "free" && textAnswer} />
         ) : (
           <div className={cn("grid gap-2.5", imageAnswer ? "grid-cols-2" : "grid-cols-1 md:grid-cols-2")}>
             {task.choices.map((key, index) => {
@@ -448,18 +455,35 @@ function SingleTask(props: {
   )
 }
 
-function TypeIn({ answered, onType }: { answered: boolean; onType: (input: string) => void }) {
+/**
+ * The answer field. With candidates it is a combobox: from the first letter it lists the items of
+ * the pack that fit; arrow keys move through them, Enter or a tap answers with the one picked.
+ */
+function TypeIn({ answered, onType, candidates, freeHint }: { answered: boolean; onType: (input: string) => void; candidates: readonly TypedCandidate[] | null; freeHint: boolean }) {
   const [value, setValue] = useState("")
+  const [active, setActive] = useState(-1)
+  const [open, setOpen] = useState(true)
   const input = useRef<HTMLInputElement>(null)
+  const listId = useId()
+  const hintId = useId()
   useEffect(() => {
     if (!answered) input.current?.focus()
   }, [answered])
+  const suggestions = useMemo(() => (candidates && !answered ? suggestAnswers(value, candidates, getLocale()) : []), [candidates, answered, value])
+  const shown = open && suggestions.length > 0
+  const answer = (text: string) => {
+    if (answered || !text.trim()) return
+    setValue(text)
+    setOpen(false)
+    onType(text)
+  }
+  const hint = candidates ? m.typein_suggest_hint() : freeHint ? m.typein_free_hint() : null
   return (
     <form
       className="flex flex-col gap-2.5"
       onSubmit={(event) => {
         event.preventDefault()
-        if (!answered && value.trim()) onType(value)
+        answer(value)
       }}
     >
       <label htmlFor="type-in" className="sr-only">
@@ -469,7 +493,28 @@ function TypeIn({ answered, onType }: { answered: boolean; onType: (input: strin
         id="type-in"
         ref={input}
         value={value}
-        onChange={(event) => setValue(event.target.value)}
+        onChange={(event) => {
+          setValue(event.target.value)
+          setOpen(true)
+          setActive(-1)
+        }}
+        onKeyDown={(event) => {
+          if (!suggestions.length) return
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault()
+            const step = event.key === "ArrowDown" ? 1 : -1
+            setOpen(true)
+            setActive((i) => (shown ? (i + step + suggestions.length) % suggestions.length : step > 0 ? 0 : suggestions.length - 1))
+          } else if (event.key === "Enter" && shown && active >= 0) {
+            event.preventDefault()
+            answer(suggestions[active].text)
+          } else if (event.key === "Escape" && shown) {
+            // Closes the list instead of ending the session.
+            event.preventDefault()
+            setOpen(false)
+            setActive(-1)
+          }
+        }}
         disabled={answered}
         placeholder={m.typein_placeholder()}
         autoComplete="off"
@@ -477,8 +522,47 @@ function TypeIn({ answered, onType }: { answered: boolean; onType: (input: strin
         autoCapitalize="off"
         spellCheck={false}
         enterKeyHint="done"
+        role={candidates ? "combobox" : undefined}
+        aria-autocomplete={candidates ? "list" : undefined}
+        aria-expanded={candidates ? shown : undefined}
+        aria-controls={candidates ? listId : undefined}
+        aria-activedescendant={shown && active >= 0 ? `${listId}-${active}` : undefined}
+        aria-describedby={hint ? hintId : undefined}
         className="h-14 w-full rounded-[14px] border border-border-strong bg-background px-4 text-base outline-none focus-visible:border-brand-line focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-70 md:h-[54px] md:rounded-xl"
       />
+      {candidates && (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label={m.typein_suggestions()}
+          className={cn("flex flex-col overflow-hidden rounded-[14px] border border-border-strong bg-popover text-popover-foreground shadow-card md:rounded-xl", !shown && "hidden")}
+        >
+          {suggestions.map((suggestion, index) => (
+            <li
+              key={suggestion.key}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === active}
+              data-key={suggestion.key}
+              // Keeps the focus in the field, so the keyboard stays open on phones.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => answer(suggestion.text)}
+              onMouseEnter={() => setActive(index)}
+              className={cn(
+                "flex min-h-11 cursor-pointer items-center border-b px-4 text-base last:border-b-0 md:min-h-10 md:px-3.5 md:text-[15px]",
+                index === active && "bg-brand-soft text-brand-text",
+              )}
+            >
+              {suggestion.text}
+            </li>
+          ))}
+        </ul>
+      )}
+      {hint && (
+        <p id={hintId} className="text-[13px] text-muted-foreground">
+          {hint}
+        </p>
+      )}
       <div className="flex gap-2.5">
         <Button type="submit" disabled={answered || !value.trim()} className="h-12 flex-1 rounded-xl font-semibold">
           {m.typein_check()}
