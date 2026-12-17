@@ -1,6 +1,9 @@
-// Dark is the default. "light" in localStorage (key skylearn-theme) switches before React starts.
+// Dark is the default. localStorage (key skylearn-theme) holds "light" or "system" otherwise; this
+// applies it before React starts.
 try {
-  if (localStorage.getItem("skylearn-theme") === "light") document.documentElement.classList.remove("dark")
+  var saved = localStorage.getItem("skylearn-theme")
+  var light = saved === "light" || (saved === "system" && !window.matchMedia("(prefers-color-scheme: dark)").matches)
+  if (light) document.documentElement.classList.remove("dark")
 } catch {
   // Storage blocked: keep the default.
 }

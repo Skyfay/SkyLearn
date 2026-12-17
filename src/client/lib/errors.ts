@@ -60,6 +60,8 @@ export function errorMessage(error: ApiError | null | undefined): string | null 
       return m.error_banned()
     case "CREDENTIALS_CHANGED":
       return m.error_credentials_changed()
+    case "INVALID_PASSKEY_NAME":
+      return m.error_passkey_name()
     default:
       if (error.status === 429) return m.error_too_many_later()
       return m.error_generic()
@@ -77,6 +79,7 @@ export function passkeyErrorMessage(error: { code?: string; message?: string; st
   if (error?.code === "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED") return m.error_passkey_registered()
   if (/NotAllowed|cancel|abort|timed out/i.test(text)) return m.error_passkey_cancelled()
   if (error?.code === "SESSION_NOT_FRESH") return m.reauth_text()
+  if (error?.code === "INVALID_PASSKEY_NAME") return m.error_passkey_name()
   if (error?.code === "BANNED_USER") return m.error_banned()
   return m.error_passkey()
 }

@@ -20,7 +20,7 @@ test("other devices are listed and can be signed out", async ({ page, newDevice,
   await signInWithPassword(other, account.email, account.password!)
   await other.waitForURL(/\/dashboard/)
 
-  await page.goto("/settings")
+  await page.goto("/settings?section=devices")
   const devices = settingsSection(page, "Devices")
   await expect(devices.getByRole("listitem")).toHaveCount(2)
   await devices.getByRole("button", { name: "Sign out all other devices" }).click()
@@ -31,7 +31,7 @@ test("other devices are listed and can be signed out", async ({ page, newDevice,
 
 test("new recovery codes replace the old ones", async ({ page, api, uid }) => {
   const account = await registerWithPassword(page, uid())
-  await page.goto("/settings")
+  await page.goto("/settings?section=security")
   const recovery = settingsSection(page, "Recovery codes")
   await recovery.getByRole("button", { name: "Create new codes" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Continue" }).click()
@@ -45,7 +45,7 @@ test("new recovery codes replace the old ones", async ({ page, api, uid }) => {
 
 test("a deleted account cannot sign in", async ({ page, uid }) => {
   const account = await registerWithPassword(page, uid())
-  await page.goto("/settings")
+  await page.goto("/settings?section=leave")
   await settingsSection(page, "Delete account").getByRole("button", { name: "Delete account" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete for good" }).click()
   await page.waitForURL((url) => !url.pathname.startsWith("/settings"))
@@ -71,4 +71,53 @@ test("reserved names are refused, except for admins", async ({ page, uid }) => {
   await expect(section.getByText("Available")).toBeVisible()
   await section.getByRole("button", { name: "Save" }).click()
   await expect(section.getByText("@status")).toBeVisible()
+})
+
+test("settings show one category at a time, on phones as a list first", async ({ page, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await page.goto("/settings")
+  const nav = page.getByRole("navigation", { name: "Settings" })
+  await expect(nav.getByRole("link", { name: "Account" })).toHaveAttribute("aria-current", "page")
+  await expect(settingsSection(page, "Account").getByText(account.email)).toBeVisible()
+  // Password without authenticator app: the category carries a warning dot.
+  await expect(nav.getByLabel("Authenticator app off")).toBeVisible()
+
+  await nav.getByRole("link", { name: "Sign-in & security" }).click()
+  await expect(page).toHaveURL(/section=security/)
+  await expect(settingsSection(page, "Passkeys")).toBeVisible()
+  await expect(settingsSection(page, "Account")).toHaveCount(0)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole("link", { name: "All settings" }).click()
+  await expect(nav).toBeHidden()
+  const devices = page.getByRole("link", { name: /Devices/ })
+  await expect(devices).toContainText("Devices signed in: 1")
+  await expect(page.getByRole("link", { name: /Sign-in & security/ })).toContainText("Password · Authenticator off")
+  await devices.click()
+  await expect(settingsSection(page, "Devices").getByRole("listitem")).toHaveCount(1)
+  await expect(page.getByRole("link", { name: "All settings" })).toBeVisible()
+})
+
+test("appearance switches the theme and the language", async ({ page, uid }) => {
+  await registerWithPassword(page, uid())
+  await page.emulateMedia({ colorScheme: "light" })
+  await page.goto("/settings?section=appearance")
+  const html = page.locator("html")
+  await expect(html).toHaveClass(/dark/)
+  const theme = page.getByRole("radiogroup", { name: "Theme" })
+  await expect(theme.getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true")
+
+  await theme.getByRole("radio", { name: "System" }).click()
+  await expect(html).not.toHaveClass(/dark/)
+  await page.emulateMedia({ colorScheme: "dark" })
+  await expect(html).toHaveClass(/dark/)
+  // Kept on reload, before React starts.
+  await page.emulateMedia({ colorScheme: "light" })
+  await page.reload()
+  await expect(html).not.toHaveClass(/dark/)
+  await expect(page.getByRole("radiogroup", { name: "Theme" }).getByRole("radio", { name: "System" })).toHaveAttribute("aria-checked", "true")
+
+  await page.getByRole("radiogroup", { name: "Language" }).getByRole("radio", { name: "Deutsch" }).click()
+  await expect(page.getByRole("heading", { name: "Darstellung" })).toBeVisible()
+  await expect(page).toHaveURL(/\/de\/settings/)
 })

@@ -1,12 +1,28 @@
-import { useState, type FormEvent, type ReactNode } from "react"
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { FingerprintIcon, LaptopIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react"
+import { useId, useState, type FormEvent, type ReactNode } from "react"
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router"
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  BellIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FingerprintIcon,
+  LaptopIcon,
+  LogOutIcon,
+  MonitorSmartphoneIcon,
+  PencilIcon,
+  ShieldCheckIcon,
+  ShieldIcon,
+  SunMoonIcon,
+  Trash2Icon,
+  UserIcon,
+  type LucideIcon,
+} from "lucide-react"
 import { RecoveryCodes } from "@/components/account/recovery-codes"
 import { UsernameField } from "@/components/account/username-field"
 import { buttonClass, Field, FormError, inputClass } from "@/components/auth/auth-shell"
 import { NotificationsSection } from "@/components/settings/notifications"
-import { QrCode, Section, StatusPill } from "@/components/settings/section"
+import { LANGUAGE_NAMES } from "@/components/layout/language-switch"
+import { Category, QrCode, Section, StatusPill } from "@/components/settings/section"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,17 +39,45 @@ import { Input } from "@/components/ui/input"
 import { apiFetch, toApiError, type ApiError } from "@/lib/api"
 import { authClient } from "@/lib/auth-client"
 import { errorMessage, needsReauth, passkeyErrorMessage } from "@/lib/errors"
+import { describeDevice, suggestPasskeyName } from "@/lib/device"
 import { registerPasskey } from "@/lib/passkey"
 import { overviewQuery, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
+import { notificationSettingsQuery } from "@/lib/notifications"
 import { linkSkyAuth, skyAuthErrorMessage } from "@/lib/skyauth"
+import { THEME_PREFERENCES, useTheme, type ThemePreference } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
+import { getLocale, locales, setLocale, type Locale } from "@/paraglide/runtime.js"
+import { formatMinute } from "@shared/notifications"
+import { PASSKEY_NAME_MAX_LENGTH } from "@shared/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 
+const CATEGORIES = ["account", "security", "notifications", "appearance", "devices", "leave"] as const
+type CategoryId = (typeof CATEGORIES)[number]
+
+const categoryTitle: Record<CategoryId, () => string> = {
+  account: m.settings_account,
+  security: m.settings_security,
+  notifications: m.settings_notifications,
+  appearance: m.settings_appearance,
+  devices: m.settings_sessions,
+  leave: m.settings_leave,
+}
+const categoryIcon: Record<CategoryId, LucideIcon> = {
+  account: UserIcon,
+  security: ShieldIcon,
+  notifications: BellIcon,
+  appearance: SunMoonIcon,
+  devices: MonitorSmartphoneIcon,
+  leave: LogOutIcon,
+}
+
+// One category at a time: the list on the left (on phones a list first, then the category).
+// /settings?section=security opens a category; SkyAuth sends errors back with ?error=.
 export const Route = createFileRoute("/_app/settings")({
   staticData: { title: m.page_settings_title },
-  validateSearch: (search: Record<string, unknown>): { error?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { section?: CategoryId; error?: string } => ({
+    section: CATEGORIES.includes(search.section as CategoryId) ? (search.section as CategoryId) : undefined,
     error: typeof search.error === "string" ? search.error.slice(0, 64) : undefined,
   }),
   beforeLoad: async ({ context, location }) => {
@@ -44,6 +88,15 @@ export const Route = createFileRoute("/_app/settings")({
 })
 
 const formatDate = (value: string | Date) => new Date(value).toLocaleDateString(getLocale(), { dateStyle: "medium" })
+
+const sessionListQuery = queryOptions({
+  queryKey: ["session", "list"],
+  queryFn: async () => {
+    const { data, error } = await authClient.listSessions()
+    if (error) throw error
+    return data
+  },
+})
 
 /** Shared error handling: a stale session opens the "sign in again" dialog instead of an error. */
 type Report = (error: ApiError | null) => string | null
@@ -64,30 +117,224 @@ function Settings() {
 
   if (!overview) return <p className="text-sm text-muted-foreground">{m.common_loading()}</p>
   const reload = () => void refetch()
+  // Without a category, wide screens show the first one and phones show the list.
+  const current: CategoryId = search.section ?? (search.error ? "security" : "account")
+  const picked = search.section !== undefined || search.error !== undefined
+  const warnSecurity = overview.methods.hasPassword && !overview.twoFactorEnabled
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-[28px] font-semibold tracking-[-0.03em]">{m.page_settings_title()}</h1>
-      {search.error && <FormError>{skyAuthErrorMessage(search.error)}</FormError>}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="flex flex-col gap-5">
-          <AccountSection overview={overview} report={report} onChange={reload} />
-          <PasskeySection overview={overview} report={report} onChange={reload} />
-          {overview.methods.hasPassword && <PasswordSection overview={overview} report={report} />}
-          {overview.methods.hasPassword && <TwoFactorSection overview={overview} report={report} onChange={reload} />}
-          {(overview.skyAuthAvailable || overview.methods.hasSkyAuth) && (
-            <SkyAuthSection overview={overview} report={report} onChange={reload} />
-          )}
-        </div>
-        <div className="flex flex-col gap-5">
-          <NotificationsSection report={report} />
-          <RecoverySection overview={overview} report={report} onChange={reload} />
-          <SessionsSection report={report} />
-          <DeleteSection report={report} />
-          <SignOutButton />
+      <h1 className={cn("text-[28px] font-semibold tracking-[-0.03em]", picked && "max-md:sr-only")}>{m.page_settings_title()}</h1>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,760px)]">
+        <nav aria-label={m.page_settings_title()} className="hidden flex-col gap-0.5 self-start md:sticky md:top-4 md:flex">
+          {CATEGORIES.map((id) => {
+            const Icon = categoryIcon[id]
+            const active = id === current
+            return (
+              <Link
+                key={id}
+                to="/settings"
+                search={{ section: id }}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-10 items-center gap-2.5 rounded-[10px] px-3 text-sm",
+                  id === "leave" && "mt-3",
+                  active ? "bg-secondary font-semibold text-foreground shadow-card" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                )}
+              >
+                <Icon aria-hidden="true" className={cn("size-4", active && "text-brand-text")} />
+                <span className="flex-1">{categoryTitle[id]()}</span>
+                {id === "security" && warnSecurity && (
+                  <span className="size-2 rounded-full bg-warning" title={m.settings_security_no_2fa()} aria-label={m.settings_security_no_2fa()} />
+                )}
+              </Link>
+            )
+          })}
+        </nav>
+
+        {!picked && <CategoryList overview={overview} />}
+
+        <div className={cn("flex min-w-0 flex-col gap-4", !picked && "max-md:hidden")}>
+          <Link
+            to="/settings"
+            className="-ml-2 inline-flex h-11 items-center gap-1.5 self-start rounded-[10px] px-2 text-sm text-muted-foreground hover:text-foreground md:hidden"
+          >
+            <ChevronLeftIcon aria-hidden="true" className="size-4" />
+            {m.settings_back()}
+          </Link>
+          {search.error && <FormError>{skyAuthErrorMessage(search.error)}</FormError>}
+          <CategoryContent category={current} overview={overview} report={report} onChange={reload} />
         </div>
       </div>
       <ReauthDialog open={reauth} onOpenChange={setReauth} />
+    </div>
+  )
+}
+
+function CategoryContent({ category, overview, report, onChange }: { category: CategoryId; overview: AccountOverview; report: Report; onChange: () => void }) {
+  switch (category) {
+    case "account":
+      return (
+        <Category title={m.settings_account()} lead={m.settings_account_lead()}>
+          <AccountSection overview={overview} report={report} onChange={onChange} />
+        </Category>
+      )
+    case "security":
+      return (
+        <Category title={m.settings_security()} lead={m.settings_security_lead()}>
+          <PasskeySection overview={overview} report={report} onChange={onChange} />
+          {overview.methods.hasPassword && <PasswordSection overview={overview} report={report} />}
+          {overview.methods.hasPassword && <TwoFactorSection overview={overview} report={report} onChange={onChange} />}
+          {(overview.skyAuthAvailable || overview.methods.hasSkyAuth) && <SkyAuthSection overview={overview} report={report} onChange={onChange} />}
+          <RecoverySection overview={overview} report={report} onChange={onChange} />
+        </Category>
+      )
+    case "notifications":
+      return (
+        <Category title={m.settings_notifications()} lead={m.settings_notifications_lead()}>
+          <NotificationsSection report={report} />
+        </Category>
+      )
+    case "appearance":
+      return (
+        <Category title={m.settings_appearance()} lead={m.settings_appearance_lead()}>
+          <AppearanceSection />
+        </Category>
+      )
+    case "devices":
+      return (
+        <Category title={m.settings_sessions()} lead={m.settings_sessions_lead()}>
+          <SessionsSection report={report} />
+        </Category>
+      )
+    case "leave":
+      return (
+        <Category title={m.settings_leave()}>
+          <Section title={m.sign_out()} lead={m.settings_sign_out_lead()}>
+            <SignOutButton />
+          </Section>
+          <DeleteSection report={report} />
+        </Category>
+      )
+  }
+}
+
+/** Phones without a picked category: the account card and one row per category with its state. */
+function CategoryList({ overview }: { overview: AccountOverview }) {
+  const { preference } = useTheme()
+  const notifications = useQuery(notificationSettingsQuery)
+  const sessions = useQuery(sessionListQuery)
+  const methods = [
+    overview.methods.passkeyCount > 0 && m.settings_passkeys(),
+    overview.methods.hasPassword && m.settings_password(),
+    overview.methods.hasSkyAuth && m.settings_skyauth(),
+  ].filter(Boolean)
+  const reminder = notifications.data?.settings
+  const summary: Record<CategoryId, string> = {
+    account: `@${overview.username} · ${overview.email}`,
+    security: [
+      ...methods,
+      overview.methods.hasPassword && (overview.twoFactorEnabled ? m.settings_summary_2fa_on() : m.settings_summary_2fa_off()),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    notifications: reminder
+      ? [
+          m.settings_summary_reminder({ time: formatMinute(reminder.reminderMinute) }),
+          reminder.quietStart !== null && reminder.quietEnd !== null && m.settings_quiet_enabled(),
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "",
+    appearance: `${LANGUAGE_NAMES[getLocale()] ?? getLocale()} · ${themeTitle[preference]()}`,
+    devices: sessions.data ? m.settings_summary_devices({ count: sessions.data.length }) : "",
+    leave: m.settings_summary_leave(),
+  }
+
+  return (
+    <div className="flex flex-col gap-4 md:hidden">
+      <div className="flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
+        <span className="inline-flex size-11 flex-none items-center justify-center rounded-full bg-brand-soft font-semibold text-brand-text uppercase">
+          {overview.username?.[0] ?? "?"}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-mono text-sm font-medium">@{overview.username}</p>
+          <p className="truncate text-[13px] text-muted-foreground">{overview.email}</p>
+        </div>
+      </div>
+      <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
+        {CATEGORIES.map((id) => {
+          const Icon = categoryIcon[id]
+          return (
+            <li key={id}>
+              <Link to="/settings" search={{ section: id }} className="flex min-h-15 items-center gap-3 px-4 py-3 active:bg-secondary">
+                <span className="inline-flex size-9 flex-none items-center justify-center rounded-[10px] bg-secondary text-muted-foreground">
+                  <Icon aria-hidden="true" className="size-[18px]" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-[15px] font-medium">{categoryTitle[id]()}</span>
+                  {summary[id] && <span className="truncate text-[12px] text-muted-foreground">{summary[id]}</span>}
+                </span>
+                <ChevronRightIcon aria-hidden="true" className="size-4 flex-none text-muted-foreground" />
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+const themeTitle: Record<ThemePreference, () => string> = {
+  light: m.settings_theme_light,
+  dark: m.settings_theme_dark,
+  system: m.settings_theme_system,
+}
+
+function AppearanceSection() {
+  const { preference, setPreference } = useTheme()
+  return (
+    <Section>
+      <Segmented
+        label={m.settings_language()}
+        value={getLocale()}
+        options={locales.map((locale) => ({ id: locale, title: LANGUAGE_NAMES[locale] ?? locale }))}
+        onChange={(locale) => void setLocale(locale as Locale)}
+      />
+      <Segmented
+        label={m.settings_theme()}
+        value={preference}
+        options={THEME_PREFERENCES.map((id) => ({ id, title: themeTitle[id]() }))}
+        onChange={(id) => setPreference(id as ThemePreference)}
+      />
+    </Section>
+  )
+}
+
+function Segmented({ label, value, options, onChange }: { label: string; value: string; options: { id: string; title: string }[]; onChange: (id: string) => void }) {
+  const id = useId()
+  return (
+    <div className="flex flex-col gap-2">
+      <span id={id} className="text-[13px] font-medium">
+        {label}
+      </span>
+      <div role="radiogroup" aria-labelledby={id} className="flex gap-0.5 self-start rounded-[10px] border bg-secondary p-[3px] text-sm">
+        {options.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            role="radio"
+            aria-checked={option.id === value}
+            onClick={() => onChange(option.id)}
+            className={cn(
+              "h-9 min-w-20 cursor-pointer rounded-lg px-3.5 max-md:h-10",
+              option.id === value ? "bg-card font-medium text-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {option.title}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -98,7 +345,7 @@ function SignOutButton() {
   return (
     <Button
       variant="outline"
-      className={buttonClass}
+      className="h-11 self-start px-5"
       onClick={async () => {
         await signOut(queryClient)
         await navigate({ to: "/login" })
@@ -161,7 +408,7 @@ function AccountSection({ overview, report, onChange }: { overview: AccountOverv
   }
 
   return (
-    <Section title={m.settings_account()}>
+    <Section>
       <dl className="grid gap-3 text-sm">
         <div>
           <dt className="text-[12px] text-muted-foreground">{m.settings_email()}</dt>
@@ -219,6 +466,8 @@ function PasskeySection({ overview, report, onChange }: { overview: AccountOverv
       return data
     },
   })
+  const [naming, setNaming] = useState<string | null>(null)
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const [confirmReplace, setConfirmReplace] = useState(false)
   const [remove, setRemove] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -226,18 +475,38 @@ function PasskeySection({ overview, report, onChange }: { overview: AccountOverv
   const [busy, setBusy] = useState(false)
 
   const add = async (replacePassword: boolean) => {
+    if (naming === null) return
     setError(null)
     setNotice(null)
     setBusy(true)
-    const result = await registerPasskey({ name: m.settings_passkey_unnamed(), replacePassword })
+    const result = await registerPasskey({ name: naming.trim(), replacePassword })
     setBusy(false)
     if (result.error) {
       if (needsReauth(result.error)) return report(result.error)
       return setError(passkeyErrorMessage(result.error))
     }
+    setNaming(null)
     if (overview.methods.passkeyCount === 0) setNotice(m.settings_passkey_second_hint())
     await queryClient.invalidateQueries({ queryKey: ["session"] })
     onChange()
+  }
+
+  const submitName = (event: FormEvent) => {
+    event.preventDefault()
+    if (overview.methods.hasPassword) setConfirmReplace(true)
+    else void add(false)
+  }
+
+  const rename = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!renaming) return
+    setError(null)
+    setBusy(true)
+    const result = await apiFetch("/api/auth/passkey/update-passkey", { body: { id: renaming.id, name: renaming.name.trim() } })
+    setBusy(false)
+    if (result.error) return setError(report(result.error))
+    setRenaming(null)
+    await passkeys.refetch()
   }
 
   const deletePasskey = async (id: string) => {
@@ -262,36 +531,98 @@ function PasskeySection({ overview, report, onChange }: { overview: AccountOverv
       {notice && <p className="text-[13px] text-muted-foreground">{notice}</p>}
       {passkeys.data && passkeys.data.length > 0 ? (
         <ul className="flex flex-col divide-y rounded-xl border">
-          {passkeys.data.map((passkey) => (
-            <li key={passkey.id} className="flex items-center gap-3 px-3 py-2.5">
-              <FingerprintIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{passkey.name || m.settings_passkey_unnamed()}</p>
-                <p className="text-[12px] text-muted-foreground">{m.settings_passkey_created({ date: formatDate(passkey.createdAt) })}</p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-10"
-                aria-label={m.settings_passkey_delete()}
-                onClick={() => setRemove(passkey.id)}
-              >
-                <Trash2Icon aria-hidden="true" />
-              </Button>
-            </li>
-          ))}
+          {passkeys.data.map((passkey) => {
+            const name = passkey.name || m.settings_passkey_unnamed()
+            return (
+              <li key={passkey.id} className="flex items-center gap-3 px-3 py-2.5">
+                <FingerprintIcon className="size-4 flex-none text-muted-foreground" aria-hidden="true" />
+                {renaming?.id === passkey.id ? (
+                  <form className="flex min-w-0 flex-1 flex-wrap items-end gap-2" onSubmit={rename}>
+                    <div className="flex min-w-40 flex-1 flex-col gap-1">
+                      <label htmlFor={`passkey-rename-${passkey.id}`} className="text-[12px] text-muted-foreground">
+                        {m.settings_passkey_rename_label()}
+                      </label>
+                      <Input
+                        id={`passkey-rename-${passkey.id}`}
+                        required
+                        autoFocus
+                        maxLength={PASSKEY_NAME_MAX_LENGTH}
+                        className="h-10"
+                        value={renaming.name}
+                        onChange={(event) => setRenaming({ id: passkey.id, name: event.target.value })}
+                      />
+                    </div>
+                    <Button type="submit" className="h-10" disabled={busy || !renaming.name.trim()}>
+                      {m.common_save()}
+                    </Button>
+                    <Button type="button" variant="outline" className="h-10" onClick={() => setRenaming(null)}>
+                      {m.common_cancel()}
+                    </Button>
+                  </form>
+                ) : (
+                  <>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{name}</p>
+                      <p className="text-[12px] text-muted-foreground">{m.settings_passkey_created({ date: formatDate(passkey.createdAt) })}</p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-10"
+                      aria-label={m.settings_passkey_rename()}
+                      title={m.settings_passkey_rename()}
+                      onClick={() => setRenaming({ id: passkey.id, name: passkey.name ?? "" })}
+                    >
+                      <PencilIcon aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-10"
+                      aria-label={m.settings_passkey_delete()}
+                      title={m.settings_passkey_delete()}
+                      onClick={() => setRemove(passkey.id)}
+                    >
+                      <Trash2Icon aria-hidden="true" />
+                    </Button>
+                  </>
+                )}
+              </li>
+            )
+          })}
         </ul>
       ) : (
         <p className="text-[13px] text-muted-foreground">{m.settings_passkey_none()}</p>
       )}
-      <Button
-        variant="outline"
-        className="h-11"
-        disabled={busy}
-        onClick={() => (overview.methods.hasPassword ? setConfirmReplace(true) : add(false))}
-      >
-        {m.settings_passkey_add()}
-      </Button>
+      {naming === null ? (
+        <Button variant="outline" className="h-11" disabled={busy} onClick={() => setNaming(suggestPasskeyName())}>
+          {m.settings_passkey_add()}
+        </Button>
+      ) : (
+        <form className="flex flex-col gap-2.5 rounded-xl border border-brand-line bg-brand-soft p-3.5" onSubmit={submitName}>
+          <label htmlFor="passkey-name" className="text-[13px] font-medium">
+            {m.settings_passkey_name_label()}
+          </label>
+          <Input
+            id="passkey-name"
+            required
+            autoFocus
+            maxLength={PASSKEY_NAME_MAX_LENGTH}
+            className="h-11 bg-card"
+            value={naming}
+            onChange={(event) => setNaming(event.target.value)}
+          />
+          <p className="text-[12px] text-muted-foreground">{m.settings_passkey_name_hint()}</p>
+          <div className="flex gap-2">
+            <Button type="submit" className="h-10 flex-1" disabled={busy || !naming.trim()}>
+              {m.common_continue()}
+            </Button>
+            <Button type="button" variant="outline" className="h-10" onClick={() => setNaming(null)}>
+              {m.common_cancel()}
+            </Button>
+          </div>
+        </form>
+      )}
 
       <AlertDialog open={confirmReplace} onOpenChange={setConfirmReplace}>
         <AlertDialogContent>
@@ -728,42 +1059,9 @@ function ConfirmDialog({
   )
 }
 
-/** Short device description from the user agent, without a parsing library. */
-function describeDevice(userAgent: string | null | undefined): string {
-  if (!userAgent) return m.settings_sessions_unknown()
-  const browser = /Edg\//.test(userAgent)
-    ? "Edge"
-    : /Firefox\//.test(userAgent)
-      ? "Firefox"
-      : /Chrome\//.test(userAgent)
-        ? "Chrome"
-        : /Safari\//.test(userAgent)
-          ? "Safari"
-          : null
-  const system = /iPhone|iPad/.test(userAgent)
-    ? "iOS"
-    : /Android/.test(userAgent)
-      ? "Android"
-      : /Mac OS X/.test(userAgent)
-        ? "macOS"
-        : /Windows/.test(userAgent)
-          ? "Windows"
-          : /Linux/.test(userAgent)
-            ? "Linux"
-            : null
-  return [browser, system].filter(Boolean).join(" · ") || m.settings_sessions_unknown()
-}
-
 function SessionsSection({ report }: { report: Report }) {
   const { data: current } = useQuery(sessionQuery)
-  const sessions = useQuery({
-    queryKey: ["session", "list"],
-    queryFn: async () => {
-      const { data, error } = await authClient.listSessions()
-      if (error) throw error
-      return data
-    },
-  })
+  const sessions = useQuery(sessionListQuery)
   const [error, setError] = useState<string | null>(null)
   const currentToken = current?.session.token
   const others = sessions.data?.filter((session) => session.token !== currentToken) ?? []

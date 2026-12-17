@@ -1,8 +1,11 @@
-import type { ReactNode } from "react"
+import { useId, type ReactNode } from "react"
 import { encode } from "uqr"
 import { cn } from "@/lib/utils"
 
-/** A settings card: heading, short explanation, optional status on the right, then the content. */
+/**
+ * A settings card: heading, short explanation, optional status on the right, then the content.
+ * With a title it is a named region (so tests and screen readers find it by its heading).
+ */
 export function Section({
   title,
   lead,
@@ -10,20 +13,46 @@ export function Section({
   children,
   className,
 }: {
-  title: string
+  title?: string
   lead?: string
   status?: ReactNode
   children?: ReactNode
   className?: string
 }) {
+  const id = useId()
   return (
-    <section className={cn("flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card md:p-6", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="font-semibold tracking-tight">{title}</h2>
-          {lead && <p className="mt-1 text-[13px] text-muted-foreground">{lead}</p>}
+    <section
+      aria-labelledby={title ? id : undefined}
+      className={cn("flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-card md:p-6", className)}
+    >
+      {(title || status) && (
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            {title && (
+              <h3 id={id} className="font-semibold tracking-tight">
+                {title}
+              </h3>
+            )}
+            {lead && <p className="mt-1 text-[13px] text-muted-foreground">{lead}</p>}
+          </div>
+          {status}
         </div>
-        {status}
+      )}
+      {children}
+    </section>
+  )
+}
+
+/** One settings category: its heading and lead, then its cards. A named region as well. */
+export function Category({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-4">
+      <div>
+        <h2 id={id} className="text-xl font-semibold tracking-[-0.02em]">
+          {title}
+        </h2>
+        {lead && <p className="mt-1 text-sm text-muted-foreground">{lead}</p>}
       </div>
       {children}
     </section>

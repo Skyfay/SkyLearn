@@ -11,7 +11,7 @@ import { m } from "@/paraglide/messages.js"
 import { getLocale, locales, setLocale, type Locale } from "@/paraglide/runtime.js"
 
 // Language names in their own language, so they read right whatever the UI language is.
-const names: Record<string, string> = { en: "English", de: "Deutsch" }
+export const LANGUAGE_NAMES: Record<string, string> = { en: "English", de: "Deutsch" }
 
 export function LanguageSwitch() {
   return (
@@ -25,7 +25,7 @@ export function LanguageSwitch() {
         <DropdownMenuRadioGroup value={getLocale()} onValueChange={(value) => setLocale(value as Locale)}>
           {locales.map((locale) => (
             <DropdownMenuRadioItem key={locale} value={locale}>
-              {names[locale] ?? locale}
+              {LANGUAGE_NAMES[locale] ?? locale}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
