@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import type { MapFile } from "@shared/maps"
 import europe from "../../../../content/maps/europe.json?raw"
+import germanyRaw from "../../../../content/maps/germany.json?raw"
+import switzerlandRaw from "../../../../content/maps/switzerland.json?raw"
 import { hitTest, MARKER_HIT_PX, NEAR_PX, prepareMap } from "./geometry"
 
 const file = JSON.parse(europe) as MapFile
@@ -52,5 +54,35 @@ describe("hitTest", () => {
 
   it("keeps its screen distances", () => {
     expect(MARKER_HIT_PX).toBeLessThan(NEAR_PX)
+  })
+})
+
+describe("the maps of cantons and states", () => {
+  const switzerland = prepareMap(JSON.parse(switzerlandRaw) as MapFile)
+  const germanyFile = JSON.parse(germanyRaw) as MapFile
+  const germany = prepareMap(germanyFile)
+
+  it("has the 26 cantons and the 16 states, each found under its label point", () => {
+    for (const [map, count] of [
+      [switzerland, 26],
+      [germany, 16],
+    ] as const) {
+      const regions = map.shapes.filter((shape) => !shape.marker)
+      expect(regions).toHaveLength(count)
+      const keys = new Set(regions.map((shape) => shape.key))
+      for (const shape of regions) expect(hitTest(map, shape.label!, 1, keys), `${map.id} ${shape.key}`).toEqual({ kind: "hit", key: shape.key })
+    }
+    expect(germanyFile.attribution).toContain("BKG")
+  })
+
+  it("draws cities as dots that win over the state around them", () => {
+    const cities = germany.shapes.filter((shape) => shape.marker)
+    expect(cities.length).toBeGreaterThanOrEqual(79)
+    expect(cities.every((shape) => shape.d === "" && shape.label)).toBe(true)
+    const munich = germany.byKey.get("muenchen")!
+    const pickable = new Set(["muenchen", "by"])
+    expect(hitTest(germany, munich.label!, 1, pickable)).toEqual({ kind: "hit", key: "muenchen" })
+    // Far from any city, inside Bavaria with only cities to pick: nothing.
+    expect(hitTest(germany, germany.projection([12.5, 49.3])!, 1, new Set(["muenchen"]))).toEqual({ kind: "none" })
   })
 })

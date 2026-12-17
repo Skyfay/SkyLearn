@@ -11,12 +11,6 @@ export const ACCENTS = ["ultramarine", "violet", "pink", "red", "orange", "green
 export type AccentId = (typeof ACCENTS)[number]
 export const DEFAULT_ACCENT: AccentId = "ultramarine"
 
-/**
- * The source code of SkyLearn. The "Source code" link stays on every instance, whatever name and
- * logo it carries, but only once the repository is public: switch this on when it is opened.
- */
-export const SOURCE_CODE = { url: "https://github.com/Skyfay/SkyLearn", public: false } as const
-
 /** A text the operator gives either once for every language or per locale ({ "en": …, "de": … }). */
 export type LocalizedText = string | Record<string, string>
 

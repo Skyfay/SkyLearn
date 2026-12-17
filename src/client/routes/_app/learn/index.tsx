@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { XIcon } from "lucide-react"
 import { isDue, type CardState } from "@shared/learning/fsrs"
 import { Button } from "@/components/ui/button"
-import { collectionTitle, exerciseTitle } from "@/components/learn/labels"
+import { collectionIds, collectionTitle, exerciseTitle } from "@/components/learn/labels"
 import { contentIndexQuery, localized, packFileQuery, type ContentIndexFile, type ContentPack } from "@/lib/content"
 import { useCardStates } from "@/lib/learning/progress"
 import { useLearnToday } from "@/lib/learning/selection"
@@ -20,7 +20,7 @@ function LearnToday() {
   const index = useQuery(contentIndexQuery)
   const learnToday = useLearnToday()
   const packs = index.data?.packs.filter((pack) => learnToday.has(pack.id)) ?? []
-  const collections = [...new Set(index.data?.packs.map((pack) => pack.collection))]
+  const collections = collectionIds(index.data?.packs ?? [])
   const ready = !!index.data && learnToday.ready
   return (
     <div className="flex flex-col gap-5">

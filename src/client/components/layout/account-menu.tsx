@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Link, useNavigate, useRouterState, type LinkProps } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
+  GlobeIcon,
   BellIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
@@ -21,7 +22,9 @@ import {
 } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { InstanceLinks } from "@/components/layout/instance-links"
+import { LANGUAGE_NAMES, LanguageFlag } from "@/components/layout/language-switch"
 import { useAppearance } from "@/lib/appearance"
+import { localeChoice } from "@/lib/locale"
 import { notificationSettingsQuery } from "@/lib/notifications"
 import { isRestricted, overviewQuery, sessionListQuery, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
 import type { ThemePreference } from "@/lib/theme"
@@ -118,22 +121,43 @@ export function ThemeSegment({ large }: { large?: boolean }) {
   )
 }
 
-/** The UI languages by their short code; switching reloads the page. */
+/** "Auto" (the globe) and the UI languages by their short code; switching reloads the page. */
 export function LanguageSegment({ large }: { large?: boolean }) {
   const { changeLocale } = useAppearance()
+  const choice = localeChoice()
   const current = getLocale()
   return (
     <div role="radiogroup" aria-label={m.settings_language()} className="inline-flex gap-0.5 rounded-[9px] bg-secondary p-[3px]">
+      <button
+        type="button"
+        role="radio"
+        aria-checked={choice === "auto"}
+        aria-label={m.language_auto()}
+        title={m.language_auto_hint()}
+        onClick={() => choice !== "auto" && void changeLocale("auto")}
+        className={cn(segment, large ? "h-9 w-10" : "h-[26px] w-[30px]", choice === "auto" && segmentOn)}
+      >
+        <GlobeIcon aria-hidden="true" className="size-[15px]" />
+      </button>
       {locales.map((locale) => (
         <button
           key={locale}
           type="button"
           role="radio"
-          aria-checked={current === locale}
+          aria-checked={choice === locale}
+          aria-label={LANGUAGE_NAMES[locale] ?? locale}
+          title={LANGUAGE_NAMES[locale] ?? locale}
           lang={locale}
-          onClick={() => current !== locale && void changeLocale(locale as Locale)}
-          className={cn(segment, "px-2.5 font-mono text-xs font-semibold uppercase", large ? "h-9 min-w-10" : "h-[26px]", current === locale && segmentOn)}
+          onClick={() => choice !== locale && void changeLocale(locale as Locale)}
+          className={cn(
+            segment,
+            "gap-1.5 px-2 font-mono text-xs font-semibold uppercase",
+            large ? "h-9 min-w-10" : "h-[26px]",
+            choice === locale && segmentOn,
+            choice === "auto" && current === locale && "text-foreground",
+          )}
         >
+          <LanguageFlag choice={locale as Locale} className="h-2.5 w-[13px] rounded-[2px]" />
           {locale}
         </button>
       ))}

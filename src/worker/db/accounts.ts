@@ -95,7 +95,7 @@ export async function findUserProfile(prisma: PrismaClient, userId: string) {
 }
 
 /** Stores the language and/or theme the person picked; fields left out stay as they are. */
-export async function saveAppearance(prisma: PrismaClient, userId: string, changes: { locale?: string; theme?: string }): Promise<void> {
+export async function saveAppearance(prisma: PrismaClient, userId: string, changes: { locale?: string | null; theme?: string }): Promise<void> {
   await prisma.user.update({ where: { id: userId }, data: changes })
 }
 

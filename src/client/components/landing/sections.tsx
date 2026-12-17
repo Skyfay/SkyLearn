@@ -570,6 +570,9 @@ export function Footer() {
             <a href="#mobile" className="text-muted-foreground hover:text-foreground">
               {m.landing_nav_mobile()}
             </a>
+            <a href="#open-source" className="text-muted-foreground hover:text-foreground">
+              {m.landing_nav_open_source()}
+            </a>
             <a href="#faq" className="text-muted-foreground hover:text-foreground">
               {m.landing_nav_faq()}
             </a>

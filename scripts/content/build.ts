@@ -45,6 +45,7 @@ const RENAMES_FILE = "renames.json"
 const SCHEMA_DIR = "schemas"
 const OUTPUT_FILES = "content/files"
 const OUTPUT_FLAGS = "flags"
+const OUTPUT_IMAGES = "images"
 
 const settingsSchema = z.object({ baseLocale: z.string(), locales: z.array(z.string()).min(1) })
 
@@ -90,8 +91,9 @@ function flagDir(root: string): string {
   return path.join(path.dirname(require.resolve("flag-icons/package.json")), "flags", "4x3")
 }
 
-function imageFile(root: string, source: string, key: string): string {
+function imageFile(root: string, source: string, dataset: string, key: string): string {
   if (source === "flag-icons") return path.join(flagDir(root), `${key}.svg`)
+  if (source === "content") return path.join(root, CONTENT, "images", dataset, `${key}.svg`)
   throw new Error(`unknown image source ${source}`)
 }
 
@@ -164,7 +166,7 @@ export function runContent(options: RunOptions): RunResult {
   const warnings: Issue[] = []
 
   const validation = validateContent(read.raw, {
-    hasImage: (source, key) => fs.existsSync(imageFile(root, source, key)),
+    hasImage: (source, dataset, key) => fs.existsSync(imageFile(root, source, dataset, key)),
   })
   // A file that could not be read has been reported already.
   const unreadable = new Set(read.errors.map((issue) => issue.file))
@@ -231,12 +233,15 @@ function writeIfChanged(file: string, text: string, written: string[], root: str
  *   content/files/map-<id>.<h>.json         a map (TopoJSON with labels and dots)
  *   content/files/outlines.<h>.json         the outline of each map's region, for the topic cards
  *   flags/<key>.<h>.svg                     the flags the datasets use
+ *   images/<dataset>/<key>.<h>.svg          other images from content/images/ (coats of arms)
  */
 function writeOutput(root: string, outDir: string, raw: RawContent, content: ValidatedContent, lock: ContentLock, written: string[]) {
   const filesDir = path.join(outDir, OUTPUT_FILES)
   const flagsDir = path.join(outDir, OUTPUT_FLAGS)
+  const imagesDir = path.join(outDir, OUTPUT_IMAGES)
   fs.rmSync(path.join(outDir, "content"), { recursive: true, force: true })
   fs.rmSync(flagsDir, { recursive: true, force: true })
+  fs.rmSync(imagesDir, { recursive: true, force: true })
   fs.mkdirSync(filesDir, { recursive: true })
 
   const emit = (dir: string, publicDir: string, name: string, ext: string, data: string | Buffer): string => {
@@ -256,7 +261,12 @@ function writeOutput(root: string, outDir: string, raw: RawContent, content: Val
       if (property.type !== "image") continue
       images[name] = {}
       for (const item of data.items) {
-        images[name][item.key] = emit(flagsDir, OUTPUT_FLAGS, item.key, "svg", fs.readFileSync(imageFile(root, property.source, item.key)))
+        const file = fs.readFileSync(imageFile(root, property.source, id, item.key))
+        // Flags keep their place under flags/; other images live per dataset (keys repeat across datasets).
+        images[name][item.key] =
+          property.source === "flag-icons"
+            ? emit(flagsDir, OUTPUT_FLAGS, item.key, "svg", file)
+            : emit(path.join(imagesDir, id), `${OUTPUT_IMAGES}/${id}`, item.key, "svg", file)
       }
     }
 

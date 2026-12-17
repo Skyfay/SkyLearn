@@ -1,0 +1,57 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "capitals-germany",
+  "dataset": "german-states",
+  "title": {
+    "en": "State capitals of Germany",
+    "de": "Landeshauptstädte"
+  },
+  "shortTitle": {
+    "en": "Capitals",
+    "de": "Hauptorte"
+  },
+  "description": {
+    "en": "Berlin, Hamburg and Bremen are city states and their own capitals, so they are left out.",
+    "de": "Berlin, Hamburg und Bremen sind Stadtstaaten und ihre eigene Hauptstadt, darum fehlen sie hier."
+  },
+  "collection": "regions",
+  "group": "germany",
+  "filter": {
+    "exclude": [
+      "be",
+      "hb",
+      "hh"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "region-to-capital",
+      "prompt": "name",
+      "answer": "capital",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "region-capital-on-map",
+      "prompt": "capital",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "germany"
+          }
+        }
+      ]
+    }
+  ]
+}

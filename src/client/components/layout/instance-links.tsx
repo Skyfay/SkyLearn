@@ -1,4 +1,4 @@
-import { SOURCE_CODE } from "@shared/instance"
+import { SOURCE_CODE } from "@shared/open-source"
 import { instance, instanceText } from "@/lib/instance"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"

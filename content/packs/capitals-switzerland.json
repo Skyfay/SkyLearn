@@ -1,0 +1,46 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "capitals-switzerland",
+  "dataset": "swiss-cantons",
+  "title": {
+    "en": "Cantonal capitals",
+    "de": "Kantonshauptorte"
+  },
+  "shortTitle": {
+    "en": "Capitals",
+    "de": "Hauptorte"
+  },
+  "collection": "regions",
+  "group": "switzerland",
+  "exercises": [
+    {
+      "id": "region-to-capital",
+      "prompt": "name",
+      "answer": "capital",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "region-capital-on-map",
+      "prompt": "capital",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "switzerland"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "arms-switzerland",
+  "dataset": "swiss-cantons",
+  "title": {
+    "en": "Coats of arms of the cantons",
+    "de": "Kantonswappen"
+  },
+  "shortTitle": {
+    "en": "Coats of arms",
+    "de": "Wappen"
+  },
+  "collection": "regions",
+  "group": "switzerland",
+  "exercises": [
+    {
+      "id": "arms-to-name",
+      "prompt": "arms",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "name-to-arms",
+      "prompt": "name",
+      "answer": "arms",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        }
+      ]
+    },
+    {
+      "id": "arms-on-map",
+      "prompt": "arms",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "switzerland"
+          }
+        }
+      ]
+    }
+  ]
+}

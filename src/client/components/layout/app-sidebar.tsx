@@ -18,7 +18,7 @@ import {
 import { LogoMark } from "@/components/layout/logo"
 import { AccountMenu } from "@/components/layout/account-menu"
 import { mainNav, type NavItem } from "@/components/layout/nav"
-import { collectionIcon, collectionTitle, kindOrder, packKind } from "@/components/learn/labels"
+import { collectionIcon, collectionIds, collectionTitle, kindOrder, packKind } from "@/components/learn/labels"
 import { contentIndexQuery, localized } from "@/lib/content"
 import { m } from "@/paraglide/messages.js"
 import { instance } from "@/lib/instance"
@@ -118,7 +118,7 @@ function TopicsNav() {
   }
   const { pathname } = location
   const searchKind = (location.search as { kind?: unknown }).kind
-  const collections = [...new Set(index.packs.map((pack) => pack.collection))]
+  const collections = collectionIds(index.packs)
   const openPack = index.packs.find((pack) => pathname === `/topics/${pack.id}` || pathname === `/learn/${pack.id}`)
   return (
     <SidebarMenu aria-label={m.nav_topics()} className={railMenu}>

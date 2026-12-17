@@ -1,0 +1,84 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "bb": {
+      "name": "Brandenburg",
+      "capital": "Potsdam"
+    },
+    "be": {
+      "name": "Berlin",
+      "capital": "Berlin"
+    },
+    "bw": {
+      "name": "Baden-Württemberg",
+      "capital": "Stuttgart"
+    },
+    "by": {
+      "name": "Bayern",
+      "capital": "München"
+    },
+    "hb": {
+      "name": "Bremen",
+      "capital": "Bremen",
+      "aliases": {
+        "name": [
+          "Freie Hansestadt Bremen"
+        ]
+      }
+    },
+    "he": {
+      "name": "Hessen",
+      "capital": "Wiesbaden"
+    },
+    "hh": {
+      "name": "Hamburg",
+      "capital": "Hamburg"
+    },
+    "mv": {
+      "name": "Mecklenburg-Vorpommern",
+      "capital": "Schwerin",
+      "aliases": {
+        "name": [
+          "Meck-Pomm"
+        ]
+      }
+    },
+    "ni": {
+      "name": "Niedersachsen",
+      "capital": "Hannover"
+    },
+    "nw": {
+      "name": "Nordrhein-Westfalen",
+      "capital": "Düsseldorf",
+      "aliases": {
+        "name": [
+          "NRW"
+        ]
+      }
+    },
+    "rp": {
+      "name": "Rheinland-Pfalz",
+      "capital": "Mainz"
+    },
+    "sh": {
+      "name": "Schleswig-Holstein",
+      "capital": "Kiel"
+    },
+    "sl": {
+      "name": "Saarland",
+      "capital": "Saarbrücken"
+    },
+    "sn": {
+      "name": "Sachsen",
+      "capital": "Dresden"
+    },
+    "st": {
+      "name": "Sachsen-Anhalt",
+      "capital": "Magdeburg"
+    },
+    "th": {
+      "name": "Thüringen",
+      "capital": "Erfurt"
+    }
+  }
+}
