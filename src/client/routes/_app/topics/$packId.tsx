@@ -32,7 +32,7 @@ import {
   relativeTime,
 } from "@/components/learn/labels"
 import { useBests } from "@/lib/learning/bests"
-import { itemText, localized, usePack } from "@/lib/content"
+import { itemText, localized, pictureProperty, usePack } from "@/lib/content"
 import { useCardStates, useScheduler } from "@/lib/learning/progress"
 import { useLearnToday } from "@/lib/learning/selection"
 import { cn } from "@/lib/utils"
@@ -85,12 +85,13 @@ function TopicPage() {
   const preference = answer === "auto" || modules.includes(answer) ? answer : "auto"
   const cards = states.cards.get(exercise.id) ?? new Map<string, CardState>()
   const now = Date.now()
+  const picture = pictureProperty(pack.data.dataset)
   const rows = keys.map((key) => {
     const card = cards.get(key)
     return {
       key,
       name: itemText(items.get(key), "name"),
-      flag: itemText(items.get(key), "flag"),
+      flag: picture ? itemText(items.get(key), picture) : "",
       card,
       level: sched ? progressLevel(sched, card, now) : ("new" as ProgressLevel),
       recall: sched && card ? retrievability(sched, card, now) : null,

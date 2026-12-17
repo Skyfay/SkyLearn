@@ -4,7 +4,7 @@ import type { ProgressLevel, Scheduler } from "@shared/learning/fsrs"
 import { Button } from "@/components/ui/button"
 import { Flag } from "@/components/learn/flag"
 import { levelTitle, relativeTime } from "@/components/learn/labels"
-import { localized, type ContentPack, type DatasetFile } from "@/lib/content"
+import { localized, pictureProperty, type ContentPack, type DatasetFile } from "@/lib/content"
 import { datasetText, itemProgress, type ItemProgress, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
 import { useMap } from "@/lib/map/use-map"
 import { cn } from "@/lib/utils"
@@ -96,6 +96,7 @@ function TopicPanel(props: { pack: PackSummary; datasets: Map<string, DatasetFil
   const datasetId = pack.pack.dataset
   const dataset = props.datasets.get(datasetId)
   const view = packView(pack.pack, dataset)
+  const picture = pictureProperty(dataset)
   const progress = useMemo(() => itemProgress(pack, sched, now), [pack, sched, now])
   const levels = useMemo(() => new Map([...progress].map(([key, item]) => [key, item.level])), [progress])
   // Start with the weakest entry already practised, else the first one.
@@ -114,7 +115,7 @@ function TopicPanel(props: { pack: PackSummary; datasets: Map<string, DatasetFil
   const detail = selected && item && (
     <ItemDetail
       name={nameOf(selected)}
-      flag={dataset?.properties.flag?.type === "image" ? datasetText(props.datasets, datasetId, selected, "flag") : undefined}
+      flag={picture ? datasetText(props.datasets, datasetId, selected, picture) : undefined}
       item={item}
       now={now}
       mixUp={props.confusions.find((c) => c.datasetId === datasetId && c.itemKey === selected)}

@@ -18,7 +18,7 @@ const e2eConfig = process.env.SKYLEARN_WRANGLER_CONFIG
 const e2eState = process.env.SKYLEARN_STATE_DIR
 const e2eOutDir = process.env.SKYLEARN_E2E_OUT_DIR
 
-// Validates content/ and writes public/content/ and public/flags/ (scripts/content/build.ts).
+// Validates content/ and writes public/content/, public/flags/ and public/images/ (scripts/content/build.ts).
 // `vite build` stops on any problem; `vite dev` reports it, keeps running and rebuilds on change.
 // The Worker imports the content index (pack items, exercises, versions) from a virtual module to
 // check session uploads, so it always matches the content it ships with.

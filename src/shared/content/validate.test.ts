@@ -126,7 +126,7 @@ describe("validateContent", () => {
   })
 
   it("checks images when told how", () => {
-    const result = validateContent(fixture(), { hasImage: (_source, key) => key !== "sm" })
+    const result = validateContent(fixture(), { hasImage: (_source, _dataset, key) => key !== "sm" })
     expect(result.errors.map((issue) => issue.message)).toEqual(['item "sm": no flag-icons image for "sm"'])
   })
 

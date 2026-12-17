@@ -1,0 +1,30 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "cantons-switzerland",
+  "dataset": "swiss-cantons",
+  "title": {
+    "en": "Cantons of Switzerland",
+    "de": "Kantone der Schweiz"
+  },
+  "shortTitle": {
+    "en": "Cantons",
+    "de": "Kantone"
+  },
+  "collection": "regions",
+  "group": "switzerland",
+  "exercises": [
+    {
+      "id": "locate-region",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "switzerland"
+          }
+        }
+      ]
+    }
+  ]
+}

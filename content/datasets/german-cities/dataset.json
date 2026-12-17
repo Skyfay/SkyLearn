@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/dataset.schema.json",
+  "id": "german-cities",
+  "tags": [
+    "top-20"
+  ],
+  "properties": {
+    "name": {
+      "type": "text",
+      "localized": true
+    },
+    "population": {
+      "type": "number"
+    },
+    "lon": {
+      "type": "number"
+    },
+    "lat": {
+      "type": "number"
+    },
+    "shape": {
+      "type": "geo",
+      "source": "wikidata"
+    }
+  }
+}

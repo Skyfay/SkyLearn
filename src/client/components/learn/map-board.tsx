@@ -303,6 +303,7 @@ export function MapBoard(props: MapBoardProps) {
                   <circle
                     key={shape.key}
                     data-marker={shape.key}
+                    data-state={state}
                     cx={x}
                     cy={y}
                     r={6 * unit}
@@ -364,6 +365,11 @@ export function MapBoard(props: MapBoardProps) {
             <CheckIcon aria-hidden="true" />
             {m.map_confirm()}
           </Button>
+        )}
+        {map.attribution && (
+          <p className="pointer-events-none absolute bottom-1.5 left-2.5 font-mono text-[10px] text-muted-foreground-2" data-testid="map-attribution">
+            {map.attribution}
+          </p>
         )}
         {hint && (
           <p key={props.pickId} role="status" className="pointer-events-none absolute top-3 left-3 rounded-[10px] border bg-card/90 px-3 py-1.5 text-[13px] text-muted-foreground shadow-card" data-testid="map-hint">

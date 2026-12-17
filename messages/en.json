@@ -880,5 +880,34 @@
         "packsPlural=*": "{packs} packs"
       }
     }
-  ]
+  ],
+  "collection_regions": "Regions",
+  "group_switzerland": "Switzerland",
+  "group_germany": "Germany",
+  "collection_summary_countries": "{groups} countries · {packs} packs",
+  "arms_alt": "Coat of arms",
+  "arms_of": "Coat of arms of {name}",
+  "feedback_correct_arms": "Correct, that is the coat of arms of {name}.",
+  "feedback_wrong_arms": "Not quite. You picked the coat of arms of {given}.",
+  "exercise_locate_region_title": "Find on the map",
+  "exercise_locate_region_text": "A canton or state is named, you tap it on the map.",
+  "exercise_locate_region_question": "Where is it?",
+  "exercise_arms_to_name_title": "Recognise the coat of arms",
+  "exercise_arms_to_name_text": "A coat of arms is shown, you pick or type its canton or state.",
+  "exercise_arms_to_name_question": "Whose coat of arms is this?",
+  "exercise_name_to_arms_title": "Find the coat of arms",
+  "exercise_name_to_arms_text": "A canton or state is named, you pick its coat of arms.",
+  "exercise_name_to_arms_question": "Which coat of arms is it?",
+  "exercise_arms_on_map_title": "Coat of arms on the map",
+  "exercise_arms_on_map_text": "A coat of arms is shown, you tap its canton or state on the map.",
+  "exercise_arms_on_map_question": "Whose coat of arms is this?",
+  "exercise_region_to_capital_title": "Name the capital",
+  "exercise_region_to_capital_text": "A canton or state is named, you pick or type its capital.",
+  "exercise_region_to_capital_question": "What is its capital?",
+  "exercise_region_capital_on_map_title": "Capital on the map",
+  "exercise_region_capital_on_map_text": "A capital is named, you tap its canton or state on the map.",
+  "exercise_region_capital_on_map_question": "Whose capital is this?",
+  "exercise_locate_city_title": "Find the city",
+  "exercise_locate_city_text": "A city is named, you tap its dot on the map.",
+  "exercise_locate_city_question": "Where is it?"
 }

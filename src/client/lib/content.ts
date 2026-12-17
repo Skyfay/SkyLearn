@@ -119,6 +119,14 @@ export function itemText(item: DatasetItem | undefined, property: string): strin
   return typeof value === "string" ? value : typeof value === "number" ? String(value) : ""
 }
 
+/**
+ * The picture of a dataset's items ("flag" for countries, "arms" for cantons and states): the
+ * first image property, shown next to an item's name. Undefined if the items have none.
+ */
+export function pictureProperty(dataset: Pick<DatasetFile, "properties"> | undefined): string | undefined {
+  return Object.entries(dataset?.properties ?? {}).find(([, property]) => property.type === "image")?.[0]
+}
+
 /** A number property of an item (NaN if it has none). */
 export function itemNumber(item: DatasetItem | undefined, property: string): number {
   const value = item?.[property]

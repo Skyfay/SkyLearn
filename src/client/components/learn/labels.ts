@@ -1,4 +1,4 @@
-import { GlobeIcon, LandmarkIcon, LayersIcon, OrbitIcon, type LucideIcon } from "lucide-react"
+import { GlobeIcon, LandmarkIcon, LayersIcon, MapIcon, OrbitIcon, type LucideIcon } from "lucide-react"
 import type { Difficulty } from "@shared/exercises/registry"
 import type { ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
@@ -26,6 +26,17 @@ const exercises: Record<string, { title: () => string; text: () => string; quest
   "name-to-feature": { title: m.exercise_name_to_feature_title, text: m.exercise_name_to_feature_text, question: m.exercise_name_to_feature_question },
   "order-by-size": { title: m.exercise_order_by_size_title, text: m.exercise_order_by_size_text, question: m.exercise_order_by_size_question },
   "moon-to-planet": { title: m.exercise_moon_to_planet_title, text: m.exercise_moon_to_planet_text, question: m.exercise_moon_to_planet_question },
+  "locate-region": { title: m.exercise_locate_region_title, text: m.exercise_locate_region_text, question: m.exercise_locate_region_question },
+  "arms-to-name": { title: m.exercise_arms_to_name_title, text: m.exercise_arms_to_name_text, question: m.exercise_arms_to_name_question },
+  "name-to-arms": { title: m.exercise_name_to_arms_title, text: m.exercise_name_to_arms_text, question: m.exercise_name_to_arms_question },
+  "arms-on-map": { title: m.exercise_arms_on_map_title, text: m.exercise_arms_on_map_text, question: m.exercise_arms_on_map_question },
+  "region-to-capital": { title: m.exercise_region_to_capital_title, text: m.exercise_region_to_capital_text, question: m.exercise_region_to_capital_question },
+  "region-capital-on-map": {
+    title: m.exercise_region_capital_on_map_title,
+    text: m.exercise_region_capital_on_map_text,
+    question: m.exercise_region_capital_on_map_question,
+  },
+  "locate-city": { title: m.exercise_locate_city_title, text: m.exercise_locate_city_text, question: m.exercise_locate_city_question },
 }
 
 export function exerciseTitle(id: string): string {
@@ -58,17 +69,32 @@ export function answerText(id: AnswerPreference): string {
   return answers[id]?.text() ?? ""
 }
 
-const collections: Record<string, () => string> = { geography: m.collection_geography, mythology: m.collection_mythology, space: m.collection_space }
+const collections: Record<string, () => string> = {
+  geography: m.collection_geography,
+  regions: m.collection_regions,
+  mythology: m.collection_mythology,
+  space: m.collection_space,
+}
+
+/** Collections in the order the sidebar and the start page list them; others follow by id. */
+const COLLECTION_ORDER = ["geography", "regions", "mythology", "space"]
+
+/** The ids of the collections of these packs, in display order. */
+export function collectionIds(packs: readonly { collection: string }[]): string[] {
+  const rank = (id: string) => (COLLECTION_ORDER.includes(id) ? COLLECTION_ORDER.indexOf(id) : COLLECTION_ORDER.length)
+  return [...new Set(packs.map((pack) => pack.collection))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+}
 
 export function collectionTitle(id: string): string {
   return collections[id]?.() ?? id
 }
 
-const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, mythology: LandmarkIcon, space: OrbitIcon }
+const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, regions: MapIcon, mythology: LandmarkIcon, space: OrbitIcon }
 
-/** "7 regions · 21 packs" for geography, "2 areas · 3 packs" or "1 pack" elsewhere. */
+/** "7 regions · 21 packs" for geography, "2 countries · 8 packs" for regions, "2 areas · 3 packs" or "1 pack" elsewhere. */
 export function collectionSummary(id: string, groups: number, packs: number): string {
   if (groups <= 1) return m.collection_summary_packs({ packs })
+  if (id === "regions") return m.collection_summary_countries({ groups, packs })
   return id === "geography" ? m.collection_summary({ groups, packs }) : m.collection_summary_areas({ groups, packs })
 }
 
@@ -85,6 +111,8 @@ const groups: [string, () => string][] = [
   ["asia", m.group_asia],
   ["oceania", m.group_oceania],
   ["world", m.group_world],
+  ["switzerland", m.group_switzerland],
+  ["germany", m.group_germany],
   ["greek", m.group_greek],
   ["planets", m.group_planets],
   ["moons", m.group_moons],
@@ -100,7 +128,7 @@ export function packKind(pack: { shortTitle?: Record<string, string>; title: Rec
 }
 
 /** Kinds in the order the sidebar and the overview show them; others follow by id. */
-const KIND_ORDER = ["countries", "flags", "capitals", "order", "profiles"]
+const KIND_ORDER = ["countries", "cantons", "states", "flags", "coats-of-arms", "capitals", "top-20-cities", "big-cities", "order", "profiles"]
 
 export function kindOrder(kind: string): number {
   const index = KIND_ORDER.indexOf(kind)

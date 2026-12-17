@@ -26,7 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { collectionIcon, collectionTitle, kindOrder, packKind } from "@/components/learn/labels"
+import { collectionIcon, collectionIds, collectionTitle, kindOrder, packKind } from "@/components/learn/labels"
 import { contentIndexQuery, localized } from "@/lib/content"
 import { overviewQuery, sessionQuery, signOut } from "@/lib/session"
 import { m } from "@/paraglide/messages.js"
@@ -198,7 +198,7 @@ function TopicsNav() {
   }
   const { pathname } = location
   const searchKind = (location.search as { kind?: unknown }).kind
-  const collections = [...new Set(index.packs.map((pack) => pack.collection))]
+  const collections = collectionIds(index.packs)
   const openPack = index.packs.find((pack) => pathname === `/topics/${pack.id}` || pathname === `/learn/${pack.id}`)
   return (
     <SidebarMenu aria-label={m.nav_topics()} className={railMenu}>

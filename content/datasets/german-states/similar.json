@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schemas/similar.schema.json",
+  "groups": {
+    "arms": [
+      [
+        "sn",
+        "st"
+      ],
+      [
+        "he",
+        "th"
+      ],
+      [
+        "be",
+        "hh",
+        "hb"
+      ]
+    ]
+  }
+}
