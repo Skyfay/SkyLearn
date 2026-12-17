@@ -1349,5 +1349,16 @@
   "admin_version_migration": "Datenbank",
   "admin_version_url": "Adresse",
   "mail_test_subject": "{app}: Testmail",
-  "mail_test_body": "Diese Mail bestätigt, dass {app} E-Mails verschicken kann. Ein Admin hat sie im Admin-Bereich angefordert."
+  "mail_test_body": "Diese Mail bestätigt, dass {app} E-Mails verschicken kann. Ein Admin hat sie im Admin-Bereich angefordert.",
+  "settings_accent_own": "Eigene Farbe",
+  "settings_accent_own_title": "Deine eigene Farbe",
+  "settings_accent_own_text": "Wähle eine Farbe oder gib ihren Hex-Wert ein. Sie muss im hellen und im dunklen Design funktionieren.",
+  "settings_accent_hex": "Hex-Wert",
+  "settings_accent_sample": "Aa",
+  "settings_accent_readable": "In beiden Designs gut lesbar.",
+  "settings_accent_too_light": "Zu hell: Knöpfe würden sich im hellen Design kaum abheben.",
+  "settings_accent_too_dark": "Zu dunkel: Knöpfe würden sich im dunklen Design kaum abheben.",
+  "settings_accent_low_contrast": "Text auf dieser Farbe wäre schwer lesbar. Wähle einen helleren oder dunkleren Ton.",
+  "settings_accent_invalid": "Gib eine Farbe als #RRGGBB ein.",
+  "settings_accent_apply": "Farbe übernehmen"
 }

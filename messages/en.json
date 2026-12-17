@@ -1349,5 +1349,16 @@
   "admin_version_migration": "Database",
   "admin_version_url": "Address",
   "mail_test_subject": "{app}: test mail",
-  "mail_test_body": "This mail confirms that {app} can send email. An admin asked for it in the admin area."
+  "mail_test_body": "This mail confirms that {app} can send email. An admin asked for it in the admin area.",
+  "settings_accent_own": "Own colour",
+  "settings_accent_own_title": "Your own colour",
+  "settings_accent_own_text": "Pick a colour or type its hex value. It has to work in the light and the dark theme.",
+  "settings_accent_hex": "Hex value",
+  "settings_accent_sample": "Aa",
+  "settings_accent_readable": "Readable in both themes.",
+  "settings_accent_too_light": "Too light: buttons would hardly stand out in the light theme.",
+  "settings_accent_too_dark": "Too dark: buttons would hardly stand out in the dark theme.",
+  "settings_accent_low_contrast": "Text on this colour would be hard to read. Pick a lighter or darker shade.",
+  "settings_accent_invalid": "Enter a colour as #RRGGBB.",
+  "settings_accent_apply": "Use this colour"
 }
