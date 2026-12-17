@@ -6,7 +6,8 @@ import { mapFrame, mapProjection, type MapFile } from "@shared/maps"
 
 // A map as the app draws it: projected once into map units (MAP_WIDTH wide), zoomed by a
 // transform. Hit testing follows the architecture: the tap goes back to degrees
-// (projection.invert) and d3's geoContains decides; tiny countries are dots; a tap on the sea
+// (projection.invert) and d3's geoContains decides; tiny countries and places (cities, points in
+// the map file) are dots; a tap on the sea
 // takes the nearest country within a few screen pixels, or zooms in when that is not clear.
 
 export interface MapShape {
@@ -31,6 +32,8 @@ export interface PreparedMap {
   byKey: Map<string, MapShape>
   /** Background land ("_"), drawn but never a target. */
   background: string
+  /** Credit line for the map data, shown on the map. */
+  attribution?: string
 }
 
 export function prepareMap(file: MapFile): PreparedMap {
@@ -49,16 +52,27 @@ export function prepareMap(file: MapFile): PreparedMap {
   let background = ""
   for (const shape of collection.features) {
     const key = String(shape.id)
-    const d = path(shape) ?? ""
+    // A place is only a dot: it has no outline of its own.
+    const point = shape.geometry.type === "Point"
+    const d = point ? "" : (path(shape) ?? "")
     if (key === "_") {
       background = d
       continue
     }
     const label = file.labels[key] ? (projection(file.labels[key]) as [number, number] | null) : null
     const rings = projectRings(shape.geometry, projection)
-    shapes.push({ key, feature: shape, d, label, rings, bbox: path.bounds(shape) as MapShape["bbox"], marker: markers.has(key) })
+    shapes.push({ key, feature: shape, d, label, rings, bbox: path.bounds(shape) as MapShape["bbox"], marker: point || markers.has(key) })
   }
-  return { id: file.id, width: frame.width, height: frame.height, projection, shapes, byKey: new Map(shapes.map((s) => [s.key, s])), background }
+  return {
+    id: file.id,
+    width: frame.width,
+    height: frame.height,
+    projection,
+    shapes,
+    byKey: new Map(shapes.map((s) => [s.key, s])),
+    background,
+    ...(file.attribution ? { attribution: file.attribution } : {}),
+  }
 }
 
 function projectRings(geometry: Geometry, projection: GeoProjection): [number, number][][] {

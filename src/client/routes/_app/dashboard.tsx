@@ -5,7 +5,7 @@ import type { GemTier } from "@shared/awards"
 import { daysBefore, streak } from "@shared/learning/streak"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
-import { collectionIcon, collectionSummary, collectionTitle } from "@/components/learn/labels"
+import { collectionIcon, collectionIds, collectionSummary, collectionTitle } from "@/components/learn/labels"
 import { localized, type DatasetFile } from "@/lib/content"
 import { datasetText, distinctDue, knownPercent, packGem, today, useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
 import { useLearnToday } from "@/lib/learning/selection"
@@ -105,7 +105,7 @@ function Dashboard() {
 
       <h2 className="mt-1.5 text-[17px] font-semibold">{m.dashboard_topics()}</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3.5">
-        {[...new Set(packs.map((pack) => pack.pack.collection))].map((collection) => (
+        {collectionIds(packs.map((pack) => pack.pack)).map((collection) => (
           <TopicCard key={collection} collection={collection} packs={packs.filter((pack) => pack.pack.collection === collection)} bests={stats.data?.bests} signedIn={!!userId} />
         ))}
         {!summaries.ready && (

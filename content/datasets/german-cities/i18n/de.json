@@ -1,0 +1,272 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "berlin": {
+      "name": "Berlin"
+    },
+    "hamburg": {
+      "name": "Hamburg"
+    },
+    "muenchen": {
+      "name": "München"
+    },
+    "koeln": {
+      "name": "Köln"
+    },
+    "frankfurt-am-main": {
+      "name": "Frankfurt am Main",
+      "aliases": {
+        "name": [
+          "Frankfurt"
+        ]
+      }
+    },
+    "duesseldorf": {
+      "name": "Düsseldorf"
+    },
+    "leipzig": {
+      "name": "Leipzig"
+    },
+    "stuttgart": {
+      "name": "Stuttgart"
+    },
+    "dortmund": {
+      "name": "Dortmund"
+    },
+    "bremen": {
+      "name": "Bremen"
+    },
+    "essen": {
+      "name": "Essen"
+    },
+    "dresden": {
+      "name": "Dresden"
+    },
+    "nuernberg": {
+      "name": "Nürnberg"
+    },
+    "hannover": {
+      "name": "Hannover"
+    },
+    "duisburg": {
+      "name": "Duisburg"
+    },
+    "bochum": {
+      "name": "Bochum"
+    },
+    "wuppertal": {
+      "name": "Wuppertal"
+    },
+    "bielefeld": {
+      "name": "Bielefeld"
+    },
+    "bonn": {
+      "name": "Bonn"
+    },
+    "mannheim": {
+      "name": "Mannheim"
+    },
+    "karlsruhe": {
+      "name": "Karlsruhe"
+    },
+    "muenster": {
+      "name": "Münster"
+    },
+    "augsburg": {
+      "name": "Augsburg"
+    },
+    "wiesbaden": {
+      "name": "Wiesbaden"
+    },
+    "moenchengladbach": {
+      "name": "Mönchengladbach"
+    },
+    "gelsenkirchen": {
+      "name": "Gelsenkirchen"
+    },
+    "aachen": {
+      "name": "Aachen"
+    },
+    "braunschweig": {
+      "name": "Braunschweig"
+    },
+    "kiel": {
+      "name": "Kiel"
+    },
+    "chemnitz": {
+      "name": "Chemnitz"
+    },
+    "magdeburg": {
+      "name": "Magdeburg"
+    },
+    "freiburg-im-breisgau": {
+      "name": "Freiburg im Breisgau",
+      "aliases": {
+        "name": [
+          "Freiburg"
+        ]
+      }
+    },
+    "krefeld": {
+      "name": "Krefeld"
+    },
+    "halle": {
+      "name": "Halle (Saale)",
+      "aliases": {
+        "name": [
+          "Halle"
+        ]
+      }
+    },
+    "mainz": {
+      "name": "Mainz"
+    },
+    "erfurt": {
+      "name": "Erfurt"
+    },
+    "luebeck": {
+      "name": "Lübeck"
+    },
+    "oberhausen": {
+      "name": "Oberhausen"
+    },
+    "rostock": {
+      "name": "Rostock"
+    },
+    "kassel": {
+      "name": "Kassel"
+    },
+    "hagen": {
+      "name": "Hagen"
+    },
+    "potsdam": {
+      "name": "Potsdam"
+    },
+    "saarbruecken": {
+      "name": "Saarbrücken"
+    },
+    "hamm": {
+      "name": "Hamm"
+    },
+    "ludwigshafen-am-rhein": {
+      "name": "Ludwigshafen am Rhein",
+      "aliases": {
+        "name": [
+          "Ludwigshafen"
+        ]
+      }
+    },
+    "oldenburg": {
+      "name": "Oldenburg"
+    },
+    "muelheim-an-der-ruhr": {
+      "name": "Mülheim an der Ruhr",
+      "aliases": {
+        "name": [
+          "Mülheim"
+        ]
+      }
+    },
+    "leverkusen": {
+      "name": "Leverkusen"
+    },
+    "darmstadt": {
+      "name": "Darmstadt"
+    },
+    "osnabrueck": {
+      "name": "Osnabrück"
+    },
+    "solingen": {
+      "name": "Solingen"
+    },
+    "herne": {
+      "name": "Herne"
+    },
+    "heidelberg": {
+      "name": "Heidelberg"
+    },
+    "paderborn": {
+      "name": "Paderborn"
+    },
+    "neuss": {
+      "name": "Neuss"
+    },
+    "regensburg": {
+      "name": "Regensburg"
+    },
+    "ingolstadt": {
+      "name": "Ingolstadt"
+    },
+    "pforzheim": {
+      "name": "Pforzheim"
+    },
+    "wuerzburg": {
+      "name": "Würzburg"
+    },
+    "offenbach-am-main": {
+      "name": "Offenbach am Main",
+      "aliases": {
+        "name": [
+          "Offenbach"
+        ]
+      }
+    },
+    "heilbronn": {
+      "name": "Heilbronn"
+    },
+    "fuerth": {
+      "name": "Fürth"
+    },
+    "goettingen": {
+      "name": "Göttingen"
+    },
+    "ulm": {
+      "name": "Ulm"
+    },
+    "wolfsburg": {
+      "name": "Wolfsburg"
+    },
+    "reutlingen": {
+      "name": "Reutlingen"
+    },
+    "bremerhaven": {
+      "name": "Bremerhaven"
+    },
+    "bottrop": {
+      "name": "Bottrop"
+    },
+    "erlangen": {
+      "name": "Erlangen"
+    },
+    "recklinghausen": {
+      "name": "Recklinghausen"
+    },
+    "remscheid": {
+      "name": "Remscheid"
+    },
+    "koblenz": {
+      "name": "Koblenz"
+    },
+    "bergisch-gladbach": {
+      "name": "Bergisch Gladbach"
+    },
+    "jena": {
+      "name": "Jena"
+    },
+    "trier": {
+      "name": "Trier"
+    },
+    "salzgitter": {
+      "name": "Salzgitter"
+    },
+    "siegen": {
+      "name": "Siegen"
+    },
+    "moers": {
+      "name": "Moers"
+    },
+    "kaiserslautern": {
+      "name": "Kaiserslautern"
+    }
+  }
+}

@@ -15,6 +15,7 @@ prisma/dev.db
 # Written by the content build (pnpm dev, pnpm build, pnpm content:build)
 public/content/
 public/flags/
+public/images/
 .tanstack/
 # End-to-end tests
 e2e/.output/

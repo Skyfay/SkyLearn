@@ -1,0 +1,30 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "states-germany",
+  "dataset": "german-states",
+  "title": {
+    "en": "States of Germany",
+    "de": "Bundesländer"
+  },
+  "shortTitle": {
+    "en": "States",
+    "de": "Bundesländer"
+  },
+  "collection": "regions",
+  "group": "germany",
+  "exercises": [
+    {
+      "id": "locate-region",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "germany"
+          }
+        }
+      ]
+    }
+  ]
+}

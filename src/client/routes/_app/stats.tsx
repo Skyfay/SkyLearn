@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { daysBefore, localDay, streak } from "@shared/learning/streak"
 import { Button } from "@/components/ui/button"
-import { collectionTitle } from "@/components/learn/labels"
+import { collectionIds, collectionTitle } from "@/components/learn/labels"
 import { DueForecast } from "@/components/stats/due-forecast"
 import { Knowledge } from "@/components/stats/knowledge"
 import { LearningDays } from "@/components/stats/learning-days"
@@ -38,7 +38,7 @@ function StatsPage() {
   const ready = summaries.ready && learnToday.ready
   const mine = ready ? summaries.packs.filter((pack) => learnToday.started(pack.pack.id) || learnToday.has(pack.pack.id)) : []
   const others = ready ? summaries.packs.filter((pack) => !mine.includes(pack)) : []
-  const otherCollections = [...new Set(others.map((pack) => pack.pack.collection))]
+  const otherCollections = collectionIds(others.map((pack) => pack.pack))
   const dates = Array.from({ length: FORECAST_DAYS }, (_, i) => daysBefore(day, -i))
   const offset = -new Date().getTimezoneOffset()
   const number = new Intl.NumberFormat(getLocale())

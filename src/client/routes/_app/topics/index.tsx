@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { SearchIcon } from "lucide-react"
 import { isStarted, PackList } from "@/components/learn/pack-list"
 import { CollectionMotif, fadeLeft, RegionOutline, SmallTemple } from "@/components/learn/motifs"
-import { collectionIcon, collectionSummary, collectionTitle, groupOrder, kindOrder, packKind } from "@/components/learn/labels"
+import { collectionIcon, collectionIds, collectionSummary, collectionTitle, groupOrder, kindOrder, packKind } from "@/components/learn/labels"
 import { contentIndexQuery, localized } from "@/lib/content"
 import { usePackSummaries, type PackSummary } from "@/lib/learning/stats"
 import { cn } from "@/lib/utils"
@@ -32,7 +32,7 @@ function TopicsPage() {
   const [query, setQuery] = useState("")
   const summaries = usePackSummaries()
   const packs = summaries.packs
-  const collections = [...new Set((summaries.index?.packs ?? []).map((pack) => pack.collection))]
+  const collections = collectionIds(summaries.index?.packs ?? [])
   const needle = query.trim().toLocaleLowerCase()
 
   const chips: [string, string][] = [["all", m.topics_filter_all()], ["started", m.topics_filter_started()], ...collections.map((id): [string, string] => [id, collectionTitle(id)])]

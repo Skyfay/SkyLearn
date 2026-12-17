@@ -33,7 +33,8 @@ export function regionOutline(map: MapFile, keys: readonly string[]): RegionOutl
   const topology = map.topology as unknown as Topology<{ countries: GeometryCollection }>
   const geometries = topology.objects.countries.geometries.filter((geometry) => {
     const id = String(geometry.id)
-    return id !== "_" && (!wanted.size || wanted.has(id))
+    // Places (cities) are points: they have no land to outline.
+    return id !== "_" && geometry.type !== "Point" && (!wanted.size || wanted.has(id))
   })
   const land = merge(topology, geometries as never) as MultiPolygon
   const projection = mapProjection(map, OUTLINE_WIDTH)

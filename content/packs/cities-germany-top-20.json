@@ -1,0 +1,35 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "cities-germany-top-20",
+  "dataset": "german-cities",
+  "title": {
+    "en": "The 20 largest cities in Germany",
+    "de": "Die 20 grössten Städte Deutschlands"
+  },
+  "shortTitle": {
+    "en": "Top 20 cities",
+    "de": "Top-20-Städte"
+  },
+  "collection": "regions",
+  "group": "germany",
+  "filter": {
+    "tags": [
+      "top-20"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "locate-city",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "germany"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "bb": {
+      "name": "Brandenburg",
+      "capital": "Potsdam"
+    },
+    "be": {
+      "name": "Berlin",
+      "capital": "Berlin"
+    },
+    "bw": {
+      "name": "Baden-Württemberg",
+      "capital": "Stuttgart"
+    },
+    "by": {
+      "name": "Bavaria",
+      "capital": "Munich",
+      "aliases": {
+        "name": [
+          "Bayern"
+        ],
+        "capital": [
+          "München"
+        ]
+      }
+    },
+    "hb": {
+      "name": "Bremen",
+      "capital": "Bremen",
+      "aliases": {
+        "name": [
+          "Free Hanseatic City of Bremen"
+        ]
+      }
+    },
+    "he": {
+      "name": "Hesse",
+      "capital": "Wiesbaden",
+      "aliases": {
+        "name": [
+          "Hessen"
+        ]
+      }
+    },
+    "hh": {
+      "name": "Hamburg",
+      "capital": "Hamburg"
+    },
+    "mv": {
+      "name": "Mecklenburg-Western Pomerania",
+      "capital": "Schwerin",
+      "aliases": {
+        "name": [
+          "Mecklenburg-Vorpommern"
+        ]
+      }
+    },
+    "ni": {
+      "name": "Lower Saxony",
+      "capital": "Hanover",
+      "aliases": {
+        "name": [
+          "Niedersachsen"
+        ],
+        "capital": [
+          "Hannover"
+        ]
+      }
+    },
+    "nw": {
+      "name": "North Rhine-Westphalia",
+      "capital": "Düsseldorf",
+      "aliases": {
+        "name": [
+          "Nordrhein-Westfalen",
+          "NRW"
+        ]
+      }
+    },
+    "rp": {
+      "name": "Rhineland-Palatinate",
+      "capital": "Mainz",
+      "aliases": {
+        "name": [
+          "Rheinland-Pfalz"
+        ]
+      }
+    },
+    "sh": {
+      "name": "Schleswig-Holstein",
+      "capital": "Kiel"
+    },
+    "sl": {
+      "name": "Saarland",
+      "capital": "Saarbrücken"
+    },
+    "sn": {
+      "name": "Saxony",
+      "capital": "Dresden",
+      "aliases": {
+        "name": [
+          "Sachsen"
+        ]
+      }
+    },
+    "st": {
+      "name": "Saxony-Anhalt",
+      "capital": "Magdeburg",
+      "aliases": {
+        "name": [
+          "Sachsen-Anhalt"
+        ]
+      }
+    },
+    "th": {
+      "name": "Thuringia",
+      "capital": "Erfurt",
+      "aliases": {
+        "name": [
+          "Thüringen"
+        ]
+      }
+    }
+  }
+}
