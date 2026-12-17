@@ -177,13 +177,10 @@ function GroupCard({ group, mode, bests, signedIn }: { group: CollectionGroup; m
       <div className="flex h-32 flex-col justify-between gap-2 border-b bg-secondary px-4 py-3.5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[17px] font-semibold tracking-[-0.02em]">
-            {group.packs.length === 1 ? (
-              <Link to="/topics/$packId" params={{ packId: group.packs[0].pack.id }} className="hover:underline">
-                {groupTitle(group.id)}
-              </Link>
-            ) : (
-              groupTitle(group.id)
-            )}
+            {/* The region's first pack (its countries, or the only pack of a kind). */}
+            <Link to="/topics/$packId" params={{ packId: group.packs[0].pack.id }} className="hover:underline" data-testid={`group-link-${group.id}`}>
+              {groupTitle(group.id)}
+            </Link>
           </h2>
           <span className="font-mono text-[11px] text-muted-foreground">{m.pack_items({ count })}</span>
         </div>
@@ -213,8 +210,10 @@ function PackRow({ row, mode, title, signedIn }: { row: ModeRow; mode: GameMode;
     )
   }
   return (
+    // Opens the pack with the mode's exercise and answer chosen, so difficulty and the rest can be
+    // picked before starting.
     <Link
-      to="/learn/$packId"
+      to="/topics/$packId"
       params={{ packId: row.pack.pack.id }}
       search={{ exercise: row.exerciseIds[0], ...(mode === "map-tap" ? {} : { answer: mode }) }}
       aria-label={`${localized(row.pack.pack.title)}: ${row.percent}%`}

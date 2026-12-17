@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { DumbbellIcon, GlobeIcon, GraduationCapIcon, TimerIcon } from "lucide-react"
-import { DIFFICULTIES, MODULES_WITH_DIFFICULTY, type Difficulty } from "@shared/exercises/registry"
+import { DIFFICULTIES, isExerciseModuleType, MODULES_WITH_DIFFICULTY, type Difficulty } from "@shared/exercises/registry"
 import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel } from "@shared/learning/fsrs"
 import { NEW_CARD_CHOICES, newCardLimit, type AnswerPreference, type NewCardChoice } from "@shared/learning/plan"
 import { gemTier } from "@shared/awards"
@@ -20,8 +20,13 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 // A topic (pack): what it holds, how well it is known, and where a session starts. Layout from the
 // design canvas ("Thema / Paket"): title and actions, level tiles, exercise choice, card table.
+// /topics/<pack>?exercise=flag-to-name&answer=type-in preselects the exercise and the answer.
 export const Route = createFileRoute("/_app/topics/$packId")({
   staticData: { title: m.nav_topics },
+  validateSearch: (search: Record<string, unknown>): { exercise?: string; answer?: AnswerPreference } => ({
+    exercise: typeof search.exercise === "string" ? search.exercise : undefined,
+    answer: search.answer === "auto" || (typeof search.answer === "string" && isExerciseModuleType(search.answer)) ? (search.answer as AnswerPreference) : undefined,
+  }),
   component: TopicPage,
 })
 
@@ -39,8 +44,9 @@ function TopicPage() {
   const pack = usePack(packId)
   const states = useCardStates(pack.data?.pack.dataset, (id) => pack.data?.index.packs.find((p) => p.id === id)?.dataset)
   const sched = useScheduler()
-  const [exerciseId, setExerciseId] = useState<string | null>(null)
-  const [answer, setAnswer] = useState<AnswerPreference>("auto")
+  const search = Route.useSearch()
+  const [exerciseId, setExerciseId] = useState<string | null>(search.exercise ?? null)
+  const [answer, setAnswer] = useState<AnswerPreference>(search.answer ?? "auto")
   const [filter, setFilter] = useState<Filter>("all")
   const [difficulty, setDifficulty] = useState<Difficulty>("normal")
   const [newCards, setNewCards] = useNewCardChoice()
