@@ -24,7 +24,7 @@ The **Default** column is what an empty or missing variable means. On Workers, t
 | Variable | Default | Platform | Description |
 | :--- | :--- | :--- | :--- |
 | `APP_NAME` | `SkyLearn` | both | Name in the app, the browser tab and mails, at most 40 characters. |
-| `APP_LOGO_URL` | built-in logo | both | URL of a square SVG or PNG logo, or a path on the instance. |
+| `APP_LOGO_URL` | built-in logo | both | URL of a square SVG or PNG logo, or a path on the instance. Mails show it only if it is a PNG, JPEG or GIF. |
 | `ACCENT_COLOR` | `indigo` | both | A preset (`indigo`, `ultramarine`, `cobalt`, `violet`, `purple`, `coral`, `teal`, `green`) or a hex colour `#rrggbb`. Users can pick another preset for themselves. |
 | `LANDING_PAGE` | `false` | both | `true` shows the public start page at `/`; otherwise `/` leads into the app. [Start and legal pages](/self-hosting/pages) |
 | `SEARCH_INDEXING` | `true` | both | `false` keeps the instance out of search engines (`robots.txt`, `noindex`, no sitemap). [Search engines](/self-hosting/pages#search-engines) |

@@ -14,6 +14,7 @@ import { DIFFICULTIES, isExerciseModuleType, MODULES_WITH_DIFFICULTY, type Diffi
 import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel } from "@shared/learning/fsrs"
 import { NEW_CARD_CHOICES, newCardLimit, type AnswerPreference, type NewCardChoice } from "@shared/learning/plan"
 import { gemTier } from "@shared/awards"
+import { NotFoundContent } from "@/components/layout/not-found"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -77,7 +78,7 @@ function TopicPage() {
   const [startOpen, setStartOpen] = useState(false)
   const bests = useBests(packId, states.userId)
 
-  if (pack.notFound) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
+  if (pack.notFound) return <NotFoundContent className="mx-auto py-12 md:py-20" />
   if (!pack.data) return <p className="text-sm text-muted-foreground" role="status">{m.session_loading()}</p>
 
   const { pack: info, keys, items } = pack.data

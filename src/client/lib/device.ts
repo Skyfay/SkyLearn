@@ -1,25 +1,5 @@
 import { m } from "@/paraglide/messages.js"
-
-type Browser = "Edge" | "Firefox" | "Chrome" | "Safari"
-type System = "iOS" | "iPadOS" | "Android" | "macOS" | "Windows" | "Linux"
-
-function browserOf(userAgent: string): Browser | null {
-  if (/Edg\//.test(userAgent)) return "Edge"
-  if (/Firefox\/|FxiOS\//.test(userAgent)) return "Firefox"
-  if (/Chrome\/|CriOS\//.test(userAgent)) return "Chrome"
-  if (/Safari\//.test(userAgent)) return "Safari"
-  return null
-}
-
-function systemOf(userAgent: string): System | null {
-  if (/iPad/.test(userAgent)) return "iPadOS"
-  if (/iPhone/.test(userAgent)) return "iOS"
-  if (/Android/.test(userAgent)) return "Android"
-  if (/Mac OS X/.test(userAgent)) return "macOS"
-  if (/Windows/.test(userAgent)) return "Windows"
-  if (/Linux/.test(userAgent)) return "Linux"
-  return null
-}
+import { browserOf, systemOf } from "@shared/user-agent"
 
 /** Short description of a signed-in device from its user agent ("Chrome · macOS"), without a parsing library. */
 export function describeDevice(userAgent: string | null | undefined): string {

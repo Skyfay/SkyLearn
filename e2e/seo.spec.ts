@@ -40,5 +40,11 @@ test("account pages are noindex and unknown pages answer 404", async ({ page, re
   expect((await request.get("/topics/no-such-topic")).status()).toBe(404)
   const missing = await page.goto("/no-such-page")
   expect(missing?.status()).toBe(404)
-  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "We could not find this page." })).toBeVisible()
+  await expect(page.getByTestId("not-found-path")).toHaveText("404 · /no-such-page")
+  await expect(page).toHaveTitle("Page not found · SkyLearn")
+
+  // An unknown topic shows the same page inside the app.
+  await page.goto("/topics/no-such-topic")
+  await expect(page.getByTestId("not-found")).toBeVisible()
 })

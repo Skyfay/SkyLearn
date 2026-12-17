@@ -31,7 +31,7 @@ import { ProfileMapPanel } from "./profile-map"
 const SHADE: Record<DayShade, string> = { 0: "bg-secondary", 1: "bg-primary/35", 2: "bg-primary/55", 3: "bg-primary/80", 4: "bg-primary" }
 const TIERS = [5, 4, 3, 2, 1] as const
 
-export function ProfilePage({ username, profile, loading }: { username: string; profile: PublicProfile | null; loading: boolean }) {
+export function ProfilePage({ profile, loading }: { profile: PublicProfile | null; loading: boolean }) {
   const { data: session } = useQuery(sessionQuery)
   const own = !!profile && session?.user.username === profile.username
   return (
@@ -73,15 +73,7 @@ export function ProfilePage({ username, profile, loading }: { username: string; 
           </div>
         ) : profile ? (
           <ProfileContent profile={profile} own={own} signedIn={!!session} />
-        ) : (
-          <div className="flex flex-col items-center gap-4 py-16 text-center" data-testid="profile-missing">
-            <h1 className="text-2xl font-semibold tracking-tight">{m.profile_missing_title()}</h1>
-            <p className="max-w-[420px] text-sm text-muted-foreground">{m.profile_missing_text({ name: username })}</p>
-            <Button nativeButton={false} render={<Link to="/" />} variant="secondary" className="h-10 rounded-[10px] px-4">
-              {m.profile_missing_home(brand)}
-            </Button>
-          </div>
-        )}
+        ) : null}
       </main>
       <InstanceLinks className="justify-center px-5 pb-6" />
     </div>
