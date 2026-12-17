@@ -37,6 +37,8 @@ model User {
   /// Language and theme chosen in the settings (src/shared/appearance.ts); null until chosen.
   locale              String?
   theme               String?
+  /// Accent colour preset (ACCENTS in src/shared/instance.ts); null: the instance's accent.
+  accent              String?
   // admin plugin
   role                String?              @default("user")
   banned              Boolean?             @default(false)

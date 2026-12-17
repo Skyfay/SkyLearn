@@ -128,7 +128,7 @@ const rules: Record<string, EndpointRule> = {
   "/account/password": { access: "session", setupOnly: true, bodyKeys: ["password"] },
   "/account/finish-setup": { access: "session", setupOnly: true, bodyKeys: [] },
   "/account/recovery-codes": { access: "session", fresh: true, bodyKeys: [] },
-  "/account/appearance": { access: "session", bodyKeys: ["locale", "theme"] },
+  "/account/appearance": { access: "session", bodyKeys: ["locale", "theme", "accent"] },
   "/account/recover": { access: "public", bodyKeys: ["email", "code"] },
 }
 

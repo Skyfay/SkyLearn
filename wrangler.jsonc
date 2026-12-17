@@ -60,7 +60,8 @@
     "APP_NAME": "SkyLearn",
     // URL of a square SVG or PNG logo; empty keeps the built-in mark.
     "APP_LOGO_URL": "",
-    // A preset (ultramarine, violet, pink, red, orange, green, teal, sky) or a hex colour (#rrggbb).
+    // A preset (ultramarine, indigo, cobalt, violet, purple, coral, teal, green) or a hex colour
+    // (#rrggbb). Each user can pick another preset in the settings.
     "ACCENT_COLOR": "ultramarine",
     // The public start page at "/".
     "LANDING_PAGE": "true",

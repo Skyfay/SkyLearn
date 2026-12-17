@@ -3,6 +3,7 @@ import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-ro
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   BellIcon,
+  CheckIcon,
   ChevronLeftIcon,
   FingerprintIcon,
   LaptopIcon,
@@ -50,7 +51,8 @@ import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 import { PASSKEY_NAME_MAX_LENGTH } from "@shared/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
-import { brand } from "@/lib/instance"
+import { brand, instance } from "@/lib/instance"
+import { ACCENTS, isAccentId, type AccentId } from "@shared/instance"
 
 const CATEGORIES = ["account", "security", "notifications", "appearance", "devices", "leave"] as const
 type CategoryId = (typeof CATEGORIES)[number]
@@ -215,7 +217,7 @@ const themeTitle: Record<ThemePreference, () => string> = {
 }
 
 function AppearanceSection() {
-  const { preference, setTheme, changeLocale } = useAppearance()
+  const { preference, setTheme, changeLocale, accent, setAccent } = useAppearance()
   return (
     <Section>
       <Segmented
@@ -230,7 +232,60 @@ function AppearanceSection() {
         options={THEME_PREFERENCES.map((id) => ({ id, title: themeTitle[id]() }))}
         onChange={(id) => setTheme(id as ThemePreference)}
       />
+      <AccentPicker value={accent} onChange={setAccent} />
     </Section>
+  )
+}
+
+const accentTitle: Record<AccentId, () => string> = {
+  ultramarine: m.accent_ultramarine,
+  indigo: m.accent_indigo,
+  cobalt: m.accent_cobalt,
+  violet: m.accent_violet,
+  purple: m.accent_purple,
+  coral: m.accent_coral,
+  teal: m.accent_teal,
+  green: m.accent_green,
+}
+
+/** The accent presets as swatches; "Default" follows the instance's accent. */
+function AccentPicker({ value, onChange }: { value: AccentId | null; onChange: (accent: AccentId | null) => void }) {
+  const id = useId()
+  const instanceAccent = isAccentId(instance.accent) ? instance.accent : "custom"
+  const options: { id: AccentId | null; swatch: string; title: string }[] = [
+    { id: null, swatch: instanceAccent, title: m.settings_accent_instance() },
+    ...ACCENTS.filter((accent) => accent !== instance.accent).map((accent) => ({ id: accent, swatch: accent, title: accentTitle[accent]() })),
+  ]
+  return (
+    <div className="flex flex-col gap-2">
+      <span id={id} className="text-[13px] font-medium">
+        {m.settings_accent()}
+      </span>
+      <div role="radiogroup" aria-labelledby={id} className="flex flex-wrap gap-2">
+        {options.map((option) => {
+          const checked = option.id === value
+          return (
+            <button
+              key={option.id ?? "instance"}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              onClick={() => onChange(option.id)}
+              className={cn(
+                "flex h-10 cursor-pointer items-center gap-2 rounded-full border bg-card py-1 pr-3.5 pl-1 text-sm max-md:h-11",
+                checked ? "border-foreground font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <span data-accent={option.swatch} className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+                {checked && <CheckIcon className="size-4" />}
+              </span>
+              {option.title}
+            </button>
+          )
+        })}
+      </div>
+      <p className="text-xs text-muted-foreground">{m.settings_accent_hint()}</p>
+    </div>
   )
 }
 
