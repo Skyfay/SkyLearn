@@ -50,7 +50,7 @@ export const overviewQuery = queryOptions({
 
 export interface PublicConfig {
   turnstileSiteKey: string | null
-  /** False once REGISTRATION is "closed" and the instance has its owner. */
+  /** False once REGISTRATION_ENABLED is "false" and the instance has its owner. */
   registrationOpen: boolean
 }
 

@@ -1,25 +1,25 @@
 import { describe, expect, it } from "vitest"
 import { registrationOpen } from "./accounts"
 
-// REGISTRATION "closed" keeps sign-up open until the instance has its owner (an admin or a finished
+// REGISTRATION_ENABLED "false" keeps sign-up open until the instance has its owner (an admin or a finished
 // account), so a fresh instance can still get its first admin.
 
 function env(registration: string, owned: boolean): Env {
   const db = { prepare: () => ({ first: async () => ({ owned: owned ? 1 : 0 }) }) }
-  return { REGISTRATION: registration, DB: db } as unknown as Env
+  return { REGISTRATION_ENABLED: registration, DB: db } as unknown as Env
 }
 
 describe("registrationOpen", () => {
-  it("is open unless closed", async () => {
-    expect(await registrationOpen(env("open", true))).toBe(true)
+  it("is open unless switched off", async () => {
+    expect(await registrationOpen(env("true", true))).toBe(true)
     expect(await registrationOpen(env("", true))).toBe(true)
   })
 
   it("lets the first account in on a closed instance", async () => {
-    expect(await registrationOpen(env("closed", false))).toBe(true)
+    expect(await registrationOpen(env("false", false))).toBe(true)
   })
 
   it("is closed once the instance has its owner", async () => {
-    expect(await registrationOpen(env("closed", true))).toBe(false)
+    expect(await registrationOpen(env("false", true))).toBe(false)
   })
 })

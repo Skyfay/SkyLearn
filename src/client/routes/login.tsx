@@ -46,7 +46,7 @@ function Login() {
   const [chosenTab, setTab] = useState<Tab>(search.tab ?? "sign-in")
   const target = safeRedirect(search.redirect)
   const { data: config } = useQuery(configQuery)
-  // Closed registration (REGISTRATION "closed" once the instance has its owner): sign-in only.
+  // Closed registration (REGISTRATION_ENABLED "false" once the instance has its owner): sign-in only.
   const registrationOpen = config?.registrationOpen !== false
   const tab: Tab = registrationOpen ? chosenTab : "sign-in"
 

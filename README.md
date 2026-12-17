@@ -29,4 +29,4 @@ pnpm dev               # http://localhost:5173
 ## Self-hosting
 
 - [Sign-in with OpenID Connect](docs/self-hosting/oidc.md): offer sign-in through your own providers (Pocket ID, Authentik, Keycloak, ...).
-- Closed registration: set `REGISTRATION` to `"closed"` in `wrangler.jsonc`. The first account can still register and becomes admin; after that nobody can create an account, and the sign-in page offers sign-in only.
+- Closed registration: set `REGISTRATION_ENABLED` to `"false"` in `wrangler.jsonc`. The first account can still register and becomes admin; after that nobody can create an account, and the sign-in page offers sign-in only.

@@ -285,7 +285,7 @@ export async function grantAdminToFirstUser(db: D1Database, userId: string): Pro
 
 /**
  * Whether the instance has its owner: an admin, or an account that finished its setup. Until then
- * anyone may register even with REGISTRATION "closed", so a new instance can get its first admin.
+ * anyone may register even with REGISTRATION_ENABLED "false", so a new instance can get its first admin.
  */
 export async function instanceHasOwner(db: D1Database): Promise<boolean> {
   const row = await db
@@ -294,9 +294,9 @@ export async function instanceHasOwner(db: D1Database): Promise<boolean> {
   return !!row?.owned
 }
 
-/** REGISTRATION: "closed" stops new accounts once the instance has its owner; anything else keeps it open. */
+/** REGISTRATION_ENABLED "false" stops new accounts once the instance has its owner; anything else keeps it open. */
 export async function registrationOpen(env: Env): Promise<boolean> {
-  if ((env.REGISTRATION as string) !== "closed") return true
+  if ((env.REGISTRATION_ENABLED as string) !== "false") return true
   return !(await instanceHasOwner(env.DB))
 }
 
