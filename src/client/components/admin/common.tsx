@@ -150,7 +150,9 @@ export function logDetail(entry: LoggedAction): string {
     }
     case "edit_page": {
       const page = d.kind === "imprint" ? m.legal_imprint() : m.legal_privacy()
-      const text = `${page} · ${String(d.locale ?? "").toUpperCase()}`
+      // A link (detail.link) or a text in one language, "*" for every language.
+      const where = "link" in d ? (typeof d.link === "string" ? d.link : m.admin_legal_mode_link()) : d.locale === "*" ? m.admin_legal_all_languages() : String(d.locale ?? "").toUpperCase()
+      const text = `${page} · ${where}`
       return d.removed ? `${text} · ${m.admin_log_removed()}` : text
     }
     case "test_mail":
