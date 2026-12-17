@@ -10,7 +10,7 @@ browser ──HTTPS──▶ reverse proxy ──HTTP──▶ skylearn containe
 
 | | Why |
 | :--- | :--- |
-| Docker with Compose | To run the image `ghcr.io/skyfay/skylearn`, built for amd64 and arm64. |
+| Docker with Compose | To run the image [`skyfay/skylearn`](https://hub.docker.com/r/skyfay/skylearn) from Docker Hub, built for amd64 and arm64. The same image is on GitHub as `ghcr.io/skyfay/skylearn`. |
 | A domain and a reverse proxy with HTTPS | Passkeys and secure cookies only work over HTTPS. Caddy, Traefik, nginx or a Cloudflare Tunnel all work. |
 | An SMTP server or a mail API (Resend, Postmark, Brevo) | For the codes that confirm an address. Optional: without mail, new accounts start without confirming theirs. See [Mail](/self-hosting/mail). |
 
@@ -58,7 +58,7 @@ And these differ from Cloudflare:
 For push notifications, generate a key pair once and put both lines into `.env`:
 
 ```bash
-docker run --rm ghcr.io/skyfay/skylearn vapid
+docker run --rm skyfay/skylearn vapid
 ```
 
 A new pair later drops every device's subscription, so keep it.
@@ -89,8 +89,11 @@ The image follows SkyLearn's releases:
 | Tag | What |
 | :--- | :--- |
 | `latest` | The newest release. |
-| `0.4`, `0.4.1` | A release line or one exact release. Pin one to update on your own schedule. |
+| `v1.4.2` | One exact release. Pin one to update on your own schedule. |
+| `v1` | The newest release of a major version (from v1 on): updates without breaking changes. |
 | `dev` | The test version from the `dev` branch. Not for real use. |
+
+Each release's notes list its tags under "🐳 Docker". The tags are the same on Docker Hub and on `ghcr.io/skyfay/skylearn`.
 
 To update:
 
@@ -126,8 +129,8 @@ The image runs the server by default. Two more commands:
 
 | Command | What |
 | :--- | :--- |
-| `docker run --rm -v skylearn-data:/data ghcr.io/skyfay/skylearn migrate` | Only applies pending migrations, then exits. |
-| `docker run --rm ghcr.io/skyfay/skylearn vapid` | Prints a new Web Push key pair. |
+| `docker run --rm -v skylearn-data:/data skyfay/skylearn migrate` | Only applies pending migrations, then exits. |
+| `docker run --rm skyfay/skylearn vapid` | Prints a new Web Push key pair. |
 
 ## Build the image yourself
 

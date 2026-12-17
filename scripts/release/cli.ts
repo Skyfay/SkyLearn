@@ -90,7 +90,7 @@ function draft(dryRun: boolean): void {
   if (!tag) {
     const version = `v${JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version as string}`
     summary(`Draft ${version}: the first release, notes from .github/initial-release.md.`)
-    return save(version, renderInitialBody(fs.readFileSync(path.join(root, ".github/initial-release.md"), "utf8")))
+    return save(version, renderInitialBody(fs.readFileSync(path.join(root, ".github/initial-release.md"), "utf8"), version))
   }
 
   const subjects = run("git", ["log", "--merges", "--format=%s", `${tag}..HEAD`]).split("\n")
@@ -122,7 +122,7 @@ function draft(dryRun: boolean): void {
   const unlabeled = prs.filter((pr) => isChange(pr) && labelProblem(pr.labels, config))
   summary(`Draft ${version} (${bump}) from ${prs.length} pull requests since ${tag}.`)
   if (unlabeled.length) summary(`Without a changelog label: ${unlabeled.map((pr) => pr.number).sort((a, b) => a - b).map((n) => `#${n}`).join(", ")}`)
-  save(version, renderBody(list))
+  save(version, renderBody(list, version))
 }
 
 /** After publishing: the release date replaces the placeholder, the title follows a changed tag. */

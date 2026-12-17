@@ -3,7 +3,8 @@
 # need it, and APP_URL is the address it serves.
 services:
   skylearn:
-    image: ghcr.io/skyfay/skylearn:latest
+    # Docker Hub; the same image is on GitHub as ghcr.io/skyfay/skylearn:latest.
+    image: skyfay/skylearn:latest
     restart: unless-stopped
     env_file: .env
     ports:
