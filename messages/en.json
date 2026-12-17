@@ -577,12 +577,7 @@
   "dashboard_weak_practice": "Practise",
   "dashboard_weak_none": "No weak spots yet. Mistakes show up here.",
   "stats_lead": "How much you learn and how well it sticks.",
-  "stats_answers": "Answers",
   "stats_accuracy": "Correct, last 30 days",
-  "stats_time": "Time learned",
-  "stats_sessions": "Sessions",
-  "stats_activity": "Last 30 days",
-  "stats_activity_label": "Answers per day over the last 30 days",
   "stats_day": [
     {
       "declarations": [
@@ -598,15 +593,71 @@
       }
     }
   ],
-  "stats_topics": "Topics",
-  "stats_known": "{percent} % known",
   "stats_gems_empty": "Finish a time trial to earn your first gem.",
-  "stats_treasure": "Treasure chest",
-  "stats_confusions": "Mix-ups",
-  "stats_confusion": "{wanted}, taken for {given}",
-  "stats_confusions_empty": "No mix-ups so far.",
   "stats_signin": "Sign in to keep statistics, streaks and gems.",
   "stats_error": "Statistics could not be loaded.",
+  "stats_known_pill": "known for sure",
+  "stats_week_pill": "new this week",
+  "stats_accuracy_pill": "correct",
+  "stats_streak_pill": "streak",
+  "stats_days": "Learning days",
+  "stats_days_label": "Answers per day over the last 12 weeks",
+  "stats_streak_line": "Streak {current} · record {record}",
+  "stats_less": "less",
+  "stats_more": "more",
+  "stats_forecast": "Coming due next",
+  "stats_forecast_days": "7 days",
+  "stats_forecast_label": "Cards coming due over the next 7 days",
+  "stats_today": "Today",
+  "stats_review_now": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Review 1 due card now",
+        "countPlural=*": "Review {count} due cards now"
+      }
+    }
+  ],
+  "stats_nothing_due": "Nothing is due right now.",
+  "stats_knowledge": "What you know",
+  "stats_knowledge_note": "only your topics",
+  "stats_topic_tabs": "Topic",
+  "stats_more_topics": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "+ 1 more topic",
+        "countPlural=*": "+ {count} more topics"
+      }
+    }
+  ],
+  "stats_none_title": "No topics yet",
+  "stats_none_text": "Start a topic and its progress shows up here.",
+  "stats_map_label": "Map of the topic, countries coloured by how well you know them",
+  "stats_map_hint": "Tap a country. Small countries are dots, as in the exercise.",
+  "stats_pick_hint": "Tap an entry to see how well you know it.",
+  "stats_next_review": "Up again:",
+  "stats_never": "never practised",
+  "stats_now": "now",
+  "stats_mixed_up": "often mixed up with {name}",
+  "stats_no_mixups": "no mix-ups",
+  "stats_recall": "Chance to recall it now",
+  "stats_open_topic": "Open topic",
+  "stats_not_started": "Not started yet. Every round colours the entries in.",
+  "stats_vitrine": "Showcase",
+  "stats_vitrine_count": "{earned} of {total} places",
   "duration_hours": "{hours} h {minutes} min",
   "duration_minutes": "{minutes} min",
   "difficulty_none": "All",

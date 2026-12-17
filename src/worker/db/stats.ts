@@ -6,8 +6,8 @@ import type { PrismaClient } from "./client"
 
 /** Days of daily totals sent at most: about three years, enough for the record streak. */
 const MAX_DAYS = 1100
-/** Most frequent mix-ups sent. */
-const MAX_CONFUSIONS = 8
+/** Most frequent mix-ups sent: enough to name the usual mix-up of each item on the statistics page. */
+const MAX_CONFUSIONS = 200
 
 export interface DayTotals {
   date: string
