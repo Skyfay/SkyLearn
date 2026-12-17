@@ -94,7 +94,7 @@ export async function listUsers(prisma: PrismaClient, adminUserIds: readonly str
       methods: {
         password: row.accounts.some((a) => a.providerId === "credential"),
         passkeys: row._count.passkeys,
-        skyAuth: row.accounts.some((a) => a.providerId === "skyauth"),
+        providers: row.accounts.filter((a) => a.providerId !== "credential").map((a) => a.providerId),
       },
     })),
   }
@@ -154,7 +154,7 @@ export async function loadUserDetail(prisma: PrismaClient, adminUserIds: readonl
       password: password ? { setAt: (password.updatedAt ?? password.createdAt).getTime() } : null,
       twoFactor: !!user.twoFactorEnabled,
       passkeys,
-      skyAuth: user.accounts.some((a) => a.providerId === "skyauth"),
+      providers: user.accounts.filter((a) => a.providerId !== "credential").map((a) => a.providerId),
       recoveryCodes,
     },
     sessions: sessions.map((s) => ({ id: s.id, userAgent: s.userAgent, createdAt: s.createdAt.getTime(), lastSeenAt: s.updatedAt.getTime() })),

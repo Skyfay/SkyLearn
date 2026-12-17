@@ -80,11 +80,11 @@
     // Worker secret).
     "TURNSTILE_ENABLED": "true",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGy4jMQ6XB7pDUb_",
-    // SkyAuth (any OpenID Connect provider, built for Pocket ID). Empty issuer or client id hides
-    // "Continue with SkyAuth"; SKYAUTH_NAME is the name the buttons and texts show.
-    "SKYAUTH_NAME": "SkyAuth",
-    "SKYAUTH_ISSUER": "https://skyauth.ch",
-    "SKYAUTH_CLIENT_ID": "skylearn",
+    // Sign-in with OpenID Connect providers (docs/self-hosting/oidc.md): one entry per provider
+    // with id, name, issuer, clientId and optionally icon and scopes; each needs the secret
+    // OIDC_CLIENT_SECRET_<ID>. Redirect URI at the provider: <APP_URL>/api/auth/callback/<id>.
+    // An empty list shows no provider buttons.
+    "OIDC_PROVIDERS": [{ "id": "skyauth", "name": "SkyAuth", "issuer": "https://skyauth.ch", "clientId": "skylearn" }],
     // Optional fallback: comma-separated user ids that are always admins. Normally empty: the first
     // account becomes admin and admins hand out the role in the admin area.
     "ADMIN_USER_IDS": "",
@@ -94,7 +94,7 @@
   // Secrets (dashboard or `wrangler secret put`, never in this file):
   //   BETTER_AUTH_SECRET     random string, at least 32 characters
   //   TURNSTILE_SECRET_KEY   Turnstile secret key; needed while TURNSTILE_ENABLED is "true"
-  //   SKYAUTH_CLIENT_SECRET  client secret of the SkyLearn client in Pocket ID
+  //   OIDC_CLIENT_SECRET_<ID>  client secret of each entry in OIDC_PROVIDERS (OIDC_CLIENT_SECRET_SKYAUTH)
   //   VAPID_PRIVATE_KEY      private VAPID key, base64url (pnpm vapid:generate makes the pair)
 
   "env": {
@@ -136,11 +136,9 @@
         // No Turnstile: the test instance is behind Cloudflare Access.
         "TURNSTILE_ENABLED": "false",
         "TURNSTILE_SITE_KEY": "",
-        // Empty until the test instance has its own Pocket ID client (redirect URI
+        // Empty until the test instance has its own client (redirect URI
         // https://dev.skylearn.app/api/auth/callback/skyauth).
-        "SKYAUTH_NAME": "SkyAuth",
-        "SKYAUTH_ISSUER": "",
-        "SKYAUTH_CLIENT_ID": "",
+        "OIDC_PROVIDERS": [],
         "ADMIN_USER_IDS": "",
         // Its own pair: push subscriptions belong to one origin.
         "VAPID_PUBLIC_KEY": "BE0KgFnjJEyB3LSYB4XFG2-mAfmIsiL_EUQo2O6WuOqkk3cU6YpH_cIy2IgVvI4nu5pP2_V_qsS9Rie9FxE-puk"

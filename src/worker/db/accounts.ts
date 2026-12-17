@@ -4,10 +4,14 @@ import type { PrismaClient } from "./client"
 // and the multi-table changes when the sign-in method changes. Changes that must happen together
 // run as one D1 batch (atomic; D1 has no transactions). The SQL is plain and portable.
 
+/** Better Auth's provider id of the password row; every other account row is an OpenID Connect link. */
+export const CREDENTIAL_PROVIDER = "credential"
+
 export interface SignInMethods {
   hasPassword: boolean
   passkeyCount: number
-  hasSkyAuth: boolean
+  /** OpenID Connect providers linked to the account (ids, also of providers no longer configured). */
+  linkedProviders: string[]
 }
 
 export async function findSignInMethods(prisma: PrismaClient, userId: string): Promise<SignInMethods> {
@@ -16,9 +20,9 @@ export async function findSignInMethods(prisma: PrismaClient, userId: string): P
     prisma.passkey.count({ where: { userId } }),
   ])
   return {
-    hasPassword: accounts.some((a) => a.providerId === "credential" && !!a.password),
+    hasPassword: accounts.some((a) => a.providerId === CREDENTIAL_PROVIDER && !!a.password),
     passkeyCount,
-    hasSkyAuth: accounts.some((a) => a.providerId === "skyauth"),
+    linkedProviders: accounts.filter((a) => a.providerId !== CREDENTIAL_PROVIDER).map((a) => a.providerId),
   }
 }
 
@@ -82,9 +86,9 @@ export async function deleteSession(prisma: PrismaClient, token: string): Promis
   await prisma.session.deleteMany({ where: { token } })
 }
 
-/** Whether the account has a SkyAuth link (checked after a SkyAuth sign-in created its session). */
-export async function hasSkyAuthLink(prisma: PrismaClient, userId: string): Promise<boolean> {
-  return (await prisma.account.count({ where: { userId, providerId: "skyauth" } })) > 0
+/** Whether the account is linked to this provider (checked after a provider sign-in created its session). */
+export async function hasProviderLink(prisma: PrismaClient, userId: string, providerId: string): Promise<boolean> {
+  return (await prisma.account.count({ where: { userId, providerId } })) > 0
 }
 
 export async function findUserProfile(prisma: PrismaClient, userId: string) {
@@ -207,7 +211,7 @@ export async function switchToPasskey(db: D1Database, userId: string, keepSessio
 
 /**
  * Starts a recovery after a valid recovery code: every old way in is removed at once (passkeys,
- * password, SkyAuth link, two-factor, remembered devices, sessions), and new sessions of this
+ * password, provider links, two-factor, remembered devices, sessions), and new sessions of this
  * account stay restricted to recovery until finish-setup. Runs before the recovery session exists.
  */
 export async function startRecovery(db: D1Database, userId: string): Promise<void> {

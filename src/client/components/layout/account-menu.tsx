@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale, locales, type Locale } from "@/paraglide/runtime.js"
 import { formatMinute } from "@shared/notifications"
+import { oidcProviderName } from "@/lib/oidc"
 import { brand } from "@/lib/instance"
 
 // The account menu of the design canvas ("Kontomenü A"): settings are no sidebar entry any more.
@@ -317,7 +318,7 @@ function useSettingsSummary(overview: AccountOverview | undefined): Record<Setti
     security: [
       overview.methods.passkeyCount > 0 && m.settings_passkeys(),
       overview.methods.hasPassword && m.settings_password(),
-      overview.methods.hasSkyAuth && m.settings_skyauth(brand),
+      ...overview.methods.linkedProviders.map(oidcProviderName),
       overview.methods.hasPassword && (overview.twoFactorEnabled ? m.settings_summary_2fa_on() : m.settings_summary_2fa_off()),
     ]
       .filter(Boolean)

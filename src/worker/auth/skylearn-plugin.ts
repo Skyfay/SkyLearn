@@ -44,7 +44,8 @@ interface Deps {
   prisma: PrismaClient
   db: D1Database
   secret: string
-  skyAuthEnabled: boolean
+  /** Ids of the configured OpenID Connect providers. */
+  oidcProviders: string[]
   /** ADMIN_USER_IDS: admins regardless of their role column. */
   adminUserIds: string[]
 }
@@ -89,7 +90,6 @@ export function skylearnAccount(deps: Deps) {
             twoFactorEnabled: !!profile.twoFactorEnabled,
             methods,
             recoveryCodesLeft,
-            skyAuthAvailable: deps.skyAuthEnabled,
             isAdmin: isAdmin(user),
             appearance: readAppearance(profile),
           })
@@ -197,7 +197,8 @@ export function skylearnAccount(deps: Deps) {
           // Recovery and resume removed every older method; one that a request still running then
           // stored is removed by that request (auth epoch), so whatever exists now is new.
           const methods = await findSignInMethods(prisma, user.id)
-          if (!methods.hasPassword && methods.passkeyCount === 0 && !methods.hasSkyAuth) {
+          const usableLinks = methods.linkedProviders.filter((id) => deps.oidcProviders.includes(id))
+          if (!methods.hasPassword && methods.passkeyCount === 0 && !usableLinks.length) {
             throw APIError.from("BAD_REQUEST", { message: "Add a passkey or a password first", code: "SIGN_IN_METHOD_REQUIRED" })
           }
 

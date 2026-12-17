@@ -14,7 +14,7 @@ const FALLBACK: Instance = {
   servicesLinks: [],
   footerNote: null,
   supportEmail: null,
-  skyAuthName: "SkyAuth",
+  oidcProviders: [],
 }
 
 function read(): Instance {
@@ -29,11 +29,8 @@ function read(): Instance {
 
 export const instance: Instance = read()
 
-/**
- * Parameters of the messages that name the instance: {app} for its name, {provider} for the
- * OpenID Connect sign-in. Pass it whole: `m.login_title(brand)`.
- */
-export const brand = { app: instance.name, provider: instance.skyAuthName } as const
+/** Parameter of the messages that name the instance ({app}). Pass it whole: `m.login_title(brand)`. */
+export const brand = { app: instance.name } as const
 
 /** An operator text (footer note, link label) in the current language. */
 export function instanceText(value: LocalizedText): string

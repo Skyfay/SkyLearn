@@ -381,7 +381,7 @@ export function Mobile() {
         <ul className="flex flex-col gap-3.5 pt-1.5">
           <MobilePoint icon={SmartphoneIcon} title={m.landing_mobile_install()} text={m.landing_mobile_install_text()} />
           <MobilePoint icon={BellIcon} title={m.landing_mobile_push()} text={m.landing_mobile_push_text()} />
-          <MobilePoint icon={ShieldCheckIcon} title={instance.servicesName ? m.landing_mobile_account({ services: instanceText(instance.servicesName) }) : m.landing_mobile_account_plain()} text={m.landing_mobile_account_text(brand)} />
+          <MobilePoint icon={ShieldCheckIcon} title={instance.servicesName ? m.landing_mobile_account({ services: instanceText(instance.servicesName) }) : m.landing_mobile_account_plain()} text={mainProvider ? m.landing_mobile_account_text({ provider: mainProvider }) : m.landing_mobile_account_text_plain()} />
         </ul>
       </div>
     </section>
@@ -450,9 +450,12 @@ function Phone() {
   )
 }
 
+/** The first sign-in provider, which the start page names next to passkeys and email. */
+const mainProvider = instance.oidcProviders[0]?.name
+
 const FAQ: [() => string, () => string][] = [
   [(() => m.landing_faq_cost_q(brand)), (() => m.landing_faq_cost_a(brand))],
-  [m.landing_faq_account_q, (() => m.landing_faq_account_a(brand))],
+  [m.landing_faq_account_q, (() => (mainProvider ? m.landing_faq_account_a({ provider: mainProvider }) : m.landing_faq_account_a_plain()))],
   [m.landing_faq_srs_q, (() => m.landing_faq_srs_a(brand))],
   [m.landing_faq_data_q, (() => m.landing_faq_data_a(brand))],
   [m.landing_faq_languages_q, m.landing_faq_languages_a],
@@ -521,7 +524,7 @@ export function FinalCta() {
           <div className="flex flex-wrap justify-center gap-2.5">
             <StartButton />
             <Button nativeButton={false} render={<Link to="/login" />} variant="outline" className="h-[46px] rounded-[10px] bg-card px-5 text-[15px]">
-              {m.landing_cta_skyauth(brand)}
+              {mainProvider ? m.landing_cta_provider({ provider: mainProvider }) : m.landing_cta_sign_in()}
             </Button>
           </div>
         </div>

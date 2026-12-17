@@ -13,7 +13,6 @@
 import { isValidPasskeyName } from "@shared/passkey"
 
 export const FRESH_SESSION_SECONDS = 15 * 60
-export const SKYAUTH_PROVIDER_ID = "skyauth"
 
 export type SessionRestriction = "setup" | "recovery"
 
@@ -34,13 +33,19 @@ interface EndpointRule {
   /** Allowed body fields; anything else is rejected. Undefined: the endpoint's own schema decides. */
   bodyKeys?: readonly string[]
   /** Further checks on the request body; returns an error code or null. */
-  checkBody?: (body: Record<string, unknown>) => string | null
+  checkBody?: (body: Record<string, unknown>, context: PolicyContext) => string | null
 }
 
 const passkeyName = (body: Record<string, unknown>) => (isValidPasskeyName(body.name) ? null : "invalid_passkey_name")
 
-const onlySkyAuth = (field: string) => (body: Record<string, unknown>) =>
-  body[field] === SKYAUTH_PROVIDER_ID ? null : "unsupported_provider"
+/** What the rules need to know about the instance. */
+export interface PolicyContext {
+  /** Ids of the configured OpenID Connect providers (auth/oidc.ts). */
+  oidcProviders: readonly string[]
+}
+
+const configuredProvider = (field: string) => (body: Record<string, unknown>, context: PolicyContext) =>
+  typeof body[field] === "string" && context.oidcProviders.includes(body[field]) ? null : "unsupported_provider"
 
 const rules: Record<string, EndpointRule> = {
   // Session basics
@@ -67,11 +72,11 @@ const rules: Record<string, EndpointRule> = {
   "/passkey/generate-authenticate-options": { access: "public" },
   "/passkey/verify-authentication": { access: "public", bodyKeys: ["response"] },
 
-  // SkyAuth (Pocket ID): sign-in and callback; no ID-token sign-in, no other provider.
+  // OpenID Connect: sign-in and callback, only with a configured provider; no ID-token sign-in.
   "/sign-in/social": {
     access: "public",
     bodyKeys: ["provider", "callbackURL", "errorCallbackURL", "newUserCallbackURL", "disableRedirect"],
-    checkBody: onlySkyAuth("provider"),
+    checkBody: configuredProvider("provider"),
   },
   "/callback/:id": { access: "public" },
 
@@ -99,15 +104,15 @@ const rules: Record<string, EndpointRule> = {
 
   "/change-password": { access: "session", fresh: true, bodyKeys: ["currentPassword", "newPassword", "revokeOtherSessions"] },
 
-  // SkyAuth linking, only while signed in; never by matching email addresses.
+  // Linking an OpenID Connect provider, only while signed in; never by matching email addresses.
   "/link-social": {
     access: "session",
     fresh: true,
     bodyKeys: ["provider", "callbackURL", "errorCallbackURL", "disableRedirect"],
-    checkBody: onlySkyAuth("provider"),
+    checkBody: configuredProvider("provider"),
   },
   "/list-accounts": { access: "session" },
-  // accountId is the account row id; auth.ts checks that the row is the user's SkyAuth link.
+  // accountId is the account row id; auth.ts checks that the row is one of the user's provider links.
   "/unlink-account": { access: "session", fresh: true, bodyKeys: ["accountId"] },
 
   // Sessions and account deletion
@@ -141,6 +146,7 @@ export function checkEndpoint(
   path: string | undefined,
   body: unknown,
   session: PolicySession | null,
+  context: PolicyContext,
   now = new Date(),
 ): PolicyDecision {
   const rule = path ? rules[path] : undefined
@@ -161,7 +167,7 @@ export function checkEndpoint(
       const extra = Object.keys(fields).find((key) => !rule.bodyKeys!.includes(key))
       if (extra) return { allow: false, status: 400, code: "UNEXPECTED_FIELD" }
     }
-    const problem = rule.checkBody?.(fields)
+    const problem = rule.checkBody?.(fields, context)
     if (problem) return { allow: false, status: 400, code: problem.toUpperCase() }
   }
   return { allow: true }

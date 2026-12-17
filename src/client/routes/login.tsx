@@ -11,11 +11,10 @@ import { apiFetch, safeRedirect, toApiError } from "@/lib/api"
 import { authClient } from "@/lib/auth-client"
 import { errorMessage, passkeyErrorMessage } from "@/lib/errors"
 import { configQuery, isRestricted, refreshSession, sessionQuery } from "@/lib/session"
-import { skyAuthErrorMessage, startSkyAuth } from "@/lib/skyauth"
+import { oidcErrorMessage, oidcProviders, startOidc } from "@/lib/oidc"
 import { useCountdown } from "@/lib/use-countdown"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
-import { brand } from "@/lib/instance"
 
 type Tab = "sign-in" | "register"
 
@@ -74,7 +73,7 @@ function Login() {
       </div>
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "sign-in" ? (
-          <SignIn target={target} initialError={skyAuthErrorMessage(search.error)} />
+          <SignIn target={target} initialError={oidcErrorMessage(search.error)} />
         ) : (
           <Register target={target} />
         )}
@@ -93,28 +92,27 @@ function useFinishSignIn(target: string) {
   }
 }
 
-function SkyAuthButton({ target, onError }: { target: string; onError: (message: string) => void }) {
-  const { data: config } = useQuery(configQuery)
+function ProviderButtons({ target, onError }: { target: string; onError: (message: string) => void }) {
   const [busy, setBusy] = useState(false)
-  if (!config?.skyAuth) return null
-  return (
+  return oidcProviders.map((provider) => (
     <Button
+      key={provider.id}
       variant="outline"
       className={buttonClass}
       disabled={busy}
       onClick={async () => {
         setBusy(true)
-        const error = await startSkyAuth(target)
+        const error = await startOidc(provider.id, target)
         if (error) {
           setBusy(false)
-          onError(errorMessage(error) ?? m.error_skyauth(brand))
+          onError(errorMessage(error) ?? m.error_provider())
         }
       }}
     >
-      <KeyRoundIcon aria-hidden="true" />
-      {m.auth_continue_skyauth(brand)}
+      {provider.iconUrl ? <img src={provider.iconUrl} alt="" className="size-4 object-contain" /> : <KeyRoundIcon aria-hidden="true" />}
+      {m.auth_continue_provider({ provider: provider.name })}
     </Button>
-  )
+  ))
 }
 
 function SignIn({ target, initialError }: { target: string; initialError: string | null }) {
@@ -163,7 +161,7 @@ function SignIn({ target, initialError }: { target: string; initialError: string
       </div>
       <FormError>{error}</FormError>
       <div className="flex flex-col gap-2.5">
-        <SkyAuthButton target={target} onError={setError} />
+        <ProviderButtons target={target} onError={setError} />
         <Button variant="outline" className={buttonClass} disabled={busy} onClick={signInWithPasskey}>
           <FingerprintIcon aria-hidden="true" />
           {m.auth_sign_in_passkey()}

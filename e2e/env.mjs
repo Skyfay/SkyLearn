@@ -6,5 +6,8 @@ export const MOCK_OIDC_PORT = APP_PORT + 1
 /** Stand-in for a browser push service (Web Push), see e2e/server.mjs. */
 export const MOCK_PUSH_PORT = APP_PORT + 2
 export const OUTPUT_DIR = "e2e/.output"
-export const SKYAUTH_CLIENT_ID = "skylearn-e2e"
-export const SKYAUTH_CLIENT_SECRET = "e2e-client-secret"
+/** Two OpenID Connect providers, both served by the stand-in in e2e/server.mjs (one issuer, two clients). */
+export const OIDC_CLIENTS = [
+  { id: "test-id", name: "Test ID", clientId: "skylearn-e2e", clientSecret: "e2e-client-secret" },
+  { id: "other-id", name: "Other ID", clientId: "skylearn-e2e-other", clientSecret: "e2e-other-secret" },
+]
