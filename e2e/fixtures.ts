@@ -186,6 +186,17 @@ export function countDailyAnswers(email: string, count: number): void {
   )
 }
 
+/**
+ * Stores a diamond (a complete time trial at 100 %) for an account, earned at `achievedAt`, as a
+ * time trial of every flag would; for the share hint of the public profile.
+ */
+export function giveDiamond(email: string, achievedAt: Date, exerciseId = "flag-to-name"): void {
+  sqlOnTestDatabase(
+    `INSERT INTO "personal_best" ("user_id", "pack_id", "exercise_id", "format", "difficulty", "filter_hash", "score_percent", "time_ms", "session_id", "achieved_at") ` +
+      `SELECT "id", 'flags-europe', ${quoted(exerciseId)}, 'time-trial', '', '', 100, 90000, 'e2e-diamond', ${quoted(achievedAt.toISOString())} FROM "user" WHERE "email" = ${quoted(email)}`,
+  )
+}
+
 /** Gives an account the admin role. */
 export function makeAdmin(email: string): void {
   sqlOnTestDatabase(`UPDATE "user" SET "role" = 'admin' WHERE "email" = ${quoted(email)}`)

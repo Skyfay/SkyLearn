@@ -12,6 +12,17 @@ export const DEFAULT_APP_NAME = "SkyLearn"
 export const ACCENTS = ["indigo", "ultramarine", "cobalt", "violet", "purple", "coral", "teal", "green"] as const
 export type AccentId = (typeof ACCENTS)[number]
 export const DEFAULT_ACCENT: AccentId = "indigo"
+/** The dark-theme value of each preset as in styles.css (a test keeps them equal), for pictures drawn outside the page (link previews). */
+export const ACCENT_DARK: Record<AccentId, string> = {
+  indigo: "#5b5ef0",
+  ultramarine: "#4d5eff",
+  cobalt: "#4565ee",
+  violet: "#7f4ff5",
+  purple: "#c050e0",
+  coral: "#f2605a",
+  teal: "#14b3a2",
+  green: "#34c66f",
+}
 
 /** A text the operator gives either once for every language or per locale ({ "en": …, "de": … }). */
 export type LocalizedText = string | Record<string, string>

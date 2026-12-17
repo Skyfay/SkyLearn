@@ -6,7 +6,8 @@ import { localize, type Instance } from "@shared/instance"
 // description, whether it may be indexed, its language versions and structured data. The Worker
 // writes it into index.html (html.ts → renderPage), so the Node server of the Docker image gets the
 // same head. Public pages are the start page, the topics and the legal pages; everything that
-// belongs to an account (overview, sessions, settings, admin) and sign-in is noindex.
+// belongs to an account (overview, sessions, settings, admin) and sign-in is noindex. Public
+// profiles (/user/<username>) are indexed only when their owner allows it.
 
 /** The parts of public/content/index.json the head needs. */
 export interface ContentIndex {
@@ -23,6 +24,29 @@ export interface PageMeta {
   /** Path without locale prefix and query ("/topics/flags-europe"); canonical and hreflang build on it. */
   path: string
   breadcrumbs: { name: string; path: string }[]
+  /** A page's own link preview image (public profiles), instead of the instance's. */
+  image?: { url: string; width: number; height: number }
+  /** og:type; "website" unless said otherwise. */
+  type?: "website" | "profile"
+}
+
+/** What the head of a public profile needs; null when the name has no public profile. */
+export interface ProfilePage {
+  username: string
+  indexable: boolean
+  /** Path of the link preview image (profile/service.ts → ogImagePath). */
+  image: string
+}
+
+/** The username in a profile path (/user/<username>), or null. */
+export function profilePath(path: string): string | null {
+  const match = /^\/user\/([^/]+)$/.exec(path)
+  if (!match) return null
+  try {
+    return decodeURIComponent(match[1])
+  } catch {
+    return null
+  }
 }
 
 /** Settings of the instance that only the head needs. */
@@ -72,7 +96,7 @@ export function localizedHref(origin: string, path: string, locale: Locale): str
   return localizeUrl(new URL(path, origin), { locale }).href
 }
 
-export function describePage(url: URL, instance: Instance, settings: SeoSettings, content: ContentIndex | null): PageMeta {
+export function describePage(url: URL, instance: Instance, settings: SeoSettings, content: ContentIndex | null, profile: ProfilePage | null = null): PageMeta {
   const { locale, path } = splitUrl(url)
   const app = instance.name
   const withApp = (title: string) => `${title} · ${app}`
@@ -119,6 +143,19 @@ export function describePage(url: URL, instance: Instance, settings: SeoSettings
     // Kept on another site (PRIVACY_URL, IMPRINT_URL): the SPA only forwards there.
     if (kind === "privacy" ? instance.privacyUrl : instance.imprintUrl) return { ...base, title }
     return publicPage({ title })
+  }
+  if (profilePath(path) !== null) {
+    // Private, unknown, unfinished and banned accounts get the same 404 as any missing page.
+    if (!profile) return notFound(base, locale, withApp)
+    return {
+      ...base,
+      path: `/user/${profile.username}`,
+      index: settings.indexing && profile.indexable,
+      type: "profile",
+      title: withApp(profile.username),
+      description: m.seo_profile_description({ name: profile.username, app }, { locale }),
+      image: { url: new URL(profile.image, settings.origin).href, width: 1200, height: 630 },
+    }
   }
   if (PRIVATE_PAGES.some((pattern) => pattern.test(path))) return base
   return notFound(base, locale, withApp)

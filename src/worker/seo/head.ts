@@ -23,9 +23,9 @@ export function headTags(page: PageMeta, instance: Instance, settings: SeoSettin
     tags.push(link("alternate", localizedHref(settings.origin, page.path, "en"), "x-default"))
   }
 
-  const image = previewImage(instance, settings)
+  const image = page.image ? { ...page.image, large: true } : previewImage(instance, settings)
   tags.push(
-    meta("property", "og:type", "website"),
+    meta("property", "og:type", page.type ?? "website"),
     meta("property", "og:site_name", instance.name),
     meta("property", "og:title", page.title),
     meta("property", "og:description", page.description),

@@ -65,6 +65,7 @@ model User {
   personalBests       PersonalBest[]
   learnChoices        LearnChoice[]
   notificationSetting NotificationSetting?
+  publicProfile       PublicProfile?
   pushSubscriptions   PushSubscription[]
   notifications       Notification[]
 
@@ -427,4 +428,27 @@ model Notification {
   @@index([userId, createdAt])
   @@index([createdAt])
   @@map("notification")
+}
+
+// ── Public profile ──────────────────────────────────────────────────
+// Opt-in: without a row, or with enabled false, /user/<username> answers exactly like an unknown
+// name. What a profile may show is decided in src/worker/profile/data.ts; nothing else reads it.
+
+/// The learner's public profile settings and the state of the "share your profile?" hint.
+model PublicProfile {
+  userId        String    @id @map("user_id")
+  enabled       Boolean   @default(false)
+  /// Search engines may index the page (else noindex and not in the sitemap).
+  indexable     Boolean   @default(false)
+  /// JSON: { [section]: boolean }; missing sections take the defaults in src/shared/profile.ts.
+  sections      String    @default("{}")
+  /// "Later" on the hint: it comes back with the next diamond earned after this time.
+  hintSnoozedAt DateTime? @map("hint_snoozed_at")
+  /// "Don't ask again" on the hint.
+  hintDismissed Boolean   @default(false) @map("hint_dismissed")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([enabled, indexable])
+  @@map("public_profile")
 }

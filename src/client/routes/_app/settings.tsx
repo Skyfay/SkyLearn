@@ -5,6 +5,7 @@ import {
   BellIcon,
   ChevronLeftIcon,
   FingerprintIcon,
+  GlobeIcon,
   LaptopIcon,
   LogOutIcon,
   MonitorSmartphoneIcon,
@@ -20,6 +21,7 @@ import { RecoveryCodes } from "@/components/account/recovery-codes"
 import { UsernameField } from "@/components/account/username-field"
 import { buttonClass, Field, FormError, inputClass } from "@/components/auth/auth-shell"
 import { NotificationsSection } from "@/components/settings/notifications"
+import { PublicProfileSettings } from "@/components/settings/public-profile"
 import { AccentPicker } from "@/components/settings/accent-picker"
 import { languageOptions } from "@/components/layout/language-switch"
 import { localeChoice, type LocaleChoice } from "@/lib/locale"
@@ -53,11 +55,12 @@ import { PASSKEY_NAME_MAX_LENGTH } from "@shared/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 import { brand } from "@/lib/instance"
 
-const CATEGORIES = ["account", "security", "notifications", "appearance", "devices", "leave"] as const
+const CATEGORIES = ["account", "profile", "security", "notifications", "appearance", "devices", "leave"] as const
 type CategoryId = (typeof CATEGORIES)[number]
 
 const categoryTitle: Record<CategoryId, () => string> = {
   account: m.settings_account,
+  profile: m.profile_settings_title,
   security: m.settings_security,
   notifications: m.settings_notifications,
   appearance: m.settings_appearance,
@@ -66,6 +69,7 @@ const categoryTitle: Record<CategoryId, () => string> = {
 }
 const categoryIcon: Record<CategoryId, LucideIcon> = {
   account: UserIcon,
+  profile: GlobeIcon,
   security: ShieldIcon,
   notifications: BellIcon,
   appearance: SunMoonIcon,
@@ -167,6 +171,12 @@ function CategoryContent({ category, overview, report, onChange }: { category: C
       return (
         <Category title={m.settings_account()} lead={m.settings_account_lead(brand)}>
           <AccountSection overview={overview} report={report} onChange={onChange} />
+        </Category>
+      )
+    case "profile":
+      return (
+        <Category title={m.profile_settings_title()} lead={m.profile_settings_lead()}>
+          <PublicProfileSettings username={overview.username ?? null} report={report} />
         </Category>
       )
     case "security":

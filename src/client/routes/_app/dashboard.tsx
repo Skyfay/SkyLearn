@@ -5,6 +5,7 @@ import type { GemTier } from "@shared/awards"
 import { daysBefore, streak } from "@shared/learning/streak"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
+import { ShareHint } from "@/components/profile/share-hint"
 import { collectionIcon, collectionIds, collectionSummary, collectionTitle } from "@/components/learn/labels"
 import { localized, type DatasetFile } from "@/lib/content"
 import { datasetText, distinctDue, knownPercent, packGem, today, useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
@@ -54,6 +55,7 @@ function Dashboard() {
         </span>
       </div>
       {!userId && <p className="text-[13px] text-muted-foreground">{m.stats_signin()}</p>}
+      <ShareHint username={userId ? (name ?? undefined) : undefined} />
       {summaries.progressError && <p className="text-[13px] text-warning">{m.progress_error()}</p>}
 
       <div className="flex flex-wrap gap-4">

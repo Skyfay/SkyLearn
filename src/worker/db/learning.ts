@@ -16,7 +16,7 @@ export interface StoredCard extends CardState {
 
 type CardRow = Awaited<ReturnType<PrismaClient["cardState"]["findMany"]>>[number]
 
-function toState(row: CardRow): StoredCard {
+export function toState(row: CardRow): StoredCard {
   return {
     itemKey: row.itemKey,
     exerciseId: row.exerciseId,

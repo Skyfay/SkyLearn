@@ -1,6 +1,7 @@
 import type { Instance } from "@shared/instance"
 import { createPrisma } from "../db/client"
 import { legalLocales } from "../db/legal"
+import { listIndexableProfiles } from "../db/profile"
 import { localizedHref, locales, type ContentIndex, type SeoSettings } from "./pages"
 
 // /robots.txt and /sitemap.xml. The sitemap lists every public page in every language, each with
@@ -21,8 +22,8 @@ export interface SitemapEntry {
 
 /**
  * Where the sitemap's pages come from. Each source lists only pages anyone may open without an
- * account. Public user profiles, once they exist, are one more source here that lists only the
- * profiles their owners made public (and nothing for an account that is private, banned or deleted).
+ * account: public user profiles only when their owners allow search engines (and never for an
+ * account that is private, unfinished or banned).
  */
 export type SitemapSource = (context: SitemapContext) => Promise<SitemapEntry[]> | SitemapEntry[]
 
@@ -48,7 +49,18 @@ const legalPages: SitemapSource = async ({ env, instance }) => {
   }
 }
 
-export const SITEMAP_SOURCES: SitemapSource[] = [startPage, topicPages, legalPages]
+/** Public profiles whose owners let search engines index them. */
+const profilePages: SitemapSource = async ({ env }) => {
+  const prisma = createPrisma(env)
+  try {
+    const profiles = await listIndexableProfiles(prisma, new Date())
+    return profiles.map((profile) => ({ path: `/user/${profile.username}`, lastModified: profile.updatedAt.toISOString().slice(0, 10) }))
+  } finally {
+    await prisma.$disconnect()
+  }
+}
+
+export const SITEMAP_SOURCES: SitemapSource[] = [startPage, topicPages, legalPages, profilePages]
 
 export async function sitemapXml(context: SitemapContext, settings: SeoSettings, sources = SITEMAP_SOURCES): Promise<string> {
   const entries = (await Promise.all(sources.map((source) => source(context)))).flat()
