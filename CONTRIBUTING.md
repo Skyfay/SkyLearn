@@ -9,6 +9,8 @@ Thanks for helping with SkyLearn. The conventions for code, content and tests ar
 - Run `pnpm validate` and `pnpm build` before opening it.
 - Give it one changelog label, like `changelog: feature` or `changelog: fix` (see [scripts/release/README.md](scripts/release/README.md)). Maintainers set it if you cannot.
 - If someone reported the problem, add a line `Reported-by: @login` to the description; the release notes thank them together with you.
+- If it closes an issue, write `Fixes #123` in the description; the release notes link the issue.
+- If people running an instance must do something before or after updating, describe it in a `## Before updating` section. A pull request labelled `changelog: breaking` needs one; it appears at the top of the release.
 
 ## Pull request titles
 

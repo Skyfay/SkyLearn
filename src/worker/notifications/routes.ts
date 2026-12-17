@@ -13,7 +13,6 @@ import {
 } from "@shared/notifications"
 import type { AppEnv } from "../app"
 import { currentUser, readJson } from "../current-user"
-import { findAuthEpoch } from "../db/accounts"
 import {
   countSubscriptions,
   deleteSubscription,
@@ -136,9 +135,9 @@ notifications.post("/push/subscribe", async (c) => {
   const parsed = subscribeBody.safeParse(read.body)
   if (!parsed.success) return invalid(c)
   if (!isPushEndpoint(parsed.data.endpoint, c.env)) return c.json({ code: "INVALID_ENDPOINT" }, 422)
-  const epoch = await findAuthEpoch(c.var.prisma, user.id)
-  if (epoch === null) return unauthorized(c)
-  await saveSubscription(c.var.prisma, user.id, epoch, {
+  // The epoch the session was checked under, not a fresh read: a recovery that lands while the body
+  // is still arriving raises the epoch, and the subscription of the locked-out holder then stays stale.
+  await saveSubscription(c.var.prisma, user.id, user.authEpoch, {
     endpoint: parsed.data.endpoint,
     p256dh: parsed.data.keys.p256dh,
     auth: parsed.data.keys.auth,

@@ -20,6 +20,13 @@ export const MAIL_INSTANCES = {
   none: { port: APP_PORT + 7 },
 }
 export const OUTPUT_DIR = "e2e/.output"
+/**
+ * What the tests run against: "worker" (default) the Worker build in workerd; "node" the Node server
+ * of the Docker image (pnpm build:server) as a process; "docker" that server in the image
+ * SKYLEARN_E2E_IMAGE (default skylearn:e2e, built here unless SKYLEARN_E2E_IMAGE is set).
+ */
+export const TARGET = process.env.SKYLEARN_E2E_TARGET || "worker"
+if (!["worker", "node", "docker"].includes(TARGET)) throw new Error(`SKYLEARN_E2E_TARGET must be worker, node or docker, not ${TARGET}`)
 /** Two OpenID Connect providers, both served by the stand-in in e2e/server.mjs (one issuer, two clients). */
 export const OIDC_CLIENTS = [
   { id: "test-id", name: "Test ID", clientId: "skylearn-e2e", clientSecret: "e2e-client-secret" },

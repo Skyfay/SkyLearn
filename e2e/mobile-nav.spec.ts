@@ -28,7 +28,7 @@ test("the topics tab lists collections, filters packs and picks a kind", async (
   await page.getByTestId("collection-tile-geography").click()
   await expect(page).toHaveURL(/\/collections\/geography$/)
   await expect(page.getByTestId("kind-select")).toContainText("Countries")
-  await expect(page.getByTestId("pack-row-countries-europe")).toBeVisible()
+  await expect(page.getByTestId("pack-row-countries-europe")).toContainText("0 of 46 known")
   await page.getByTestId("kind-select").click()
   await page.getByTestId("kind-flags").click()
   await expect(page).toHaveURL(/kind=flags/)

@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
 import { CollectionMobile } from "@/components/learn/collection-mobile"
 import { fadeLeft, GroupMotif, RegionOutline } from "@/components/learn/motifs"
+import { KnownBar, knownCounts, KnownOf } from "@/components/learn/known-bar"
 import { collectionIcon, collectionSummary, collectionTitle, groupTitle, packKind } from "@/components/learn/labels"
 import { localized } from "@/lib/content"
-import { collectionGroups, GAME_MODES, knownInMode, modeRow, type CollectionGroup, type GameMode, type ModeRow } from "@/lib/learning/collections"
+import { collectionGroups, GAME_MODES, modeRow, type CollectionGroup, type GameMode, type ModeRow } from "@/lib/learning/collections"
 import { useLearnerStats, usePackSummaries, type LearnerStats } from "@/lib/learning/stats"
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -54,7 +55,7 @@ function CollectionPage() {
   const defaultMode = modes[0] ?? "map-tap"
   const mode = search.mode && modes.includes(search.mode) ? search.mode : defaultMode
   if (summaries.index && !own.length) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
-  if (isMobile) return <CollectionMobile collectionId={collectionId} kind={search.kind} summaries={summaries} />
+  if (isMobile) return <CollectionMobile collectionId={collectionId} kind={search.kind} summaries={summaries} mode={defaultMode} bests={bests} signedIn={!!summaries.userId} />
 
   const groups = collectionGroups(summaries.packs, collectionId, search.kind)
   const packs = groups.flatMap((group) => group.packs)
@@ -176,30 +177,24 @@ function Segmented<T extends string>(props: { label: string; name: string; value
 
 function GroupCard({ group, hasMap, mode, bests, signedIn }: { group: CollectionGroup; hasMap: boolean; mode: GameMode; bests: LearnerStats["bests"] | undefined; signedIn: boolean }) {
   const rows = group.packs.map((pack) => modeRow(pack, mode, bests))
-  const dotsRow = rows.find((row) => row.exerciseIds.length) ?? null
-  const known = dotsRow ? knownInMode(dotsRow) : null
+  const barRow = rows.find((row) => row.exerciseIds.length) ?? null
   const count = group.keys.length
-  const size = count > 100 ? 5 : count > 40 ? 8 : 11
   return (
     <section id={group.id} className="flex scroll-mt-20 flex-col overflow-hidden rounded-2xl border bg-card shadow-card" data-testid={`group-${group.id}`}>
-      <div className="relative flex h-32 flex-col justify-between gap-2 overflow-hidden border-b bg-secondary px-4 py-3.5">
-        {/* The region's outline, or for collections without maps their motif. */}
-        <RegionOutline id={group.id} className="absolute top-2 -right-3 h-[120px] w-[78%]" style={fadeLeft(45)} />
-        {!hasMap && <GroupMotif collection={group.packs[0].pack.collection} className="absolute top-2 -right-1 h-[120px] w-[78%]" style={fadeLeft(45)} />}
-        <div className="relative flex items-center justify-between gap-2">
+      <div className="relative flex h-[136px] flex-col justify-between gap-2 overflow-hidden border-b px-4 py-3.5">
+        {/* The region's outline, or for collections without maps their motif, only as a faint watermark. */}
+        <RegionOutline id={group.id} className="absolute -top-1.5 -right-2.5 h-[108px] w-[62%] opacity-45" style={fadeLeft(55)} />
+        {!hasMap && <GroupMotif collection={group.packs[0].pack.collection} className="absolute -top-1 -right-1.5 h-[100px] w-[62%] opacity-45" style={fadeLeft(55)} />}
+        <div className="relative flex flex-col gap-1">
           <h2 className="text-[17px] font-semibold tracking-[-0.02em]">
             {/* The region's first pack (its countries, or the only pack of a kind). */}
             <Link to="/topics/$packId" params={{ packId: group.packs[0].pack.id }} className="hover:underline" data-testid={`group-link-${group.id}`}>
               {groupTitle(group.id)}
             </Link>
           </h2>
-          <span className="font-mono text-[11px] text-muted-foreground">{m.pack_items({ count })}</span>
+          <span className="font-mono text-xs text-muted-foreground">{m.pack_items({ count })}</span>
         </div>
-        <div aria-hidden="true" className={cn("relative flex flex-wrap content-end", count > 100 ? "gap-[3px]" : "gap-1")}>
-          {group.keys.map((key) => (
-            <span key={key} className={cn("rounded-full", known?.has(key) ? "bg-primary" : "bg-border-strong")} style={{ width: size, height: size }} />
-          ))}
-        </div>
+        {barRow && <GroupBar row={barRow} count={count} />}
       </div>
       <div className="flex flex-col gap-1.5 p-2.5">
         {rows.map((row) => (
@@ -207,6 +202,19 @@ function GroupCard({ group, hasMap, mode, bests, signedIn }: { group: Collection
         ))}
       </div>
     </section>
+  )
+}
+
+function GroupBar({ row, count }: { row: ModeRow; count: number }) {
+  const { known, due, dueOnly } = knownCounts(row)
+  return (
+    <div className="relative flex flex-col gap-2" data-testid="group-bar" data-known={known}>
+      <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+        <KnownOf known={known} count={count} />
+        {due > 0 && <span>{m.learn_due({ count: due })}</span>}
+      </div>
+      <KnownBar known={known} dueOnly={dueOnly} count={count} />
+    </div>
   )
 }
 
@@ -256,7 +264,7 @@ function Legend() {
         )
       })}
       <span className="flex-1" />
-      <span>{m.collection_dots()}</span>
+      <span>{m.collection_bar()}</span>
     </div>
   )
 }

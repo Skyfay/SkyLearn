@@ -7,6 +7,13 @@ generator client {
   runtime  = "cloudflare"
 }
 
+// The same client for the Node server of the Docker image (src/node); the Node build swaps it in.
+generator node {
+  provider = "prisma-client"
+  output   = "../src/worker/db/generated-node"
+  runtime  = "nodejs"
+}
+
 datasource db {
   provider = "sqlite"
 }
@@ -267,6 +274,7 @@ model Review {
 
   @@index([userId, datasetId, itemKey, exerciseId, answeredAt])
   @@index([userId, datasetId, itemKey, givenKey])
+  @@index([userId, answeredAt])
   @@index([sessionId])
   @@map("review")
 }

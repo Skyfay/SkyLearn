@@ -36,6 +36,20 @@ app.use("*", async (c, next) => {
   if (!c.res.headers.has("Cache-Control")) c.res.headers.set("Cache-Control", "no-store")
 })
 
+// SkyLearn's own API changes state only through JSON requests. An HTML form, also one on a
+// same-site page that still gets the SameSite=Lax session cookie, cannot send application/json
+// without a CORS preflight, which this API never answers. Checked here for every route instead of
+// per handler, so a handler without a body is covered too. Better Auth checks the Origin of its
+// own endpoints under /api/auth.
+app.use("*", async (c, next) => {
+  const method = c.req.method
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS" || c.req.path.startsWith("/api/auth/")) return next()
+  if (!c.req.header("content-type")?.toLowerCase().startsWith("application/json")) {
+    return c.json({ code: "UNSUPPORTED_MEDIA_TYPE" }, 415)
+  }
+  await next()
+})
+
 // Coarse per-IP limits (Workers Rate Limiting): all API calls, and stricter for auth POSTs.
 app.use("*", async (c, next) => {
   const ip = limiterKey(c.req.header("cf-connecting-ip"))

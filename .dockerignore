@@ -1,0 +1,25 @@
+# Only what the image build needs (see Dockerfile).
+.git
+.github
+**/node_modules
+dist
+docs
+e2e
+test-results
+playwright-report
+.wrangler
+.tanstack
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+src/client/paraglide
+src/worker/db/generated
+src/worker/db/generated-node
+public/content
+public/flags
+public/images
+prisma/dev.db
+*.tsbuildinfo
+Dockerfile
+compose.yaml

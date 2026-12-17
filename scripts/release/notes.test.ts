@@ -13,8 +13,12 @@ import {
   entriesOf,
   labelProblem,
   mergedPullRequests,
+  notices,
+  beforeUpdating,
   nextVersion,
+  dockerSection,
   renderBody,
+  renderChangelogPage,
   renderInitialBody,
   sections,
   stampBody,
@@ -30,7 +34,7 @@ const repo = "Skyfay/SkyLearn"
 
 function pr(number: number, title: string, labels: string[], extra: Partial<PullRequest> = {}): PullRequest {
   const prefixed = labels.map((l) => (l.startsWith("area:") ? l : `changelog: ${l}`))
-  return { number, title, body: null, labels: prefixed, author: "Skyfay", contributors: [], headRef: `skyfay/b${number}`, baseRef: "dev", ...extra }
+  return { number, title, body: null, labels: prefixed, author: "Skyfay", contributors: [], issues: [], headRef: `skyfay/b${number}`, baseRef: "dev", ...extra }
 }
 
 describe("mergedPullRequests", () => {
@@ -77,7 +81,7 @@ describe("changelogSection", () => {
 describe("entriesOf", () => {
   it("uses the title, adds area, link and thanks an outside author", () => {
     expect(entriesOf(pr(31, "Add a space collection", ["content", "area:web"], { author: "someone" }), config, repo, "Skyfay")).toEqual([
-      "- **web**: Add a space collection ([#31](https://github.com/Skyfay/SkyLearn/pull/31)) Thanks @someone",
+      "- **web**: Add a space collection Thanks @someone ([#31](https://github.com/Skyfay/SkyLearn/pull/31))",
     ])
   })
 
@@ -129,8 +133,8 @@ describe("sections and versions", () => {
 
 describe("release body", () => {
   it("starts with the placeholder until publishing stamps the date", () => {
-    const body = renderBody(sections([pr(2, "Add flags", ["feature"])], config, repo, "Skyfay"))
-    expect(body).toBe(`${UNRELEASED_LINE}\n\n### ✨ Features\n\n- Add flags ([#2](https://github.com/Skyfay/SkyLearn/pull/2))\n`)
+    const body = renderBody(sections([pr(2, "Add flags", ["feature"])], config, repo, "Skyfay"), "v0.2.0")
+    expect(body).toBe(`${UNRELEASED_LINE}\n\n### ✨ Features\n\n- Add flags ([#2](https://github.com/Skyfay/SkyLearn/pull/2))\n\n${dockerSection("v0.2.0")}\n`)
     expect(stampBody(body, "2026-12-17").split("\n")[0]).toBe("*Released: 2026-12-17*")
   })
 
@@ -154,9 +158,19 @@ describe("titleProblem", () => {
   })
 })
 
+describe("Docker section", () => {
+  it("names the image, its other tags and the platforms like DBackup and SkySend", () => {
+    expect(dockerSection("v1.4.2")).toBe(
+      "### 🐳 Docker\n\n- **Image**: `skyfay/skylearn:v1.4.2`\n- **Also tagged as**: `latest`, `v1`\n- **Platforms**: linux/amd64, linux/arm64",
+    )
+    expect(dockerSection("0.3.0")).toContain("`skyfay/skylearn:v0.3.0`")
+    expect(dockerSection("0.3.0")).toContain("- **Also tagged as**: `latest`\n")
+  })
+})
+
 describe("first release", () => {
   it("is the placeholder line and the overview", () => {
-    expect(renderInitialBody("First version.\n\n")).toBe(`${UNRELEASED_LINE}\n\nFirst version.\n`)
+    expect(renderInitialBody("First version.\n\n", "v0.1.0")).toBe(`${UNRELEASED_LINE}\n\nFirst version.\n\n${dockerSection("v0.1.0")}\n`)
   })
 })
 
@@ -165,7 +179,7 @@ describe("thanks", () => {
     const body = "Fixes the leak.\n\nReported-by: @simonerni, @Skyfay\n<!-- Reported-by: @hidden -->"
     const p = pr(7, "Close the leak", ["security"], { body, contributors: ["MicLieg", "skyfay", "dependabot[bot]", "micLieg"] })
     expect(thanksOf(p, config, "Skyfay")).toEqual(["MicLieg", "simonerni"])
-    expect(entriesOf(p, config, repo, "Skyfay")[0]).toMatch(/\) Thanks @MicLieg, @simonerni$/)
+    expect(entriesOf(p, config, repo, "Skyfay")[0]).toMatch(/ Thanks @MicLieg, @simonerni \(\[#7\]\(https:\/\/github.com\/Skyfay\/SkyLearn\/pull\/7\)\)$/)
   })
 
   it("reads logins from Reported-by lines and GitHub noreply co-authors", () => {
@@ -173,5 +187,56 @@ describe("thanks", () => {
     expect(loginFromEmail("12345+MicLieg@users.noreply.github.com")).toBe("MicLieg")
     expect(loginFromEmail("someone@example.com")).toBeNull()
     expect(coAuthors("Fix it\n\nCo-authored-by: Mic <1+MicLieg@users.noreply.github.com>\nCo-authored-by: X <x@example.com>")).toEqual(["MicLieg"])
+  })
+})
+
+describe("lines like DBackup and SkySend", () => {
+  const issue = { number: 88, url: "https://github.com/Skyfay/SkyLearn/issues/88" }
+
+  it("links the closed issue first and the pull request with the thanks", () => {
+    const outside = pr(118, "Cap the storage", ["feature", "area:server"], { author: "MicLieg", issues: [issue] })
+    expect(entriesOf(outside, config, repo, "Skyfay")).toEqual([
+      "- **server**: Cap the storage ([#88](https://github.com/Skyfay/SkyLearn/issues/88)) Thanks @MicLieg ([#118](https://github.com/Skyfay/SkyLearn/pull/118))",
+    ])
+    expect(entriesOf(pr(119, "Render HTML in notes", ["feature"], { issues: [issue] }), config, repo, "Skyfay")).toEqual([
+      "- Render HTML in notes ([#88](https://github.com/Skyfay/SkyLearn/issues/88))",
+    ])
+  })
+})
+
+describe("before updating", () => {
+  const breaking = "Intro\n\n## Before updating\n\nRename `A` to `B`\nin your vars.\n\n## Testing\n- e2e"
+
+  it("reads the section as one paragraph, also as Upgrade notes", () => {
+    expect(beforeUpdating(breaking)).toBe("Rename `A` to `B` in your vars.")
+    expect(beforeUpdating("### Upgrade notes\nBack up first.")).toBe("Back up first.")
+    expect(beforeUpdating("## Before updating\n<!-- nothing yet -->\n")).toBeNull()
+  })
+
+  it("puts breaking notices first and asks breaking pull requests for the section", () => {
+    const prs = [pr(1, "a", ["feature"], { body: "## Before updating\nMigrate once." }), pr(2, "b", ["breaking"], { body: breaking })]
+    expect(notices(prs)).toEqual(["> ⚠️ **Breaking:** Rename `A` to `B` in your vars.", "> ⚠️ **Before updating:** Migrate once."])
+    expect(labelProblem(["changelog: breaking"], config, "no section")).toContain("Before updating")
+    expect(labelProblem(["changelog: breaking"], config, breaking)).toBeNull()
+  })
+
+  it("stands between the date and the first section", () => {
+    const body = renderBody(sections([pr(2, "Add flags", ["feature"])], config, repo, "Skyfay"), "v0.2.0", ["> ⚠️ **Before updating:** Back up."])
+    expect(body.split("\n").slice(0, 5)).toEqual([UNRELEASED_LINE, "", "> ⚠️ **Before updating:** Back up.", "", "### ✨ Features"])
+  })
+})
+
+describe("changelog page", () => {
+  it("lists releases newest first with the title after the tag, inside v-pre", () => {
+    const page = renderChangelogPage([
+      { tag: "v0.2.0", name: "v0.2.0 - Space & Chemistry", body: "*Released: 2026-12-20*\n\n### ✨ Features\n\n- {{ x }}" },
+      { tag: "v0.1.0", name: "v0.1.0", body: "*Released: 2026-12-18*" },
+    ])
+    expect(page).toContain("::: v-pre\n\n## v0.2.0 - Space & Chemistry\n\n*Released: 2026-12-20*")
+    expect(page.indexOf("## v0.2.0")).toBeLessThan(page.indexOf("## v0.1.0"))
+    expect(page).toContain("## v0.1.0\n")
+    expect(page.trimEnd().endsWith(":::")).toBe(true)
+    expect(renderChangelogPage([])).toContain("No release yet.")
+    expect(renderChangelogPage([{ tag: "v1.0.0", name: null, body: "- Allow <details> and `<kbd>`" }])).toContain("- Allow &lt;details> and `<kbd>`")
   })
 })

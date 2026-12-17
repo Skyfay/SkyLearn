@@ -11,6 +11,9 @@
 //     e2e/.output/dev.log (the tests read the registration codes from the mails logged there)
 //   - more instances of that build with other mail providers (MAIL_INSTANCES: SMTP, an HTTP API,
 //     none), each with its own D1, served by `wrangler dev` on their own ports
+// With SKYLEARN_E2E_TARGET "node" or "docker" (e2e/env.mjs) the same instances run on the Node
+// server of the Docker image instead (e2e/server-node.mjs), as processes or containers, each with
+// its own SQLite file in e2e/.output/state*/; the main instance then mails through the SMTP stand-in.
 // Playwright starts this file as its webServer (playwright.config.ts).
 
 import { spawn, spawnSync } from "node:child_process"
@@ -30,6 +33,7 @@ import {
   MOCK_SMTP_PORT,
   OIDC_CLIENTS,
   OUTPUT_DIR,
+  TARGET,
 } from "./env.mjs"
 
 const root = path.resolve(import.meta.dirname, "..")
@@ -106,7 +110,7 @@ function prepareDatabase(stateDir) {
 }
 
 const state = path.join(out, "state")
-prepareDatabase(state)
+if (TARGET === "worker") prepareDatabase(state)
 
 // ── OpenID Connect stand-in (authorization code + PKCE) ─────────────
 
@@ -385,116 +389,121 @@ createServer(async (req, res) => {
   json(res, 404, { error: "not_found" })
 }).listen(MOCK_MAIL_PORT, "127.0.0.1")
 
-// ── The app ─────────────────────────────────────────────────────────
+if (TARGET !== "worker") {
+  const { startNodeInstances } = await import("./server-node.mjs")
+  await startNodeInstances({ root, out, vars: config.vars, secrets })
+} else {
+  // ── The app ─────────────────────────────────────────────────────────
 
-const env = {
-  ...process.env,
-  SKYLEARN_WRANGLER_CONFIG: configPath,
-  SKYLEARN_STATE_DIR: state,
-  SKYLEARN_E2E_OUT_DIR: path.relative(root, path.join(out, "dist")),
-}
+  const env = {
+    ...process.env,
+    SKYLEARN_WRANGLER_CONFIG: configPath,
+    SKYLEARN_STATE_DIR: state,
+    SKYLEARN_E2E_OUT_DIR: path.relative(root, path.join(out, "dist")),
+  }
 
-// The build points .wrangler/deploy/config.json (what `wrangler deploy` and `vite preview` read) at
-// its output. Preview needs that while it starts; afterwards the previous file comes back, so a
-// later deploy from this checkout never picks up the test build.
-const deployConfig = path.join(root, ".wrangler", "deploy", "config.json")
-const previousDeployConfig = existsSync(deployConfig) ? readFileSync(deployConfig) : null
-let restored = false
-function restoreDeployConfig() {
-  if (restored) return
-  restored = true
-  if (previousDeployConfig) writeFileSync(deployConfig, previousDeployConfig)
-  else rmSync(deployConfig, { force: true })
-}
-process.on("exit", restoreDeployConfig)
+  // The build points .wrangler/deploy/config.json (what `wrangler deploy` and `vite preview` read) at
+  // its output. Preview needs that while it starts; afterwards the previous file comes back, so a
+  // later deploy from this checkout never picks up the test build.
+  const deployConfig = path.join(root, ".wrangler", "deploy", "config.json")
+  const previousDeployConfig = existsSync(deployConfig) ? readFileSync(deployConfig) : null
+  let restored = false
+  function restoreDeployConfig() {
+    if (restored) return
+    restored = true
+    if (previousDeployConfig) writeFileSync(deployConfig, previousDeployConfig)
+    else rmSync(deployConfig, { force: true })
+  }
+  process.on("exit", restoreDeployConfig)
 
-const build = spawnSync("pnpm", ["exec", "vite", "build", "--logLevel", "warn"], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] })
-if (build.status !== 0) {
-  restoreDeployConfig()
-  process.stderr.write(build.stdout)
-  process.stderr.write(build.stderr)
-  throw new Error("Building the app for the e2e tests failed")
-}
+  const build = spawnSync("pnpm", ["exec", "vite", "build", "--logLevel", "warn"], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] })
+  if (build.status !== 0) {
+    restoreDeployConfig()
+    process.stderr.write(build.stdout)
+    process.stderr.write(build.stderr)
+    throw new Error("Building the app for the e2e tests failed")
+  }
 
-// ── More instances with other mail providers ────────────────────────
-// Copies of the build next to it (so its assets in dist/client still resolve), each with its own
-// vars, secrets and D1, served by `wrangler dev` without building again.
+  // ── More instances with other mail providers ────────────────────────
+  // Copies of the build next to it (so its assets in dist/client still resolve), each with its own
+  // vars, secrets and D1, served by `wrangler dev` without building again.
 
-const children = []
-process.on("exit", () => children.forEach((child) => child.kill()))
-const builtWorker = path.join(out, "dist", "skylearn")
-const mailVars = {
-  smtp: { MAIL_PROVIDER: "smtp", SMTP_HOST: "localhost", SMTP_PORT: String(MOCK_SMTP_PORT), SMTP_SECURITY: "none" },
-  resend: { MAIL_PROVIDER: "resend", MAIL_API_URL: `http://localhost:${MOCK_MAIL_PORT}/emails` },
-  none: { MAIL_PROVIDER: "none" },
-}
-const mailSecrets = { resend: [`MAIL_API_KEY=${MOCK_MAIL_API_KEY}`] }
+  const children = []
+  process.on("exit", () => children.forEach((child) => child.kill()))
+  const builtWorker = path.join(out, "dist", "skylearn")
+  const mailVars = {
+    smtp: { MAIL_PROVIDER: "smtp", SMTP_HOST: "localhost", SMTP_PORT: String(MOCK_SMTP_PORT), SMTP_SECURITY: "none" },
+    resend: { MAIL_PROVIDER: "resend", MAIL_API_URL: `http://localhost:${MOCK_MAIL_PORT}/emails` },
+    none: { MAIL_PROVIDER: "none" },
+  }
+  const mailSecrets = { resend: [`MAIL_API_KEY=${MOCK_MAIL_API_KEY}`] }
 
-async function waitForHealth(url, what) {
-  for (let i = 0; i < 600; i++) {
+  async function waitForHealth(url, what) {
+    for (let i = 0; i < 600; i++) {
+      try {
+        if ((await fetch(`${url}/api/health`)).ok) return
+      } catch {
+        // not listening yet
+      }
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+    throw new Error(`${what} did not start`)
+  }
+
+  await Promise.all(
+    Object.entries(MAIL_INSTANCES).map(async ([name, { port }]) => {
+      const dir = path.join(out, "dist", `skylearn-${name}`)
+      cpSync(builtWorker, dir, { recursive: true })
+      const workerConfig = JSON.parse(readFileSync(path.join(dir, "wrangler.json"), "utf8"))
+      delete workerConfig.configPath
+      delete workerConfig.userConfigPath
+      workerConfig.vars = { ...workerConfig.vars, APP_URL: `http://localhost:${port}`, ...mailVars[name] }
+      writeFileSync(path.join(dir, "wrangler.json"), JSON.stringify(workerConfig, null, 2))
+      writeFileSync(path.join(dir, ".dev.vars"), [...secrets, ...(mailSecrets[name] ?? []), ""].join("\n"))
+      const stateDir = path.join(out, `state-${name}`)
+      prepareDatabase(stateDir)
+      const instanceLog = createWriteStream(path.join(out, `${name}.log`))
+      const child = spawn(
+        "pnpm",
+        ["exec", "wrangler", "dev", "--config", path.join(dir, "wrangler.json"), "--port", String(port), "--ip", "localhost", "--persist-to", stateDir, "--show-interactive-dev-session=false"],
+        { cwd: root, env: { ...process.env, CI: "1" }, stdio: ["ignore", "pipe", "pipe"] },
+      )
+      children.push(child)
+      child.stdout.pipe(instanceLog)
+      child.stderr.pipe(instanceLog)
+      child.on("exit", (code) => {
+        if (code !== null) process.exit(code || 1)
+      })
+      await waitForHealth(`http://localhost:${port}`, `The ${name} instance`)
+    }),
+  )
+
+  const log = createWriteStream(path.join(out, "dev.log"))
+  const preview = spawn("pnpm", ["exec", "vite", "preview", "--port", String(APP_PORT), "--strictPort"], {
+    cwd: root,
+    env,
+    stdio: ["ignore", "pipe", "pipe"],
+  })
+  for (const stream of [preview.stdout, preview.stderr]) {
+    stream.on("data", (chunk) => {
+      log.write(chunk)
+      process.stdout.write(chunk)
+    })
+  }
+  preview.on("exit", (code) => process.exit(code ?? 1))
+  for (const signal of ["SIGINT", "SIGTERM"]) {
+    process.on(signal, () => {
+      preview.kill(signal)
+      children.forEach((child) => child.kill(signal))
+    })
+  }
+
+  for (let i = 0; i < 600 && !restored; i++) {
     try {
-      if ((await fetch(`${url}/api/health`)).ok) return
+      if ((await fetch(`${appUrl}/api/health`)).ok) restoreDeployConfig()
     } catch {
       // not listening yet
     }
-    await new Promise((resolve) => setTimeout(resolve, 200))
+    if (!restored) await new Promise((resolve) => setTimeout(resolve, 200))
   }
-  throw new Error(`${what} did not start`)
-}
-
-await Promise.all(
-  Object.entries(MAIL_INSTANCES).map(async ([name, { port }]) => {
-    const dir = path.join(out, "dist", `skylearn-${name}`)
-    cpSync(builtWorker, dir, { recursive: true })
-    const workerConfig = JSON.parse(readFileSync(path.join(dir, "wrangler.json"), "utf8"))
-    delete workerConfig.configPath
-    delete workerConfig.userConfigPath
-    workerConfig.vars = { ...workerConfig.vars, APP_URL: `http://localhost:${port}`, ...mailVars[name] }
-    writeFileSync(path.join(dir, "wrangler.json"), JSON.stringify(workerConfig, null, 2))
-    writeFileSync(path.join(dir, ".dev.vars"), [...secrets, ...(mailSecrets[name] ?? []), ""].join("\n"))
-    const stateDir = path.join(out, `state-${name}`)
-    prepareDatabase(stateDir)
-    const instanceLog = createWriteStream(path.join(out, `${name}.log`))
-    const child = spawn(
-      "pnpm",
-      ["exec", "wrangler", "dev", "--config", path.join(dir, "wrangler.json"), "--port", String(port), "--ip", "localhost", "--persist-to", stateDir, "--show-interactive-dev-session=false"],
-      { cwd: root, env: { ...process.env, CI: "1" }, stdio: ["ignore", "pipe", "pipe"] },
-    )
-    children.push(child)
-    child.stdout.pipe(instanceLog)
-    child.stderr.pipe(instanceLog)
-    child.on("exit", (code) => {
-      if (code !== null) process.exit(code || 1)
-    })
-    await waitForHealth(`http://localhost:${port}`, `The ${name} instance`)
-  }),
-)
-
-const log = createWriteStream(path.join(out, "dev.log"))
-const preview = spawn("pnpm", ["exec", "vite", "preview", "--port", String(APP_PORT), "--strictPort"], {
-  cwd: root,
-  env,
-  stdio: ["ignore", "pipe", "pipe"],
-})
-for (const stream of [preview.stdout, preview.stderr]) {
-  stream.on("data", (chunk) => {
-    log.write(chunk)
-    process.stdout.write(chunk)
-  })
-}
-preview.on("exit", (code) => process.exit(code ?? 1))
-for (const signal of ["SIGINT", "SIGTERM"]) {
-  process.on(signal, () => {
-    preview.kill(signal)
-    children.forEach((child) => child.kill(signal))
-  })
-}
-
-for (let i = 0; i < 600 && !restored; i++) {
-  try {
-    if ((await fetch(`${appUrl}/api/health`)).ok) restoreDeployConfig()
-  } catch {
-    // not listening yet
-  }
-  if (!restored) await new Promise((resolve) => setTimeout(resolve, 200))
 }

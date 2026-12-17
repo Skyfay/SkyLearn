@@ -139,6 +139,9 @@ test("changing a role needs a recent sign-in", async ({ page, uid, newDevice, ip
   // Forms and unknown body fields are refused.
   expect((await page.request.post(`/api/admin/users/${id}/ban`, { headers: { "cf-connecting-ip": ip }, form: { reason: "x" } })).status()).toBe(415)
   expect((await page.request.post(`/api/admin/users/${id}/ban`, { headers, data: { reason: "x", role: "admin" } })).status()).toBe(400)
+  // Also actions without a body: a form must not lift a ban.
+  expect((await page.request.post(`/api/admin/users/${id}/unban`, { headers: { "cf-connecting-ip": ip }, form: {} })).status()).toBe(415)
+  expect((await page.request.post(`/api/admin/users/${id}/unban`, { headers: { "cf-connecting-ip": ip }, multipart: {} })).status()).toBe(415)
 })
 
 test("the admin log lists every action and finds them by name", async ({ page, uid, newDevice }) => {
@@ -190,7 +193,7 @@ test("the instance page shows the settings and sends a test mail", async ({ page
   await mail.getByRole("button", { name: "Send a test mail to me" }).click()
   await expect(mail.getByRole("status")).toHaveText(`Sent to ${admin.email}.`)
   expect(await nextMail(admin.email, known)).toContain("can send email")
-  await page.goto("/admin/log?group=instance")
+  await page.goto(`/admin/log?group=instance&q=${admin.username}`)
   await expect(page.getByTestId("admin-log-entry").first()).toHaveAttribute("data-action", "test_mail")
 
   // Unknown body fields are refused.
@@ -209,7 +212,7 @@ test("an admin exports the users as CSV and filters the list", async ({ page, ui
   const csv = await (await page.request.get("/api/admin/users.csv", { headers: { "cf-connecting-ip": ip } })).text()
   expect(csv.split("\r\n")[0]).toBe('"id","username","email","created_at","last_login_at","setup_done","admin","banned","ban_expires","password","passkeys","two_factor","providers"')
   expect(csv).toContain(`,"${admin.username}","${admin.email}",`)
-  await page.goto("/admin/log?group=instance")
+  await page.goto(`/admin/log?group=instance&q=${admin.username}`)
   await expect(page.getByTestId("admin-log-entry").first()).toHaveAttribute("data-action", "export_users")
 
   // Filters live in the URL: someone who just signed in is not inactive, an admin is an admin.
