@@ -22,6 +22,7 @@
     "db:diff": "node scripts/db-diff.mjs",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:migrate:remote:dev": "wrangler d1 migrations apply DB --remote --env dev",
     "cf-typegen": "wrangler types src/worker/worker-configuration.d.ts --include-runtime=false"
   },
   "engines": {
