@@ -1,23 +1,25 @@
 import { Hono } from "hono"
-import { isLegalKind, type LegalLinks } from "@shared/legal"
+import { isLegalKind, type LegalKind, type LegalLinks } from "@shared/legal"
 import type { AppEnv } from "./app"
-import { findLegalPage, legalLocales } from "./db/legal"
+import { findLegalPage, legalLinks, legalLocales } from "./db/legal"
 import { instanceFromEnv } from "./html"
 
 // The instance's legal pages, public (no sign-in): links on the start page, sign-in and the account
 // menu. Admins edit them under /api/admin/legal.
 //
 //   GET /api/legal                  where each page is: { privacy: { url, locales }, imprint: … }
-//   GET /api/legal/:kind?locale=de  one page in the closest language
+//   GET /api/legal/:kind?locale=de  one page in the closest language (its own, the text for all, English)
 
 export const legal = new Hono<AppEnv>()
 
 legal.get("/", async (c) => {
   const instance = instanceFromEnv(c.env)
-  const locales = await legalLocales(c.var.prisma)
+  const [locales, adminLinks] = await Promise.all([legalLocales(c.var.prisma), legalLinks(c.var.prisma)])
+  // The Worker's vars go first, then a link admins set, then the page's own text (locales).
+  const adminUrl = (kind: LegalKind) => adminLinks.find((link) => link.kind === kind)?.url ?? null
   const links: LegalLinks = {
-    privacy: { url: instance.privacyUrl, locales: locales.privacy },
-    imprint: { url: instance.imprintUrl, locales: locales.imprint },
+    privacy: { url: instance.privacyUrl ?? adminUrl("privacy"), locales: locales.privacy },
+    imprint: { url: instance.imprintUrl ?? adminUrl("imprint"), locales: locales.imprint },
   }
   return c.json(links, 200, { "Cache-Control": "public, max-age=60" })
 })

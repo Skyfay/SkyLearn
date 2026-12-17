@@ -340,7 +340,8 @@ model AdminAuditLog {
 }
 
 /// The instance's own pages (privacy policy, imprint), written by admins in Markdown, one row per
-/// language. An instance can link to pages elsewhere instead (PRIVACY_URL, IMPRINT_URL).
+/// language; locale "*" is one text for every language without its own. An instance can link to
+/// pages elsewhere instead (PRIVACY_URL, IMPRINT_URL, InstanceLegalLink).
 model InstancePage {
   kind      String // privacy | imprint (src/shared/legal.ts)
   locale    String
@@ -350,6 +351,17 @@ model InstancePage {
 
   @@id([kind, locale])
   @@map("instance_page")
+}
+
+/// A legal page that links elsewhere instead of showing its own text (set by admins). The
+/// PRIVACY_URL and IMPRINT_URL vars go first.
+model InstanceLegalLink {
+  kind      String   @id // privacy | imprint (src/shared/legal.ts)
+  url       String
+  updatedAt DateTime @default(now()) @map("updated_at")
+  updatedBy String?  @map("updated_by")
+
+  @@map("instance_legal_link")
 }
 
 // ── Notifications ───────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 import type { Context } from "hono"
 import { Hono } from "hono"
 import { z } from "zod"
-import { isLegalKind, LEGAL_MAX_CHARS } from "@shared/legal"
+import { ALL_LOCALES, isLegalKind, LEGAL_MAX_CHARS, LEGAL_URL_MAX_CHARS, legalUrl } from "@shared/legal"
 import { isLocale } from "../../client/paraglide/runtime.js"
 import type { AppEnv } from "../app"
 import { FRESH_SESSION_SECONDS } from "../auth/policy"
@@ -27,7 +27,7 @@ import {
   type LogGroup,
   type UserFilter,
 } from "../db/admin"
-import { allLegalPages, saveLegalPage } from "../db/legal"
+import { allLegalPages, legalLinks, saveLegalLink, saveLegalPage } from "../db/legal"
 import { instanceFromEnv } from "../html"
 import { requestLocale } from "../i18n"
 import { mailProviderId, type MailEnv } from "../mail/config"
@@ -54,8 +54,9 @@ import { instanceStatus } from "./instance"
 //   POST /api/admin/users/:id/revoke-sessions    { sessionId? }  one session or all
 //   POST /api/admin/users/:id/role               { role }        fresh sign-in, never from the last admin
 //   POST /api/admin/users/:id/delete             { email }       fresh sign-in, the account's email as confirmation
-//   GET  /api/admin/legal                        the instance's legal pages in every language
-//   POST /api/admin/legal/:kind/:locale          { body }        Markdown; empty removes the page
+//   GET  /api/admin/legal                        the instance's legal pages in every language, and links
+//   POST /api/admin/legal/:kind/link             { url }         link the page elsewhere; empty removes the link
+//   POST /api/admin/legal/:kind/:locale          { body }        Markdown ("*": every language); empty removes it
 
 export const admin = new Hono<AppEnv>()
 
@@ -237,7 +238,22 @@ admin.post("/users/:id/delete", async (c) => {
 admin.get("/legal", async (c) => {
   const guarded = await guard(c)
   if (guarded instanceof Response) return guarded
-  return c.json({ pages: await allLegalPages(c.var.prisma) })
+  const [pages, links] = await Promise.all([allLegalPages(c.var.prisma), legalLinks(c.var.prisma)])
+  return c.json({ pages, links })
+})
+
+admin.post("/legal/:kind/link", async (c) => {
+  const guarded = await guard(c)
+  if (guarded instanceof Response) return guarded
+  const kind = c.req.param("kind")
+  if (!isLegalKind(kind)) return c.json({ code: "NOT_FOUND" }, 404)
+  const body = await parseBody(c, z.strictObject({ url: z.string().max(LEGAL_URL_MAX_CHARS) }), LEGAL_URL_MAX_CHARS * 4 + 256)
+  if (body instanceof Response) return body
+  const raw = body.url.trim()
+  const url = raw ? legalUrl(raw) : null
+  if (raw && !url) return c.json({ code: "INVALID_URL" }, 400)
+  await saveLegalLink(c.env.DB, guarded.actor.id, kind, url)
+  return c.json({ ok: true })
 })
 
 admin.post("/legal/:kind/:locale", async (c) => {
@@ -245,7 +261,7 @@ admin.post("/legal/:kind/:locale", async (c) => {
   if (guarded instanceof Response) return guarded
   const kind = c.req.param("kind")
   const locale = c.req.param("locale")
-  if (!isLegalKind(kind) || !isLocale(locale)) return c.json({ code: "NOT_FOUND" }, 404)
+  if (!isLegalKind(kind) || (locale !== ALL_LOCALES && !isLocale(locale))) return c.json({ code: "NOT_FOUND" }, 404)
   // Up to four bytes per character in UTF-8, plus the JSON around it.
   const body = await parseBody(c, z.strictObject({ body: z.string().max(LEGAL_MAX_CHARS) }), LEGAL_MAX_CHARS * 4 + 1024)
   if (body instanceof Response) return body

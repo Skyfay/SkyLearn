@@ -1164,7 +1164,7 @@
   "legal_other_language": "Diese Seite gibt es noch nicht in deiner Sprache.",
   "legal_back": "Zurück",
   "admin_legal_title": "Rechtliches",
-  "admin_legal_lead": "Datenschutzerklärung und Impressum dieser Instanz, in Markdown geschrieben. Sie erscheinen unter /privacy und /imprint und sind auf der Startseite, bei der Anmeldung und im Kontomenü verlinkt.",
+  "admin_legal_lead": "Datenschutzerklärung und Impressum dieser Instanz: ein Link auf eine andere Seite oder ein eigener Text in Markdown unter /privacy und /imprint. Sie sind auf der Startseite, bei der Anmeldung und im Kontomenü verlinkt; eine Seite ohne Link und Text bleibt ausgeblendet.",
   "admin_legal_external": "Diese Instanz verlinkt stattdessen auf {url} (in den Einstellungen des Workers gesetzt), dieser Text wird also nicht angezeigt.",
   "admin_legal_language": "Sprache",
   "admin_legal_preview": "Vorschau",
@@ -1368,5 +1368,16 @@
   "seo_landing_title": "{app}: Länder, Flaggen, Hauptstädte und mehr lernen",
   "seo_topics_description": "Alle Themen auf {app}: Länder auf der Karte, Flaggen, Hauptstädte, Wappen, griechische Götter, Planeten und das Periodensystem. Kostenlose Quiz mit verteilter Wiederholung.",
   "seo_collection_description": "{collection} auf {app}: {packs} Themen mit Quiz und verteilter Wiederholung. Kostenlos, und du kannst ohne Konto loslegen.",
-  "seo_pack_description": "Lerne {title} mit {app}: {count} Karten mit Quiz und verteilter Wiederholung, die dich kurz vor dem Vergessen wieder abfragt. Kostenlos, ohne Konto."
+  "seo_pack_description": "Lerne {title} mit {app}: {count} Karten mit Quiz und verteilter Wiederholung, die dich kurz vor dem Vergessen wieder abfragt. Kostenlos, ohne Konto.",
+  "admin_legal_mode": "Seite",
+  "admin_legal_mode_text": "Eigener Text",
+  "admin_legal_mode_link": "Link",
+  "admin_legal_all_languages": "Alle Sprachen",
+  "admin_legal_all_hint": "Dieser Text gilt für jede Sprache ohne eigenen Text. Überschriften mit #, Listen mit -, Links als [Text](https://…). Speichere einen leeren Text, um ihn zu entfernen.",
+  "admin_legal_link_label": "Adresse der Seite «{page}»",
+  "admin_legal_link_hint": "Der Link führt direkt auf diese Adresse, zum Beispiel auf das Impressum deiner eigenen Website. Eigene Texte bleiben gespeichert, werden aber nicht angezeigt, solange der Link gesetzt ist.",
+  "admin_legal_link_remove": "Link entfernen",
+  "admin_legal_link_removed": "Link entfernt. Die Seite zeigt wieder ihren eigenen Text, falls sie einen hat.",
+  "admin_legal_link_invalid": "Gib eine vollständige Adresse mit https:// ein.",
+  "admin_legal_link_active": "Diese Seite verlinkt auf {url}, deshalb werden diese Texte nicht angezeigt. Entferne den Link unter «Link», um sie zu zeigen."
 }

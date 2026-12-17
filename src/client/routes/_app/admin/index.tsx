@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { BanIcon, ChevronRightIcon, FileTextIcon, ShieldAlertIcon, TriangleAlertIcon } from "lucide-react"
-import { LEGAL_KINDS, type LegalKind } from "@shared/legal"
+import { ALL_LOCALES, LEGAL_KINDS, type LegalKind } from "@shared/legal"
 import { AdminHeading, AdminProblem, Card, Chip, formatDate, formatDateTime, logAction, logDetail } from "@/components/admin/common"
 import { statusItems } from "@/components/admin/instance-status"
 import { LANGUAGE_NAMES } from "@/components/layout/language-switch"
@@ -176,9 +176,10 @@ function Attention({ overview, status }: { overview: InstanceOverview | undefine
   }
   if (legal.data) {
     for (const kind of LEGAL_KINDS) {
-      if (legalUrl[kind]) continue
-      const have = legal.data.filter((page) => page.kind === kind).map((page) => page.locale)
-      const missing = locales.filter((locale) => !have.includes(locale))
+      if (legalUrl[kind] || legal.data.links.some((link) => link.kind === kind)) continue
+      const have = legal.data.pages.filter((page) => page.kind === kind).map((page) => page.locale)
+      // A text for every language ("*") leaves none missing.
+      const missing = have.includes(ALL_LOCALES) ? [] : locales.filter((locale) => !have.includes(locale))
       if (!missing.length) continue
       notices.push({
         id: `legal-${kind}`,
