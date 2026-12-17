@@ -14,7 +14,7 @@ For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Va
 | :--- | :--- | :--- |
 | `APP_URL` | (required) | The public URL of the instance, `https://learn.example.com`, without a trailing slash. Links in mails, passkeys and OpenID Connect redirects depend on it. |
 | `APP_NAME` | `SkyLearn` | Name in the app, the browser tab and mails. At most 40 characters. |
-| `APP_LOGO_URL` | built-in mark | URL of a square SVG or PNG logo, or a path on the instance. Empty keeps the built-in mark. |
+| `APP_LOGO_URL` | built-in mark | URL of a square SVG or PNG logo, or a path on the instance. Empty keeps the built-in mark. Mails show it only if it is a PNG, JPEG or GIF. |
 | `ACCENT_COLOR` | `indigo` | A preset (`indigo`, `ultramarine`, `cobalt`, `violet`, `purple`, `coral`, `teal`, `green`) or a hex colour `#rrggbb`. Users can still pick another preset in their settings. |
 | `LANDING_PAGE` | `false` | `"true"` shows the public start page at `/`. Otherwise `/` leads straight into the app. See [Start and legal pages](/self-hosting/pages). |
 | `SERVICES_NAME` | none | Name of a family of services the instance belongs to, used as the heading above `SERVICES_LINKS` in the start page footer. Text or per-language object. |
