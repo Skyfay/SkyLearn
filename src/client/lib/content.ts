@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 import type { ExerciseModuleType } from "@shared/exercises/registry"
+import type { RegionOutline } from "@shared/outlines"
 import { getLocale } from "@/paraglide/runtime.js"
 
 // The learning content as the content build writes it to public/content/ (see content/README.md).
@@ -34,6 +35,8 @@ export interface ContentIndexFile {
   packs: ContentPack[]
   /** Map files by map id. */
   maps?: Record<string, string>
+  /** The region outlines of the maps (one file), for the topic cards. */
+  outlines?: string
 }
 
 export interface DatasetItem {
@@ -80,6 +83,19 @@ export function datasetFileQuery(path: string) {
     queryFn: () => getJson<DatasetFile>(path),
     staleTime: Infinity,
   })
+}
+
+/** The region outlines by map id (a map id is also the group id of its packs). */
+export function useOutlines(): Record<string, RegionOutline> | undefined {
+  const { data: index } = useQuery(contentIndexQuery)
+  const path = index?.outlines
+  const { data } = useQuery({
+    queryKey: ["content", "file", path],
+    queryFn: () => getJson<Record<string, RegionOutline>>(path!),
+    staleTime: Infinity,
+    enabled: !!path,
+  })
+  return data
 }
 
 /** Text in the current language, falling back to English. */
