@@ -22,12 +22,15 @@ Texts that take a per-language object (`{ "en": …, "de": … }`) fall back to 
 
 ## Mail
 
-| Variable | Meaning |
-| :--- | :--- |
-| `MAIL_FROM` | Sender address of every mail, such as `no-reply@mail.example.com`. |
-| `MAIL_REPLY_TO` | Reply-To of every mail, also shown in the app as the support address. |
+| Variable | Default | Meaning |
+| :--- | :--- | :--- |
+| `MAIL_PROVIDER` | `cloudflare` | How mail is sent: `cloudflare`, `smtp`, `resend`, `postmark`, `brevo` or `none`. |
+| `MAIL_FROM` | (required) | Sender address of every mail, such as `no-reply@mail.example.com`. Not needed with `none`. |
+| `MAIL_REPLY_TO` | none | Reply-To of every mail, also shown in the app as the support address. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER` | | Settings of the `smtp` provider. |
+| `MAIL_API_URL` | provider's endpoint | Another endpoint for `resend`, `postmark` or `brevo`. |
 
-See [Mail](/self-hosting/mail) for how mail is sent.
+[Mail](/self-hosting/mail) explains each provider.
 
 ## Sign-in
 
@@ -38,7 +41,7 @@ See [Mail](/self-hosting/mail) for how mail is sent.
 | `TURNSTILE_SITE_KEY` | none | Public site key of the Turnstile widget. |
 | `ADMIN_USER_IDS` | none | Comma-separated user ids that are always admins. Only a fallback: normally the first account becomes admin and admins hand out the role in the admin dashboard. |
 
-Registration settings: see [Registration](/self-hosting/registration).
+| `REGISTRATION_ENABLED` | `true` | `"false"` closes registration once the instance has its first account. See [Registration](/self-hosting/registration). |
 
 ## Web Push
 
@@ -57,6 +60,8 @@ Set with `pnpm exec wrangler secret put <NAME>` or in the dashboard under **Sett
 | `BETTER_AUTH_SECRET` | yes | Random string of at least 32 characters (`openssl rand -base64 48`). Signs sessions and encrypts stored second factors; the Worker refuses to sign anyone in without it. Do not change it later. |
 | `VAPID_PRIVATE_KEY` | with push | Private half of the VAPID key pair. |
 | `TURNSTILE_SECRET_KEY` | with Turnstile | Secret key of the Turnstile widget. |
+| `SMTP_PASSWORD` | with SMTP login | Password of `SMTP_USER`. |
+| `MAIL_API_KEY` | with an HTTP mail API | API key of Resend, Postmark or Brevo. |
 | `OIDC_CLIENT_SECRET_<ID>` | per provider | Client secret of each OpenID Connect provider, named after its id: `pocket-id` → `OIDC_CLIENT_SECRET_POCKET_ID`. |
 
 ## Turnstile
@@ -81,7 +86,7 @@ These keys of `wrangler.jsonc` are infrastructure, not settings. [Deploy on Clou
 | Key | What it is |
 | :--- | :--- |
 | `d1_databases` (`DB`) | The database. |
-| `send_email` (`EMAIL`) | Cloudflare Email Service, for sending mail. |
+| `send_email` (`EMAIL`) | Cloudflare Email Service, used while `MAIL_PROVIDER` is `cloudflare`. Remove it with any other provider. |
 | `ratelimits` (`API_LIMITER`, `AUTH_LIMITER`) | Coarse per-IP limits in front of the API and the sign-in. |
 | `triggers.crons` | Every 15 minutes: daily reminders, and once an hour the clean-up of unfinished registrations, expired codes and old sessions. Keep it. |
 | `assets` | The built app and content. Do not change. |
