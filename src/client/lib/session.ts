@@ -50,13 +50,15 @@ export const overviewQuery = queryOptions({
 
 export interface PublicConfig {
   turnstileSiteKey: string | null
+  /** New accounts confirm their address with a code by email; false on instances without mail. */
+  emailCodes: boolean
 }
 
 export const configQuery = queryOptions({
   queryKey: ["config"],
   queryFn: async () => {
     const { data } = await apiFetch<PublicConfig>("/api/config")
-    return data ?? { turnstileSiteKey: null }
+    return data ?? { turnstileSiteKey: null, emailCodes: true }
   },
   staleTime: Infinity,
 })

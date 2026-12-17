@@ -28,6 +28,7 @@ import { clearThrottle, hitThrottle } from "./db/throttle"
 import { requestLocale } from "./i18n"
 import { limiterKey } from "./limiter-key"
 import { accountExistsMail, registrationCodeMail } from "./mail/templates"
+import { readMailConfig, type MailEnv } from "./mail/config"
 import { sendMail } from "./mail/send-mail"
 import { readOidcProviders } from "./auth/oidc"
 import { checkEndpoint, isRestricted, type PolicySession } from "./auth/policy"
@@ -39,9 +40,10 @@ import { instanceFromEnv } from "./html"
 // Better Auth, built per request because D1 is only reachable through the request's env.
 //
 // Sign-in methods: the instance's OpenID Connect providers (auth/oidc.ts, PKCE), passkey, or
-// email + password with optional TOTP. New accounts confirm their email with a 6-digit code first, then choose a username and a
-// passkey or password; until then the session is restricted to setup. The email code never signs
-// in a finished account. Every endpoint passes the allowlist in auth/policy.ts.
+// email + password with optional TOTP. New accounts confirm their email with a 6-digit code first
+// (without mail, MAIL_PROVIDER none, /account/register skips the code), then choose a username and
+// a passkey or password; until then the session is restricted to setup. Neither ever signs in a
+// finished account. Every endpoint passes the allowlist in auth/policy.ts.
 
 /** Per-address limits for registration codes and failed password sign-ins. */
 const LIMITS = {
@@ -61,7 +63,10 @@ const LIMITS = {
 const TWO_FACTOR_COOKIE_NAME = "two_factor"
 
 /** Endpoints that need Turnstile (header x-captcha-response). */
-export const CAPTCHA_ENDPOINTS = ["/email-otp/send-verification-otp", "/sign-in/email", "/account/recover"]
+export const CAPTCHA_ENDPOINTS = ["/email-otp/send-verification-otp", "/account/register", "/sign-in/email", "/account/recover"]
+
+/** Paths that sign in from scratch whatever session the request carries. */
+const FRESH_START_PATHS = new Set(["/sign-in/email-otp", "/account/register", "/account/recover"])
 
 const OAUTH_PATH = /^\/api\/auth\/(sign-in\/social|link-social|callback\/[^/]+)$/
 
@@ -100,6 +105,8 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
     throw new Error("TURNSTILE_ENABLED is true, but TURNSTILE_SITE_KEY or TURNSTILE_SECRET_KEY is missing")
   }
   const isTestTurnstile = isLocal && /^[123]x0{20,}/.test(env.TURNSTILE_SECRET_KEY ?? "")
+  // Checked here like the secrets above, so a broken mail setup fails loudly instead of losing codes.
+  const emailCodes = readMailConfig(env as unknown as MailEnv).provider !== "none"
   // The auth epoch of the account a request acts for, read before any credential is checked.
   // Recovery and an email-code resume raise the epoch while they remove every sign-in method; a
   // session or method that this request creates under an older epoch is removed again, so a
@@ -206,6 +213,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         "/get-session": false,
         "/email-otp/send-verification-otp": { window: 600, max: 5 },
         "/sign-in/email-otp": { window: 600, max: 10 },
+        "/account/register": { window: 600, max: 5 },
         "/sign-in/email": { window: 600, max: 10 },
         "/two-factor/*": { window: 600, max: 10 },
         "/passkey/verify-authentication": { window: 600, max: 20 },
@@ -228,8 +236,9 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
     databaseHooks: {
       user: {
         create: {
-          // Accounts are created only by the email code, which proves the address. Provider sign-ups
-          // are off (disableSignUp above); this refuses them a second time.
+          // Accounts are created only by the email code, which proves the address, or without mail by
+          // /account/register. Provider sign-ups are off (disableSignUp above); this refuses them a
+          // second time.
           before: async (user, ctx) => {
             if (!user.emailVerified || ctx?.path?.startsWith("/callback/")) return false
           },
@@ -266,7 +275,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             if (!state) return
             // The email code never signs in a finished account. Checked here, at the moment the
             // session would exist, so the answer is the same as for a wrong code and no race helps.
-            if (ctx?.path === "/sign-in/email-otp" && state.onboardingCompleted) {
+            if ((ctx?.path === "/sign-in/email-otp" || ctx?.path === "/account/register") && state.onboardingCompleted) {
               throw new APIError("BAD_REQUEST", { message: "Invalid OTP", code: "INVALID_OTP" })
             }
             // A pin for another account means the credential that was checked no longer belongs to
@@ -304,7 +313,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         const policySession: PolicySession | null = current
           ? { restriction: (current.session as { restriction?: string | null }).restriction, createdAt: new Date(current.session.createdAt) }
           : null
-        const decision = checkEndpoint(ctx.path, ctx.body, policySession, { oidcProviders: oidcIds })
+        const decision = checkEndpoint(ctx.path, ctx.body, policySession, { oidcProviders: oidcIds, emailCodes })
         if (!decision.allow) {
           throw new APIError(decision.status === 404 ? "NOT_FOUND" : decision.status === 401 ? "UNAUTHORIZED" : decision.status === 400 ? "BAD_REQUEST" : "FORBIDDEN", {
             message: decision.code.toLowerCase().replaceAll("_", " "),
@@ -322,8 +331,9 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             throw credentialsChanged()
           }
         }
-        // These sign in from scratch (the email code, a recovery code), whatever session exists.
-        if (ctx.path === "/sign-in/email-otp" || ctx.path === "/account/recover") pinned = null
+        // These sign in from scratch (the email code, registration without mail, a recovery code),
+        // whatever session exists.
+        if (ctx.path && FRESH_START_PATHS.has(ctx.path)) pinned = null
 
         switch (ctx.path) {
           case "/email-otp/send-verification-otp": {
@@ -482,7 +492,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
     },
 
     plugins: [
-      emailOTP({
+      ...(emailCodes ? [emailOTP({
         otpLength: 6,
         expiresIn: 600,
         allowedAttempts: 3,
@@ -496,7 +506,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           const mail = existing?.onboardingCompleted ? accountExistsMail(email, mailCtx) : registrationCodeMail(email, otp, mailCtx)
           await sendMail(env, mail)
         },
-      }),
+      })] : []),
       passkey({
         rpID: appUrl.hostname,
         rpName: instance.name,
@@ -519,7 +529,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             }),
           ]
         : []),
-      skylearnAccount({ prisma, db: env.DB, secret, oidcProviders: oidcIds, adminUserIds }),
+      skylearnAccount({ prisma, db: env.DB, secret, oidcProviders: oidcIds, adminUserIds, emailCodes }),
       ...(withOidc ? [oidc] : []),
     ],
   } satisfies BetterAuthOptions

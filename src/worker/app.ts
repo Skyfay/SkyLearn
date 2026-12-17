@@ -8,6 +8,7 @@ import { createPrisma, type PrismaClient } from "./db/client"
 import { legal } from "./legal"
 import { learning } from "./learning/routes"
 import { limiterKey } from "./limiter-key"
+import { emailCodesEnabled, type MailEnv } from "./mail/config"
 import { notifications } from "./notifications/routes"
 
 export type AppEnv = {
@@ -94,7 +95,14 @@ function hideAccountExistence(response: Response): Response {
 
 // Public settings the SPA needs before sign-in.
 app.get("/config", (c) =>
-  c.json({ turnstileSiteKey: (turnstileEnabled(c.env) && c.env.TURNSTILE_SITE_KEY) || null }, 200, {
+  c.json(
+    {
+      turnstileSiteKey: (turnstileEnabled(c.env) && c.env.TURNSTILE_SITE_KEY) || null,
+      // false: registration asks for no code (MAIL_PROVIDER none), see /account/register.
+      emailCodes: emailCodesEnabled(c.env as unknown as MailEnv),
+    },
+    200,
+    {
     "Cache-Control": "public, max-age=300",
   }),
 )

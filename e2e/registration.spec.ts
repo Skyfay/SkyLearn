@@ -65,7 +65,7 @@ test("an address with a finished account gets a notice instead of a code", async
   await signOut(page)
   // One code per address and minute: end the cooldown of the registration code instead of waiting.
   endCodeCooldown(account.email)
-  const known = mailsTo(account.email).length
+  const known = (await mailsTo(account.email)).length
   const sent = await api("POST", "/email-otp/send-verification-otp", { email: account.email, type: "sign-in" })
   expect(sent.status).toBe(200)
   const mail = await nextMail(account.email, known)

@@ -7,7 +7,7 @@ const stale = { restriction: null, createdAt: new Date(now.getTime() - 3_600_000
 const setup = { restriction: "setup", createdAt: new Date(now.getTime() - 60_000) }
 const recovery = { restriction: "recovery", createdAt: new Date(now.getTime() - 60_000) }
 
-const context = { oidcProviders: ["idp", "other-idp"] }
+const context = { oidcProviders: ["idp", "other-idp"], emailCodes: true }
 const allowed = (path: string, body: unknown, session: Parameters<typeof checkEndpoint>[2]) =>
   checkEndpoint(path, body, session, context, now)
 
@@ -57,6 +57,23 @@ describe("endpoint policy", () => {
     expect(allowed("/sign-in/email-otp", { email: "a@b.ch", otp: "1", role: "admin" }, null)).toMatchObject({ code: "UNEXPECTED_FIELD" })
   })
 
+  it("offers registration without a code only on instances without mail", () => {
+    const noMail = { ...context, emailCodes: false }
+    const notFound = { allow: false, status: 404, code: "NOT_FOUND" }
+    expect(allowed("/account/register", { email: "a@b.ch" }, null)).toEqual(notFound)
+    expect(checkEndpoint("/account/register", { email: "a@b.ch" }, null, noMail, now).allow).toBe(true)
+    expect(checkEndpoint("/account/register", { email: "a@b.ch", name: "x" }, null, noMail, now)).toMatchObject({ code: "UNEXPECTED_FIELD" })
+    expect(checkEndpoint("/account/register", { email: "a@b.ch", emailVerified: true }, null, noMail, now)).toMatchObject({ code: "UNEXPECTED_FIELD" })
+    // A restricted session cannot use it to jump to another account's setup.
+    expect(checkEndpoint("/account/register", { email: "a@b.ch" }, setup, noMail, now)).toMatchObject({ code: "SETUP_REQUIRED" })
+    // Without mail there are no codes to send or check.
+    expect(checkEndpoint("/email-otp/send-verification-otp", { email: "a@b.ch", type: "sign-in" }, null, noMail, now)).toEqual(notFound)
+    expect(checkEndpoint("/sign-in/email-otp", { email: "a@b.ch", otp: "123456" }, null, noMail, now)).toEqual(notFound)
+    // Everything else stays as it is.
+    expect(checkEndpoint("/sign-in/email", { email: "a@b.ch", password: "x" }, null, noMail, now).allow).toBe(true)
+    expect(checkEndpoint("/account/recover", { email: "a@b.ch", code: "x" }, null, noMail, now).allow).toBe(true)
+  })
+
   it("allows only configured OpenID Connect providers and no ID-token sign-in", () => {
     expect(allowed("/sign-in/social", { provider: "idp", callbackURL: "/dashboard" }, null).allow).toBe(true)
     expect(allowed("/sign-in/social", { provider: "other-idp" }, null).allow).toBe(true)
@@ -64,7 +81,7 @@ describe("endpoint policy", () => {
     expect(allowed("/sign-in/social", { provider: "credential" }, null)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
     expect(allowed("/sign-in/social", { provider: ["idp"] }, null)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
     expect(allowed("/link-social", { provider: "google" }, fresh)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
-    expect(checkEndpoint("/sign-in/social", { provider: "idp" }, null, { oidcProviders: [] }, now)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
+    expect(checkEndpoint("/sign-in/social", { provider: "idp" }, null, { oidcProviders: [], emailCodes: true }, now)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
     expect(allowed("/sign-in/social", { provider: "idp", idToken: { token: "x" } }, null)).toMatchObject({ code: "UNEXPECTED_FIELD" })
     expect(allowed("/unlink-account", { accountId: "x", providerId: "idp" }, fresh)).toMatchObject({ code: "UNEXPECTED_FIELD" })
   })
