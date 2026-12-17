@@ -123,8 +123,11 @@ test("hard marks nothing, and a time trial keeps the best run", async ({ page, i
   await registerWithPasskey(page, uid())
   await page.goto("/topics/countries-europe")
   await expect(page.getByTestId("pack-best")).toHaveText("No run yet")
-  await page.getByText("Hard", { exact: true }).click()
-  await page.getByRole("button", { name: "Start time trial" }).click()
+  await page.getByTestId("pack-start").click()
+  await page.getByRole("radio", { name: /Time trial/ }).click()
+  await page.getByRole("button", { name: "Options" }).click()
+  await page.getByRole("radio", { name: "Hard", exact: true }).click()
+  await page.getByTestId("start-time-trial").click()
   await expect(page).toHaveURL(/difficulty=hard/)
   await expect(page.getByTestId("session-count")).toHaveText("0 / 46")
 
@@ -168,8 +171,7 @@ test("hard marks nothing, and a time trial keeps the best run", async ({ page, i
   expect(await bests()).toEqual([best])
 
   await page.goto("/topics/countries-europe")
-  await page.getByText("Hard", { exact: true }).click()
-  await expect(page.getByTestId("pack-best")).toContainText("100 %")
+  await expect(page.getByTestId("pack-best")).toContainText("Hard 100 %")
   await expect(page.getByTestId("pack-gems").locator("[data-gem]")).toHaveCount(3)
   await expect(page.getByTestId("pack-gems").locator('[data-gem="5"]')).toHaveCount(1)
 })

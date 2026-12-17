@@ -231,7 +231,11 @@ test("practice takes new cards into learning but leaves cards that are not due a
 test("a learn session takes as many new cards as the learner picks", async ({ page, uid }) => {
   await registerWithPasskey(page, uid())
   await page.goto("/topics/flags-europe")
+  await expect(page.getByTestId("pack-next")).toHaveText("Get to know 10 new")
+  await page.getByTestId("pack-start").click()
+  await expect(page.getByRole("radio", { name: /Learn.*Recommended/ })).toHaveAttribute("aria-checked", "true")
   await expect(page.getByTestId("start-learn")).toHaveText("Learn 10 new")
+  await page.getByRole("button", { name: "Options" }).click()
   await page.getByTestId("new-cards-20").click()
   await expect(page.getByTestId("start-learn")).toHaveText("Learn 20 new")
   await page.getByTestId("start-learn").click()
@@ -240,6 +244,9 @@ test("a learn session takes as many new cards as the learner picks", async ({ pa
 
   // The pick stays for the next visit; "all" takes the whole pack.
   await page.goto("/topics/flags-europe")
+  await expect(page.getByTestId("pack-next")).toHaveText("Get to know 20 new")
+  await page.getByTestId("pack-start").click()
+  await page.getByRole("button", { name: "Options" }).click()
   await expect(page.getByTestId("new-cards-20")).toHaveAttribute("aria-checked", "true")
   await page.getByTestId("new-cards-all").click()
   await expect(page.getByTestId("start-learn")).toHaveText("Learn 46 new")

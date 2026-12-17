@@ -24,13 +24,18 @@ test("the geography overview lists every region and follows the game mode", asyn
   // A row opens the pack with the mode already chosen, to start from there.
   await page.getByTestId("row-capitals-europe").click()
   await expect(page).toHaveURL(/\/topics\/capitals-europe\?.*answer=type-in/)
-  await expect(page.locator("input[name='answer'][value='type-in']")).toBeChecked()
+  await page.getByTestId("pack-start").click()
+  await expect(page.getByRole("button", { name: "Options" })).toContainText("Type")
+  await page.getByRole("button", { name: "Options" }).click()
+  await expect(page.getByRole("radiogroup", { name: "Answer" }).getByRole("radio", { name: "Type" })).toHaveAttribute("aria-checked", "true")
 
   // The region's name opens its countries, with the difficulty to pick.
   await page.goto("/collections/geography")
   await page.getByTestId("group-link-europe").click()
   await expect(page).toHaveURL(/\/topics\/countries-europe$/)
-  await expect(page.locator("input[name='difficulty'][value='hard']")).toHaveCount(1)
+  await page.getByTestId("pack-start").click()
+  await page.getByRole("button", { name: "Options" }).click()
+  await expect(page.getByRole("radiogroup", { name: "Difficulty" }).getByRole("radio", { name: "Hard" })).toHaveCount(1)
 
   // The sidebar's "Flags" entry: only the flags, a card per region whose title opens the pack.
   await page.goto("/collections/geography")
