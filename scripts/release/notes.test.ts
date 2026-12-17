@@ -14,6 +14,7 @@ import {
   labelProblem,
   mergedPullRequests,
   nextVersion,
+  dockerSection,
   renderBody,
   renderInitialBody,
   sections,
@@ -129,8 +130,8 @@ describe("sections and versions", () => {
 
 describe("release body", () => {
   it("starts with the placeholder until publishing stamps the date", () => {
-    const body = renderBody(sections([pr(2, "Add flags", ["feature"])], config, repo, "Skyfay"))
-    expect(body).toBe(`${UNRELEASED_LINE}\n\n### ✨ Features\n\n- Add flags ([#2](https://github.com/Skyfay/SkyLearn/pull/2))\n`)
+    const body = renderBody(sections([pr(2, "Add flags", ["feature"])], config, repo, "Skyfay"), "v0.2.0")
+    expect(body).toBe(`${UNRELEASED_LINE}\n\n### ✨ Features\n\n- Add flags ([#2](https://github.com/Skyfay/SkyLearn/pull/2))\n\n${dockerSection("v0.2.0")}\n`)
     expect(stampBody(body, "2026-12-17").split("\n")[0]).toBe("*Released: 2026-12-17*")
   })
 
@@ -154,9 +155,19 @@ describe("titleProblem", () => {
   })
 })
 
+describe("Docker section", () => {
+  it("names the image, its other tags and the platforms like DBackup and SkySend", () => {
+    expect(dockerSection("v1.4.2")).toBe(
+      "### 🐳 Docker\n\n- **Image**: `skyfay/skylearn:v1.4.2`\n- **Also tagged as**: `latest`, `v1`\n- **Platforms**: linux/amd64, linux/arm64",
+    )
+    expect(dockerSection("0.3.0")).toContain("`skyfay/skylearn:v0.3.0`")
+    expect(dockerSection("0.3.0")).toContain("- **Also tagged as**: `latest`\n")
+  })
+})
+
 describe("first release", () => {
   it("is the placeholder line and the overview", () => {
-    expect(renderInitialBody("First version.\n\n")).toBe(`${UNRELEASED_LINE}\n\nFirst version.\n`)
+    expect(renderInitialBody("First version.\n\n", "v0.1.0")).toBe(`${UNRELEASED_LINE}\n\nFirst version.\n\n${dockerSection("v0.1.0")}\n`)
   })
 })
 

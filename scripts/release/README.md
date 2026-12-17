@@ -5,7 +5,7 @@ A release is a version tag on `main` with its notes on GitHub. The notes come fr
 ## How a release happens
 
 1. Every pull request gets one **changelog label** when it is opened. A check (`.github/workflows/changelog-label.yml`) fails while it has none. Pull requests between `dev` and `main` need none.
-2. Merging into `main` (the release pull request from `dev`) starts `.github/workflows/release-draft.yml`. It writes a **draft release** under *Releases*: title and tag are the next version, the body lists the changes by section.
+2. Merging into `main` (the release pull request from `dev`) starts `.github/workflows/release-draft.yml`. It writes a **draft release** under *Releases*: title and tag are the next version, the body lists the changes by section and ends with a "🐳 Docker" section: the image `skyfay/skylearn:vX.Y.Z`, its other tags and the platforms, as in DBackup and SkySend. Publishing the release also builds and pushes that image (`.github/workflows/docker.yml`).
 3. The owner opens the draft in GitHub, changes the version or text if wanted, and presses **Publish**. That creates the tag on `main`, and the workflow replaces the placeholder line with the release date (Europe/Zurich).
 
 Nothing runs on the owner's machine. If a label of a merged pull request changes later, *Actions > Release draft > Run workflow* rewrites the draft.

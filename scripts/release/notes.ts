@@ -173,16 +173,31 @@ export function nextVersion(current: string, bump: Bump): string {
   return `${major}.${minor}.${patch + 1}`
 }
 
-/** The body of a release: the date line and the sections. The title of the release is its version. */
-export function renderBody(list: Section[], date: string | null = null): string {
+/** The Docker image of a release on Docker Hub (.github/workflows/docker.yml); also on ghcr.io/skyfay/skylearn. */
+export const DOCKER_IMAGE = "skyfay/skylearn"
+
+/**
+ * The Docker section at the end of every release body, as in DBackup and SkySend: the image of the
+ * version, its other tags (`latest`, and `vN` from v1 on) and the platforms.
+ */
+export function dockerSection(version: string): string {
+  const tag = version.startsWith("v") ? version : `v${version}`
+  const major = /^v(\d+)\./.exec(tag)?.[1]
+  const others = ["latest", ...(major && major !== "0" ? [`v${major}`] : [])].map((t) => `\`${t}\``).join(", ")
+  return ["### 🐳 Docker", "", `- **Image**: \`${DOCKER_IMAGE}:${tag}\``, `- **Also tagged as**: ${others}`, "- **Platforms**: linux/amd64, linux/arm64"].join("\n")
+}
+
+/** The body of a release: the date line, the sections and the Docker section. The title of the release is its version. */
+export function renderBody(list: Section[], version: string, date: string | null = null): string {
   const out = [date ? releasedLine(date) : UNRELEASED_LINE, ""]
   for (const s of list) out.push(`### ${s.title}`, "", ...s.entries, "")
+  out.push(dockerSection(version))
   return out.join("\n").trimEnd() + "\n"
 }
 
-/** The body of the first release: the date line and a hand-written overview. */
-export function renderInitialBody(overview: string): string {
-  return `${UNRELEASED_LINE}\n\n${overview.trim()}\n`
+/** The body of the first release: the date line, a hand-written overview and the Docker section. */
+export function renderInitialBody(overview: string, version: string): string {
+  return `${UNRELEASED_LINE}\n\n${overview.trim()}\n\n${dockerSection(version)}\n`
 }
 
 /**

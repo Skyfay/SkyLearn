@@ -6,11 +6,13 @@ dist
 !.dev.vars.example
 .env
 .env.*
+!.env.example
 *.tsbuildinfo
 .DS_Store
 # Generated on every build
 src/client/paraglide
 src/worker/db/generated
+src/worker/db/generated-node
 prisma/dev.db
 # Written by the content build (pnpm dev, pnpm build, pnpm content:build)
 public/content/

@@ -2,6 +2,8 @@
 
 SkyLearn runs as one Cloudflare Worker with one D1 database. Running your own instance means forking the repository, connecting the fork to your Cloudflare account and letting Cloudflare build and deploy it on every push.
 
+Without Cloudflare, the same app runs as a Docker container on your own server, with its data in one SQLite file: see [Run with Docker](/self-hosting/docker). The rest of this page is about Cloudflare.
+
 ::: tip Do you need your own instance?
 For learning on your own, [skylearn.app](https://skylearn.app) is the easier way. Run your own instance when you want your own name and domain, your own sign-in provider, [closed registration](/self-hosting/registration), or the data in an account you control.
 :::
@@ -33,6 +35,6 @@ Usage within the paid plan's included amounts costs nothing extra for a small in
 
 ## Next steps
 
-1. [Deploy on Cloudflare](/self-hosting/cloudflare): fork, database, secrets, first deploy.
+1. [Deploy on Cloudflare](/self-hosting/cloudflare): fork, database, secrets, first deploy. Or [Run with Docker](/self-hosting/docker).
 2. [Configuration](/self-hosting/configuration): every variable and secret.
 3. [Updates](/self-hosting/updates): how to take over new releases.
