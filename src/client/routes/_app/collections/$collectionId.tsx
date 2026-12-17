@@ -3,17 +3,20 @@ import { ArrowRightIcon } from "lucide-react"
 import { GEM_THRESHOLDS, type GemTier } from "@shared/awards"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
+import { CollectionMobile } from "@/components/learn/collection-mobile"
 import { collectionIcon, collectionSummary, collectionTitle, groupTitle, packKind } from "@/components/learn/labels"
 import { localized } from "@/lib/content"
 import { collectionGroups, GAME_MODES, knownInMode, modeRow, type CollectionGroup, type GameMode, type ModeRow } from "@/lib/learning/collections"
 import { useLearnerStats, usePackSummaries, type LearnerStats } from "@/lib/learning/stats"
 import { cn } from "@/lib/utils"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { m } from "@/paraglide/messages.js"
 
 // The overview of a collection, from the design canvas ("Geografie nach Regionen"): a card per
 // region with a row per pack (countries, flags, capitals) showing how well it is known and its
 // best gem in the chosen game mode. With ?kind=flags (the sidebar's entries under a collection)
-// only the packs of that kind, still a card per region.
+// only the packs of that kind, still a card per region. Phones get their own layout with a
+// selector for the kind (components/learn/collection-mobile.tsx).
 
 interface CollectionSearch {
   kind?: string
@@ -41,6 +44,7 @@ function CollectionPage() {
   const search = Route.useSearch()
   const summaries = usePackSummaries()
   const stats = useLearnerStats(summaries.userId, !!summaries.userId)
+  const isMobile = useIsMobile()
   const bests = stats.data?.bests
   const own = summaries.index?.packs.filter((pack) => pack.collection === collectionId && (!search.kind || packKind(pack) === search.kind)) ?? []
   // Only the game modes some pack here can be played in (mythology has no map); the first is the default.
@@ -48,6 +52,7 @@ function CollectionPage() {
   const defaultMode = modes[0] ?? "map-tap"
   const mode = search.mode && modes.includes(search.mode) ? search.mode : defaultMode
   if (summaries.index && !own.length) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
+  if (isMobile) return <CollectionMobile collectionId={collectionId} kind={search.kind} summaries={summaries} />
 
   const groups = collectionGroups(summaries.packs, collectionId, search.kind)
   const packs = groups.flatMap((group) => group.packs)

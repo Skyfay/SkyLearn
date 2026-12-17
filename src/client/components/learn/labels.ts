@@ -1,4 +1,4 @@
-import { GlobeIcon, LandmarkIcon, LayersIcon, OrbitIcon, type LucideIcon } from "lucide-react"
+import { Building2Icon, FlagIcon, GlobeIcon, LandmarkIcon, LayersIcon, OrbitIcon, type LucideIcon } from "lucide-react"
 import type { Difficulty } from "@shared/exercises/registry"
 import type { ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
@@ -65,6 +65,13 @@ export function collectionTitle(id: string): string {
 }
 
 const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, mythology: LandmarkIcon, space: OrbitIcon }
+
+const kindIcons: Record<string, LucideIcon> = { countries: GlobeIcon, flags: FlagIcon, capitals: Building2Icon }
+
+/** Icon of a kind of pack ("flags"), or of its collection for kinds without their own. */
+export function kindIcon(kind: string, collection: string): LucideIcon {
+  return kindIcons[kind] ?? collectionIcon(collection)
+}
 
 /** "7 regions · 21 packs" for geography, "2 areas · 3 packs" or "1 pack" elsewhere. */
 export function collectionSummary(id: string, groups: number, packs: number): string {

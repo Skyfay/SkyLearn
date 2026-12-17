@@ -1,10 +1,9 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react"
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router"
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   BellIcon,
   ChevronLeftIcon,
-  ChevronRightIcon,
   FingerprintIcon,
   LaptopIcon,
   LogOutIcon,
@@ -41,15 +40,13 @@ import { authClient } from "@/lib/auth-client"
 import { errorMessage, needsReauth, passkeyErrorMessage } from "@/lib/errors"
 import { describeDevice, suggestPasskeyName } from "@/lib/device"
 import { registerPasskey } from "@/lib/passkey"
-import { overviewQuery, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
-import { notificationSettingsQuery } from "@/lib/notifications"
+import { overviewQuery, sessionListQuery, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
 import { linkSkyAuth, skyAuthErrorMessage } from "@/lib/skyauth"
 import { useAppearance } from "@/lib/appearance"
-import { THEME_PREFERENCES, useTheme, type ThemePreference } from "@/lib/theme"
+import { THEME_PREFERENCES, type ThemePreference } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale, locales, type Locale } from "@/paraglide/runtime.js"
-import { formatMinute } from "@shared/notifications"
 import { PASSKEY_NAME_MAX_LENGTH } from "@shared/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 
@@ -73,7 +70,8 @@ const categoryIcon: Record<CategoryId, LucideIcon> = {
   leave: LogOutIcon,
 }
 
-// One category at a time: the list on the left (on phones a list first, then the category).
+// One category at a time: the list on the left; on phones the "Me" page (/me) is the list and
+// the back link returns there.
 // /settings?section=security opens a category; SkyAuth sends errors back with ?error=.
 export const Route = createFileRoute("/_app/settings")({
   staticData: { title: m.page_settings_title },
@@ -89,15 +87,6 @@ export const Route = createFileRoute("/_app/settings")({
 })
 
 const formatDate = (value: string | Date) => new Date(value).toLocaleDateString(getLocale(), { dateStyle: "medium" })
-
-const sessionListQuery = queryOptions({
-  queryKey: ["session", "list"],
-  queryFn: async () => {
-    const { data, error } = await authClient.listSessions()
-    if (error) throw error
-    return data
-  },
-})
 
 /** Shared error handling: a stale session opens the "sign in again" dialog instead of an error. */
 type Report = (error: ApiError | null) => string | null
@@ -118,14 +107,13 @@ function Settings() {
 
   if (!overview) return <p className="text-sm text-muted-foreground">{m.common_loading()}</p>
   const reload = () => void refetch()
-  // Without a category, wide screens show the first one and phones show the list.
+  // Without a category the first one; phones reach the categories from the "Me" page.
   const current: CategoryId = search.section ?? (search.error ? "security" : "account")
-  const picked = search.section !== undefined || search.error !== undefined
   const warnSecurity = overview.methods.hasPassword && !overview.twoFactorEnabled
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className={cn("text-[28px] font-semibold tracking-[-0.03em]", picked && "max-md:sr-only")}>{m.page_settings_title()}</h1>
+      <h1 className="text-[28px] font-semibold tracking-[-0.03em] max-md:sr-only">{m.page_settings_title()}</h1>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,760px)]">
         <nav aria-label={m.page_settings_title()} className="hidden flex-col gap-0.5 self-start md:sticky md:top-4 md:flex">
           {CATEGORIES.map((id) => {
@@ -153,11 +141,9 @@ function Settings() {
           })}
         </nav>
 
-        {!picked && <CategoryList overview={overview} />}
-
-        <div className={cn("flex min-w-0 flex-col gap-4", !picked && "max-md:hidden")}>
+        <div className="flex min-w-0 flex-col gap-4">
           <Link
-            to="/settings"
+            to="/me"
             className="-ml-2 inline-flex h-11 items-center gap-1.5 self-start rounded-[10px] px-2 text-sm text-muted-foreground hover:text-foreground md:hidden"
           >
             <ChevronLeftIcon aria-hidden="true" className="size-4" />
@@ -218,72 +204,6 @@ function CategoryContent({ category, overview, report, onChange }: { category: C
         </Category>
       )
   }
-}
-
-/** Phones without a picked category: the account card and one row per category with its state. */
-function CategoryList({ overview }: { overview: AccountOverview }) {
-  const { preference } = useTheme()
-  const notifications = useQuery(notificationSettingsQuery)
-  const sessions = useQuery(sessionListQuery)
-  const methods = [
-    overview.methods.passkeyCount > 0 && m.settings_passkeys(),
-    overview.methods.hasPassword && m.settings_password(),
-    overview.methods.hasSkyAuth && m.settings_skyauth(),
-  ].filter(Boolean)
-  const reminder = notifications.data?.settings
-  const summary: Record<CategoryId, string> = {
-    account: `@${overview.username} · ${overview.email}`,
-    security: [
-      ...methods,
-      overview.methods.hasPassword && (overview.twoFactorEnabled ? m.settings_summary_2fa_on() : m.settings_summary_2fa_off()),
-    ]
-      .filter(Boolean)
-      .join(" · "),
-    notifications: reminder
-      ? [
-          m.settings_summary_reminder({ time: formatMinute(reminder.reminderMinute) }),
-          reminder.quietStart !== null && reminder.quietEnd !== null && m.settings_quiet_enabled(),
-        ]
-          .filter(Boolean)
-          .join(" · ")
-      : "",
-    appearance: `${LANGUAGE_NAMES[getLocale()] ?? getLocale()} · ${themeTitle[preference]()}`,
-    devices: sessions.data ? m.settings_summary_devices({ count: sessions.data.length }) : "",
-    leave: m.settings_summary_leave(),
-  }
-
-  return (
-    <div className="flex flex-col gap-4 md:hidden">
-      <div className="flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
-        <span className="inline-flex size-11 flex-none items-center justify-center rounded-full bg-brand-soft font-semibold text-brand-text uppercase">
-          {overview.username?.[0] ?? "?"}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate font-mono text-sm font-medium">@{overview.username}</p>
-          <p className="truncate text-[13px] text-muted-foreground">{overview.email}</p>
-        </div>
-      </div>
-      <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
-        {CATEGORIES.map((id) => {
-          const Icon = categoryIcon[id]
-          return (
-            <li key={id}>
-              <Link to="/settings" search={{ section: id }} className="flex min-h-15 items-center gap-3 px-4 py-3 active:bg-secondary">
-                <span className="inline-flex size-9 flex-none items-center justify-center rounded-[10px] bg-secondary text-muted-foreground">
-                  <Icon aria-hidden="true" className="size-[18px]" />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-[15px] font-medium">{categoryTitle[id]()}</span>
-                  {summary[id] && <span className="truncate text-[12px] text-muted-foreground">{summary[id]}</span>}
-                </span>
-                <ChevronRightIcon aria-hidden="true" className="size-4 flex-none text-muted-foreground" />
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
 }
 
 const themeTitle: Record<ThemePreference, () => string> = {

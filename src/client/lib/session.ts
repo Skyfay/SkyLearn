@@ -16,6 +16,16 @@ export const sessionQuery = queryOptions({
   staleTime: 60_000,
 })
 
+/** The account's signed-in devices. */
+export const sessionListQuery = queryOptions({
+  queryKey: ["session", "list"],
+  queryFn: async () => {
+    const { data, error } = await authClient.listSessions()
+    if (error) throw error
+    return data
+  },
+})
+
 export interface AccountOverview {
   email: string
   username: string | null

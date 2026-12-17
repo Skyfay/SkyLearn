@@ -7,10 +7,7 @@
   "nav_statistics": "Statistics",
   "nav_topics": "Topics",
   "nav_topics_empty": "No topics yet",
-  "nav_settings": "Settings",
-  "nav_admin": "Admin",
   "nav_admin_dashboard": "Admin dashboard",
-  "nav_more": "More",
   "nav_search": "Search",
   "sidebar_toggle": "Collapse or expand the sidebar",
   "sidebar_fold": "Show or hide the entries of {topic}",
@@ -830,7 +827,6 @@
   "settings_summary_2fa_off": "Authenticator off",
   "settings_summary_reminder": "Reminder {time}",
   "settings_summary_devices": "Devices signed in: {count}",
-  "settings_summary_leave": "Sign out or delete your account",
   "mode_order": "Order",
   "order_hint": "Tap the items in order, starting with place 1. Tap a placed item to take it back.",
   "order_places": "Places",
@@ -880,5 +876,54 @@
         "packsPlural=*": "{packs} packs"
       }
     }
-  ]
+  ],
+  "nav_me": "Me",
+  "page_me_title": "Me",
+  "account_profile": "Profile",
+  "account_admin_badge": "Admin",
+  "account_section_admin": "Administration",
+  "account_sign_in": "Sign in",
+  "account_sign_in_text": "Sign in to keep your progress and plan reviews.",
+  "page_topics_title": "Topics",
+  "topics_search": "Search topics",
+  "topics_filter": "Filter topics",
+  "topics_filter_all": "All",
+  "topics_filter_started": "Started",
+  "topics_continue": "Continue",
+  "topics_all": "All topics",
+  "topics_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 topic",
+        "countPlural=*": "{count} topics"
+      }
+    }
+  ],
+  "topics_started_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 started",
+        "countPlural=*": "{count} started"
+      }
+    }
+  ],
+  "topics_none_started": "You have not started a topic yet. Pick one below “All”.",
+  "topics_no_match": "No topic matches your search.",
+  "topics_new": "new",
+  "collection_kind": "Exercise type",
+  "collection_by_region": "{kind} by region"
 }
