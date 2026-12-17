@@ -1,0 +1,65 @@
+name: Learning Content
+description: Suggest a new topic or pack, or report an error in existing content
+title: "[Content]: "
+labels: ["content"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Topics and packs are files in the repository (see `content/README.md`), so new content and fixes are welcome. Before suggesting a new pack, check the topic list in the app, it might already exist.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Request Type
+      options:
+        - New topic or pack
+        - Error in existing content (wrong answer, name, flag, map, picture)
+        - Missing or wrong translation of content
+        - New exercise type for existing content
+    validations:
+      required: true
+
+  - type: input
+    id: pack
+    attributes:
+      label: Topic / Pack
+      description: The existing topic or pack, or the name of the new one.
+      placeholder: e.g. Geography > Capitals of Europe
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: |
+        For a new pack: what should be learned, which items it holds and how they could be asked (map, flag, name, multiple choice, ...).
+        For an error: which item is wrong, what the app shows and what is correct.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Where the correct data comes from (Wikipedia, an official list, ...). For pictures or maps, a source with a free licence.
+      placeholder: https://...
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      description: Which app language is affected? (for errors and translations)
+      options:
+        - All languages
+        - English
+        - German
+        - Not applicable
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to open a pull request for this myself.
