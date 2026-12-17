@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react"
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { FingerprintIcon, LaptopIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react"
+import { FingerprintIcon, LaptopIcon, PencilIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react"
 import { RecoveryCodes } from "@/components/account/recovery-codes"
 import { UsernameField } from "@/components/account/username-field"
 import { buttonClass, Field, FormError, inputClass } from "@/components/auth/auth-shell"
@@ -23,12 +23,14 @@ import { Input } from "@/components/ui/input"
 import { apiFetch, toApiError, type ApiError } from "@/lib/api"
 import { authClient } from "@/lib/auth-client"
 import { errorMessage, needsReauth, passkeyErrorMessage } from "@/lib/errors"
+import { describeDevice, suggestPasskeyName } from "@/lib/device"
 import { registerPasskey } from "@/lib/passkey"
 import { overviewQuery, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
 import { linkSkyAuth, skyAuthErrorMessage } from "@/lib/skyauth"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import { PASSKEY_NAME_MAX_LENGTH } from "@shared/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 
 export const Route = createFileRoute("/_app/settings")({
@@ -219,6 +221,8 @@ function PasskeySection({ overview, report, onChange }: { overview: AccountOverv
       return data
     },
   })
+  const [naming, setNaming] = useState<string | null>(null)
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const [confirmReplace, setConfirmReplace] = useState(false)
   const [remove, setRemove] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -226,18 +230,38 @@ function PasskeySection({ overview, report, onChange }: { overview: AccountOverv
   const [busy, setBusy] = useState(false)
 
   const add = async (replacePassword: boolean) => {
+    if (naming === null) return
     setError(null)
     setNotice(null)
     setBusy(true)
-    const result = await registerPasskey({ name: m.settings_passkey_unnamed(), replacePassword })
+    const result = await registerPasskey({ name: naming.trim(), replacePassword })
     setBusy(false)
     if (result.error) {
       if (needsReauth(result.error)) return report(result.error)
       return setError(passkeyErrorMessage(result.error))
     }
+    setNaming(null)
     if (overview.methods.passkeyCount === 0) setNotice(m.settings_passkey_second_hint())
     await queryClient.invalidateQueries({ queryKey: ["session"] })
     onChange()
+  }
+
+  const submitName = (event: FormEvent) => {
+    event.preventDefault()
+    if (overview.methods.hasPassword) setConfirmReplace(true)
+    else void add(false)
+  }
+
+  const rename = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!renaming) return
+    setError(null)
+    setBusy(true)
+    const result = await apiFetch("/api/auth/passkey/update-passkey", { body: { id: renaming.id, name: renaming.name.trim() } })
+    setBusy(false)
+    if (result.error) return setError(report(result.error))
+    setRenaming(null)
+    await passkeys.refetch()
   }
 
   const deletePasskey = async (id: string) => {
@@ -262,36 +286,98 @@ function PasskeySection({ overview, report, onChange }: { overview: AccountOverv
       {notice && <p className="text-[13px] text-muted-foreground">{notice}</p>}
       {passkeys.data && passkeys.data.length > 0 ? (
         <ul className="flex flex-col divide-y rounded-xl border">
-          {passkeys.data.map((passkey) => (
-            <li key={passkey.id} className="flex items-center gap-3 px-3 py-2.5">
-              <FingerprintIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{passkey.name || m.settings_passkey_unnamed()}</p>
-                <p className="text-[12px] text-muted-foreground">{m.settings_passkey_created({ date: formatDate(passkey.createdAt) })}</p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-10"
-                aria-label={m.settings_passkey_delete()}
-                onClick={() => setRemove(passkey.id)}
-              >
-                <Trash2Icon aria-hidden="true" />
-              </Button>
-            </li>
-          ))}
+          {passkeys.data.map((passkey) => {
+            const name = passkey.name || m.settings_passkey_unnamed()
+            return (
+              <li key={passkey.id} className="flex items-center gap-3 px-3 py-2.5">
+                <FingerprintIcon className="size-4 flex-none text-muted-foreground" aria-hidden="true" />
+                {renaming?.id === passkey.id ? (
+                  <form className="flex min-w-0 flex-1 flex-wrap items-end gap-2" onSubmit={rename}>
+                    <div className="flex min-w-40 flex-1 flex-col gap-1">
+                      <label htmlFor={`passkey-rename-${passkey.id}`} className="text-[12px] text-muted-foreground">
+                        {m.settings_passkey_rename_label()}
+                      </label>
+                      <Input
+                        id={`passkey-rename-${passkey.id}`}
+                        required
+                        autoFocus
+                        maxLength={PASSKEY_NAME_MAX_LENGTH}
+                        className="h-10"
+                        value={renaming.name}
+                        onChange={(event) => setRenaming({ id: passkey.id, name: event.target.value })}
+                      />
+                    </div>
+                    <Button type="submit" className="h-10" disabled={busy || !renaming.name.trim()}>
+                      {m.common_save()}
+                    </Button>
+                    <Button type="button" variant="outline" className="h-10" onClick={() => setRenaming(null)}>
+                      {m.common_cancel()}
+                    </Button>
+                  </form>
+                ) : (
+                  <>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{name}</p>
+                      <p className="text-[12px] text-muted-foreground">{m.settings_passkey_created({ date: formatDate(passkey.createdAt) })}</p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-10"
+                      aria-label={m.settings_passkey_rename()}
+                      title={m.settings_passkey_rename()}
+                      onClick={() => setRenaming({ id: passkey.id, name: passkey.name ?? "" })}
+                    >
+                      <PencilIcon aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-10"
+                      aria-label={m.settings_passkey_delete()}
+                      title={m.settings_passkey_delete()}
+                      onClick={() => setRemove(passkey.id)}
+                    >
+                      <Trash2Icon aria-hidden="true" />
+                    </Button>
+                  </>
+                )}
+              </li>
+            )
+          })}
         </ul>
       ) : (
         <p className="text-[13px] text-muted-foreground">{m.settings_passkey_none()}</p>
       )}
-      <Button
-        variant="outline"
-        className="h-11"
-        disabled={busy}
-        onClick={() => (overview.methods.hasPassword ? setConfirmReplace(true) : add(false))}
-      >
-        {m.settings_passkey_add()}
-      </Button>
+      {naming === null ? (
+        <Button variant="outline" className="h-11" disabled={busy} onClick={() => setNaming(suggestPasskeyName())}>
+          {m.settings_passkey_add()}
+        </Button>
+      ) : (
+        <form className="flex flex-col gap-2.5 rounded-xl border border-brand-line bg-brand-soft p-3.5" onSubmit={submitName}>
+          <label htmlFor="passkey-name" className="text-[13px] font-medium">
+            {m.settings_passkey_name_label()}
+          </label>
+          <Input
+            id="passkey-name"
+            required
+            autoFocus
+            maxLength={PASSKEY_NAME_MAX_LENGTH}
+            className="h-11 bg-card"
+            value={naming}
+            onChange={(event) => setNaming(event.target.value)}
+          />
+          <p className="text-[12px] text-muted-foreground">{m.settings_passkey_name_hint()}</p>
+          <div className="flex gap-2">
+            <Button type="submit" className="h-10 flex-1" disabled={busy || !naming.trim()}>
+              {m.common_continue()}
+            </Button>
+            <Button type="button" variant="outline" className="h-10" onClick={() => setNaming(null)}>
+              {m.common_cancel()}
+            </Button>
+          </div>
+        </form>
+      )}
 
       <AlertDialog open={confirmReplace} onOpenChange={setConfirmReplace}>
         <AlertDialogContent>
@@ -726,32 +812,6 @@ function ConfirmDialog({
       </AlertDialogContent>
     </AlertDialog>
   )
-}
-
-/** Short device description from the user agent, without a parsing library. */
-function describeDevice(userAgent: string | null | undefined): string {
-  if (!userAgent) return m.settings_sessions_unknown()
-  const browser = /Edg\//.test(userAgent)
-    ? "Edge"
-    : /Firefox\//.test(userAgent)
-      ? "Firefox"
-      : /Chrome\//.test(userAgent)
-        ? "Chrome"
-        : /Safari\//.test(userAgent)
-          ? "Safari"
-          : null
-  const system = /iPhone|iPad/.test(userAgent)
-    ? "iOS"
-    : /Android/.test(userAgent)
-      ? "Android"
-      : /Mac OS X/.test(userAgent)
-        ? "macOS"
-        : /Windows/.test(userAgent)
-          ? "Windows"
-          : /Linux/.test(userAgent)
-            ? "Linux"
-            : null
-  return [browser, system].filter(Boolean).join(" · ") || m.settings_sessions_unknown()
 }
 
 function SessionsSection({ report }: { report: Report }) {

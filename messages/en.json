@@ -727,5 +727,13 @@
   "pack_learn_today": "In Learn today",
   "pack_learn_today_started": "Part of Learn today because you have started it. Switch it off to leave it out.",
   "pack_learn_today_on": "You added this topic to Learn today.",
-  "pack_learn_today_off": "Not in Learn today. Switch it on to see its cards there."
+  "pack_learn_today_off": "Not in Learn today. Switch it on to see its cards there.",
+  "device_android": "Android phone",
+  "device_windows": "Windows PC",
+  "device_linux": "Linux PC",
+  "settings_passkey_name_label": "What should this passkey be called?",
+  "settings_passkey_name_hint": "Suggested from your device, so you can tell your passkeys apart later. Your device then asks for Windows Hello, Face ID or your fingerprint.",
+  "settings_passkey_rename": "Rename",
+  "settings_passkey_rename_label": "Name of the passkey",
+  "error_passkey_name": "Give the passkey a name of up to 64 characters."
 }
