@@ -13,11 +13,14 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Content files and flags carry a hash in their names; content/index.json does not and is revalidated.
+# Content files, flags and images carry a hash in their names; content/index.json does not and is revalidated.
 /content/files/*
   Cache-Control: public, max-age=31536000, immutable
 
 /flags/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
   Cache-Control: public, max-age=31536000, immutable
 
 # The service worker must be revalidated, or browsers keep an old one for up to a day.

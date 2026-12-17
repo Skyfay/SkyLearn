@@ -1,12 +1,15 @@
 import { m } from "@/paraglide/messages.js"
 import type { ApiError } from "./api"
+import { brand } from "@/lib/instance"
 
 // Error codes from the Worker (Better Auth and SkyLearn's own) as messages for people.
 export function errorMessage(error: ApiError | null | undefined): string | null {
   if (!error) return null
   switch (error.code) {
     case "NETWORK_ERROR":
-      return m.error_network()
+      return m.error_network(brand)
+    case "REGISTRATION_CLOSED":
+      return m.error_registration_closed()
     case "TOO_MANY_ATTEMPTS":
       // The email-code plugin uses this code (403) for a code that took three wrong entries.
       if (error.status === 403) return m.error_code_attempts()
@@ -51,7 +54,7 @@ export function errorMessage(error: ApiError | null | undefined): string | null 
     case "USERNAME_INVALID_CHARACTERS":
       return m.username_invalid_characters()
     case "USERNAME_RESERVED":
-      return m.username_reserved()
+      return m.username_reserved(brand)
     case "SIGN_IN_METHOD_REQUIRED":
       return m.error_method_required()
     case "USERNAME_REQUIRED":

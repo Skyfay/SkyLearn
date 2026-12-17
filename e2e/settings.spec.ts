@@ -73,7 +73,7 @@ test("reserved names are refused, except for admins", async ({ page, uid }) => {
   await expect(section.getByText("@status")).toBeVisible()
 })
 
-test("settings show one category at a time, on phones as a list first", async ({ page, uid }) => {
+test("settings show one category at a time, on phones listed on the me page", async ({ page, uid }) => {
   const account = await registerWithPassword(page, uid())
   await page.goto("/settings")
   const nav = page.getByRole("navigation", { name: "Settings" })
@@ -89,7 +89,7 @@ test("settings show one category at a time, on phones as a list first", async ({
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole("link", { name: "All settings" }).click()
-  await expect(nav).toBeHidden()
+  await expect(page).toHaveURL(/\/me$/)
   const devices = page.getByRole("link", { name: /Devices/ })
   await expect(devices).toContainText("Devices signed in: 1")
   await expect(page.getByRole("link", { name: /Sign-in & security/ })).toContainText("Password · Authenticator off")
@@ -142,4 +142,27 @@ test("language and theme follow the account to a new device", async ({ page, new
   expect((await saved).status()).toBe(200)
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/dark/)
+})
+
+test("the accent colour is kept with the account and applied before React starts", async ({ page, newDevice, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  const html = page.locator("html")
+  await page.goto("/settings?section=appearance")
+  await expect(html).toHaveAttribute("data-accent", "ultramarine")
+  const accent = page.getByRole("radiogroup", { name: "Accent colour" })
+  await expect(accent.getByRole("radio", { name: "Default" })).toHaveAttribute("aria-checked", "true")
+  const saved = page.waitForResponse((response) => response.url().endsWith("/api/auth/account/appearance"))
+  await accent.getByRole("radio", { name: "Coral" }).click()
+  await expect(html).toHaveAttribute("data-accent", "coral")
+  expect((await saved).status()).toBe(200)
+  await page.reload()
+  await expect(html).toHaveAttribute("data-accent", "coral")
+
+  const other = await newDevice()
+  await signInWithPassword(other, account.email, account.password!)
+  await other.waitForURL(/\/dashboard/)
+  await expect(other.locator("html")).toHaveAttribute("data-accent", "coral")
+
+  await accent.getByRole("radio", { name: "Default" }).click()
+  await expect(html).toHaveAttribute("data-accent", "ultramarine")
 })

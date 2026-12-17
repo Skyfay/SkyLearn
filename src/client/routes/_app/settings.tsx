@@ -1,10 +1,10 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react"
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router"
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   BellIcon,
+  CheckIcon,
   ChevronLeftIcon,
-  ChevronRightIcon,
   FingerprintIcon,
   LaptopIcon,
   LogOutIcon,
@@ -21,7 +21,8 @@ import { RecoveryCodes } from "@/components/account/recovery-codes"
 import { UsernameField } from "@/components/account/username-field"
 import { buttonClass, Field, FormError, inputClass } from "@/components/auth/auth-shell"
 import { NotificationsSection } from "@/components/settings/notifications"
-import { LANGUAGE_NAMES } from "@/components/layout/language-switch"
+import { languageOptions } from "@/components/layout/language-switch"
+import { localeChoice, type LocaleChoice } from "@/lib/locale"
 import { Category, QrCode, Section, StatusPill } from "@/components/settings/section"
 import {
   AlertDialog,
@@ -41,17 +42,17 @@ import { authClient } from "@/lib/auth-client"
 import { errorMessage, needsReauth, passkeyErrorMessage } from "@/lib/errors"
 import { describeDevice, suggestPasskeyName } from "@/lib/device"
 import { registerPasskey } from "@/lib/passkey"
-import { overviewQuery, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
-import { notificationSettingsQuery } from "@/lib/notifications"
-import { linkSkyAuth, skyAuthErrorMessage } from "@/lib/skyauth"
+import { overviewQuery, sessionListQuery, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
+import { linkOidc, oidcErrorMessage, oidcProviderName, oidcProviders } from "@/lib/oidc"
 import { useAppearance } from "@/lib/appearance"
-import { THEME_PREFERENCES, useTheme, type ThemePreference } from "@/lib/theme"
+import { THEME_PREFERENCES, type ThemePreference } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
-import { getLocale, locales, type Locale } from "@/paraglide/runtime.js"
-import { formatMinute } from "@shared/notifications"
+import { getLocale } from "@/paraglide/runtime.js"
 import { PASSKEY_NAME_MAX_LENGTH } from "@shared/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
+import { brand, instance } from "@/lib/instance"
+import { ACCENTS, isAccentId, type AccentId } from "@shared/instance"
 
 const CATEGORIES = ["account", "security", "notifications", "appearance", "devices", "leave"] as const
 type CategoryId = (typeof CATEGORIES)[number]
@@ -73,8 +74,9 @@ const categoryIcon: Record<CategoryId, LucideIcon> = {
   leave: LogOutIcon,
 }
 
-// One category at a time: the list on the left (on phones a list first, then the category).
-// /settings?section=security opens a category; SkyAuth sends errors back with ?error=.
+// One category at a time: the list on the left; on phones the "Me" page (/me) is the list and
+// the back link returns there.
+// /settings?section=security opens a category; a provider sends link errors back with ?error=.
 export const Route = createFileRoute("/_app/settings")({
   staticData: { title: m.page_settings_title },
   validateSearch: (search: Record<string, unknown>): { section?: CategoryId; error?: string } => ({
@@ -89,15 +91,6 @@ export const Route = createFileRoute("/_app/settings")({
 })
 
 const formatDate = (value: string | Date) => new Date(value).toLocaleDateString(getLocale(), { dateStyle: "medium" })
-
-const sessionListQuery = queryOptions({
-  queryKey: ["session", "list"],
-  queryFn: async () => {
-    const { data, error } = await authClient.listSessions()
-    if (error) throw error
-    return data
-  },
-})
 
 /** Shared error handling: a stale session opens the "sign in again" dialog instead of an error. */
 type Report = (error: ApiError | null) => string | null
@@ -118,14 +111,13 @@ function Settings() {
 
   if (!overview) return <p className="text-sm text-muted-foreground">{m.common_loading()}</p>
   const reload = () => void refetch()
-  // Without a category, wide screens show the first one and phones show the list.
+  // Without a category the first one; phones reach the categories from the "Me" page.
   const current: CategoryId = search.section ?? (search.error ? "security" : "account")
-  const picked = search.section !== undefined || search.error !== undefined
   const warnSecurity = overview.methods.hasPassword && !overview.twoFactorEnabled
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className={cn("text-[28px] font-semibold tracking-[-0.03em]", picked && "max-md:sr-only")}>{m.page_settings_title()}</h1>
+      <h1 className="text-[28px] font-semibold tracking-[-0.03em] max-md:sr-only">{m.page_settings_title()}</h1>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,760px)]">
         <nav aria-label={m.page_settings_title()} className="hidden flex-col gap-0.5 self-start md:sticky md:top-4 md:flex">
           {CATEGORIES.map((id) => {
@@ -153,17 +145,15 @@ function Settings() {
           })}
         </nav>
 
-        {!picked && <CategoryList overview={overview} />}
-
-        <div className={cn("flex min-w-0 flex-col gap-4", !picked && "max-md:hidden")}>
+        <div className="flex min-w-0 flex-col gap-4">
           <Link
-            to="/settings"
+            to="/me"
             className="-ml-2 inline-flex h-11 items-center gap-1.5 self-start rounded-[10px] px-2 text-sm text-muted-foreground hover:text-foreground md:hidden"
           >
             <ChevronLeftIcon aria-hidden="true" className="size-4" />
             {m.settings_back()}
           </Link>
-          {search.error && <FormError>{skyAuthErrorMessage(search.error)}</FormError>}
+          {search.error && <FormError>{oidcErrorMessage(search.error)}</FormError>}
           <CategoryContent category={current} overview={overview} report={report} onChange={reload} />
         </div>
       </div>
@@ -176,7 +166,7 @@ function CategoryContent({ category, overview, report, onChange }: { category: C
   switch (category) {
     case "account":
       return (
-        <Category title={m.settings_account()} lead={m.settings_account_lead()}>
+        <Category title={m.settings_account()} lead={m.settings_account_lead(brand)}>
           <AccountSection overview={overview} report={report} onChange={onChange} />
         </Category>
       )
@@ -186,13 +176,13 @@ function CategoryContent({ category, overview, report, onChange }: { category: C
           <PasskeySection overview={overview} report={report} onChange={onChange} />
           {overview.methods.hasPassword && <PasswordSection overview={overview} report={report} />}
           {overview.methods.hasPassword && <TwoFactorSection overview={overview} report={report} onChange={onChange} />}
-          {(overview.skyAuthAvailable || overview.methods.hasSkyAuth) && <SkyAuthSection overview={overview} report={report} onChange={onChange} />}
+          <ProviderSections overview={overview} report={report} onChange={onChange} />
           <RecoverySection overview={overview} report={report} onChange={onChange} />
         </Category>
       )
     case "notifications":
       return (
-        <Category title={m.settings_notifications()} lead={m.settings_notifications_lead()}>
+        <Category title={m.settings_notifications()} lead={m.settings_notifications_lead(brand)}>
           <NotificationsSection report={report} />
         </Category>
       )
@@ -220,72 +210,6 @@ function CategoryContent({ category, overview, report, onChange }: { category: C
   }
 }
 
-/** Phones without a picked category: the account card and one row per category with its state. */
-function CategoryList({ overview }: { overview: AccountOverview }) {
-  const { preference } = useTheme()
-  const notifications = useQuery(notificationSettingsQuery)
-  const sessions = useQuery(sessionListQuery)
-  const methods = [
-    overview.methods.passkeyCount > 0 && m.settings_passkeys(),
-    overview.methods.hasPassword && m.settings_password(),
-    overview.methods.hasSkyAuth && m.settings_skyauth(),
-  ].filter(Boolean)
-  const reminder = notifications.data?.settings
-  const summary: Record<CategoryId, string> = {
-    account: `@${overview.username} · ${overview.email}`,
-    security: [
-      ...methods,
-      overview.methods.hasPassword && (overview.twoFactorEnabled ? m.settings_summary_2fa_on() : m.settings_summary_2fa_off()),
-    ]
-      .filter(Boolean)
-      .join(" · "),
-    notifications: reminder
-      ? [
-          m.settings_summary_reminder({ time: formatMinute(reminder.reminderMinute) }),
-          reminder.quietStart !== null && reminder.quietEnd !== null && m.settings_quiet_enabled(),
-        ]
-          .filter(Boolean)
-          .join(" · ")
-      : "",
-    appearance: `${LANGUAGE_NAMES[getLocale()] ?? getLocale()} · ${themeTitle[preference]()}`,
-    devices: sessions.data ? m.settings_summary_devices({ count: sessions.data.length }) : "",
-    leave: m.settings_summary_leave(),
-  }
-
-  return (
-    <div className="flex flex-col gap-4 md:hidden">
-      <div className="flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
-        <span className="inline-flex size-11 flex-none items-center justify-center rounded-full bg-brand-soft font-semibold text-brand-text uppercase">
-          {overview.username?.[0] ?? "?"}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate font-mono text-sm font-medium">@{overview.username}</p>
-          <p className="truncate text-[13px] text-muted-foreground">{overview.email}</p>
-        </div>
-      </div>
-      <ul className="flex flex-col divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
-        {CATEGORIES.map((id) => {
-          const Icon = categoryIcon[id]
-          return (
-            <li key={id}>
-              <Link to="/settings" search={{ section: id }} className="flex min-h-15 items-center gap-3 px-4 py-3 active:bg-secondary">
-                <span className="inline-flex size-9 flex-none items-center justify-center rounded-[10px] bg-secondary text-muted-foreground">
-                  <Icon aria-hidden="true" className="size-[18px]" />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-[15px] font-medium">{categoryTitle[id]()}</span>
-                  {summary[id] && <span className="truncate text-[12px] text-muted-foreground">{summary[id]}</span>}
-                </span>
-                <ChevronRightIcon aria-hidden="true" className="size-4 flex-none text-muted-foreground" />
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
-}
-
 const themeTitle: Record<ThemePreference, () => string> = {
   light: m.settings_theme_light,
   dark: m.settings_theme_dark,
@@ -293,14 +217,14 @@ const themeTitle: Record<ThemePreference, () => string> = {
 }
 
 function AppearanceSection() {
-  const { preference, setTheme, changeLocale } = useAppearance()
+  const { preference, setTheme, changeLocale, accent, setAccent } = useAppearance()
   return (
     <Section>
       <Segmented
         label={m.settings_language()}
-        value={getLocale()}
-        options={locales.map((locale) => ({ id: locale, title: LANGUAGE_NAMES[locale] ?? locale }))}
-        onChange={(locale) => void changeLocale(locale as Locale)}
+        value={localeChoice()}
+        options={languageOptions()}
+        onChange={(choice) => void changeLocale(choice as LocaleChoice)}
       />
       <Segmented
         label={m.settings_theme()}
@@ -308,7 +232,60 @@ function AppearanceSection() {
         options={THEME_PREFERENCES.map((id) => ({ id, title: themeTitle[id]() }))}
         onChange={(id) => setTheme(id as ThemePreference)}
       />
+      <AccentPicker value={accent} onChange={setAccent} />
     </Section>
+  )
+}
+
+const accentTitle: Record<AccentId, () => string> = {
+  ultramarine: m.accent_ultramarine,
+  indigo: m.accent_indigo,
+  cobalt: m.accent_cobalt,
+  violet: m.accent_violet,
+  purple: m.accent_purple,
+  coral: m.accent_coral,
+  teal: m.accent_teal,
+  green: m.accent_green,
+}
+
+/** The accent presets as swatches; "Default" follows the instance's accent. */
+function AccentPicker({ value, onChange }: { value: AccentId | null; onChange: (accent: AccentId | null) => void }) {
+  const id = useId()
+  const instanceAccent = isAccentId(instance.accent) ? instance.accent : "custom"
+  const options: { id: AccentId | null; swatch: string; title: string }[] = [
+    { id: null, swatch: instanceAccent, title: m.settings_accent_instance() },
+    ...ACCENTS.filter((accent) => accent !== instance.accent).map((accent) => ({ id: accent, swatch: accent, title: accentTitle[accent]() })),
+  ]
+  return (
+    <div className="flex flex-col gap-2">
+      <span id={id} className="text-[13px] font-medium">
+        {m.settings_accent()}
+      </span>
+      <div role="radiogroup" aria-labelledby={id} className="flex flex-wrap gap-2">
+        {options.map((option) => {
+          const checked = option.id === value
+          return (
+            <button
+              key={option.id ?? "instance"}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              onClick={() => onChange(option.id)}
+              className={cn(
+                "flex h-10 cursor-pointer items-center gap-2 rounded-full border bg-card py-1 pr-3.5 pl-1 text-sm max-md:h-11",
+                checked ? "border-foreground font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <span data-accent={option.swatch} className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+                {checked && <CheckIcon className="size-4" />}
+              </span>
+              {option.title}
+            </button>
+          )
+        })}
+      </div>
+      <p className="text-xs text-muted-foreground">{m.settings_accent_hint()}</p>
+    </div>
   )
 }
 
@@ -436,7 +413,7 @@ function AccountSection({ overview, report, onChange }: { overview: AccountOverv
           <Field id="settings-username" label={m.setup_step_username()}>
             <UsernameField id="settings-username" value={username} onChange={setUsername} current={overview.username} allowReserved={overview.isAdmin} onValidity={setValid} />
           </Field>
-          <p className="text-[12px] text-muted-foreground">{m.setup_username_lead()}</p>
+          <p className="text-[12px] text-muted-foreground">{m.setup_username_lead(brand)}</p>
           <div className="flex gap-2">
             <Button type="submit" className="h-10 flex-1" disabled={busy || !valid || username === overview.username}>
               {m.common_save()}
@@ -922,15 +899,24 @@ function TwoFactorSection({ overview, report, onChange }: { overview: AccountOve
   )
 }
 
-function SkyAuthSection({ overview, report, onChange }: { overview: AccountOverview; report: Report; onChange: () => void }) {
+/** One card per provider: those this instance offers, and links to providers it no longer offers. */
+function ProviderSections({ overview, report, onChange }: { overview: AccountOverview; report: Report; onChange: () => void }) {
+  const linked = overview.methods.linkedProviders
+  const ids = [...oidcProviders.map((provider) => provider.id), ...linked.filter((id) => !oidcProviders.some((provider) => provider.id === id))]
+  return ids.map((id) => (
+    <ProviderSection key={id} id={id} linked={linked.includes(id)} available={oidcProviders.some((provider) => provider.id === id)} report={report} onChange={onChange} />
+  ))
+}
+
+function ProviderSection({ id, linked, available, report, onChange }: { id: string; linked: boolean; available: boolean; report: Report; onChange: () => void }) {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const linked = overview.methods.hasSkyAuth
+  const name = oidcProviderName(id)
 
   const link = async () => {
     setError(null)
     setBusy(true)
-    const problem = await linkSkyAuth()
+    const problem = await linkOidc(id)
     if (problem) {
       setBusy(false)
       setError(report(problem))
@@ -941,7 +927,7 @@ function SkyAuthSection({ overview, report, onChange }: { overview: AccountOverv
     setError(null)
     setBusy(true)
     const { data: accounts } = await authClient.listAccounts()
-    const account = accounts?.find((item) => item.providerId === "skyauth")
+    const account = accounts?.find((item) => item.providerId === id)
     if (!account) {
       setBusy(false)
       return onChange()
@@ -954,19 +940,19 @@ function SkyAuthSection({ overview, report, onChange }: { overview: AccountOverv
 
   return (
     <Section
-      title={m.settings_skyauth()}
-      lead={m.settings_skyauth_lead()}
+      title={name}
+      lead={m.settings_provider_lead({ provider: name })}
       status={<StatusPill active={linked}>{linked ? m.settings_status_active() : m.settings_status_inactive()}</StatusPill>}
     >
       <FormError>{error}</FormError>
       {linked ? (
         <Button variant="outline" className="h-11" disabled={busy} onClick={unlink}>
-          {m.settings_skyauth_unlink()}
+          {m.settings_provider_unlink()}
         </Button>
       ) : (
-        overview.skyAuthAvailable && (
+        available && (
           <Button variant="outline" className="h-11" disabled={busy} onClick={link}>
-            {m.settings_skyauth_link()}
+            {m.settings_provider_link()}
           </Button>
         )
       )}

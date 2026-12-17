@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { checkUsername, normalizeUsername, USERNAME_MAX_LENGTH, type UsernameProblem } from "@shared/username"
+import { brand } from "@/lib/instance"
 
 type Availability = { state: "idle" } | { state: "checking" } | { state: "ok" } | { state: "problem"; problem: UsernameProblem | "taken" }
 
@@ -20,7 +21,7 @@ export function usernameProblemMessage(problem: UsernameProblem | "taken"): stri
     case "invalid_characters":
       return m.username_invalid_characters()
     case "reserved":
-      return m.username_reserved()
+      return m.username_reserved(brand)
   }
 }
 

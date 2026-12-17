@@ -1,0 +1,20 @@
+{
+  "name": "skylearn-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "git fetch --unshallow 2>/dev/null || true && vitepress build",
+    "build:local": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=10"
+  },
+  "packageManager": "pnpm@10.34.9",
+  "devDependencies": {
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.47"
+  }
+}

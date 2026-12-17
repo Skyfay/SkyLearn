@@ -19,7 +19,7 @@ import { OrderBoard } from "@/components/learn/order-board"
 import { TableBoard, type TableItem } from "@/components/learn/table-board"
 import { clock, difficultyTitle, exerciseQuestion, exerciseTitle, relativeTime } from "@/components/learn/labels"
 import { Gem, gemName } from "@/components/awards/gem"
-import { itemNumber, itemText, localized, type ContentExercise, type LoadedPack } from "@/lib/content"
+import { itemNumber, itemText, localized, pictureProperty, type ContentExercise, type LoadedPack } from "@/lib/content"
 import { flushOutbox, keepGuestResult, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
 import { useBests, type Best } from "@/lib/learning/bests"
 import { candidate, useLearningSession, type Feedback, type MapState, type Task } from "@/lib/learning/use-learning-session"
@@ -27,6 +27,7 @@ import { useMap } from "@/lib/map/use-map"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import { brand } from "@/lib/instance"
 
 // The learning session of the design canvas ("Lern-Session", desktop and mobile): a top bar with
 // "End", progress, timer and theme; the task in a card on a dotted ground; feedback below it (on
@@ -273,7 +274,9 @@ function MapTask(props: {
   const byName = exercise.prompt === "name"
   const imagePrompt = pack.dataset.properties[exercise.prompt]?.type === "image"
   const promptValue = itemText(pack.items.get(props.target), exercise.prompt)
-  const flagOf = (key: string) => (byName || imagePrompt ? itemText(pack.items.get(key), byName ? "flag" : exercise.prompt) || undefined : undefined)
+  const picture = pictureProperty(pack.dataset)
+  const flagOf = (key: string) =>
+    (byName && picture) || imagePrompt ? itemText(pack.items.get(key), byName ? picture! : exercise.prompt) || undefined : undefined
   const promptOf = byName ? undefined : (key: string) => (imagePrompt ? "" : itemText(pack.items.get(key), exercise.prompt))
   const flag = flagOf(props.target)
   const left = MAP_ATTEMPTS - props.map.misses.length
@@ -492,7 +495,13 @@ function SingleTask(props: {
                   onClick={() => props.onChoose(key)}
                   data-key={key}
                   data-state={state}
-                  aria-label={imageAnswer ? (answered ? m.flag_of({ name: itemText(choiceItem, "name") }) : m.option_number({ number: index + 1 })) : undefined}
+                  aria-label={
+                    imageAnswer
+                      ? answered
+                        ? pictureOf(exercise.answer, itemText(choiceItem, "name"))
+                        : m.option_number({ number: index + 1 })
+                      : undefined
+                  }
                   className={cn(
                     "flex items-center gap-3 rounded-[14px] border border-border-strong bg-background px-4 text-left text-base font-medium transition-colors md:rounded-xl md:px-3.5 md:text-[15px]",
                     imageAnswer ? "justify-center p-3 md:p-3" : "min-h-14 py-2 md:min-h-[54px]",
@@ -673,15 +682,21 @@ function FeedbackPanel(props: { pack: LoadedPack; exercise: ContentExercise; fee
     ? feedback.typo
       ? m.feedback_typo({ name })
       : imageAnswer
-        ? m.feedback_correct_flag({ name })
+        ? exercise.answer === "arms"
+          ? m.feedback_correct_arms({ name })
+          : m.feedback_correct_flag({ name })
         : m.feedback_correct_name({ name })
     : imageAnswer && given
-      ? m.feedback_wrong_flag({ given })
+      ? exercise.answer === "arms"
+        ? m.feedback_wrong_arms({ given })
+        : m.feedback_wrong_flag({ given })
       : m.feedback_wrong_name({ name })
 
   const notes: string[] = []
   if (!feedback.correct) {
-    const similar = pack.dataset.similar.flag ?? []
+    // Look-alikes of the picture asked or answered with (flags, coats of arms).
+    const picture = [exercise.prompt, exercise.answer].find((property) => pack.dataset.properties[property]?.type === "image")
+    const similar = (picture && pack.dataset.similar[picture]) || []
     const lookAlike = feedback.givenKey && similar.some((group) => group.includes(feedback.key) && group.includes(feedback.givenKey!))
     if (lookAlike) notes.push(m.feedback_similar({ given }))
     const hint = pack.items.get(feedback.key)?.hint
@@ -807,7 +822,7 @@ function Summary(props: {
       {props.guest && total > 0 && (
         <section className="relative flex w-full max-w-[620px] flex-col gap-3 overflow-hidden rounded-[20px] border border-brand-line bg-brand-soft p-6" data-testid="guest-save">
           <h2 className="text-[17px] font-semibold">{m.guest_save_title()}</h2>
-          <p className="text-sm leading-[1.5] text-muted-foreground">{m.guest_save_text()}</p>
+          <p className="text-sm leading-[1.5] text-muted-foreground">{m.guest_save_text(brand)}</p>
           <div className="flex flex-wrap gap-2">
             <Button nativeButton={false} render={<Link to="/login" search={{ tab: "register" }} />} className="h-10 rounded-[10px] px-4 font-semibold">
               {m.guest_create_account()}
@@ -848,6 +863,11 @@ function GemResult(props: { percent: number; before: number | null; line: string
 }
 
 /** 97.8 → "97.8", 100 → "100", in the current language. */
+/** "Flag of Spain", "Coat of arms of Bern": the accessible name of an answered picture. */
+function pictureOf(property: string, name: string): string {
+  return property === "arms" ? m.arms_of({ name }) : m.flag_of({ name })
+}
+
 function formatPercent(value: number): string {
   return new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(value)
 }

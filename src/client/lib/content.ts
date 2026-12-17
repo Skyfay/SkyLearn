@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 import type { ExerciseModuleType } from "@shared/exercises/registry"
+import type { RegionOutline } from "@shared/outlines"
 import { getLocale } from "@/paraglide/runtime.js"
 
 // The learning content as the content build writes it to public/content/ (see content/README.md).
@@ -34,6 +35,8 @@ export interface ContentIndexFile {
   packs: ContentPack[]
   /** Map files by map id. */
   maps?: Record<string, string>
+  /** The region outlines of the maps (one file), for the topic cards. */
+  outlines?: string
 }
 
 export interface DatasetItem {
@@ -82,6 +85,19 @@ export function datasetFileQuery(path: string) {
   })
 }
 
+/** The region outlines by map id (a map id is also the group id of its packs). */
+export function useOutlines(): Record<string, RegionOutline> | undefined {
+  const { data: index } = useQuery(contentIndexQuery)
+  const path = index?.outlines
+  const { data } = useQuery({
+    queryKey: ["content", "file", path],
+    queryFn: () => getJson<Record<string, RegionOutline>>(path!),
+    staleTime: Infinity,
+    enabled: !!path,
+  })
+  return data
+}
+
 /** Text in the current language, falling back to English. */
 export function localized(text: Record<string, string> | undefined): string {
   if (!text) return ""
@@ -117,6 +133,14 @@ export function usePack(packId: string): { data: LoadedPack | null; isLoading: b
 export function itemText(item: DatasetItem | undefined, property: string): string {
   const value = item?.[property]
   return typeof value === "string" ? value : typeof value === "number" ? String(value) : ""
+}
+
+/**
+ * The picture of a dataset's items ("flag" for countries, "arms" for cantons and states): the
+ * first image property, shown next to an item's name. Undefined if the items have none.
+ */
+export function pictureProperty(dataset: Pick<DatasetFile, "properties"> | undefined): string | undefined {
+  return Object.entries(dataset?.properties ?? {}).find(([, property]) => property.type === "image")?.[0]
 }
 
 /** A number property of an item (NaN if it has none). */

@@ -1,0 +1,21 @@
+{
+  "$comment": "Release notes are built from the pull requests merged since the last tag (scripts/release/README.md). Each pull request carries one label from `categories` or one from `hidden`; all of them start with `changelog: `, so they never mix with labels for issues. Sections appear in this order; `bump` is the version step a section asks for, the largest one wins. `maintainers` are never thanked.",
+  "categories": [
+    {"label": "changelog: breaking", "title": "⚠️ Breaking Changes", "bump": "major", "color": "b60205", "description": "needs action from users or admins"},
+    {"label": "changelog: security", "title": "🔒 Security", "bump": "patch", "color": "5319e7", "description": "security fix or hardening"},
+    {"label": "changelog: feature", "title": "✨ Features", "bump": "minor", "color": "1d76db", "description": "new feature"},
+    {"label": "changelog: content", "title": "📚 Content", "bump": "minor", "color": "0e8a16", "description": "new or changed learning content"},
+    {"label": "changelog: design", "title": "🎨 Design", "bump": "minor", "color": "c5def5", "description": "visible change to look or layout"},
+    {"label": "changelog: fix", "title": "🐛 Bug Fixes", "bump": "patch", "color": "d73a4a", "description": "bug fix"},
+    {"label": "changelog: performance", "title": "⚡ Performance", "bump": "patch", "color": "fbca04", "description": "faster or lighter"},
+    {"label": "changelog: translations", "title": "🌐 Translations", "bump": "patch", "color": "bfdadc", "description": "texts and languages"},
+    {"label": "changelog: docs", "title": "📝 Documentation", "bump": "patch", "color": "0075ca", "description": "documentation"}
+  ],
+  "hidden": [
+    {"label": "changelog: internal", "color": "ededed", "description": "Not in the changelog: CI, tests, refactoring, follow-ups to unreleased work"}
+  ],
+  "unlabeled": {"title": "Other Changes", "bump": "patch"},
+  "areaPrefix": "area:",
+  "maintainers": ["Skyfay"],
+  "timeZone": "Europe/Zurich"
+}

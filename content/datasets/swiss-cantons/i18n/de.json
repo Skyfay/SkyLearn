@@ -1,0 +1,176 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "ag": {
+      "name": "Aargau",
+      "capital": "Aarau"
+    },
+    "ai": {
+      "name": "Appenzell Innerrhoden",
+      "capital": "Appenzell"
+    },
+    "ar": {
+      "name": "Appenzell Ausserrhoden",
+      "capital": "Herisau",
+      "hint": "Herisau ist Sitz von Regierung und Parlament, die Gerichte sitzen in Trogen."
+    },
+    "be": {
+      "name": "Bern",
+      "capital": "Bern"
+    },
+    "bl": {
+      "name": "Basel-Landschaft",
+      "capital": "Liestal",
+      "aliases": {
+        "name": [
+          "Baselland",
+          "Basel-Land"
+        ]
+      }
+    },
+    "bs": {
+      "name": "Basel-Stadt",
+      "capital": "Basel"
+    },
+    "fr": {
+      "name": "Freiburg",
+      "capital": "Freiburg",
+      "aliases": {
+        "name": [
+          "Fribourg"
+        ],
+        "capital": [
+          "Fribourg"
+        ]
+      }
+    },
+    "ge": {
+      "name": "Genf",
+      "capital": "Genf",
+      "aliases": {
+        "name": [
+          "Genève"
+        ],
+        "capital": [
+          "Genève"
+        ]
+      }
+    },
+    "gl": {
+      "name": "Glarus",
+      "capital": "Glarus"
+    },
+    "gr": {
+      "name": "Graubünden",
+      "capital": "Chur",
+      "aliases": {
+        "name": [
+          "Bünden"
+        ]
+      }
+    },
+    "ju": {
+      "name": "Jura",
+      "capital": "Delémont",
+      "aliases": {
+        "capital": [
+          "Delsberg"
+        ]
+      }
+    },
+    "lu": {
+      "name": "Luzern",
+      "capital": "Luzern"
+    },
+    "ne": {
+      "name": "Neuenburg",
+      "capital": "Neuenburg",
+      "aliases": {
+        "name": [
+          "Neuchâtel"
+        ],
+        "capital": [
+          "Neuchâtel"
+        ]
+      }
+    },
+    "nw": {
+      "name": "Nidwalden",
+      "capital": "Stans"
+    },
+    "ow": {
+      "name": "Obwalden",
+      "capital": "Sarnen"
+    },
+    "sg": {
+      "name": "St. Gallen",
+      "capital": "St. Gallen",
+      "aliases": {
+        "name": [
+          "Sankt Gallen"
+        ],
+        "capital": [
+          "Sankt Gallen"
+        ]
+      }
+    },
+    "sh": {
+      "name": "Schaffhausen",
+      "capital": "Schaffhausen"
+    },
+    "so": {
+      "name": "Solothurn",
+      "capital": "Solothurn"
+    },
+    "sz": {
+      "name": "Schwyz",
+      "capital": "Schwyz"
+    },
+    "tg": {
+      "name": "Thurgau",
+      "capital": "Frauenfeld"
+    },
+    "ti": {
+      "name": "Tessin",
+      "capital": "Bellinzona",
+      "aliases": {
+        "name": [
+          "Ticino"
+        ]
+      }
+    },
+    "ur": {
+      "name": "Uri",
+      "capital": "Altdorf"
+    },
+    "vd": {
+      "name": "Waadt",
+      "capital": "Lausanne",
+      "aliases": {
+        "name": [
+          "Vaud"
+        ]
+      }
+    },
+    "vs": {
+      "name": "Wallis",
+      "capital": "Sitten",
+      "aliases": {
+        "name": [
+          "Valais"
+        ],
+        "capital": [
+          "Sion"
+        ]
+      }
+    },
+    "zg": {
+      "name": "Zug",
+      "capital": "Zug"
+    },
+    "zh": {
+      "name": "Zürich",
+      "capital": "Zürich"
+    }
+  }
+}

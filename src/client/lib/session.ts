@@ -16,6 +16,16 @@ export const sessionQuery = queryOptions({
   staleTime: 60_000,
 })
 
+/** The account's signed-in devices. */
+export const sessionListQuery = queryOptions({
+  queryKey: ["session", "list"],
+  queryFn: async () => {
+    const { data, error } = await authClient.listSessions()
+    if (error) throw error
+    return data
+  },
+})
+
 export interface AccountOverview {
   email: string
   username: string | null
@@ -23,9 +33,8 @@ export interface AccountOverview {
   onboardingCompleted: boolean
   restriction: "setup" | "recovery" | null
   twoFactorEnabled: boolean
-  methods: { hasPassword: boolean; passkeyCount: number; hasSkyAuth: boolean }
+  methods: { hasPassword: boolean; passkeyCount: number; linkedProviders: string[] }
   recoveryCodesLeft: number
-  skyAuthAvailable: boolean
   isAdmin: boolean
   appearance: Appearance
 }
@@ -41,14 +50,15 @@ export const overviewQuery = queryOptions({
 
 export interface PublicConfig {
   turnstileSiteKey: string | null
-  skyAuth: boolean
+  /** False once REGISTRATION_ENABLED is "false" and the instance has its owner. */
+  registrationOpen: boolean
 }
 
 export const configQuery = queryOptions({
   queryKey: ["config"],
   queryFn: async () => {
     const { data } = await apiFetch<PublicConfig>("/api/config")
-    return data ?? { turnstileSiteKey: null, skyAuth: false }
+    return data ?? { turnstileSiteKey: null, registrationOpen: true }
   },
   staleTime: Infinity,
 })

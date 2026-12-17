@@ -67,6 +67,27 @@ describe("content", () => {
     expect(pack.items).not.toContain("tr")
     expect(pack.exercises.map((exercise) => exercise.id)).toEqual(["flag-to-name", "name-to-flag", "flag-on-map"])
   })
+
+  it("has the 26 cantons, the 16 states with their capitals and the big cities of Germany", () => {
+    const keys = (id: string) => content.packs.find((entry) => entry.id === id)!.items
+    expect(keys("cantons-switzerland")).toHaveLength(26)
+    expect(keys("states-germany")).toHaveLength(16)
+    // The city states are their own capitals and stay out of the capitals pack.
+    expect(keys("capitals-germany")).toHaveLength(13)
+    expect(keys("capitals-germany")).not.toContain("be")
+    expect(keys("cities-germany")).toHaveLength(79)
+    expect(keys("cities-germany-top-20")).toHaveLength(20)
+    expect(keys("cities-germany-top-20")).toContain("berlin")
+    const cantons = content.datasets["swiss-cantons"].i18n.de.items
+    expect(cantons.vs).toMatchObject({ name: "Wallis", capital: "Sitten" })
+    expect(content.datasets["german-states"].i18n.de.items.ni.capital).toBe("Hannover")
+    for (const id of ["swiss-cantons", "german-states", "german-cities"]) {
+      for (const text of Object.values(content.datasets[id].i18n)) {
+        const names = Object.values(text.items).map((entry) => entry.name.toLowerCase())
+        expect(new Set(names).size, id).toBe(names.length)
+      }
+    }
+  })
 })
 
 describe("content build output", () => {
@@ -95,5 +116,12 @@ describe("content build output", () => {
     expect(ch.flag).toMatch(/^\/flags\/ch\.[0-9a-f]{10}\.svg$/)
     expect(fs.existsSync(path.join(outDir, ch.flag))).toBe(true)
     expect(file.similar.flag).toContainEqual(["id", "mc", "pl"])
+  })
+
+  it("puts coats of arms under images/, per dataset", () => {
+    const file = load(index.datasets["swiss-cantons"].files.de)
+    const be = file.items.find((item: { key: string }) => item.key === "be")
+    expect(be.arms).toMatch(/^\/images\/swiss-cantons\/be\.[0-9a-f]{10}\.svg$/)
+    expect(fs.existsSync(path.join(outDir, be.arms))).toBe(true)
   })
 })

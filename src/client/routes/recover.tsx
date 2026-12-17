@@ -10,6 +10,7 @@ import { errorMessage } from "@/lib/errors"
 import { configQuery, isRestricted, refreshSession, sessionQuery } from "@/lib/session"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+import { brand } from "@/lib/instance"
 
 // Access with a recovery code: the Worker signs in with a "recovery" session, and /welcome then
 // sets up a new passkey or password and removes the old ones.
@@ -72,7 +73,7 @@ function Recover() {
         <Field
           id="recover-code"
           label={m.recover_code()}
-          hint={<p className="text-[12px] text-muted-foreground">{m.recover_help()}</p>}
+          hint={<p className="text-[12px] text-muted-foreground">{m.recover_help(brand)}</p>}
         >
           <Input
             id="recover-code"

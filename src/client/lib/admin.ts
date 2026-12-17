@@ -25,7 +25,7 @@ export interface AdminUserRow {
   admin: boolean
   banned: boolean
   twoFactor: boolean
-  methods: { password: boolean; passkeys: number; skyAuth: boolean }
+  methods: { password: boolean; passkeys: number; providers: string[] }
 }
 
 export interface UserList {
@@ -49,7 +49,7 @@ export interface AdminUserDetail {
   banReason: string | null
   banExpires: number | null
   isSelf: boolean
-  security: { password: { setAt: number } | null; twoFactor: boolean; passkeys: number; skyAuth: boolean; recoveryCodes: number }
+  security: { password: { setAt: number } | null; twoFactor: boolean; passkeys: number; providers: string[]; recoveryCodes: number }
   sessions: { id: string; userAgent: string | null; createdAt: number; lastSeenAt: number }[]
   usage: { reviews: number; cardsLearned: number; sessions: number; activeDates: string[]; bestScores: number[] }
   audit: { id: string; action: string; actor: string | null; detail: Record<string, unknown> | null; createdAt: number }[]

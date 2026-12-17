@@ -4,6 +4,7 @@ import { recordPushFailure, recordPushSuccess, usableSubscriptions } from "../..
 import { renderNotification } from "../render"
 import type { Channel, DeliveryContext, Outgoing } from "../types"
 import { isPushEndpoint, pushConfigured } from "./push-endpoint"
+import { instanceFromEnv } from "../../html"
 
 // Web Push (RFC 8030) with VAPID (RFC 8292) and aes128gcm payloads (RFC 8291), built with Web
 // Crypto by @block65/webcrypto-web-push. Works with every browser's push service, including Safari
@@ -33,7 +34,7 @@ export const pushChannel: Channel = {
   async deliver(ctx, notification) {
     const subscriptions = await usableSubscriptions(ctx.prisma, notification.userId)
     if (!subscriptions.length) return "skipped"
-    const text = renderNotification(notification, ctx.locale)
+    const text = renderNotification(notification, ctx.locale, instanceFromEnv(ctx.env).name)
     const payload: PushPayload = { ...text, url: localizedPath(ctx, notification.url ?? "/dashboard"), tag: notification.type }
     const results = await Promise.all(subscriptions.map((sub) => send(ctx, sub, payload, TTL_SECONDS[notification.type])))
     return results.some(Boolean) ? "sent" : "skipped"

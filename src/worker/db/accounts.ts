@@ -4,10 +4,14 @@ import type { PrismaClient } from "./client"
 // and the multi-table changes when the sign-in method changes. Changes that must happen together
 // run as one D1 batch (atomic; D1 has no transactions). The SQL is plain and portable.
 
+/** Better Auth's provider id of the password row; every other account row is an OpenID Connect link. */
+export const CREDENTIAL_PROVIDER = "credential"
+
 export interface SignInMethods {
   hasPassword: boolean
   passkeyCount: number
-  hasSkyAuth: boolean
+  /** OpenID Connect providers linked to the account (ids, also of providers no longer configured). */
+  linkedProviders: string[]
 }
 
 export async function findSignInMethods(prisma: PrismaClient, userId: string): Promise<SignInMethods> {
@@ -16,9 +20,9 @@ export async function findSignInMethods(prisma: PrismaClient, userId: string): P
     prisma.passkey.count({ where: { userId } }),
   ])
   return {
-    hasPassword: accounts.some((a) => a.providerId === "credential" && !!a.password),
+    hasPassword: accounts.some((a) => a.providerId === CREDENTIAL_PROVIDER && !!a.password),
     passkeyCount,
-    hasSkyAuth: accounts.some((a) => a.providerId === "skyauth"),
+    linkedProviders: accounts.filter((a) => a.providerId !== CREDENTIAL_PROVIDER).map((a) => a.providerId),
   }
 }
 
@@ -82,20 +86,20 @@ export async function deleteSession(prisma: PrismaClient, token: string): Promis
   await prisma.session.deleteMany({ where: { token } })
 }
 
-/** Whether the account has a SkyAuth link (checked after a SkyAuth sign-in created its session). */
-export async function hasSkyAuthLink(prisma: PrismaClient, userId: string): Promise<boolean> {
-  return (await prisma.account.count({ where: { userId, providerId: "skyauth" } })) > 0
+/** Whether the account is linked to this provider (checked after a provider sign-in created its session). */
+export async function hasProviderLink(prisma: PrismaClient, userId: string, providerId: string): Promise<boolean> {
+  return (await prisma.account.count({ where: { userId, providerId } })) > 0
 }
 
 export async function findUserProfile(prisma: PrismaClient, userId: string) {
   return prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, email: true, username: true, usernameChangedAt: true, onboardingCompleted: true, twoFactorEnabled: true, locale: true, theme: true },
+    select: { id: true, email: true, username: true, usernameChangedAt: true, onboardingCompleted: true, twoFactorEnabled: true, locale: true, theme: true, accent: true },
   })
 }
 
-/** Stores the language and/or theme the person picked; fields left out stay as they are. */
-export async function saveAppearance(prisma: PrismaClient, userId: string, changes: { locale?: string; theme?: string }): Promise<void> {
+/** Stores the language, theme and/or accent the person picked; fields left out stay as they are. */
+export async function saveAppearance(prisma: PrismaClient, userId: string, changes: { locale?: string | null; theme?: string; accent?: string | null }): Promise<void> {
   await prisma.user.update({ where: { id: userId }, data: changes })
 }
 
@@ -207,7 +211,7 @@ export async function switchToPasskey(db: D1Database, userId: string, keepSessio
 
 /**
  * Starts a recovery after a valid recovery code: every old way in is removed at once (passkeys,
- * password, SkyAuth link, two-factor, remembered devices, sessions), and new sessions of this
+ * password, provider links, two-factor, remembered devices, sessions), and new sessions of this
  * account stay restricted to recovery until finish-setup. Runs before the recovery session exists.
  */
 export async function startRecovery(db: D1Database, userId: string): Promise<void> {
@@ -277,6 +281,23 @@ export async function grantAdminToFirstUser(db: D1Database, userId: string): Pro
     )
     .bind(userId, userId)
     .run()
+}
+
+/**
+ * Whether the instance has its owner: an admin, or an account that finished its setup. Until then
+ * anyone may register even with REGISTRATION_ENABLED "false", so a new instance can get its first admin.
+ */
+export async function instanceHasOwner(db: D1Database): Promise<boolean> {
+  const row = await db
+    .prepare('SELECT EXISTS (SELECT 1 FROM "user" WHERE "role" = \'admin\' OR "onboarding_completed" = true) AS owned')
+    .first<{ owned: number }>()
+  return !!row?.owned
+}
+
+/** REGISTRATION_ENABLED "false" stops new accounts once the instance has its owner; anything else keeps it open. */
+export async function registrationOpen(env: Env): Promise<boolean> {
+  if ((env.REGISTRATION_ENABLED as string) !== "false") return true
+  return !(await instanceHasOwner(env.DB))
 }
 
 export async function touchLastLogin(prisma: PrismaClient, userId: string): Promise<void> {

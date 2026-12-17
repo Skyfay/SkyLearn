@@ -61,7 +61,7 @@ export type ValidatedContent = {
 
 export type ValidateOptions = {
   /** Whether an image exists for an item (e.g. a flag in flag-icons); not checked when left out. */
-  hasImage?: (source: string, key: string) => boolean
+  hasImage?: (source: string, dataset: string, key: string) => boolean
 }
 
 export type ValidationResult = {
@@ -163,7 +163,7 @@ export function validateContent(raw: RawContent, options: ValidateOptions = {}):
         if (storedInItems(property) && "required" in property && property.required && item[name] === undefined) {
           error(itemsFile, `${where}: "${name}" is missing`)
         }
-        if (property.type === "image" && options.hasImage && !options.hasImage(property.source, item.key)) {
+        if (property.type === "image" && options.hasImage && !options.hasImage(property.source, folder, item.key)) {
           error(itemsFile, `${where}: no ${property.source} image for "${item.key}"`)
         }
       }

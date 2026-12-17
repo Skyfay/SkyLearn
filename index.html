@@ -8,9 +8,12 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- With credentials, so the request passes Cloudflare Access on the test instance. -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
     <title>SkyLearn</title>
     <!-- Applies the saved theme before the first paint. External file so a strict CSP needs no inline script. -->
+    <!-- Before every build file: reloads the page when one of them fails after a deploy. -->
+    <script src="/asset-recovery.js"></script>
     <script src="/theme-init.js"></script>
   </head>
   <body>

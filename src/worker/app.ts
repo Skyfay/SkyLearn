@@ -1,8 +1,12 @@
 import { Hono } from "hono"
 import { secureHeaders } from "hono/secure-headers"
 import { admin } from "./admin/routes"
-import { createAuth, skyAuthEnabled, type Auth } from "./auth"
+import { createAuth, turnstileEnabled, type Auth } from "./auth"
+import { readOidcProviders } from "./auth/oidc"
+import { proxyImage } from "./html"
+import { registrationOpen } from "./db/accounts"
 import { createPrisma, type PrismaClient } from "./db/client"
+import { legal } from "./legal"
 import { learning } from "./learning/routes"
 import { limiterKey } from "./limiter-key"
 import { notifications } from "./notifications/routes"
@@ -72,9 +76,9 @@ app.on(["GET", "POST"], "/auth/*", async (c) => {
 })
 
 /**
- * A failed SkyAuth callback says "account_not_linked" when some account has the email Pocket ID
- * sent and "signup_disabled" when none has. Pocket ID users can set any email, so both become one
- * code, or the redirect would tell them which addresses are registered.
+ * A failed provider callback says "account_not_linked" when some account has the email the
+ * provider sent and "signup_disabled" when none has. Providers may hand out emails nobody
+ * confirmed, so both become one code, or the redirect would tell which addresses are registered.
  */
 function hideAccountExistence(response: Response): Response {
   const location = response.headers.get("Location")
@@ -82,7 +86,7 @@ function hideAccountExistence(response: Response): Response {
   const url = new URL(location, "http://placeholder")
   const error = url.searchParams.get("error")
   if (error !== "account_not_linked" && error !== "signup_disabled") return response
-  url.searchParams.set("error", "skyauth_not_linked")
+  url.searchParams.set("error", "provider_not_linked")
   url.searchParams.delete("error_description")
   const headers = new Headers(response.headers)
   headers.set("Location", location.startsWith("/") ? url.pathname + url.search + url.hash : url.toString())
@@ -90,15 +94,23 @@ function hideAccountExistence(response: Response): Response {
 }
 
 // Public settings the SPA needs before sign-in.
-app.get("/config", (c) =>
-  c.json({ turnstileSiteKey: c.env.TURNSTILE_SITE_KEY || null, skyAuth: skyAuthEnabled(c.env) }, 200, {
-    "Cache-Control": "public, max-age=300",
+app.get("/config", async (c) =>
+  c.json({ turnstileSiteKey: (turnstileEnabled(c.env) && c.env.TURNSTILE_SITE_KEY) || null, registrationOpen: await registrationOpen(c.env) }, 200, {
+    "Cache-Control": "public, max-age=60",
   }),
 )
+
+// A provider's icon from another origin, served from this one (img-src allows only 'self').
+app.get("/oidc/:id/icon", (c) => {
+  const icon = readOidcProviders(c.env).find((provider) => provider.id === c.req.param("id"))?.icon
+  if (!icon || icon.startsWith("/")) return c.json({ error: "not_found" }, 404)
+  return proxyImage(icon)
+})
 
 app.route("/", learning)
 app.route("/admin", admin)
 app.route("/notifications", notifications)
+app.route("/legal", legal)
 
 app.get("/health", (c) => c.json({ ok: true }))
 

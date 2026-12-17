@@ -1,7 +1,7 @@
 // Starts everything the end-to-end tests need, isolated from `pnpm dev`:
 //   - a Worker config in e2e/.output/ (from wrangler.jsonc, with test vars) and its own .dev.vars
 //   - a fresh local D1 in e2e/.output/state with all migrations applied
-//   - a stand-in for SkyAuth (Pocket ID): a tiny OpenID Connect provider on MOCK_OIDC_PORT
+//   - a stand-in for OpenID Connect providers: a tiny issuer on MOCK_OIDC_PORT with two clients
 //   - a stand-in for a browser push service on MOCK_PUSH_PORT that keeps what it receives
 //   - a production build of the app with that config in e2e/.output/dist, served by `vite preview`
 //     on APP_PORT (workerd, as `vite dev` but without compiling every module on request, which
@@ -15,7 +15,7 @@ import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFi
 import { createServer } from "node:http"
 import path from "node:path"
 import ts from "typescript"
-import { APP_PORT, MOCK_OIDC_PORT, MOCK_PUSH_PORT, OUTPUT_DIR, SKYAUTH_CLIENT_ID, SKYAUTH_CLIENT_SECRET } from "./env.mjs"
+import { APP_PORT, MOCK_OIDC_PORT, MOCK_PUSH_PORT, OIDC_CLIENTS, OUTPUT_DIR } from "./env.mjs"
 
 const root = path.resolve(import.meta.dirname, "..")
 const out = path.resolve(root, OUTPUT_DIR)
@@ -39,9 +39,9 @@ config.vars = {
   ...config.vars,
   APP_URL: appUrl,
   // Cloudflare's Turnstile test key: the widget always passes.
+  TURNSTILE_ENABLED: "true",
   TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
-  SKYAUTH_ISSUER: issuer,
-  SKYAUTH_CLIENT_ID,
+  OIDC_PROVIDERS: OIDC_CLIENTS.map(({ id, name, clientId }) => ({ id, name, issuer, clientId })),
   ADMIN_USER_IDS: "",
 }
 // A VAPID pair for Web Push, like `pnpm vapid:generate`.
@@ -56,7 +56,7 @@ writeFileSync(
   [
     `BETTER_AUTH_SECRET=${randomBytes(32).toString("base64url")}`,
     "TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA",
-    `SKYAUTH_CLIENT_SECRET=${SKYAUTH_CLIENT_SECRET}`,
+    ...OIDC_CLIENTS.map(({ id, clientSecret }) => `OIDC_CLIENT_SECRET_${id.toUpperCase().replaceAll("-", "_")}=${clientSecret}`),
     `VAPID_PRIVATE_KEY=${vapidPrivate}`,
     "",
   ].join("\n"),
@@ -91,7 +91,7 @@ if (seed.status !== 0) {
   throw new Error("Seeding the e2e database failed")
 }
 
-// ── SkyAuth stand-in (OpenID Connect, authorization code + PKCE) ─────
+// ── OpenID Connect stand-in (authorization code + PKCE) ─────────────
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "e2e", alg: "RS256", use: "sig" }
@@ -146,6 +146,7 @@ createServer(async (req, res) => {
       nonce: form.get("nonce"),
       challenge: form.get("code_challenge"),
       redirectUri: form.get("redirect_uri"),
+      clientId: form.get("client_id"),
     })
     const back = new URL(form.get("redirect_uri"))
     back.searchParams.set("code", code)
@@ -156,15 +157,16 @@ createServer(async (req, res) => {
     return
   }
 
-  // The sign-in page: the test types the Pocket ID user id (sub) and email it wants to be.
+  // The sign-in page: the test types the provider's user id (sub) and email it wants to be.
   if (url.pathname === "/authorize") {
     const q = url.searchParams
-    if (q.get("client_id") !== SKYAUTH_CLIENT_ID || q.get("code_challenge_method") !== "S256" || !q.get("code_challenge")) {
+    const client = OIDC_CLIENTS.find((c) => c.clientId === q.get("client_id"))
+    if (!client || q.get("code_challenge_method") !== "S256" || !q.get("code_challenge")) {
       return json(res, 400, { error: "invalid_request" })
     }
     const hidden = [...q].map(([k, v]) => `<input type="hidden" name="${escape(k)}" value="${escape(v)}">`).join("")
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" })
-    return res.end(`<!doctype html><title>SkyAuth (test)</title><h1>SkyAuth (test)</h1>
+    return res.end(`<!doctype html><title>${escape(client.name)} (test)</title><h1>${escape(client.name)} (test)</h1>
 <form method="post" action="/authorize">${hidden}
 <label>User id <input name="sub"></label>
 <label>Email <input name="email"></label>
@@ -178,7 +180,8 @@ createServer(async (req, res) => {
     const basic = (req.headers.authorization ?? "").replace(/^Basic /, "")
     const [id, secret] = basic ? Buffer.from(basic, "base64").toString().split(":").map(decodeURIComponent) : [form.get("client_id"), form.get("client_secret")]
     const verifier = form.get("code_verifier") ?? ""
-    if (!entry || id !== SKYAUTH_CLIENT_ID || secret !== SKYAUTH_CLIENT_SECRET) return json(res, 400, { error: "invalid_grant" })
+    const client = OIDC_CLIENTS.find((c) => c.clientId === id)
+    if (!entry || !client || secret !== client.clientSecret || entry.clientId !== id) return json(res, 400, { error: "invalid_grant" })
     if (createHash("sha256").update(verifier).digest("base64url") !== entry.challenge) return json(res, 400, { error: "invalid_grant" })
     if (form.get("redirect_uri") !== entry.redirectUri) return json(res, 400, { error: "invalid_grant" })
     const now = Math.floor(Date.now() / 1000)
@@ -190,7 +193,7 @@ createServer(async (req, res) => {
       token_type: "Bearer",
       expires_in: 3600,
       scope: "openid email profile",
-      id_token: idToken({ iss: issuer, aud: SKYAUTH_CLIENT_ID, iat: now, exp: now + 600, ...(entry.nonce ? { nonce: entry.nonce } : {}), ...claims }),
+      id_token: idToken({ iss: issuer, aud: client.clientId, iat: now, exp: now + 600, ...(entry.nonce ? { nonce: entry.nonce } : {}), ...claims }),
     })
   }
   if (url.pathname === "/userinfo") {

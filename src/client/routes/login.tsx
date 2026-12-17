@@ -11,9 +11,10 @@ import { apiFetch, safeRedirect, toApiError } from "@/lib/api"
 import { authClient } from "@/lib/auth-client"
 import { errorMessage, passkeyErrorMessage } from "@/lib/errors"
 import { configQuery, isRestricted, refreshSession, sessionQuery } from "@/lib/session"
-import { skyAuthErrorMessage, startSkyAuth } from "@/lib/skyauth"
+import { oidcErrorMessage, oidcProviders, startOidc } from "@/lib/oidc"
 import { useCountdown } from "@/lib/use-countdown"
 import { cn } from "@/lib/utils"
+import { brand } from "@/lib/instance"
 import { m } from "@/paraglide/messages.js"
 
 type Tab = "sign-in" | "register"
@@ -42,12 +43,27 @@ export const Route = createFileRoute("/login")({
 function Login() {
   const search = Route.useSearch()
   const navigate = useNavigate()
-  const [tab, setTab] = useState<Tab>(search.tab ?? "sign-in")
+  const [chosenTab, setTab] = useState<Tab>(search.tab ?? "sign-in")
   const target = safeRedirect(search.redirect)
+  const { data: config } = useQuery(configQuery)
+  // Closed registration (REGISTRATION_ENABLED "false" once the instance has its owner): sign-in only.
+  const registrationOpen = config?.registrationOpen !== false
+  const tab: Tab = registrationOpen ? chosenTab : "sign-in"
 
   const selectTab = (next: Tab) => {
     setTab(next)
     void navigate({ to: "/login", search: { ...search, tab: next === "register" ? "register" : undefined, error: undefined }, replace: true })
+  }
+
+  if (!registrationOpen) {
+    return (
+      <AuthShell>
+        <SignIn target={target} initialError={oidcErrorMessage(search.error)} />
+        <p className="mt-6 text-[13px] text-muted-foreground" data-testid="registration-closed">
+          {m.auth_registration_closed(brand)}
+        </p>
+      </AuthShell>
+    )
   }
 
   return (
@@ -73,7 +89,7 @@ function Login() {
       </div>
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "sign-in" ? (
-          <SignIn target={target} initialError={skyAuthErrorMessage(search.error)} />
+          <SignIn target={target} initialError={oidcErrorMessage(search.error)} />
         ) : (
           <Register target={target} />
         )}
@@ -92,28 +108,27 @@ function useFinishSignIn(target: string) {
   }
 }
 
-function SkyAuthButton({ target, onError }: { target: string; onError: (message: string) => void }) {
-  const { data: config } = useQuery(configQuery)
+function ProviderButtons({ target, onError }: { target: string; onError: (message: string) => void }) {
   const [busy, setBusy] = useState(false)
-  if (!config?.skyAuth) return null
-  return (
+  return oidcProviders.map((provider) => (
     <Button
+      key={provider.id}
       variant="outline"
       className={buttonClass}
       disabled={busy}
       onClick={async () => {
         setBusy(true)
-        const error = await startSkyAuth(target)
+        const error = await startOidc(provider.id, target)
         if (error) {
           setBusy(false)
-          onError(errorMessage(error) ?? m.error_skyauth())
+          onError(errorMessage(error) ?? m.error_provider())
         }
       }}
     >
-      <KeyRoundIcon aria-hidden="true" />
-      {m.auth_continue_skyauth()}
+      {provider.iconUrl ? <img src={provider.iconUrl} alt="" className="size-4 object-contain" /> : <KeyRoundIcon aria-hidden="true" />}
+      {m.auth_continue_provider({ provider: provider.name })}
     </Button>
-  )
+  ))
 }
 
 function SignIn({ target, initialError }: { target: string; initialError: string | null }) {
@@ -162,7 +177,7 @@ function SignIn({ target, initialError }: { target: string; initialError: string
       </div>
       <FormError>{error}</FormError>
       <div className="flex flex-col gap-2.5">
-        <SkyAuthButton target={target} onError={setError} />
+        <ProviderButtons target={target} onError={setError} />
         <Button variant="outline" className={buttonClass} disabled={busy} onClick={signInWithPasskey}>
           <FingerprintIcon aria-hidden="true" />
           {m.auth_sign_in_passkey()}

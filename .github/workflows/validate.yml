@@ -3,7 +3,7 @@ name: Validate
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
   # Starts the e2e tests by hand, e.g. for a pull request branch.
   workflow_dispatch:
 
@@ -27,13 +27,32 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  docs:
+    # The documentation site in docs/ (its own package and lockfile): a broken link or page fails here.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: docs/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: docs/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:local
+
   e2e:
     # While the app is being built out, pull requests wait only for `validate`; the e2e tests run
-    # after a merge into main and by hand (Actions > Validate > Run workflow). Run `pnpm e2e`
+    # after a merge into dev or main and by hand (Actions > Validate > Run workflow). Run `pnpm e2e`
     # locally before opening a pull request.
     if: github.event_name != 'pull_request'
     # Account features in a real browser against a production build in `vite preview` with a fresh
-    # local D1 and a SkyAuth stand-in (e2e/server.mjs). Needs network for Turnstile's test widget.
+    # local D1 and an OpenID Connect stand-in (e2e/server.mjs). Needs network for Turnstile's test widget.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

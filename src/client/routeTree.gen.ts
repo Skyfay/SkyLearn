@@ -11,17 +11,21 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as ImprintRouteImport } from './routes/imprint'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RecoverRouteImport } from './routes/recover'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppMeRouteImport } from './routes/_app/me'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppStatsRouteImport } from './routes/_app/stats'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
 import { Route as AppCollectionsCollectionIdRouteImport } from './routes/_app/collections/$collectionId'
 import { Route as AppLearnIndexRouteImport } from './routes/_app/learn/index'
 import { Route as AppLearnPackIdRouteImport } from './routes/_app/learn/$packId'
+import { Route as AppTopicsIndexRouteImport } from './routes/_app/topics/index'
 import { Route as AppTopicsPackIdRouteImport } from './routes/_app/topics/$packId'
 import { Route as AppAdminUsersUserIdRouteImport } from './routes/_app/admin/users.$userId'
 
@@ -34,9 +38,19 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ImprintRoute = ImprintRouteImport.update({
+  id: '/imprint',
+  path: '/imprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecoverRoute = RecoverRouteImport.update({
@@ -57,6 +71,11 @@ const AppAdminRoute = AppAdminRouteImport.update({
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMeRoute = AppMeRouteImport.update({
+  id: '/me',
+  path: '/me',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -90,6 +109,11 @@ const AppLearnPackIdRoute = AppLearnPackIdRouteImport.update({
   path: '/learn/$packId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTopicsIndexRoute = AppTopicsIndexRouteImport.update({
+  id: '/topics/',
+  path: '/topics/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTopicsPackIdRoute = AppTopicsPackIdRouteImport.update({
   id: '/topics/$packId',
   path: '/topics/$packId',
@@ -103,11 +127,14 @@ const AppAdminUsersUserIdRoute = AppAdminUsersUserIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/imprint': typeof ImprintRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/recover': typeof RecoverRoute
   '/welcome': typeof WelcomeRoute
   '/admin': typeof AppAdminRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
+  '/me': typeof AppMeRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
@@ -115,14 +142,18 @@ export interface FileRoutesByFullPath {
   '/topics/$packId': typeof AppTopicsPackIdRoute
   '/admin/': typeof AppAdminIndexRoute
   '/learn/': typeof AppLearnIndexRoute
+  '/topics/': typeof AppTopicsIndexRoute
   '/admin/users/$userId': typeof AppAdminUsersUserIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/imprint': typeof ImprintRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/recover': typeof RecoverRoute
   '/welcome': typeof WelcomeRoute
   '/dashboard': typeof AppDashboardRoute
+  '/me': typeof AppMeRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
@@ -130,17 +161,21 @@ export interface FileRoutesByTo {
   '/topics/$packId': typeof AppTopicsPackIdRoute
   '/admin': typeof AppAdminIndexRoute
   '/learn': typeof AppLearnIndexRoute
+  '/topics': typeof AppTopicsIndexRoute
   '/admin/users/$userId': typeof AppAdminUsersUserIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/imprint': typeof ImprintRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/recover': typeof RecoverRoute
   '/welcome': typeof WelcomeRoute
   '/_app/admin': typeof AppAdminRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/me': typeof AppMeRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/stats': typeof AppStatsRoute
   '/_app/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
@@ -148,17 +183,21 @@ export interface FileRoutesById {
   '/_app/topics/$packId': typeof AppTopicsPackIdRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/learn/': typeof AppLearnIndexRoute
+  '/_app/topics/': typeof AppTopicsIndexRoute
   '/_app/admin/users/$userId': typeof AppAdminUsersUserIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/imprint'
     | '/login'
+    | '/privacy'
     | '/recover'
     | '/welcome'
     | '/admin'
     | '/dashboard'
+    | '/me'
     | '/settings'
     | '/stats'
     | '/collections/$collectionId'
@@ -166,14 +205,18 @@ export interface FileRouteTypes {
     | '/topics/$packId'
     | '/admin/'
     | '/learn/'
+    | '/topics/'
     | '/admin/users/$userId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/imprint'
     | '/login'
+    | '/privacy'
     | '/recover'
     | '/welcome'
     | '/dashboard'
+    | '/me'
     | '/settings'
     | '/stats'
     | '/collections/$collectionId'
@@ -181,16 +224,20 @@ export interface FileRouteTypes {
     | '/topics/$packId'
     | '/admin'
     | '/learn'
+    | '/topics'
     | '/admin/users/$userId'
   id:
     | '__root__'
     | '/'
     | '/_app'
+    | '/imprint'
     | '/login'
+    | '/privacy'
     | '/recover'
     | '/welcome'
     | '/_app/admin'
     | '/_app/dashboard'
+    | '/_app/me'
     | '/_app/settings'
     | '/_app/stats'
     | '/_app/collections/$collectionId'
@@ -198,13 +245,16 @@ export interface FileRouteTypes {
     | '/_app/topics/$packId'
     | '/_app/admin/'
     | '/_app/learn/'
+    | '/_app/topics/'
     | '/_app/admin/users/$userId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  ImprintRoute: typeof ImprintRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   RecoverRoute: typeof RecoverRoute
   WelcomeRoute: typeof WelcomeRoute
 }
@@ -225,11 +275,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/imprint': {
+      id: '/imprint'
+      path: '/imprint'
+      fullPath: '/imprint'
+      preLoaderRoute: typeof ImprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recover': {
@@ -258,6 +322,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/me': {
+      id: '/_app/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof AppMeRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -302,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLearnPackIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/topics/': {
+      id: '/_app/topics/'
+      path: '/topics'
+      fullPath: '/topics/'
+      preLoaderRoute: typeof AppTopicsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/topics/$packId': {
       id: '/_app/topics/$packId'
       path: '/topics/$packId'
@@ -336,23 +414,27 @@ const AppAdminRouteWithChildren = AppAdminRoute._addFileChildren(
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRouteWithChildren
   AppDashboardRoute: typeof AppDashboardRoute
+  AppMeRoute: typeof AppMeRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppStatsRoute: typeof AppStatsRoute
   AppCollectionsCollectionIdRoute: typeof AppCollectionsCollectionIdRoute
   AppLearnPackIdRoute: typeof AppLearnPackIdRoute
   AppTopicsPackIdRoute: typeof AppTopicsPackIdRoute
   AppLearnIndexRoute: typeof AppLearnIndexRoute
+  AppTopicsIndexRoute: typeof AppTopicsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRouteWithChildren,
   AppDashboardRoute: AppDashboardRoute,
+  AppMeRoute: AppMeRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppStatsRoute: AppStatsRoute,
   AppCollectionsCollectionIdRoute: AppCollectionsCollectionIdRoute,
   AppLearnPackIdRoute: AppLearnPackIdRoute,
   AppTopicsPackIdRoute: AppTopicsPackIdRoute,
   AppLearnIndexRoute: AppLearnIndexRoute,
+  AppTopicsIndexRoute: AppTopicsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -360,7 +442,9 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  ImprintRoute: ImprintRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   RecoverRoute: RecoverRoute,
   WelcomeRoute: WelcomeRoute,
 }

@@ -5,7 +5,7 @@ import type { GemTier } from "@shared/awards"
 import { daysBefore, streak } from "@shared/learning/streak"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
-import { collectionIcon, collectionSummary, collectionTitle } from "@/components/learn/labels"
+import { collectionIcon, collectionIds, collectionSummary, collectionTitle } from "@/components/learn/labels"
 import { localized, type DatasetFile } from "@/lib/content"
 import { datasetText, distinctDue, knownPercent, packGem, today, useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
 import { useLearnToday } from "@/lib/learning/selection"
@@ -13,6 +13,7 @@ import { overviewQuery } from "@/lib/session"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import { brand } from "@/lib/instance"
 
 // The overview of the design canvas ("Desktop · Übersicht"): greeting, what is due today in the
 // packs of "Learn today" with a bar per topic, the streak with the last 14 days, the topics with
@@ -46,7 +47,7 @@ function Dashboard() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-semibold tracking-[-0.03em]">{userId && name ? m.dashboard_greeting({ name }) : m.dashboard_greeting_guest()}</h1>
+        <h1 className="text-[28px] font-semibold tracking-[-0.03em]">{userId && name ? m.dashboard_greeting({ name }) : m.dashboard_greeting_guest(brand)}</h1>
         <span className="text-sm text-muted-foreground">
           {new Intl.DateTimeFormat(getLocale(), { weekday: "long", day: "numeric", month: "long" }).format(new Date())}
           {run && ` · ${run.current ? m.dashboard_streak_line({ count: run.current }) : m.dashboard_streak_start()}`}
@@ -105,7 +106,7 @@ function Dashboard() {
 
       <h2 className="mt-1.5 text-[17px] font-semibold">{m.dashboard_topics()}</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3.5">
-        {[...new Set(packs.map((pack) => pack.pack.collection))].map((collection) => (
+        {collectionIds(packs.map((pack) => pack.pack)).map((collection) => (
           <TopicCard key={collection} collection={collection} packs={packs.filter((pack) => pack.pack.collection === collection)} bests={stats.data?.bests} signedIn={!!userId} />
         ))}
         {!summaries.ready && (

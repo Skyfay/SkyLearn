@@ -7,8 +7,9 @@ const stale = { restriction: null, createdAt: new Date(now.getTime() - 3_600_000
 const setup = { restriction: "setup", createdAt: new Date(now.getTime() - 60_000) }
 const recovery = { restriction: "recovery", createdAt: new Date(now.getTime() - 60_000) }
 
+const context = { oidcProviders: ["idp", "other-idp"] }
 const allowed = (path: string, body: unknown, session: Parameters<typeof checkEndpoint>[2]) =>
-  checkEndpoint(path, body, session, now)
+  checkEndpoint(path, body, session, context, now)
 
 describe("endpoint policy", () => {
   it("answers 404 for every endpoint that is not on the list", () => {
@@ -56,11 +57,16 @@ describe("endpoint policy", () => {
     expect(allowed("/sign-in/email-otp", { email: "a@b.ch", otp: "1", role: "admin" }, null)).toMatchObject({ code: "UNEXPECTED_FIELD" })
   })
 
-  it("allows only SkyAuth and no ID-token sign-in", () => {
-    expect(allowed("/sign-in/social", { provider: "skyauth", callbackURL: "/dashboard" }, null).allow).toBe(true)
+  it("allows only configured OpenID Connect providers and no ID-token sign-in", () => {
+    expect(allowed("/sign-in/social", { provider: "idp", callbackURL: "/dashboard" }, null).allow).toBe(true)
+    expect(allowed("/sign-in/social", { provider: "other-idp" }, null).allow).toBe(true)
     expect(allowed("/sign-in/social", { provider: "google" }, null)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
-    expect(allowed("/sign-in/social", { provider: "skyauth", idToken: { token: "x" } }, null)).toMatchObject({ code: "UNEXPECTED_FIELD" })
-    expect(allowed("/unlink-account", { accountId: "x", providerId: "skyauth" }, fresh)).toMatchObject({ code: "UNEXPECTED_FIELD" })
+    expect(allowed("/sign-in/social", { provider: "credential" }, null)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
+    expect(allowed("/sign-in/social", { provider: ["idp"] }, null)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
+    expect(allowed("/link-social", { provider: "google" }, fresh)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
+    expect(checkEndpoint("/sign-in/social", { provider: "idp" }, null, { oidcProviders: [] }, now)).toMatchObject({ code: "UNSUPPORTED_PROVIDER" })
+    expect(allowed("/sign-in/social", { provider: "idp", idToken: { token: "x" } }, null)).toMatchObject({ code: "UNEXPECTED_FIELD" })
+    expect(allowed("/unlink-account", { accountId: "x", providerId: "idp" }, fresh)).toMatchObject({ code: "UNEXPECTED_FIELD" })
   })
 
   it("requires a session where needed", () => {
@@ -80,7 +86,7 @@ describe("endpoint policy", () => {
       expect(allowed("/account/finish-setup", {}, session).allow).toBe(true)
       expect(allowed("/list-sessions", undefined, session)).toMatchObject({ code: "SETUP_REQUIRED" })
       expect(allowed("/two-factor/enable", { password: "x" }, session)).toMatchObject({ code: "SETUP_REQUIRED" })
-      expect(allowed("/link-social", { provider: "skyauth" }, session)).toMatchObject({ code: "SETUP_REQUIRED" })
+      expect(allowed("/link-social", { provider: "idp" }, session)).toMatchObject({ code: "SETUP_REQUIRED" })
       expect(allowed("/delete-user", {}, session)).toMatchObject({ code: "SETUP_REQUIRED" })
       expect(allowed("/account/recovery-codes", {}, session)).toMatchObject({ code: "SETUP_REQUIRED" })
     }
@@ -99,7 +105,7 @@ describe("endpoint policy", () => {
       ["/two-factor/enable", { password: "x" }],
       ["/two-factor/disable", { password: "x" }],
       ["/change-password", { currentPassword: "a", newPassword: "b" }],
-      ["/link-social", { provider: "skyauth" }],
+      ["/link-social", { provider: "idp" }],
       ["/unlink-account", { accountId: "x" }],
       ["/delete-user", {}],
       ["/account/recovery-codes", {}],

@@ -3,6 +3,7 @@ import { APIError, createAuthEndpoint, sessionMiddleware } from "better-auth/api
 import { setSessionCookie } from "better-auth/cookies"
 import * as z from "zod"
 import { readAppearance, THEME_PREFERENCES } from "@shared/appearance"
+import { ACCENTS } from "@shared/instance"
 import { locales } from "@shared/i18n"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 import { checkUsername, nextUsernameChange, normalizeUsername } from "@shared/username"
@@ -37,14 +38,15 @@ import { generateRecoveryCodes, hashRecoveryCode, normalizeRecoveryCode, sha256H
 //   POST /account/password             set the password during setup or recovery
 //   POST /account/finish-setup         end setup or recovery; returns new recovery codes
 //   POST /account/recovery-codes       replace the recovery codes
-//   POST /account/appearance           keep language and/or theme with the account
+//   POST /account/appearance           keep language, theme and/or accent with the account
 //   POST /account/recover              sign in with email + recovery code (session in recovery state)
 
 interface Deps {
   prisma: PrismaClient
   db: D1Database
   secret: string
-  skyAuthEnabled: boolean
+  /** Ids of the configured OpenID Connect providers. */
+  oidcProviders: string[]
   /** ADMIN_USER_IDS: admins regardless of their role column. */
   adminUserIds: string[]
 }
@@ -89,7 +91,6 @@ export function skylearnAccount(deps: Deps) {
             twoFactorEnabled: !!profile.twoFactorEnabled,
             methods,
             recoveryCodesLeft,
-            skyAuthAvailable: deps.skyAuthEnabled,
             isAdmin: isAdmin(user),
             appearance: readAppearance(profile),
           })
@@ -101,10 +102,20 @@ export function skylearnAccount(deps: Deps) {
         {
           method: "POST",
           use: [sessionMiddleware],
-          body: z.object({ locale: z.enum(locales as [string, ...string[]]).optional(), theme: z.enum(THEME_PREFERENCES).optional() }),
+          body: z.object({
+            locale: z.enum(["auto", ...locales] as [string, ...string[]]).optional(),
+            theme: z.enum(THEME_PREFERENCES).optional(),
+            accent: z.enum(["instance", ...ACCENTS]).optional(),
+          }),
         },
         async (ctx) => {
-          await saveAppearance(prisma, ctx.context.session.user.id, ctx.body)
+          // "auto" clears the language (each device then follows its browser), "instance" the accent.
+          const { locale, theme, accent } = ctx.body
+          await saveAppearance(prisma, ctx.context.session.user.id, {
+            theme,
+            locale: locale === "auto" ? null : locale,
+            accent: accent === "instance" ? null : accent,
+          })
           return ctx.json({ ok: true })
         },
       ),
@@ -195,7 +206,8 @@ export function skylearnAccount(deps: Deps) {
           // Recovery and resume removed every older method; one that a request still running then
           // stored is removed by that request (auth epoch), so whatever exists now is new.
           const methods = await findSignInMethods(prisma, user.id)
-          if (!methods.hasPassword && methods.passkeyCount === 0 && !methods.hasSkyAuth) {
+          const usableLinks = methods.linkedProviders.filter((id) => deps.oidcProviders.includes(id))
+          if (!methods.hasPassword && methods.passkeyCount === 0 && !usableLinks.length) {
             throw APIError.from("BAD_REQUEST", { message: "Add a passkey or a password first", code: "SIGN_IN_METHOD_REQUIRED" })
           }
 

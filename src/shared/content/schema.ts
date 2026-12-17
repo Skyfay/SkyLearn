@@ -42,11 +42,15 @@ export const propertySchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("ratio"), required }),
   z.strictObject({
     type: z.literal("image"),
-    source: z.enum(["flag-icons"]).describe("Where the image comes from; the item key names the file"),
+    source: z
+      .enum(["flag-icons", "content"])
+      .describe('Where the image comes from; the item key names the file ("content": content/images/<dataset>/<key>.svg)'),
   }),
   z.strictObject({
     type: z.literal("geo"),
-    source: z.enum(["natural-earth"]).describe("Shapes come from the generated maps; the item key names the shape"),
+    source: z
+      .enum(["natural-earth", "geoboundaries", "wikidata"])
+      .describe("Where the shapes or points of the generated maps come from; the item key names the shape"),
   }),
 ])
 export type Property = z.output<typeof propertySchema>
@@ -166,6 +170,7 @@ export const mapFileSchema = z.object({
   view: z.tuple([viewCorner, viewCorner]),
   labels: z.record(z.string(), lonLat),
   markers: z.array(z.string()),
+  attribution: z.string().optional(),
   topology: z.looseObject({
     type: z.literal("Topology"),
     arcs: z.array(z.unknown()),

@@ -5,6 +5,7 @@ import { admin, captcha, emailOTP, genericOAuth, twoFactor } from "better-auth/p
 import { passkey } from "@better-auth/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 import {
+  CREDENTIAL_PROVIDER,
   deleteSession,
   findAccountProvider,
   findAuthEpoch,
@@ -15,7 +16,8 @@ import {
   findUserByEmail,
   forgetTrustedDevices,
   grantAdminToFirstUser,
-  hasSkyAuthLink,
+  registrationOpen,
+  hasProviderLink,
   evictStaleWrites,
   resetUnfinishedAccount,
   switchToPasskey,
@@ -28,15 +30,17 @@ import { requestLocale } from "./i18n"
 import { limiterKey } from "./limiter-key"
 import { accountExistsMail, registrationCodeMail } from "./mail/templates"
 import { sendMail } from "./mail/send-mail"
-import { checkEndpoint, isRestricted, SKYAUTH_PROVIDER_ID, type PolicySession } from "./auth/policy"
+import { readOidcProviders } from "./auth/oidc"
+import { checkEndpoint, isRestricted, type PolicySession } from "./auth/policy"
 import { isPwnedPassword } from "./auth/pwned"
 import { sha256Hex } from "./auth/recovery-codes"
 import { skylearnAccount } from "./auth/skylearn-plugin"
+import { instanceFromEnv } from "./html"
 
 // Better Auth, built per request because D1 is only reachable through the request's env.
 //
-// Sign-in methods: SkyAuth (Pocket ID, OIDC + PKCE), passkey, or email + password with optional
-// TOTP. New accounts confirm their email with a 6-digit code first, then choose a username and a
+// Sign-in methods: the instance's OpenID Connect providers (auth/oidc.ts, PKCE), passkey, or
+// email + password with optional TOTP. New accounts confirm their email with a 6-digit code first, then choose a username and a
 // passkey or password; until then the session is restricted to setup. The email code never signs
 // in a finished account. Every endpoint passes the allowlist in auth/policy.ts.
 
@@ -45,8 +49,8 @@ const LIMITS = {
   codeCooldown: { attempts: 1, windowSeconds: 60 },
   codesPerHour: { attempts: 3, windowSeconds: 3600 },
   // Password guesses: few per address from one client, more per address from all clients
-  // together. The second limit can lock a password out for an hour; passkeys, SkyAuth and the
-  // recovery codes still work then.
+  // together. The second limit can lock a password out for an hour; passkeys, linked providers
+  // and the recovery codes still work then.
   passwordPerClient: { attempts: 5, windowSeconds: 900 },
   passwordPerAddress: { attempts: 30, windowSeconds: 3600 },
   // Second-factor codes per account, across all challenges (Better Auth's own lock counts per
@@ -60,19 +64,23 @@ const TWO_FACTOR_COOKIE_NAME = "two_factor"
 /** Endpoints that need Turnstile (header x-captcha-response). */
 export const CAPTCHA_ENDPOINTS = ["/email-otp/send-verification-otp", "/sign-in/email", "/account/recover"]
 
-const OAUTH_PATH = new RegExp(`^/api/auth/(sign-in/social|link-social|callback/${SKYAUTH_PROVIDER_ID})$`)
+const OAUTH_PATH = /^\/api\/auth\/(sign-in\/social|link-social|callback\/[^/]+)$/
 
 export interface AuthDeps {
   env: Env
   prisma: PrismaClient
   /** Runs work after the response (mails); the caller keeps the request alive for it. */
   background: (promise: Promise<unknown>) => void
-  /** The incoming request; decides whether the SkyAuth provider is loaded (see below). */
+  /** The incoming request; decides whether the OpenID Connect providers are loaded (see below). */
   request?: Request
 }
 
-export function skyAuthEnabled(env: Env): boolean {
-  return !!(env.SKYAUTH_ISSUER && env.SKYAUTH_CLIENT_ID && env.SKYAUTH_CLIENT_SECRET)
+/**
+ * Turnstile is off unless TURNSTILE_ENABLED is "true", so an instance without a Cloudflare widget
+ * (a test instance, a self-hosted one) works without it. Once enabled, both keys are required.
+ */
+export function turnstileEnabled(env: Env): boolean {
+  return env.TURNSTILE_ENABLED === "true"
 }
 
 /** Hosts where Cloudflare's Turnstile test keys are accepted. */
@@ -81,11 +89,16 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"])
 export function createAuth({ env, prisma, background, request }: AuthDeps) {
   const adminUserIds = env.ADMIN_USER_IDS.split(",").map((id) => id.trim()).filter(Boolean)
   const appUrl = new URL(env.APP_URL)
+  const instance = instanceFromEnv(env)
   const isLocal = LOCAL_HOSTS.has(appUrl.hostname)
   // Session cookies, recovery-code HMACs and trusted-device tokens all hang on this secret.
   const secret = env.BETTER_AUTH_SECRET ?? ""
   if (secret.length < 32 || (!isLocal && /change|example|placeholder/i.test(secret))) {
     throw new Error("BETTER_AUTH_SECRET is missing or too weak (at least 32 random characters)")
+  }
+  const withTurnstile = turnstileEnabled(env)
+  if (withTurnstile && !(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY)) {
+    throw new Error("TURNSTILE_ENABLED is true, but TURNSTILE_SITE_KEY or TURNSTILE_SECRET_KEY is missing")
   }
   const isTestTurnstile = isLocal && /^[123]x0{20,}/.test(env.TURNSTILE_SECRET_KEY ?? "")
   // The auth epoch of the account a request acts for, read before any credential is checked.
@@ -96,33 +109,35 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
   let pinned: { userId: string; authEpoch: number } | null = null
   const epochChanged = async (userId: string, authEpoch: number) => (await findAuthEpoch(prisma, userId)) !== authEpoch
 
-  // The SkyAuth plugin fetches Pocket ID's discovery document when Better Auth starts. Auth is
+  const oidcProviders = readOidcProviders(env)
+  const oidcIds = oidcProviders.map((provider) => provider.id)
+  /** Linked providers that can still sign in (a link to a provider the operator removed cannot). */
+  const usableLinks = (linked: string[]) => linked.filter((id) => oidcIds.includes(id))
+  // The OAuth plugin fetches each provider's discovery document when Better Auth starts. Auth is
   // built per request, so it is only loaded where OAuth happens instead of on every API call.
-  const withSkyAuth = skyAuthEnabled(env) && (!request || OAUTH_PATH.test(new URL(request.url).pathname))
-  const skyAuth = genericOAuth({
-    config: [
-      {
-        providerId: SKYAUTH_PROVIDER_ID,
-        name: "SkyAuth",
-        discoveryUrl: `${env.SKYAUTH_ISSUER.replace(/\/$/, "")}/.well-known/openid-configuration`,
-        clientId: env.SKYAUTH_CLIENT_ID,
-        clientSecret: env.SKYAUTH_CLIENT_SECRET,
-        scopes: ["openid", "email", "profile"],
-        pkce: true,
-        requireIdTokenVerification: true,
-        // Pocket ID lets users change their email without confirming it, so its email proves
-        // nothing: SkyAuth never creates accounts, and it signs in only accounts linked to the
-        // Pocket ID user id (sub) while signed in.
-        disableSignUp: true,
-        disableProviderLogout: true,
-        // Only the email is taken over; name and picture stay out of SkyLearn.
-        mapProfileToUser: () => ({ name: "", image: undefined }),
-      },
-    ],
+  const withOidc = oidcProviders.length > 0 && (!request || OAUTH_PATH.test(new URL(request.url).pathname))
+  const oidc = genericOAuth({
+    config: oidcProviders.map((provider) => ({
+      providerId: provider.id,
+      name: provider.name,
+      discoveryUrl: provider.discoveryUrl,
+      clientId: provider.clientId,
+      clientSecret: provider.clientSecret,
+      scopes: provider.scopes,
+      pkce: true,
+      requireIdTokenVerification: true,
+      // Not every provider confirms an email before it hands it out (Pocket ID lets users change
+      // it freely), so a provider's email proves nothing: providers never create accounts, and
+      // they sign in only accounts linked to the provider's user id (sub) while signed in.
+      disableSignUp: true,
+      disableProviderLogout: true,
+      // Only the email is taken over; name and picture stay out of the app.
+      mapProfileToUser: () => ({ name: "", image: undefined }),
+    })),
   })
 
   const options = {
-    appName: "SkyLearn",
+    appName: instance.name,
     baseURL: env.APP_URL,
     basePath: "/api/auth",
     secret,
@@ -131,7 +146,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
 
     emailAndPassword: {
       enabled: true,
-      // Accounts are created only through the email code (or SkyAuth), never by /sign-up/email.
+      // Accounts are created only through the email code, never by /sign-up/email.
       disableSignUp: true,
       requireEmailVerification: true,
       minPasswordLength: PASSWORD_MIN_LENGTH,
@@ -171,12 +186,12 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
     account: {
       encryptOAuthTokens: true,
       accountLinking: {
-        // Linking SkyAuth only on request while signed in (/link-social), never by matching emails.
+        // Linking a provider only on request while signed in (/link-social), never by matching emails.
         enabled: true,
         disableImplicitLinking: true,
-        // Explicit linking ignores the email (allowDifferentEmails), so whether Pocket ID marks it
-        // verified must not matter there. Implicit linking stays off.
-        trustedProviders: [SKYAUTH_PROVIDER_ID],
+        // Explicit linking ignores the email (allowDifferentEmails), so whether the provider marks
+        // it verified must not matter there. Implicit linking stays off.
+        trustedProviders: oidcIds,
         allowDifferentEmails: true,
         allowUnlinkingAll: true, // the policy hook keeps at least one sign-in method
         updateUserInfoOnLink: false,
@@ -214,10 +229,12 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
     databaseHooks: {
       user: {
         create: {
-          // Accounts are created only by the email code, which proves the address. SkyAuth sign-ups
+          // Accounts are created only by the email code, which proves the address. Provider sign-ups
           // are off (disableSignUp above); this refuses them a second time.
           before: async (user, ctx) => {
             if (!user.emailVerified || ctx?.path?.startsWith("/callback/")) return false
+            // A code sent before the registration was closed must not open it again.
+            if (!(await registrationOpen(env))) return false
           },
           // On a fresh instance (also a self-hosted one) the first account is the owner's.
           after: async (user) => {
@@ -227,7 +244,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
       },
       account: {
         create: {
-          // A SkyAuth link from the callback belongs to the signed-in session that started it. The
+          // A provider link from the callback belongs to the signed-in session that started it. The
           // epoch is pinned from that session, so the link must come with it (Better Auth itself
           // only needs the OAuth state).
           before: async (account, ctx) => {
@@ -256,7 +273,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
               throw new APIError("BAD_REQUEST", { message: "Invalid OTP", code: "INVALID_OTP" })
             }
             // A pin for another account means the credential that was checked no longer belongs to
-            // the account signing in (it moved while the request ran). Only a SkyAuth sign-in may
+            // the account signing in (it moved while the request ran). Only a provider sign-in may
             // carry the session of another account; its link is checked again after the insert.
             if (pinned && pinned.userId !== session.userId && !ctx?.path?.startsWith("/callback/")) throw credentialsChanged()
             const pin = pinned?.userId === session.userId ? pinned : null
@@ -271,7 +288,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             const authEpoch = (session as { authEpoch?: number }).authEpoch ?? 0
             const stale =
               (await epochChanged(session.userId, authEpoch)) ||
-              (!!ctx?.path?.startsWith("/callback/") && !(await hasSkyAuthLink(prisma, session.userId)))
+              (!!ctx?.path?.startsWith("/callback/") && !(await hasProviderLink(prisma, session.userId, callbackProvider(ctx))))
             if (stale) {
               await deleteSession(prisma, session.token)
               throw credentialsChanged()
@@ -290,7 +307,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         const policySession: PolicySession | null = current
           ? { restriction: (current.session as { restriction?: string | null }).restriction, createdAt: new Date(current.session.createdAt) }
           : null
-        const decision = checkEndpoint(ctx.path, ctx.body, policySession)
+        const decision = checkEndpoint(ctx.path, ctx.body, policySession, { oidcProviders: oidcIds })
         if (!decision.allow) {
           throw new APIError(decision.status === 404 ? "NOT_FOUND" : decision.status === 401 ? "UNAUTHORIZED" : decision.status === 400 ? "BAD_REQUEST" : "FORBIDDEN", {
             message: decision.code.toLowerCase().replaceAll("_", " "),
@@ -313,6 +330,10 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
 
         switch (ctx.path) {
           case "/email-otp/send-verification-otp": {
+            // Closed registration: the same answer for every address, so it reveals none of them.
+            if (!(await registrationOpen(env))) {
+              throw new APIError("FORBIDDEN", { message: "registration closed", code: "REGISTRATION_CLOSED" })
+            }
             const subject = await sha256Hex(email)
             const cooldown = await hitThrottle(prisma, `otp-cooldown:${subject}`, LIMITS.codeCooldown.attempts, LIMITS.codeCooldown.windowSeconds)
             if (!cooldown.allowed) throw tooMany("CODE_COOLDOWN", cooldown.retryAfter)
@@ -378,20 +399,22 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           case "/passkey/delete-passkey": {
             if (!current) return
             const m = await findSignInMethods(prisma, current.user.id)
-            if (m.passkeyCount <= 1 && !m.hasPassword && !m.hasSkyAuth) {
+            if (m.passkeyCount <= 1 && !m.hasPassword && !usableLinks(m.linkedProviders).length) {
               throw new APIError("BAD_REQUEST", { message: "This is your last way to sign in", code: "LAST_SIGN_IN_METHOD" })
             }
             return
           }
           case "/unlink-account": {
             if (!current) return
-            // Only the SkyAuth link may be removed here, never the password (credential) row.
+            // Only provider links may be removed here (also of providers no longer configured),
+            // never the password (credential) row.
             const provider = typeof body.accountId === "string" ? await findAccountProvider(prisma, current.user.id, body.accountId) : null
-            if (provider !== SKYAUTH_PROVIDER_ID) {
-              throw new APIError("BAD_REQUEST", { message: "Only SkyAuth can be unlinked", code: "UNSUPPORTED_PROVIDER" })
+            if (!provider || provider === CREDENTIAL_PROVIDER) {
+              throw new APIError("BAD_REQUEST", { message: "Only linked providers can be unlinked", code: "UNSUPPORTED_PROVIDER" })
             }
             const m = await findSignInMethods(prisma, current.user.id)
-            if (m.passkeyCount === 0 && !m.hasPassword) {
+            const otherLinks = usableLinks(m.linkedProviders).filter((id) => id !== provider)
+            if (m.passkeyCount === 0 && !m.hasPassword && !otherLinks.length) {
               throw new APIError("BAD_REQUEST", { message: "This is your last way to sign in", code: "LAST_SIGN_IN_METHOD" })
             }
             return
@@ -427,8 +450,8 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             return
           }
           case "/callback/:id": {
-            // Linking SkyAuth: the link must not outlive a recovery that started meanwhile. (Hooks
-            // see Better Auth's path template, not the concrete /callback/skyauth.)
+            // Linking a provider: the link must not outlive a recovery that started meanwhile. (Hooks
+            // see Better Auth's path template, not the concrete /callback/<id>.)
             if (pinned && (await epochChanged(pinned.userId, pinned.authEpoch))) {
               await evictStaleWrites(prisma, env.DB, pinned.userId, requestStartedAt)
             }
@@ -475,7 +498,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         // Runs in the background, so both answers take the same time.
         async sendVerificationOTP({ email, otp, type }, ctx) {
           if (type !== "sign-in") return
-          const mailCtx = { locale: requestLocale(ctx?.request), appUrl: appUrl.origin, support: env.MAIL_REPLY_TO }
+          const mailCtx = { locale: requestLocale(ctx?.request), appUrl: appUrl.origin, support: env.MAIL_REPLY_TO, app: instance.name }
           const existing = await findUserByEmail(prisma, email)
           const mail = existing?.onboardingCompleted ? accountExistsMail(email, mailCtx) : registrationCodeMail(email, otp, mailCtx)
           await sendMail(env, mail)
@@ -483,24 +506,28 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
       }),
       passkey({
         rpID: appUrl.hostname,
-        rpName: "SkyLearn",
+        rpName: instance.name,
         origin: appUrl.origin,
         authenticatorSelection: { residentKey: "required", userVerification: "required" },
       }),
-      twoFactor({ issuer: "SkyLearn" }),
+      twoFactor({ issuer: instance.name }),
       admin({
         defaultRole: "user",
         adminUserIds,
       }),
-      captcha({
-        provider: "cloudflare-turnstile",
-        secretKey: env.TURNSTILE_SECRET_KEY,
-        endpoints: CAPTCHA_ENDPOINTS,
-        // Cloudflare's test keys report a placeholder hostname; real keys must match the app.
-        ...(isTestTurnstile ? {} : { allowedHostnames: [appUrl.hostname] }),
-      }),
-      skylearnAccount({ prisma, db: env.DB, secret, skyAuthEnabled: skyAuthEnabled(env), adminUserIds }),
-      ...(withSkyAuth ? [skyAuth] : []),
+      ...(withTurnstile
+        ? [
+            captcha({
+              provider: "cloudflare-turnstile",
+              secretKey: env.TURNSTILE_SECRET_KEY,
+              endpoints: CAPTCHA_ENDPOINTS,
+              // Cloudflare's test keys report a placeholder hostname; real keys must match the app.
+              ...(isTestTurnstile ? {} : { allowedHostnames: [appUrl.hostname] }),
+            }),
+          ]
+        : []),
+      skylearnAccount({ prisma, db: env.DB, secret, oidcProviders: oidcIds, adminUserIds }),
+      ...(withOidc ? [oidc] : []),
     ],
   } satisfies BetterAuthOptions
 
@@ -522,6 +549,12 @@ async function passwordThrottleKeys(email: string, request: Request | undefined)
     address: `password-fail:${address}`,
     client: `password-fail:${address}:${limiterKey(request?.headers.get("cf-connecting-ip") ?? undefined)}`,
   }
+}
+
+/** The provider of an OAuth callback (/callback/:id); empty when the context has none. */
+function callbackProvider(ctx: { params?: Record<string, unknown> } | null | undefined): string {
+  const id = ctx?.params?.id
+  return typeof id === "string" ? id : ""
 }
 
 function credentialsChanged() {

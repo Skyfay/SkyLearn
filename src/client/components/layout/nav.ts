@@ -1,8 +1,8 @@
-import { BarChart3Icon, HomeIcon, SettingsIcon, ShieldIcon, ZapIcon, type LucideIcon } from "lucide-react"
+import { BarChart3Icon, HomeIcon, ZapIcon, type LucideIcon } from "lucide-react"
 import { m } from "@/paraglide/messages.js"
 
 export interface NavItem {
-  to: "/dashboard" | "/learn" | "/stats" | "/settings" | "/admin"
+  to: "/dashboard" | "/learn" | "/stats"
   label: () => string
   icon: LucideIcon
 }
@@ -14,6 +14,3 @@ export const mainNav: NavItem[] = [
   { to: "/stats", label: m.nav_statistics, icon: BarChart3Icon },
 ]
 
-export const settingsNav: NavItem = { to: "/settings", label: m.nav_settings, icon: SettingsIcon }
-// Shown to instance admins only.
-export const adminNav: NavItem = { to: "/admin", label: m.nav_admin, icon: ShieldIcon }

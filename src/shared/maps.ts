@@ -1,5 +1,6 @@
-// The maps under content/maps/: how scripts/maps/build.ts cuts them from Natural Earth, and the
-// file format the content build checks and the app draws.
+// The maps under content/maps/: how scripts/maps/build.ts cuts them from Natural Earth (countries)
+// and geoBoundaries (the cantons and states of one country), and the file format the content
+// build checks and the app draws.
 //
 // Imported by the content build under plain Node, so keep imports relative with `.ts`.
 
@@ -23,7 +24,17 @@ export interface MapSpec {
   rotate: [number, number]
   /** mapshaper's -simplify argument. */
   simplify: string
+  /**
+   * The subdivisions of one country (cantons, states) as the shapes to tap, named by the lower
+   * case ISO 3166-2 code without the country ("zh" for CH-ZH); all countries are background land.
+   */
+  subdivisions?: SubdivisionSource
+  /** Datasets whose items are places (`lon`, `lat` in items.json), drawn as dots named by the item key. */
+  points?: string[]
 }
+
+/** Subdivision sources: geoBoundaries ADM1 snapshots of one country, see scripts/maps/build.ts. */
+export type SubdivisionSource = "switzerland" | "germany"
 
 export const MAP_SPECS: Record<string, MapSpec> = {
   // Europe as in the GeoGuessr (Seterra) quiz: Iceland to the Urals' foot, Cyprus included.
@@ -68,6 +79,21 @@ export const MAP_SPECS: Record<string, MapSpec> = {
     rotate: [-11, 0],
     simplify: "interval=8000",
   },
+  // The 26 cantons (swisstopo via geoBoundaries).
+  switzerland: {
+    view: [[5.9, 45.8], [10.5, 47.85]],
+    rotate: [-8.23, -46.8],
+    simplify: "interval=150",
+    subdivisions: "switzerland",
+  },
+  // The 16 states (BKG via geoBoundaries) and the big cities as dots.
+  germany: {
+    view: [[5.8, 47.2], [15.1, 55.1]],
+    rotate: [-10.45, -51.15],
+    simplify: "interval=500",
+    subdivisions: "germany",
+    points: ["german-cities"],
+  },
 }
 
 /** A map file: one TopoJSON object "countries" whose geometries carry the item key as id ("_" is background land). */
@@ -80,13 +106,15 @@ export interface MapFile {
   view: [[number, number], [number, number]]
   /** Where each shape's name goes, [longitude, latitude] (Natural Earth's label point). */
   labels: Record<string, [number, number]>
-  /** Shapes too small to tap: the app draws a dot at their label point. */
+  /** Shapes too small to tap and places (points): the app draws a dot at their label point. */
   markers: string[]
+  /** Credit line the app shows on the map, where the data's licence asks for one. */
+  attribution?: string
   topology: {
     type: "Topology"
     transform?: { scale: [number, number]; translate: [number, number] }
     arcs: number[][][]
-    objects: { countries: { type: "GeometryCollection"; geometries: { type: string; id?: string; arcs?: unknown }[] } }
+    objects: { countries: { type: "GeometryCollection"; geometries: { type: string; id?: string; arcs?: unknown; coordinates?: number[] }[] } }
   }
 }
 

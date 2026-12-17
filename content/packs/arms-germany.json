@@ -1,0 +1,56 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "arms-germany",
+  "dataset": "german-states",
+  "title": {
+    "en": "Coats of arms of the German states",
+    "de": "Wappen der Bundesländer"
+  },
+  "shortTitle": {
+    "en": "Coats of arms",
+    "de": "Wappen"
+  },
+  "collection": "regions",
+  "group": "germany",
+  "exercises": [
+    {
+      "id": "arms-to-name",
+      "prompt": "arms",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "name-to-arms",
+      "prompt": "name",
+      "answer": "arms",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        }
+      ]
+    },
+    {
+      "id": "arms-on-map",
+      "prompt": "arms",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "germany"
+          }
+        }
+      ]
+    }
+  ]
+}

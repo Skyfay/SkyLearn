@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { ChevronRightIcon, LogOutIcon, PanelLeftIcon, SettingsIcon, ShieldIcon } from "lucide-react"
+import { Link, useRouterState } from "@tanstack/react-router"
+import { useQuery } from "@tanstack/react-query"
+import { ChevronRightIcon, PanelLeftIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Sidebar,
@@ -16,31 +16,20 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { LogoMark } from "@/components/layout/logo"
-import { adminNav, mainNav, settingsNav, type NavItem } from "@/components/layout/nav"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { collectionIcon, collectionTitle, kindOrder, packKind } from "@/components/learn/labels"
+import { AccountMenu } from "@/components/layout/account-menu"
+import { mainNav, type NavItem } from "@/components/layout/nav"
+import { collectionIcon, collectionIds, collectionTitle, kindOrder, packKind } from "@/components/learn/labels"
 import { contentIndexQuery, localized } from "@/lib/content"
-import { overviewQuery, sessionQuery, signOut } from "@/lib/session"
 import { m } from "@/paraglide/messages.js"
+import { instance } from "@/lib/instance"
 
 // Sidebar of the design canvas: 264 px open, a 68 px icon rail when collapsed (toggle top left,
-// or Ctrl/⌘+B). On phones it opens as a sheet from the tab bar. On the rail every entry is a
+// or Ctrl/⌘+B). Settings live in the account menu at the bottom. On the rail every entry is a
 // 40 px square centred on the same axis.
 export function AppSidebar() {
   const { toggleSidebar, state, setOpenMobile } = useSidebar()
   const collapsed = state === "collapsed"
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const { data: session } = useQuery(sessionQuery)
-  const { data: overview } = useQuery({ ...overviewQuery, enabled: !!session })
-  const isAdmin = !!session && !!overview?.isAdmin
 
   // Close the phone sheet after navigating.
   useEffect(() => setOpenMobile(false), [pathname, setOpenMobile])
@@ -51,7 +40,7 @@ export function AppSidebar() {
         <div className="flex items-center justify-between gap-2 px-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-0">
           <Link to="/dashboard" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight">
             <LogoMark />
-            <span className="group-data-[collapsible=icon]:hidden">{m.app_name()}</span>
+            <span className="group-data-[collapsible=icon]:hidden">{instance.name}</span>
           </Link>
           <Button
             variant="outline"
@@ -83,12 +72,8 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="gap-1.5 px-3 pb-3.5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
-        <SidebarMenu className={railMenu}>
-          {isAdmin && <NavLink item={adminNav} />}
-          <NavLink item={settingsNav} />
-        </SidebarMenu>
-        <AccountCard />
+      <SidebarFooter className="px-3 pb-3.5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
+        <AccountMenu />
       </SidebarFooter>
     </Sidebar>
   )
@@ -97,71 +82,6 @@ export function AppSidebar() {
 /** On the rail: groups and menus centre their entries. */
 const railGroup = "group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0"
 const railMenu = "group-data-[collapsible=icon]:items-center"
-
-const cardClass =
-  "flex w-full items-center gap-2.5 rounded-[10px] border bg-card p-2 text-left group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0"
-
-function AccountCard() {
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const { data: session } = useQuery(sessionQuery)
-  const { data: overview } = useQuery({ ...overviewQuery, enabled: !!session })
-
-  if (!session) {
-    return (
-      <Link to="/login" className={cardClass}>
-        <span className="inline-flex size-[30px] flex-none items-center justify-center rounded-full bg-secondary text-[13px] font-semibold">
-          ?
-        </span>
-        <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-          <span className="text-[13px] font-medium">{m.guest()}</span>
-          <span className="font-mono text-[11px] text-muted-foreground">{m.not_signed_in()}</span>
-        </span>
-      </Link>
-    )
-  }
-
-  const username = session.user.username ?? session.user.email
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={cardClass} aria-label={m.account_menu()}>
-        <span className="inline-flex size-[30px] flex-none items-center justify-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand-text uppercase">
-          {username.slice(0, 1)}
-        </span>
-        <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-          <span className="truncate text-[13px] font-medium">{session.user.username ? `@${session.user.username}` : username}</span>
-          <span className="truncate font-mono text-[11px] text-muted-foreground">{session.user.email}</span>
-        </span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" className="w-56">
-        {/* Base UI's group label only works inside a group (outside it the menu throws). */}
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="truncate">{session.user.email}</DropdownMenuLabel>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        {overview?.isAdmin && (
-          <DropdownMenuItem render={<Link to="/admin" />}>
-            <ShieldIcon aria-hidden="true" />
-            {m.nav_admin_dashboard()}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem render={<Link to="/settings" />}>
-          <SettingsIcon aria-hidden="true" />
-          {m.nav_settings()}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={async () => {
-            await signOut(queryClient)
-            await navigate({ to: "/login" })
-          }}
-        >
-          <LogOutIcon aria-hidden="true" />
-          {m.sign_out()}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
 
 /** Collections whose entries are folded away, kept on the device. */
 const FOLDED_KEY = "skylearn.sidebar.folded"
@@ -198,7 +118,7 @@ function TopicsNav() {
   }
   const { pathname } = location
   const searchKind = (location.search as { kind?: unknown }).kind
-  const collections = [...new Set(index.packs.map((pack) => pack.collection))]
+  const collections = collectionIds(index.packs)
   const openPack = index.packs.find((pack) => pathname === `/topics/${pack.id}` || pathname === `/learn/${pack.id}`)
   return (
     <SidebarMenu aria-label={m.nav_topics()} className={railMenu}>

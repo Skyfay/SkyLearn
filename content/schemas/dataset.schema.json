@@ -113,9 +113,10 @@
               "source": {
                 "type": "string",
                 "enum": [
-                  "flag-icons"
+                  "flag-icons",
+                  "content"
                 ],
-                "description": "Where the image comes from; the item key names the file"
+                "description": "Where the image comes from; the item key names the file (\"content\": content/images/<dataset>/<key>.svg)"
               }
             },
             "required": [
@@ -134,9 +135,11 @@
               "source": {
                 "type": "string",
                 "enum": [
-                  "natural-earth"
+                  "natural-earth",
+                  "geoboundaries",
+                  "wikidata"
                 ],
-                "description": "Shapes come from the generated maps; the item key names the shape"
+                "description": "Where the shapes or points of the generated maps come from; the item key names the shape"
               }
             },
             "required": [

@@ -6,11 +6,27 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
-  // The SPA from the Vite build. Unknown paths fall back to index.html; /api/* always reaches the Worker.
+  // The SPA from the Vite build. Unknown paths fall back to index.html. The API and the pages reach
+  // the Worker first (it writes the instance settings into index.html, src/worker/html.ts); static
+  // files are served directly.
   "assets": {
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    // Missing files answer 404; the SPA fallback for pages is in src/worker/html.ts (servePage).
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/content/*",
+      "!/flags/*",
+      "!/images/*",
+      "!/icons/*",
+      "!/sw.js",
+      "!/theme-init.js",
+      "!/asset-recovery.js",
+      "!/favicon.ico",
+      "!/icon.svg",
+      "!/apple-touch-icon.png"
+    ]
   },
 
   "routes": [{ "pattern": "skylearn.app", "custom_domain": true }],
@@ -41,14 +57,44 @@
   "triggers": { "crons": ["*/15 * * * *"] },
 
   "vars": {
+    // The instance (src/shared/instance.ts). Everything is optional: without it the instance is
+    // called SkyLearn, uses the built-in logo and ultramarine, and "/" leads straight into the app.
+    "APP_NAME": "SkyLearn",
+    // URL of a square SVG or PNG logo; empty keeps the built-in mark.
+    "APP_LOGO_URL": "",
+    // A preset (ultramarine, indigo, cobalt, violet, purple, coral, teal, green) or a hex colour
+    // (#rrggbb). Each user can pick another preset in the settings.
+    "ACCENT_COLOR": "ultramarine",
+    // The public start page at "/".
+    "LANDING_PAGE": "true",
+    // "false": nobody can register any more once the instance has its first account (which
+    // becomes admin). On unless "false".
+    "REGISTRATION_ENABLED": "true",
+    // The family of services the instance belongs to, its links in the start page's footer, and one
+    // line under the sign-in panel and in the footer. Texts are a string or one per locale.
+    "SERVICES_NAME": "Sky Services",
+    "SERVICES_LINKS": [
+      { "label": "SkyAuth", "url": "https://skyauth.ch" },
+      { "label": "SkySend", "url": "https://skysend.app" },
+      { "label": "SkyChess", "url": "https://skychess.ch" }
+    ],
+    "FOOTER_NOTE": { "en": "Made in Switzerland", "de": "Made in Switzerland" },
+    // Privacy policy and imprint on another site. Empty: the pages admins write in the admin area
+    // (shown at /privacy and /imprint), or no link while there is none.
+    "PRIVACY_URL": "",
+    "IMPRINT_URL": "",
     "APP_URL": "https://skylearn.app",
     "MAIL_FROM": "no-reply@mail.skylearn.app",
     "MAIL_REPLY_TO": "support@skylearn.app",
-    // Public Turnstile site key (the secret key is a Worker secret).
+    // Turnstile on the auth endpoints; off unless "true". Public site key (the secret key is a
+    // Worker secret).
+    "TURNSTILE_ENABLED": "true",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGy4jMQ6XB7pDUb_",
-    // SkyAuth (Pocket ID). Empty issuer or client id hides "Continue with SkyAuth".
-    "SKYAUTH_ISSUER": "https://skyauth.ch",
-    "SKYAUTH_CLIENT_ID": "skylearn",
+    // Sign-in with OpenID Connect providers (docs/self-hosting/oidc.md): one entry per provider
+    // with id, name, issuer, clientId and optionally icon and scopes; each needs the secret
+    // OIDC_CLIENT_SECRET_<ID>. Redirect URI at the provider: <APP_URL>/api/auth/callback/<id>.
+    // An empty list shows no provider buttons.
+    "OIDC_PROVIDERS": [{ "id": "skyauth", "name": "SkyAuth", "issuer": "https://skyauth.ch", "clientId": "skylearn" }],
     // Optional fallback: comma-separated user ids that are always admins. Normally empty: the first
     // account becomes admin and admins hand out the role in the admin area.
     "ADMIN_USER_IDS": "",
@@ -57,16 +103,16 @@
   },
   // Secrets (dashboard or `wrangler secret put`, never in this file):
   //   BETTER_AUTH_SECRET     random string, at least 32 characters
-  //   TURNSTILE_SECRET_KEY   Turnstile secret key; without it every protected auth request fails
-  //   SKYAUTH_CLIENT_SECRET  client secret of the SkyLearn client in Pocket ID
+  //   TURNSTILE_SECRET_KEY   Turnstile secret key; needed while TURNSTILE_ENABLED is "true"
+  //   OIDC_CLIENT_SECRET_<ID>  client secret of each entry in OIDC_PROVIDERS (OIDC_CLIENT_SECRET_SKYAUTH)
   //   VAPID_PRIVATE_KEY      private VAPID key, base64url (pnpm vapid:generate makes the pair)
 
   "env": {
-    // A separate Worker with its own D1, so preview data never touches production.
-    // Build with CLOUDFLARE_ENV=preview.
-    "preview": {
-      "name": "skylearn-preview",
-      "routes": [{ "pattern": "preview.skylearn.app", "custom_domain": true }],
+    // The test instance: a separate Worker with its own D1 and secrets, built from the `dev` branch,
+    // so test data never touches production. Build with CLOUDFLARE_ENV=dev. Behind Cloudflare Access.
+    "dev": {
+      "name": "skylearn-dev",
+      "routes": [{ "pattern": "dev.skylearn.app", "custom_domain": true }],
       "d1_databases": [
         {
           "binding": "DB",
@@ -83,14 +129,32 @@
       ],
       "triggers": { "crons": ["*/15 * * * *"] },
       "vars": {
-        "APP_URL": "https://preview.skylearn.app",
+        "APP_NAME": "SkyLearn",
+        "APP_LOGO_URL": "",
+        "ACCENT_COLOR": "ultramarine",
+        "LANDING_PAGE": "true",
+        "REGISTRATION_ENABLED": "true",
+        "SERVICES_NAME": "Sky Services",
+        "SERVICES_LINKS": [
+          { "label": "SkyAuth", "url": "https://skyauth.ch" },
+          { "label": "SkySend", "url": "https://skysend.app" },
+          { "label": "SkyChess", "url": "https://skychess.ch" }
+        ],
+        "FOOTER_NOTE": { "en": "Made in Switzerland", "de": "Made in Switzerland" },
+        "PRIVACY_URL": "",
+        "IMPRINT_URL": "",
+        "APP_URL": "https://dev.skylearn.app",
         "MAIL_FROM": "no-reply@mail.skylearn.app",
         "MAIL_REPLY_TO": "support@skylearn.app",
+        // No Turnstile: the test instance is behind Cloudflare Access.
+        "TURNSTILE_ENABLED": "false",
         "TURNSTILE_SITE_KEY": "",
-        "SKYAUTH_ISSUER": "",
-        "SKYAUTH_CLIENT_ID": "",
+        // Empty until the test instance has its own client (redirect URI
+        // https://dev.skylearn.app/api/auth/callback/skyauth).
+        "OIDC_PROVIDERS": [],
         "ADMIN_USER_IDS": "",
-        "VAPID_PUBLIC_KEY": ""
+        // Its own pair: push subscriptions belong to one origin.
+        "VAPID_PUBLIC_KEY": "BE0KgFnjJEyB3LSYB4XFG2-mAfmIsiL_EUQo2O6WuOqkk3cU6YpH_cIy2IgVvI4nu5pP2_V_qsS9Rie9FxE-puk"
       }
     }
   }
