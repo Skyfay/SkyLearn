@@ -386,7 +386,15 @@ function SingleTask(props: {
           {imagePrompt ? (
             <Flag src={itemText(item, exercise.prompt)} className="h-[180px] md:h-[160px]" />
           ) : (
-            <p className="text-center text-[30px] font-semibold tracking-[-0.03em] text-brand-text md:text-[34px]">{itemText(item, exercise.prompt)}</p>
+            <p
+              className={cn(
+                "text-center font-semibold tracking-[-0.03em] text-balance text-brand-text",
+                // A described prompt (a god's domain) is a sentence, not a name.
+                itemText(item, exercise.prompt).length > 32 ? "text-[22px] md:text-[26px]" : "text-[30px] md:text-[34px]",
+              )}
+            >
+              {itemText(item, exercise.prompt)}
+            </p>
           )}
         </div>
         <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] md:text-[22px]">{exerciseQuestion(exercise.id)}</h1>
@@ -408,7 +416,7 @@ function SingleTask(props: {
                   aria-label={imageAnswer ? (answered ? m.flag_of({ name: itemText(choiceItem, "name") }) : m.option_number({ number: index + 1 })) : undefined}
                   className={cn(
                     "flex items-center gap-3 rounded-[14px] border border-border-strong bg-background px-4 text-left text-base font-medium transition-colors md:rounded-xl md:px-3.5 md:text-[15px]",
-                    imageAnswer ? "justify-center p-3 md:p-3" : "h-14 md:h-[54px]",
+                    imageAnswer ? "justify-center p-3 md:p-3" : "min-h-14 py-2 md:min-h-[54px]",
                     state === "open" && "cursor-pointer hover:border-brand-line hover:bg-brand-soft/40",
                     state === "right" && "border-success-line bg-success-soft font-semibold text-success",
                     state === "wrong" && "border-destructive-line bg-destructive-soft font-semibold text-destructive",

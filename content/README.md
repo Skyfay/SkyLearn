@@ -52,4 +52,5 @@ A dataset holds each item and its text exactly once; packs only select from it. 
 - Country names: CLDR (via `Intl.DisplayNames`), curated where quizzes use other names (e.g. "Ivory Coast", "DR Congo", "Turkey").
 - Capitals and flag proportions: Wikidata (CC0), checked and corrected by hand.
 - Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+- Greek gods (domains, symbols, Roman names): common knowledge of the standard myths, written by hand.
 - Maps: [Natural Earth](https://www.naturalearthdata.com/) Admin 0 countries, 1:10m, v5.1.2 (public domain).

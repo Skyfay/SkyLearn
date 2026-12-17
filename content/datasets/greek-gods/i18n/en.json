@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "zeus": { "name": "Zeus", "domain": "King of the gods, god of the sky, thunder and lightning", "symbol": "Thunderbolt and eagle", "roman": "Jupiter", "aliases": { "roman": ["Jove"] } },
+    "hera": { "name": "Hera", "domain": "Queen of the gods, goddess of marriage, family and women", "symbol": "Peacock and diadem", "roman": "Juno" },
+    "poseidon": { "name": "Poseidon", "domain": "God of the sea, earthquakes and horses", "symbol": "Trident", "roman": "Neptune", "aliases": { "roman": ["Neptunus"] } },
+    "demeter": { "name": "Demeter", "domain": "Goddess of agriculture, grain and the harvest", "symbol": "Sheaf of wheat", "roman": "Ceres" },
+    "athena": { "name": "Athena", "domain": "Goddess of wisdom, crafts and strategy in war", "symbol": "Owl and olive tree", "roman": "Minerva", "aliases": { "name": ["Athene", "Pallas Athena"] } },
+    "apollo": { "name": "Apollo", "domain": "God of light, music, poetry and prophecy", "symbol": "Lyre and laurel wreath", "roman": "Apollo", "aliases": { "name": ["Apollon"] } },
+    "artemis": { "name": "Artemis", "domain": "Goddess of the hunt, the wilderness and the moon", "symbol": "Bow, deer and crescent moon", "roman": "Diana" },
+    "ares": { "name": "Ares", "domain": "God of war, violence and bloodshed", "symbol": "Spear and helmet", "roman": "Mars" },
+    "aphrodite": { "name": "Aphrodite", "domain": "Goddess of love and beauty", "symbol": "Dove and scallop shell", "roman": "Venus" },
+    "hephaestus": { "name": "Hephaestus", "domain": "God of fire, smiths and metalwork", "symbol": "Hammer and anvil", "roman": "Vulcan", "aliases": { "name": ["Hephaistos"], "roman": ["Vulcanus"] } },
+    "hermes": { "name": "Hermes", "domain": "Messenger of the gods, god of travellers, traders and thieves", "symbol": "Winged sandals and herald's staff", "roman": "Mercury", "aliases": { "roman": ["Mercurius"] } },
+    "dionysus": { "name": "Dionysus", "domain": "God of wine, festivity and theatre", "symbol": "Grapevine and thyrsus", "roman": "Bacchus", "aliases": { "name": ["Dionysos"] }, "hint": "The youngest of the twelve Olympians; in many lists he took Hestia's seat." },
+    "hestia": { "name": "Hestia", "domain": "Goddess of the hearth and its fire", "symbol": "Hearth with an eternal flame", "roman": "Vesta", "hint": "Some lists count her among the twelve Olympians instead of Dionysus, who took her seat." },
+    "hades": { "name": "Hades", "domain": "God of the underworld and the dead", "symbol": "Cerberus and the helm of invisibility", "roman": "Pluto", "aliases": { "roman": ["Dis Pater"] }, "hint": "Not counted among the twelve Olympians: as lord of the underworld he does not live on Mount Olympus." }
+  }
+}
