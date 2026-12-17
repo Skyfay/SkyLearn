@@ -26,6 +26,8 @@ test("the topic tabs switch and the page is translated", async ({ page }) => {
   await expect(page.getByRole("tabpanel")).toContainText("Das Periodensystem")
   await page.getByRole("button", { name: "Wo liegen meine Daten?" }).click()
   await expect(page.getByText("In einer Datenbank in der EU.")).toBeVisible()
+  await page.getByRole("navigation", { name: "Hauptnavigation" }).getByRole("link", { name: "Open Source" }).click()
+  await expect(page.getByRole("heading", { name: "Selbst hosten" })).toBeInViewport()
 })
 
 test("a chosen language sticks to the device, auto follows the browser", async ({ page }) => {
