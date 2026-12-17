@@ -14,6 +14,7 @@ import { configQuery, isRestricted, refreshSession, sessionQuery } from "@/lib/s
 import { oidcErrorMessage, oidcProviders, startOidc } from "@/lib/oidc"
 import { useCountdown } from "@/lib/use-countdown"
 import { cn } from "@/lib/utils"
+import { brand } from "@/lib/instance"
 import { m } from "@/paraglide/messages.js"
 
 type Tab = "sign-in" | "register"
@@ -42,12 +43,27 @@ export const Route = createFileRoute("/login")({
 function Login() {
   const search = Route.useSearch()
   const navigate = useNavigate()
-  const [tab, setTab] = useState<Tab>(search.tab ?? "sign-in")
+  const [chosenTab, setTab] = useState<Tab>(search.tab ?? "sign-in")
   const target = safeRedirect(search.redirect)
+  const { data: config } = useQuery(configQuery)
+  // Closed registration (REGISTRATION "closed" once the instance has its owner): sign-in only.
+  const registrationOpen = config?.registrationOpen !== false
+  const tab: Tab = registrationOpen ? chosenTab : "sign-in"
 
   const selectTab = (next: Tab) => {
     setTab(next)
     void navigate({ to: "/login", search: { ...search, tab: next === "register" ? "register" : undefined, error: undefined }, replace: true })
+  }
+
+  if (!registrationOpen) {
+    return (
+      <AuthShell>
+        <SignIn target={target} initialError={oidcErrorMessage(search.error)} />
+        <p className="mt-6 text-[13px] text-muted-foreground" data-testid="registration-closed">
+          {m.auth_registration_closed(brand)}
+        </p>
+      </AuthShell>
+    )
   }
 
   return (

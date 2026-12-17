@@ -1155,5 +1155,7 @@
   "accent_purple": "Purpur",
   "accent_coral": "Koralle",
   "accent_teal": "Petrol",
-  "accent_green": "Grün"
+  "accent_green": "Grün",
+  "auth_registration_closed": "Die Registrierung bei {app} ist geschlossen. Wenn du ein Konto brauchst, frag die Person, die {app} betreibt.",
+  "error_registration_closed": "Die Registrierung ist auf dieser Instanz geschlossen."
 }
