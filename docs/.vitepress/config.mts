@@ -32,6 +32,7 @@ export default defineConfig({
         text: "Links",
         items: [
           { text: "skylearn.app", link: "https://skylearn.app" },
+          { text: "Changelog", link: "/changelog" },
           { text: "GitHub", link: "https://github.com/Skyfay/SkyLearn" },
         ],
       },

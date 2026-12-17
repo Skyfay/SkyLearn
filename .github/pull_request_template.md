@@ -7,5 +7,7 @@ Changelog: give this pull request one label, `changelog: feature`, `changelog: f
 
 - One line per change, in the words of a user.
 
-Someone reported it? Add `Reported-by: @login` below to thank them in the notes.
+Closes an issue? Write `Fixes #123`, the notes link it. Someone reported it? Add
+`Reported-by: @login` to thank them. Something operators must do before updating (required with
+`changelog: breaking`)? Add a `## Before updating` section; it goes above the notes.
 -->
