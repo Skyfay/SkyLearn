@@ -41,7 +41,8 @@
     }
   ],
 
-  // Cloudflare Email Service. `vite dev` only logs mails; set "remote": true to send real ones locally.
+  // Cloudflare Email Service, used while MAIL_PROVIDER is "cloudflare". `vite dev` only logs mails;
+  // set "remote": true to send real ones locally. An instance with another provider can drop it.
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.skylearn.app"] }],
 
   // Coarse per-IP limits in front of the API (src/worker/app.ts). Better Auth adds finer limits per
@@ -84,6 +85,15 @@
     "PRIVACY_URL": "",
     "IMPRINT_URL": "",
     "APP_URL": "https://skylearn.app",
+    // Outgoing mail (src/worker/mail/config.ts): "cloudflare" (Email Service, the send_email binding
+    // above), "smtp", "resend", "postmark", "brevo" or "none". With "none" nothing is sent and new
+    // accounts start without confirming their email.
+    //   smtp: SMTP_HOST, SMTP_PORT (587, or 465 with tls), SMTP_SECURITY ("starttls", "tls" or
+    //         "none"), SMTP_USER, and the secret SMTP_PASSWORD. Workers cannot reach port 25.
+    //   resend, postmark, brevo: the secret MAIL_API_KEY; MAIL_API_URL optionally replaces the
+    //         provider's endpoint (a compatible relay).
+    "MAIL_PROVIDER": "cloudflare",
+    // Sender (needed by every provider except "none") and Reply-To, also shown as support address.
     "MAIL_FROM": "no-reply@mail.skylearn.app",
     "MAIL_REPLY_TO": "support@skylearn.app",
     // Turnstile on the auth endpoints; off unless "true". Public site key (the secret key is a
@@ -106,6 +116,8 @@
   //   TURNSTILE_SECRET_KEY   Turnstile secret key; needed while TURNSTILE_ENABLED is "true"
   //   OIDC_CLIENT_SECRET_<ID>  client secret of each entry in OIDC_PROVIDERS (OIDC_CLIENT_SECRET_SKYAUTH)
   //   VAPID_PRIVATE_KEY      private VAPID key, base64url (pnpm vapid:generate makes the pair)
+  //   SMTP_PASSWORD          with MAIL_PROVIDER "smtp" and SMTP_USER
+  //   MAIL_API_KEY           with MAIL_PROVIDER "resend", "postmark" or "brevo"
 
   "env": {
     // The test instance: a separate Worker with its own D1 and secrets, built from the `dev` branch,
@@ -144,6 +156,7 @@
         "PRIVACY_URL": "",
         "IMPRINT_URL": "",
         "APP_URL": "https://dev.skylearn.app",
+        "MAIL_PROVIDER": "cloudflare",
         "MAIL_FROM": "no-reply@mail.skylearn.app",
         "MAIL_REPLY_TO": "support@skylearn.app",
         // No Turnstile: the test instance is behind Cloudflare Access.

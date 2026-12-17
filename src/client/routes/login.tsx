@@ -13,8 +13,8 @@ import { errorMessage, passkeyErrorMessage } from "@/lib/errors"
 import { configQuery, isRestricted, refreshSession, sessionQuery } from "@/lib/session"
 import { oidcErrorMessage, oidcProviders, startOidc } from "@/lib/oidc"
 import { useCountdown } from "@/lib/use-countdown"
-import { cn } from "@/lib/utils"
 import { brand } from "@/lib/instance"
+import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 
 type Tab = "sign-in" | "register"
@@ -313,6 +313,21 @@ function Register({ target }: { target: string }) {
   const [busy, setBusy] = useState(false)
   const cooldown = useCountdown()
   const needsCaptcha = !!config?.turnstileSiteKey
+  // Instances without mail (MAIL_PROVIDER none) start the setup without a code.
+  const emailCodes = config?.emailCodes ?? true
+
+  const registerWithoutCode = async (address: string) => {
+    setError(null)
+    setBusy(true)
+    const result = await apiFetch("/api/auth/account/register", { body: { email: address }, captcha: token })
+    turnstile.current?.reset()
+    if (result.error) {
+      setBusy(false)
+      if (result.error.retryAfter) cooldown.start(result.error.retryAfter)
+      return setError(errorMessage(result.error))
+    }
+    await finish()
+  }
 
   const sendCode = async (address: string) => {
     setError(null)
@@ -412,7 +427,7 @@ function Register({ target }: { target: string }) {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-semibold tracking-[-0.02em]">{m.auth_register_title()}</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">{m.auth_register_lead()}</p>
+        <p className="mt-1.5 text-sm text-muted-foreground">{emailCodes ? m.auth_register_lead() : m.auth_register_lead_no_mail()}</p>
       </div>
       <FormError>{error}</FormError>
       <form
@@ -420,6 +435,7 @@ function Register({ target }: { target: string }) {
         onSubmit={async (event) => {
           event.preventDefault()
           const address = email.trim()
+          if (!emailCodes) return registerWithoutCode(address)
           if (await sendCode(address)) setSentTo(address)
         }}
       >
@@ -438,10 +454,14 @@ function Register({ target }: { target: string }) {
         </Field>
         {needsCaptcha && <Turnstile ref={turnstile} siteKey={config.turnstileSiteKey!} action="register" onToken={setToken} />}
         <Button type="submit" className={buttonClass} disabled={busy || cooldown.secondsLeft > 0 || (needsCaptcha && !token)}>
-          {cooldown.secondsLeft > 0 ? m.auth_code_resend_in({ seconds: cooldown.secondsLeft }) : m.auth_send_code()}
+          {!emailCodes
+            ? m.common_continue()
+            : cooldown.secondsLeft > 0
+              ? m.auth_code_resend_in({ seconds: cooldown.secondsLeft })
+              : m.auth_send_code()}
         </Button>
       </form>
-      <p className="text-[13px] text-muted-foreground">{m.auth_fine_register()}</p>
+      <p className="text-[13px] text-muted-foreground">{emailCodes ? m.auth_fine_register() : m.auth_fine_register_no_mail(brand)}</p>
     </div>
   )
 }

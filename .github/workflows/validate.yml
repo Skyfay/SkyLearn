@@ -83,5 +83,5 @@ jobs:
           path: |
             playwright-report/
             test-results/
-            e2e/.output/dev.log
+            e2e/.output/*.log
           retention-days: 7

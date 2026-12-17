@@ -3,19 +3,34 @@
 //   - a fresh local D1 in e2e/.output/state with all migrations applied
 //   - a stand-in for OpenID Connect providers: a tiny issuer on MOCK_OIDC_PORT with two clients
 //   - a stand-in for a browser push service on MOCK_PUSH_PORT that keeps what it receives
+//   - stand-ins for mail services: an SMTP server on MOCK_SMTP_PORT and a Resend-style HTTP API on
+//     MOCK_MAIL_PORT, which also lists what both received (GET /mailbox/<address>)
 //   - a production build of the app with that config in e2e/.output/dist, served by `vite preview`
 //     on APP_PORT (workerd, as `vite dev` but without compiling every module on request, which
 //     made the tests several times slower in CI); its output is also written to
 //     e2e/.output/dev.log (the tests read the registration codes from the mails logged there)
+//   - more instances of that build with other mail providers (MAIL_INSTANCES: SMTP, an HTTP API,
+//     none), each with its own D1, served by `wrangler dev` on their own ports
 // Playwright starts this file as its webServer (playwright.config.ts).
 
 import { spawn, spawnSync } from "node:child_process"
 import { createHash, generateKeyPairSync, randomBytes, sign, webcrypto } from "node:crypto"
-import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
+import { createServer as createTcpServer } from "node:net"
 import path from "node:path"
 import ts from "typescript"
-import { APP_PORT, MOCK_OIDC_PORT, MOCK_PUSH_PORT, OIDC_CLIENTS, OUTPUT_DIR } from "./env.mjs"
+import {
+  APP_PORT,
+  MAIL_INSTANCES,
+  MOCK_MAIL_API_KEY,
+  MOCK_MAIL_PORT,
+  MOCK_OIDC_PORT,
+  MOCK_PUSH_PORT,
+  MOCK_SMTP_PORT,
+  OIDC_CLIENTS,
+  OUTPUT_DIR,
+} from "./env.mjs"
 
 const root = path.resolve(import.meta.dirname, "..")
 const out = path.resolve(root, OUTPUT_DIR)
@@ -51,45 +66,47 @@ const { d: vapidPrivate } = await webcrypto.subtle.exportKey("jwk", vapid.privat
 config.vars.VAPID_PUBLIC_KEY = vapidPublic
 const configPath = path.join(out, "wrangler.jsonc")
 writeFileSync(configPath, JSON.stringify(config, null, 2))
-writeFileSync(
-  path.join(out, ".dev.vars"),
-  [
-    `BETTER_AUTH_SECRET=${randomBytes(32).toString("base64url")}`,
-    "TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA",
-    ...OIDC_CLIENTS.map(({ id, clientSecret }) => `OIDC_CLIENT_SECRET_${id.toUpperCase().replaceAll("-", "_")}=${clientSecret}`),
-    `VAPID_PRIVATE_KEY=${vapidPrivate}`,
-    "",
-  ].join("\n"),
-)
+const secrets = [
+  `BETTER_AUTH_SECRET=${randomBytes(32).toString("base64url")}`,
+  "TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA",
+  ...OIDC_CLIENTS.map(({ id, clientSecret }) => `OIDC_CLIENT_SECRET_${id.toUpperCase().replaceAll("-", "_")}=${clientSecret}`),
+  `VAPID_PRIVATE_KEY=${vapidPrivate}`,
+]
+writeFileSync(path.join(out, ".dev.vars"), [...secrets, ""].join("\n"))
 
 // ── Fresh local D1 ──────────────────────────────────────────────────
 
-const state = path.join(out, "state")
-const migrate = spawnSync(
-  "pnpm",
-  ["exec", "wrangler", "d1", "migrations", "apply", "DB", "--local", "--config", configPath, "--persist-to", state],
-  { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, CI: "1" } },
-)
-if (migrate.status !== 0) {
-  process.stderr.write(migrate.stdout)
-  process.stderr.write(migrate.stderr)
-  throw new Error("Applying the migrations to the e2e database failed")
+/** Applies every migration to a new local D1 in `stateDir` and adds the placeholder admin. */
+function prepareDatabase(stateDir) {
+  const migrate = spawnSync(
+    "pnpm",
+    ["exec", "wrangler", "d1", "migrations", "apply", "DB", "--local", "--config", configPath, "--persist-to", stateDir],
+    { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, CI: "1" } },
+  )
+  if (migrate.status !== 0) {
+    process.stderr.write(migrate.stdout)
+    process.stderr.write(migrate.stderr)
+    throw new Error("Applying the migrations to the e2e database failed")
+  }
+
+  // The first account of an instance becomes admin. A finished placeholder admin takes that place,
+  // so every test account starts as an ordinary user.
+  const seed = spawnSync(
+    "pnpm",
+    [
+      "exec", "wrangler", "d1", "execute", "DB", "--local", "--config", configPath, "--persist-to", stateDir, "--command",
+      `INSERT INTO "user" ("id", "name", "email", "email_verified", "onboarding_completed", "role", "created_at", "updated_at") VALUES ('e2e-first-user', '', 'first-user@e2e.invalid', true, true, 'admin', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')`,
+    ],
+    { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, CI: "1" } },
+  )
+  if (seed.status !== 0) {
+    process.stderr.write(seed.stderr)
+    throw new Error("Seeding the e2e database failed")
+  }
 }
 
-// The first account of an instance becomes admin. A finished placeholder admin takes that place,
-// so every test account starts as an ordinary user.
-const seed = spawnSync(
-  "pnpm",
-  [
-    "exec", "wrangler", "d1", "execute", "DB", "--local", "--config", configPath, "--persist-to", state, "--command",
-    `INSERT INTO "user" ("id", "name", "email", "email_verified", "onboarding_completed", "role", "created_at", "updated_at") VALUES ('e2e-first-user', '', 'first-user@e2e.invalid', true, true, 'admin', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')`,
-  ],
-  { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, CI: "1" } },
-)
-if (seed.status !== 0) {
-  process.stderr.write(seed.stderr)
-  throw new Error("Seeding the e2e database failed")
-}
+const state = path.join(out, "state")
+prepareDatabase(state)
 
 // ── OpenID Connect stand-in (authorization code + PKCE) ─────────────
 
@@ -229,6 +246,145 @@ createServer(async (req, res) => {
   json(res, 404, { error: "not_found" })
 }).listen(MOCK_PUSH_PORT, "127.0.0.1")
 
+// ── Mail stand-ins ──────────────────────────────────────────────────
+// Every mail that reaches the SMTP server or the HTTP API is kept, decoded, per recipient:
+// { via, to, from, replyTo, subject, text, html } and for SMTP also { toHeader, messageId, mailFrom, rcptTo }.
+
+const mailbox = new Map()
+function deliver(mail) {
+  const list = mailbox.get(mail.to) ?? []
+  list.push(mail)
+  mailbox.set(mail.to, list)
+}
+
+/** RFC 2047 encoded words (=?UTF-8?B?...?=) back to text. */
+function decodeWords(value) {
+  return value
+    .replace(/\?=\s+=\?/g, "?==?")
+    .replace(/=\?UTF-8\?B\?([^?]*)\?=/gi, (_, b64) => Buffer.from(b64, "base64").toString("utf8"))
+}
+
+/** Headers (lower-case names, unfolded, decoded) and body of one MIME entity. */
+function parseEntity(raw) {
+  const split = raw.indexOf("\r\n\r\n")
+  const head = split < 0 ? raw : raw.slice(0, split)
+  const body = split < 0 ? "" : raw.slice(split + 4)
+  const headers = {}
+  for (const line of head.replace(/\r\n[ \t]/g, " ").split("\r\n")) {
+    const colon = line.indexOf(":")
+    if (colon > 0) headers[line.slice(0, colon).trim().toLowerCase()] = decodeWords(line.slice(colon + 1).trim())
+  }
+  return { headers, body }
+}
+
+function decodeBody(entity) {
+  return (entity.headers["content-transfer-encoding"] ?? "").toLowerCase() === "base64"
+    ? Buffer.from(entity.body.replace(/\s+/g, ""), "base64").toString("utf8")
+    : entity.body
+}
+
+/** The parts of an SMTP message as the tests want them. */
+function parseMessage(raw) {
+  const message = parseEntity(raw)
+  const type = message.headers["content-type"] ?? "text/plain"
+  const parts = {}
+  const boundary = /boundary="?([^";]+)"?/i.exec(type)?.[1]
+  if (boundary) {
+    for (const chunk of message.body.split(`--${boundary}`).slice(1)) {
+      if (chunk.startsWith("--")) break
+      const part = parseEntity(chunk.replace(/^\r\n/, ""))
+      parts[(part.headers["content-type"] ?? "").split(";")[0].trim()] = decodeBody(part)
+    }
+  } else {
+    parts[type.split(";")[0].trim()] = decodeBody(message)
+  }
+  return {
+    from: message.headers.from,
+    to: message.headers.to,
+    replyTo: message.headers["reply-to"] ?? null,
+    subject: message.headers.subject,
+    messageId: message.headers["message-id"],
+    text: parts["text/plain"] ?? "",
+    html: parts["text/html"] ?? null,
+  }
+}
+
+// SMTP without TLS or sign-in (the instance uses SMTP_SECURITY none): enough of RFC 5321 for one
+// mail per connection, as the app sends them.
+createTcpServer((socket) => {
+  socket.setEncoding("utf8")
+  let buffer = ""
+  let data = null
+  let mailFrom = null
+  let rcptTo = []
+  const reply = (line) => socket.write(`${line}\r\n`)
+  reply("220 mock-smtp ESMTP ready")
+  socket.on("data", (chunk) => {
+    buffer += chunk
+    let end
+    while ((end = buffer.indexOf("\r\n")) >= 0) {
+      const line = buffer.slice(0, end)
+      buffer = buffer.slice(end + 2)
+      if (data !== null) {
+        if (line === ".") {
+          const parsed = parseMessage(data)
+          for (const to of rcptTo) deliver({ via: "smtp", ...parsed, toHeader: parsed.to, to, mailFrom, rcptTo })
+          data = null
+          reply("250 2.0.0 queued")
+        } else data += `${line.startsWith(".") ? line.slice(1) : line}\r\n`
+        continue
+      }
+      const verb = line.split(" ")[0].toUpperCase()
+      if (verb === "EHLO") reply("250-mock-smtp\r\n250 8BITMIME")
+      else if (verb === "MAIL") {
+        mailFrom = /<([^>]*)>/.exec(line)?.[1] ?? null
+        rcptTo = []
+        reply("250 2.1.0 ok")
+      } else if (verb === "RCPT") {
+        rcptTo.push(/<([^>]*)>/.exec(line)?.[1] ?? "")
+        reply("250 2.1.5 ok")
+      } else if (verb === "DATA") {
+        data = ""
+        reply("354 end with <CRLF>.<CRLF>")
+      } else if (verb === "RSET") reply("250 2.0.0 ok")
+      else if (verb === "QUIT") {
+        reply("221 2.0.0 bye")
+        socket.end()
+      } else reply("502 5.5.2 not implemented")
+    }
+  })
+  socket.on("error", () => undefined)
+}).listen(MOCK_SMTP_PORT, "127.0.0.1")
+
+// POST /emails like Resend's API (Bearer MOCK_MAIL_API_KEY); GET /mailbox/<address> lists what the
+// SMTP server and the API received for an address.
+createServer(async (req, res) => {
+  const url = new URL(req.url, `http://localhost:${MOCK_MAIL_PORT}`)
+  if (req.method === "POST" && url.pathname === "/emails") {
+    let raw = ""
+    for await (const chunk of req) raw += chunk
+    if (req.headers.authorization !== `Bearer ${MOCK_MAIL_API_KEY}`) return json(res, 401, { message: "API key is invalid" })
+    const body = JSON.parse(raw)
+    for (const to of body.to ?? []) {
+      deliver({
+        via: "resend",
+        to,
+        from: body.from,
+        replyTo: body.reply_to ?? null,
+        subject: body.subject,
+        text: body.text ?? "",
+        html: body.html ?? null,
+        contentType: req.headers["content-type"],
+      })
+    }
+    return json(res, 200, { id: randomBytes(8).toString("hex") })
+  }
+  if (req.method === "GET" && url.pathname.startsWith("/mailbox/")) {
+    return json(res, 200, mailbox.get(decodeURIComponent(url.pathname.slice("/mailbox/".length))) ?? [])
+  }
+  json(res, 404, { error: "not_found" })
+}).listen(MOCK_MAIL_PORT, "127.0.0.1")
+
 // ── The app ─────────────────────────────────────────────────────────
 
 const env = {
@@ -260,6 +416,60 @@ if (build.status !== 0) {
   throw new Error("Building the app for the e2e tests failed")
 }
 
+// ── More instances with other mail providers ────────────────────────
+// Copies of the build next to it (so its assets in dist/client still resolve), each with its own
+// vars, secrets and D1, served by `wrangler dev` without building again.
+
+const children = []
+process.on("exit", () => children.forEach((child) => child.kill()))
+const builtWorker = path.join(out, "dist", "skylearn")
+const mailVars = {
+  smtp: { MAIL_PROVIDER: "smtp", SMTP_HOST: "localhost", SMTP_PORT: String(MOCK_SMTP_PORT), SMTP_SECURITY: "none" },
+  resend: { MAIL_PROVIDER: "resend", MAIL_API_URL: `http://localhost:${MOCK_MAIL_PORT}/emails` },
+  none: { MAIL_PROVIDER: "none" },
+}
+const mailSecrets = { resend: [`MAIL_API_KEY=${MOCK_MAIL_API_KEY}`] }
+
+async function waitForHealth(url, what) {
+  for (let i = 0; i < 600; i++) {
+    try {
+      if ((await fetch(`${url}/api/health`)).ok) return
+    } catch {
+      // not listening yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+  throw new Error(`${what} did not start`)
+}
+
+await Promise.all(
+  Object.entries(MAIL_INSTANCES).map(async ([name, { port }]) => {
+    const dir = path.join(out, "dist", `skylearn-${name}`)
+    cpSync(builtWorker, dir, { recursive: true })
+    const workerConfig = JSON.parse(readFileSync(path.join(dir, "wrangler.json"), "utf8"))
+    delete workerConfig.configPath
+    delete workerConfig.userConfigPath
+    workerConfig.vars = { ...workerConfig.vars, APP_URL: `http://localhost:${port}`, ...mailVars[name] }
+    writeFileSync(path.join(dir, "wrangler.json"), JSON.stringify(workerConfig, null, 2))
+    writeFileSync(path.join(dir, ".dev.vars"), [...secrets, ...(mailSecrets[name] ?? []), ""].join("\n"))
+    const stateDir = path.join(out, `state-${name}`)
+    prepareDatabase(stateDir)
+    const instanceLog = createWriteStream(path.join(out, `${name}.log`))
+    const child = spawn(
+      "pnpm",
+      ["exec", "wrangler", "dev", "--config", path.join(dir, "wrangler.json"), "--port", String(port), "--ip", "localhost", "--persist-to", stateDir, "--show-interactive-dev-session=false"],
+      { cwd: root, env: { ...process.env, CI: "1" }, stdio: ["ignore", "pipe", "pipe"] },
+    )
+    children.push(child)
+    child.stdout.pipe(instanceLog)
+    child.stderr.pipe(instanceLog)
+    child.on("exit", (code) => {
+      if (code !== null) process.exit(code || 1)
+    })
+    await waitForHealth(`http://localhost:${port}`, `The ${name} instance`)
+  }),
+)
+
 const log = createWriteStream(path.join(out, "dev.log"))
 const preview = spawn("pnpm", ["exec", "vite", "preview", "--port", String(APP_PORT), "--strictPort"], {
   cwd: root,
@@ -273,7 +483,12 @@ for (const stream of [preview.stdout, preview.stderr]) {
   })
 }
 preview.on("exit", (code) => process.exit(code ?? 1))
-for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => preview.kill(signal))
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    preview.kill(signal)
+    children.forEach((child) => child.kill(signal))
+  })
+}
 
 for (let i = 0; i < 600 && !restored; i++) {
   try {
