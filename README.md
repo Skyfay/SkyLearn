@@ -67,26 +67,29 @@ Use it on [skylearn.app](https://skylearn.app), the official instance, or run yo
 
 ## 🚀 Quick Start
 
-Run your own instance with Docker Compose. Put a reverse proxy with HTTPS in front of it: passkeys need it.
+```yaml
+# docker-compose.yml
+services:
+  skylearn:
+    image: skyfay/skylearn:latest
+    container_name: skylearn
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - APP_URL=http://localhost:3000  # The address you open. Behind a reverse proxy, its https:// address
+      - BETTER_AUTH_SECRET=            # openssl rand -base64 32
+      - MAIL_PROVIDER=none             # No mail. For sign-up codes use smtp, resend, postmark or brevo
+      - CLIENT_IP_HEADER=              # Nothing in front. Behind a reverse proxy: x-forwarded-for
+    volumes:
+      - ./data:/data                   # The database, back up this folder
+```
 
 ```bash
-mkdir skylearn && cd skylearn
-curl -fsSLO https://raw.githubusercontent.com/Skyfay/SkyLearn/main/compose.yaml
-curl -fsSL https://raw.githubusercontent.com/Skyfay/SkyLearn/main/.env.example -o .env
-# set APP_URL, BETTER_AUTH_SECRET and the mail settings in .env
 docker compose up -d
 ```
 
-The first account you register becomes admin. Everything else is in the documentation:
-
-- [Run with Docker](https://docs.skylearn.app/self-hosting/docker): reverse proxy, Web Push, updates, backups
-- [Deploy on Cloudflare](https://docs.skylearn.app/self-hosting/cloudflare): a fork of this repository as a Cloudflare Worker with D1
-- [Environment variables](https://docs.skylearn.app/self-hosting/environment-variables): every setting of both deployments in one table
-- [Mail](https://docs.skylearn.app/self-hosting/mail), [Registration](https://docs.skylearn.app/self-hosting/registration) and [OpenID Connect](https://docs.skylearn.app/self-hosting/oidc)
-
-## 🧱 Built with
-
-React 19 (TanStack Router and Query, Tailwind 4, shadcn/ui on Base UI, Paraglide for translations) and a Hono API with Better Auth, served together by one Cloudflare Worker. D1 through Prisma 7 is the only database. Spaced repetition with ts-fsrs.
+Open [http://localhost:3000](http://localhost:3000) and register: the first account becomes admin. For real use, put a reverse proxy with HTTPS in front, since passkeys and secure cookies need it. The [Docker guide](https://docs.skylearn.app/self-hosting/docker) covers reverse proxies, mail, Web Push and updates, [Environment variables](https://docs.skylearn.app/self-hosting/environment-variables) lists every setting, and [Deploy on Cloudflare](https://docs.skylearn.app/self-hosting/cloudflare) runs SkyLearn as a Cloudflare Worker instead. Images are built for AMD64 and ARM64.
 
 ## 💖 Sponsors
 
