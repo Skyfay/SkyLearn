@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import type { APIRequestContext, Page } from "@playwright/test"
-import { countDailyAnswers, expect, registerWithPasskey, test } from "./fixtures"
+import { countDailyAnswers, expect, registerWithPasskey, registerWithPassword, signInWithPassword, signOut, test } from "./fixtures"
 
 // Learning sessions of the "Flags of Europe" pack: guest mode, the three answer modules, the
 // upload (idempotent, checked, card states computed by the server) and the guest's result moving
@@ -283,14 +283,47 @@ test("a learn session takes as many new cards as the learner picks", async ({ pa
   await expect(page.getByTestId("start-learn")).toHaveText("Learn 46 new")
 })
 
-test("a guest who creates an account keeps the result", async ({ page, ip, uid }) => {
+test("a guest who creates an account keeps every session, also in another tab", async ({ page, context, ip, uid }) => {
   await page.goto("/learn/flags-europe?answer=multiple-choice")
   await playChoices(page)
   await expect(page.getByTestId("guest-save")).toBeVisible()
-  await registerWithPasskey(page, uid())
+  // Another tab (sessionStorage is per tab, localStorage is not) still knows the first session:
+  // the next one asks ten other cards.
+  const tab = await context.newPage()
+  await tab.goto("/learn/flags-europe?answer=multiple-choice")
+  expect(await playChoices(tab)).toHaveLength(10)
+  await expect(tab.getByTestId("guest-save")).toBeVisible()
+  await registerWithPassword(tab, uid())
+  await expect
+    .poll(async () => (await progress(tab, ip)).cards.length, { message: "the guest's answers arrive" })
+    .toBe(20)
+  // A new account takes them without asking.
+  await expect(tab.getByTestId("guest-adopt")).toHaveCount(0)
+})
+
+test("signing in to an existing account asks before taking over guest answers", async ({ page, ip, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await signOut(page)
+  await page.goto("/learn/flags-europe?answer=multiple-choice")
+  await playChoices(page)
+  await expect(page.getByTestId("guest-save")).toBeVisible()
+  await signInWithPassword(page, account.email, account.password!)
+  await expect(page.getByTestId("guest-adopt")).toContainText("10 answers")
+  await page.getByRole("button", { name: "Discard" }).click()
+  await expect(page.getByTestId("guest-adopt")).toHaveCount(0)
+  expect((await progress(page, ip)).cards).toHaveLength(0)
+
+  // Declined answers are gone; new ones are offered again and arrive once accepted.
+  await signOut(page)
+  await page.goto("/learn/flags-europe?answer=multiple-choice")
+  await playChoices(page)
+  await signInWithPassword(page, account.email, account.password!)
+  await page.getByRole("button", { name: "Add to my account" }).click()
   await expect
     .poll(async () => (await progress(page, ip)).cards.length, { message: "the guest's answers arrive" })
     .toBe(10)
+  await page.reload()
+  await expect(page.getByTestId("guest-adopt")).toHaveCount(0)
 })
 
 test("an account stores at most 20,000 answers a day", async ({ page, ip, uid }) => {

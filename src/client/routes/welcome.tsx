@@ -13,7 +13,8 @@ import { apiFetch } from "@/lib/api"
 import { errorMessage, passkeyErrorMessage } from "@/lib/errors"
 import { suggestPasskeyName } from "@/lib/device"
 import { registerPasskey } from "@/lib/passkey"
-import { isRestricted, overviewQuery, refreshSession, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
+import { claimGuestSessions } from "@/lib/learning/guest-sessions"
+import { isRestricted, overviewQuery, refreshSession, sessionQuery, sessionRestriction, signOut, type AccountOverview } from "@/lib/session"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
@@ -27,6 +28,8 @@ export const Route = createFileRoute("/welcome")({
     const session = await context.queryClient.ensureQueryData(sessionQuery)
     if (!session) throw redirect({ to: "/login" })
     if (!isRestricted(session)) throw redirect({ to: "/dashboard" })
+    // A new account takes the guest's sessions on this device along (not an account in recovery).
+    if (sessionRestriction(session) === "setup") claimGuestSessions(session.user.id)
   },
   component: Welcome,
 })

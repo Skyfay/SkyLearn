@@ -7,7 +7,8 @@ import type { SessionUpload } from "@shared/learning/upload"
 import { apiFetch } from "@/lib/api"
 import { contentIndexQuery, datasetFileQuery, packFileQuery, type ContentIndexFile, type ContentPack, type DatasetFile } from "@/lib/content"
 import { sessionQuery } from "@/lib/session"
-import { guestResult, outboxEntries } from "./outbox"
+import { guestSessions } from "./guest-sessions"
+import { outboxEntries } from "./outbox"
 import { progressQuery, useScheduler, withPending, type CardsByExercise } from "./progress"
 import type { Best } from "./bests"
 import { m } from "@/paraglide/messages.js"
@@ -94,7 +95,7 @@ export interface Summaries {
   now: number
 }
 
-/** Summaries of every pack for the signed-in learner (or a guest's last session). */
+/** Summaries of every pack for the signed-in learner (or the guest's sessions on this device). */
 export function usePackSummaries(): Summaries {
   const { data: session, isPending: sessionPending } = useQuery(sessionQuery)
   const userId = session?.user.id
@@ -119,7 +120,7 @@ export function usePackSummaries(): Summaries {
   if (!ready || !sched) return { ready: false, index: index.data, packs: [], datasets, userId, progressError, sched: null, now: Date.now() }
 
   const packDataset = (id: string) => packs.find((pack) => pack.id === id)?.dataset
-  const pending: SessionUpload[] = userId ? outboxEntries(userId).map((entry) => entry.upload) : [guestResult()].filter((u): u is SessionUpload => !!u)
+  const pending: SessionUpload[] = userId ? outboxEntries(userId).map((entry) => entry.upload) : guestSessions()
   const cardsByDataset = new Map<string, CardsByExercise>()
   datasetIds.forEach((id, i) => cardsByDataset.set(id, withPending(sched, progress[i].data?.cards ?? [], pending, packDataset, id)))
 
