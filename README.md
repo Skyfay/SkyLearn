@@ -26,6 +26,10 @@ pnpm dev               # http://localhost:5173
 
 `pnpm validate` runs lint, typecheck and tests. See [CLAUDE.md](CLAUDE.md) for conventions and project layout.
 
+## Documentation
+
+The documentation, with the self-hosting guide and the configuration reference, is a VitePress site in [docs/](docs/): `cd docs && pnpm install && pnpm dev`.
+
 ## Self-hosting
 
 - [Sign-in with OpenID Connect](docs/self-hosting/oidc.md): offer sign-in through your own providers (Pocket ID, Authentik, Keycloak, ...).

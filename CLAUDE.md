@@ -4,12 +4,12 @@ A mobile-first learning app at skylearn.app. It shows how well you know somethin
 
 ## Sources of truth
 
-The code and this file describe what is built. Design tokens live in `src/client/styles.css`, the content format in `content/README.md`, the release process in `scripts/release/README.md`.
+The code and this file describe what is built. Design tokens live in `src/client/styles.css`, the content format in `content/README.md`, the release process in `scripts/release/README.md`. The VitePress site in `docs/` documents the app for operators and contributors (self-hosting, every variable and secret): a change to a setting, a secret or the deploy updates its page in the same pull request.
 
 ## Rules
 
 1. **English everywhere** in the repository: code, comments, commits, pull requests, issues, README and docs. German appears only in German language files: `messages/de.json` and, later, `content/datasets/*/i18n/de.json`. German UI text uses "du" and Swiss spelling (ss, never ß).
-2. **pnpm 10 and Node 24.** Never npm or yarn. One package, no monorepo tool.
+2. **pnpm 10 and Node 24.** Never npm or yarn. One package, no monorepo tool; the documentation site in `docs/` is a separate project with its own `package.json` and lockfile.
 3. **Every UI string is a Paraglide message** in `messages/en.json` (source, required) and `messages/de.json` with the same keys (a test checks it). Import them as `m` from `@/paraglide/messages.js`. Routes are canonical English paths (`/learn`); Paraglide adds the locale prefix (`/de/learn`), so never build localized URLs by hand. The list of locales lives only in `project.inlang/settings.json` (`src/shared/i18n.ts` reads it).
 4. **Colours only as tokens.** Use the Tailwind classes of the tokens in `src/client/styles.css` (`bg-card`, `text-muted-foreground`, `text-brand-text`, `bg-brand-soft`, `border-brand-line`, `shadow-card`, ...), never hex values in components. Dark is the default theme, light must work too.
 5. **shadcn/ui on Base UI** lives in `src/client/components/ui/` and is generated (`pnpm dlx shadcn add <name>`); keep edits there small. After adding a component, fix its `cn` import to `@/lib/utils` if the CLI wrote `from "cn"`, and do not keep a `cn` package in `package.json`. Base UI buttons that render a link need `nativeButton={false}`. Icons come from `lucide-react`.
@@ -58,6 +58,7 @@ messages/                 UI translations (Paraglide)
 content/                  learning content (datasets and packs); scripts/content/ builds it into public/content/, public/flags/ and public/images/ (not committed)
 prisma/schema.prisma      database schema; migrations/ holds the SQL Wrangler applies
 brand/                    logo sources (glyph, app icon, wordmarks); favicons and PWA icons are in public/
+docs/                     documentation site (VitePress, own package: cd docs && pnpm install && pnpm dev)
 e2e/                      Playwright tests; server.mjs starts the app and the OpenID Connect stand-in, fixtures.ts holds the helpers
 ```
 

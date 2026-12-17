@@ -18,6 +18,8 @@ export default defineConfig([
     "e2e/.output/**",
     "test-results/**",
     "playwright-report/**",
+    "docs/.vitepress/dist/**",
+    "docs/.vitepress/cache/**",
   ]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
