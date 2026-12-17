@@ -173,6 +173,6 @@ notifications.post("/test", async (c) => {
   if (!user) return unauthorized(c)
   const limit = await hitThrottle(c.var.prisma, `notify-test:${user.id}`, TEST_LIMIT.count, TEST_LIMIT.windowSeconds)
   if (!limit.allowed) return c.json({ code: "TOO_MANY_REQUESTS", retryAfter: limit.retryAfter }, 429, { "Retry-After": String(limit.retryAfter) })
-  const result = await notify(c.env, c.var.prisma, { userId: user.id, type: "test", data: {}, url: "/settings" })
+  const result = await notify(c.env, c.var.prisma, { userId: user.id, type: "test", data: {}, url: "/settings?section=notifications" })
   return c.json(result)
 })

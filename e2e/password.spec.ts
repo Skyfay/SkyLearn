@@ -51,7 +51,7 @@ test("authenticator app: code, backup code, trusted device, forgotten after a pa
 
   // After a password change the device asks again.
   const changed = newPassword(uid())
-  await page.goto("/settings")
+  await page.goto("/settings?section=security")
   await page.getByRole("button", { name: "Change password" }).click()
   await page.getByLabel("Current password").fill(account.password!)
   await page.getByLabel("New password").fill(changed)
@@ -70,7 +70,7 @@ test("a password change signs out the other devices", async ({ page, newDevice, 
   await other.waitForURL(/\/dashboard/)
 
   const changed = newPassword(uid())
-  await page.goto("/settings")
+  await page.goto("/settings?section=security")
   await page.getByRole("button", { name: "Change password" }).click()
   await page.getByLabel("Current password").fill(account.password!)
   await page.getByLabel("New password").fill(changed)

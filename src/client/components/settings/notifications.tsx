@@ -74,7 +74,7 @@ function NotificationsForm({ data, report }: { data: SettingsResponse; report: R
   const device = deviceTimeZone()
 
   return (
-    <Section title={m.settings_notifications()} lead={m.settings_notifications_lead()}>
+    <Section>
       <PushControl data={data} report={report} />
 
       <div className="overflow-x-auto">

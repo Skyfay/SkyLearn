@@ -1,24 +1,66 @@
-import { useCallback, useState } from "react"
+import { useSyncExternalStore } from "react"
 
 const STORAGE_KEY = "skylearn-theme"
 export type Theme = "dark" | "light"
+/** What the person picked; "system" follows the device's light or dark setting. */
+export type ThemePreference = Theme | "system"
+export const THEME_PREFERENCES: readonly ThemePreference[] = ["light", "dark", "system"]
 
 // Dark is the default; public/theme-init.js applies the saved choice before the first paint.
+// The choice is kept on this device (localStorage), shared by every component through this store.
+
+const darkQuery = () => window.matchMedia("(prefers-color-scheme: dark)")
+const listeners = new Set<() => void>()
+
+function readPreference(): ThemePreference {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved === "light" || saved === "system") return saved
+  } catch {
+    // Storage blocked: keep the default.
+  }
+  return "dark"
+}
+
+let preference: ThemePreference = readPreference()
+
+function resolvedTheme(): Theme {
+  if (preference !== "system") return preference
+  return darkQuery().matches ? "dark" : "light"
+}
+
+function apply() {
+  document.documentElement.classList.toggle("dark", resolvedTheme() === "dark")
+  for (const listener of listeners) listener()
+}
+
+darkQuery().addEventListener("change", () => {
+  if (preference === "system") apply()
+})
+
+export function setThemePreference(next: ThemePreference) {
+  preference = next
+  try {
+    if (next === "dark") localStorage.removeItem(STORAGE_KEY)
+    else localStorage.setItem(STORAGE_KEY, next)
+  } catch {
+    // Storage blocked: the choice lasts until reload.
+  }
+  apply()
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() =>
-    document.documentElement.classList.contains("dark") ? "dark" : "light",
-  )
-
-  const toggle = useCallback(() => {
-    const next: Theme = theme === "dark" ? "light" : "dark"
-    document.documentElement.classList.toggle("dark", next === "dark")
-    try {
-      localStorage.setItem(STORAGE_KEY, next)
-    } catch {
-      // Storage blocked: the choice lasts until reload.
-    }
-    setTheme(next)
-  }, [theme])
-
-  return { theme, toggle }
+  const theme = useSyncExternalStore(subscribe, resolvedTheme)
+  const current = useSyncExternalStore(subscribe, () => preference)
+  return {
+    theme,
+    preference: current,
+    setPreference: setThemePreference,
+    toggle: () => setThemePreference(theme === "dark" ? "light" : "dark"),
+  }
 }
