@@ -5,7 +5,7 @@ import type { GemTier } from "@shared/awards"
 import { daysBefore, streak } from "@shared/learning/streak"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
-import { collectionIcon, collectionTitle } from "@/components/learn/labels"
+import { collectionIcon, collectionSummary, collectionTitle } from "@/components/learn/labels"
 import { localized, type DatasetFile } from "@/lib/content"
 import { datasetText, distinctDue, knownPercent, packGem, today, useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
 import { useLearnToday } from "@/lib/learning/selection"
@@ -176,7 +176,7 @@ function TopicCard({ collection, packs, bests, signedIn }: { collection: string;
       </div>
       <div className="flex flex-col gap-[3px]">
         <strong className="text-[15px] font-semibold">{collectionTitle(collection)}</strong>
-        <span className="text-[13px] text-muted-foreground">{m.collection_summary({ groups, packs: packs.length })}</span>
+        <span className="text-[13px] text-muted-foreground">{collectionSummary(collection, groups, packs.length)}</span>
       </div>
       <div className="flex items-center gap-2.5">
         <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-secondary">

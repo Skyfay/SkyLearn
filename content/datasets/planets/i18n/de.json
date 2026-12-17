@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "mercury": {
+      "name": "Merkur",
+      "feature": "Kleinster Planet und der Sonne am nächsten"
+    },
+    "venus": {
+      "name": "Venus",
+      "feature": "Heissester Planet, unter dichten Wolken verborgen"
+    },
+    "earth": {
+      "name": "Erde",
+      "feature": "Einziger bekannter Planet mit flüssigem Wasser an der Oberfläche und Leben"
+    },
+    "mars": {
+      "name": "Mars",
+      "feature": "Der rote Planet, mit dem Olympus Mons, dem höchsten Vulkan des Sonnensystems"
+    },
+    "jupiter": {
+      "name": "Jupiter",
+      "feature": "Grösster Planet, mit dem Grossen Roten Fleck, einem Sturm grösser als die Erde"
+    },
+    "saturn": {
+      "name": "Saturn",
+      "feature": "Der Planet mit den auffälligsten Ringen"
+    },
+    "uranus": {
+      "name": "Uranus",
+      "feature": "Eisriese, der auf der Seite liegend um die Sonne rollt"
+    },
+    "neptune": {
+      "name": "Neptun",
+      "feature": "Äusserster Planet, mit den stärksten Winden",
+      "aliases": {
+        "name": [
+          "Neptune"
+        ]
+      }
+    }
+  }
+}

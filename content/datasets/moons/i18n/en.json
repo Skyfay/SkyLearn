@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "moon": {
+      "name": "Moon",
+      "planet": "Earth",
+      "feature": "Earth's only natural satellite, always turning the same side towards it",
+      "aliases": {
+        "name": [
+          "The Moon",
+          "Luna"
+        ]
+      }
+    },
+    "phobos": {
+      "name": "Phobos",
+      "planet": "Mars",
+      "feature": "The larger, inner moon of Mars, slowly spiralling down towards it"
+    },
+    "deimos": {
+      "name": "Deimos",
+      "planet": "Mars",
+      "feature": "The smaller, outer moon of Mars"
+    },
+    "io": {
+      "name": "Io",
+      "planet": "Jupiter",
+      "feature": "The most volcanically active body in the Solar System"
+    },
+    "europa": {
+      "name": "Europa",
+      "planet": "Jupiter",
+      "feature": "An icy moon with an ocean of liquid water beneath its crust"
+    },
+    "ganymede": {
+      "name": "Ganymede",
+      "planet": "Jupiter",
+      "feature": "The largest moon in the Solar System, bigger than Mercury"
+    },
+    "callisto": {
+      "name": "Callisto",
+      "planet": "Jupiter",
+      "feature": "The outermost of Jupiter's four large moons, covered in craters"
+    },
+    "mimas": {
+      "name": "Mimas",
+      "planet": "Saturn",
+      "feature": "A small moon marked by one huge crater, Herschel"
+    },
+    "enceladus": {
+      "name": "Enceladus",
+      "planet": "Saturn",
+      "feature": "A small icy moon whose water geysers feed one of Saturn's rings"
+    },
+    "rhea": {
+      "name": "Rhea",
+      "planet": "Saturn",
+      "feature": "Saturn's second-largest moon"
+    },
+    "titan": {
+      "name": "Titan",
+      "planet": "Saturn",
+      "feature": "The only moon with a thick atmosphere, and lakes of liquid methane"
+    },
+    "iapetus": {
+      "name": "Iapetus",
+      "planet": "Saturn",
+      "feature": "A two-toned moon: one side dark as coal, the other bright as snow"
+    },
+    "miranda": {
+      "name": "Miranda",
+      "planet": "Uranus",
+      "feature": "A small moon of Uranus with a patchwork surface and cliffs up to 20 km high"
+    },
+    "titania": {
+      "name": "Titania",
+      "planet": "Uranus",
+      "feature": "The largest moon of Uranus"
+    },
+    "oberon": {
+      "name": "Oberon",
+      "planet": "Uranus",
+      "feature": "The outermost of the large moons of Uranus"
+    },
+    "triton": {
+      "name": "Triton",
+      "planet": "Neptune",
+      "feature": "Neptune's largest moon, orbiting backwards, probably a captured body"
+    },
+    "charon": {
+      "name": "Charon",
+      "planet": "Pluto",
+      "feature": "Pluto's largest moon, half as wide as Pluto itself"
+    }
+  }
+}

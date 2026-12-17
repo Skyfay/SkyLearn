@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/dataset.schema.json",
+  "id": "moons",
+  "properties": {
+    "name": {
+      "type": "text",
+      "localized": true
+    },
+    "planet": {
+      "type": "text",
+      "localized": true
+    },
+    "diameter": {
+      "type": "number",
+      "unit": "km"
+    },
+    "feature": {
+      "type": "text",
+      "localized": true
+    }
+  }
+}

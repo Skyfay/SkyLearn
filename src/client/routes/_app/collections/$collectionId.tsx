@@ -3,7 +3,7 @@ import { ArrowRightIcon } from "lucide-react"
 import { GEM_THRESHOLDS, type GemTier } from "@shared/awards"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
-import { collectionIcon, collectionTitle, groupTitle, packKind } from "@/components/learn/labels"
+import { collectionIcon, collectionSummary, collectionTitle, groupTitle, packKind } from "@/components/learn/labels"
 import { localized } from "@/lib/content"
 import { collectionGroups, GAME_MODES, knownInMode, modeRow, type CollectionGroup, type GameMode, type ModeRow } from "@/lib/learning/collections"
 import { useLearnerStats, usePackSummaries, type LearnerStats } from "@/lib/learning/stats"
@@ -33,6 +33,7 @@ const modeTitle: Record<GameMode, () => string> = {
   "map-tap": m.mode_map,
   "type-in": m.mode_type_in,
   "multiple-choice": m.mode_multiple_choice,
+  order: m.mode_order,
 }
 
 function CollectionPage() {
@@ -71,7 +72,7 @@ function CollectionPage() {
             <h1 className="text-[30px] font-semibold tracking-[-0.03em]">{kindPack ? localized(kindPack.shortTitle ?? kindPack.title) : collectionTitle(collectionId)}</h1>
             <span className="text-sm text-muted-foreground">
               {kindPack ? `${collectionTitle(collectionId)} · ` : ""}
-              {groupCount > 1 ? m.collection_summary({ groups: groupCount, packs: own.length }) : m.pack_items({ count: groups[0]?.keys.length ?? 0 })}
+              {groupCount > 1 ? collectionSummary(collectionId, groupCount, own.length) : m.pack_items({ count: groups[0]?.keys.length ?? 0 })}
             </span>
           </div>
         </div>
@@ -215,7 +216,7 @@ function PackRow({ row, mode, title, signedIn }: { row: ModeRow; mode: GameMode;
     <Link
       to="/topics/$packId"
       params={{ packId: row.pack.pack.id }}
-      search={{ exercise: row.exerciseIds[0], ...(mode === "map-tap" ? {} : { answer: mode }) }}
+      search={{ exercise: row.exerciseIds[0], ...(mode === "type-in" || mode === "multiple-choice" ? { answer: mode } : {}) }}
       aria-label={`${localized(row.pack.pack.title)}: ${row.percent}%`}
       className="relative flex h-11 items-center gap-2.5 overflow-hidden rounded-[10px] border bg-background pr-2.5 pl-3 transition-colors hover:border-brand-line"
       data-testid={testId}

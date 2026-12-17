@@ -119,7 +119,15 @@ export const CHOICE_COUNT = 4
  * The options of a multiple-choice task: the answer plus distractors, look-alikes first
  * (similar.json), then others from the pack, shuffled.
  */
-export function pickChoices(answer: string, pool: readonly string[], similar: readonly (readonly string[])[], random: Random, count = CHOICE_COUNT): string[] {
+export function pickChoices(
+  answer: string,
+  pool: readonly string[],
+  similar: readonly (readonly string[])[],
+  random: Random,
+  count = CHOICE_COUNT,
+  /** The answer text of an item: options that read the same as one already picked are left out (moons share a planet). */
+  textOf?: (key: string) => string,
+): string[] {
   const lookAlikes = shuffle(
     [...new Set(similar.filter((group) => group.includes(answer)).flat())].filter((key) => key !== answer && pool.includes(key)),
     random,
@@ -129,8 +137,42 @@ export function pickChoices(answer: string, pool: readonly string[], similar: re
     random,
   )
   // At most two look-alikes, so the task stays fair while they still turn up regularly.
-  const distractors = [...lookAlikes.slice(0, 2), ...rest].slice(0, count - 1)
+  const texts = new Set(textOf ? [textOf(answer)] : [])
+  const distractors: string[] = []
+  for (const key of [...lookAlikes.slice(0, 2), ...rest]) {
+    if (distractors.length >= count - 1) break
+    if (textOf) {
+      const text = textOf(key)
+      if (texts.has(text)) continue
+      texts.add(text)
+    }
+    distractors.push(key)
+  }
   return shuffle([answer, ...distractors], random)
+}
+
+/** Items on one "order" board unless the pack sets a size. */
+export const ORDER_SIZE = 5
+
+/** Keys sorted by their value, smallest first (ties by key, so the order is stable). */
+export function expectedOrder(keys: readonly string[], valueOf: (key: string) => number): string[] {
+  return [...keys].sort((a, b) => valueOf(a) - valueOf(b) || a.localeCompare(b))
+}
+
+/**
+ * Whether each item of an "order" board sits in its place: the value at its position is the one
+ * the sorted order has there (so two items with the same value may swap).
+ */
+export function checkOrder(placed: readonly string[], valueOf: (key: string) => number): Map<string, boolean> {
+  const sorted = expectedOrder(placed, valueOf)
+  return new Map(placed.map((key, index) => [key, valueOf(key) === valueOf(sorted[index])]))
+}
+
+/** The board in a shuffled order that is not already sorted (for two or more distinct values). */
+export function shuffleUnsorted(keys: readonly string[], valueOf: (key: string) => number, random: Random): string[] {
+  let out = shuffle(keys, random)
+  for (let i = 0; i < 10 && [...checkOrder(out, valueOf).values()].every(Boolean); i++) out = shuffle(keys, random)
+  return out
 }
 
 /** Items asked again after a wrong answer come back after this many other tasks. */

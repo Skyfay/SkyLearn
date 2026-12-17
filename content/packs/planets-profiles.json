@@ -1,0 +1,57 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "planets-profiles",
+  "dataset": "planets",
+  "title": {
+    "en": "Planet profiles",
+    "de": "Steckbriefe der Planeten"
+  },
+  "shortTitle": {
+    "en": "Profiles",
+    "de": "Steckbriefe"
+  },
+  "description": {
+    "en": "What makes each planet stand out, and how big they are.",
+    "de": "Was jeden Planeten ausmacht, und wie gross sie sind."
+  },
+  "collection": "space",
+  "group": "planets",
+  "exercises": [
+    {
+      "id": "feature-to-name",
+      "prompt": "feature",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        }
+      ]
+    },
+    {
+      "id": "name-to-feature",
+      "prompt": "name",
+      "answer": "feature",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        }
+      ]
+    },
+    {
+      "id": "order-by-size",
+      "prompt": "name",
+      "answer": "diameter",
+      "modules": [
+        {
+          "type": "order",
+          "config": {
+            "size": 8
+          }
+        }
+      ]
+    }
+  ]
+}

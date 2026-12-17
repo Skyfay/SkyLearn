@@ -1,0 +1,42 @@
+[
+  {
+    "key": "mercury",
+    "position": 1,
+    "diameter": 4879
+  },
+  {
+    "key": "venus",
+    "position": 2,
+    "diameter": 12104
+  },
+  {
+    "key": "earth",
+    "position": 3,
+    "diameter": 12756
+  },
+  {
+    "key": "mars",
+    "position": 4,
+    "diameter": 6792
+  },
+  {
+    "key": "jupiter",
+    "position": 5,
+    "diameter": 142984
+  },
+  {
+    "key": "saturn",
+    "position": 6,
+    "diameter": 120536
+  },
+  {
+    "key": "uranus",
+    "position": 7,
+    "diameter": 51118
+  },
+  {
+    "key": "neptune",
+    "position": 8,
+    "diameter": 49528
+  }
+]

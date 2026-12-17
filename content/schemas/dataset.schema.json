@@ -68,6 +68,12 @@
                 "type": "string",
                 "const": "number"
               },
+              "unit": {
+                "description": "Shown after the value, e.g. \"km\"",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              },
               "required": {
                 "default": true,
                 "description": "Every item must have a value (in en for localized text)",

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "mercury": {
+      "name": "Mercury",
+      "feature": "The smallest planet and the closest to the Sun"
+    },
+    "venus": {
+      "name": "Venus",
+      "feature": "The hottest planet, hidden under thick clouds"
+    },
+    "earth": {
+      "name": "Earth",
+      "feature": "The only planet known to have liquid water on its surface and life"
+    },
+    "mars": {
+      "name": "Mars",
+      "feature": "The red planet, home of Olympus Mons, the highest volcano in the Solar System"
+    },
+    "jupiter": {
+      "name": "Jupiter",
+      "feature": "The largest planet, with the Great Red Spot, a storm bigger than Earth"
+    },
+    "saturn": {
+      "name": "Saturn",
+      "feature": "The planet with the most striking rings"
+    },
+    "uranus": {
+      "name": "Uranus",
+      "feature": "An ice giant that rolls around the Sun on its side"
+    },
+    "neptune": {
+      "name": "Neptune",
+      "feature": "The outermost planet, with the fastest winds"
+    }
+  }
+}

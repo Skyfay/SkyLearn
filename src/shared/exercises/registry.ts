@@ -55,6 +55,14 @@ export const EXERCISE_MODULES = {
     promptTypes: shown,
     answerTypes: shown,
   },
+  order: {
+    type: "order",
+    // Puts several items in order by a number, smallest first (planets by distance from the Sun).
+    // `size` is how many items one board holds (ORDER_SIZE by default, the whole pack if smaller).
+    configSchema: z.strictObject({ size: z.number().int().min(2).max(12).optional() }),
+    promptTypes: ["text", "image"],
+    answerTypes: ["number"],
+  },
 } as const satisfies Record<string, ExerciseModule>
 
 export type ExerciseModuleType = keyof typeof EXERCISE_MODULES

@@ -255,7 +255,7 @@ function TopicPage() {
         exercises={info.exercises.map((e) => e.id)}
         exercise={exercise.id}
         onExercise={setExerciseId}
-        answers={modules.length > 1 ? (["auto", ...modules.filter((module) => module !== "flashcard" && module !== "map-tap")] as AnswerPreference[]) : []}
+        answers={modules.length > 1 ? (["auto", ...modules.filter((module) => module !== "flashcard" && module !== "map-tap" && module !== "order")] as AnswerPreference[]) : []}
         answer={preference}
         onAnswer={setAnswer}
         difficulty={leveled ? difficulty : null}

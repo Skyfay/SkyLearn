@@ -49,7 +49,7 @@ export interface DatasetFile {
   id: string
   version: number
   locale: string
-  properties: Record<string, { type: string }>
+  properties: Record<string, { type: string; /** number: shown after the value, e.g. "km". */ unit?: string }>
   items: DatasetItem[]
   similar: Record<string, string[][]>
 }
@@ -116,5 +116,18 @@ export function usePack(packId: string): { data: LoadedPack | null; isLoading: b
 /** The text of an item property, e.g. the country name. */
 export function itemText(item: DatasetItem | undefined, property: string): string {
   const value = item?.[property]
-  return typeof value === "string" ? value : ""
+  return typeof value === "string" ? value : typeof value === "number" ? String(value) : ""
+}
+
+/** A number property of an item (NaN if it has none). */
+export function itemNumber(item: DatasetItem | undefined, property: string): number {
+  const value = item?.[property]
+  return typeof value === "number" ? value : Number.NaN
+}
+
+/** A number property as the learner reads it: grouped digits in the current language, plus its unit. */
+export function formatNumber(value: number, unit?: string): string {
+  if (Number.isNaN(value)) return ""
+  const text = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(value)
+  return unit ? `${text} ${unit}` : text
 }
