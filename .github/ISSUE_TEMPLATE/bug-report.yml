@@ -1,0 +1,103 @@
+name: Bug Report
+description: Something in the app does not work as it should
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill out the sections below so we can reproduce and fix it.
+
+        A wrong answer, a wrong flag or a country in the wrong place is a content error: please use the **Learning Content** template instead. Security problems never go in a public issue, see the link on the previous page.
+
+  - type: dropdown
+    id: instance_type
+    attributes:
+      label: Instance
+      description: Where do you use SkyLearn?
+      options:
+        - skylearn.app (official instance)
+        - Another public instance
+        - Self-hosted on Cloudflare Workers
+        - Self-hosted with Docker
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: SkyLearn Version
+      description: Required for your own instance; admins find it in the admin dashboard. Leave it empty on skylearn.app.
+      placeholder: e.g. v1.2.0
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of SkyLearn is affected?
+      options:
+        - Learning (sessions, exercises, answers, Learn today)
+        - Topics and packs (topic pages, collections, topic list)
+        - Statistics (overview, statistics, gems, personal bests)
+        - Account (sign-up, sign-in, passkeys, two-factor, recovery, settings)
+        - Notifications (inbox, push, reminders)
+        - Admin area
+        - App (layout, navigation, theme, languages, installing it)
+        - Self-hosting (configuration, Docker, deploy, mail, OpenID Connect)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear and concise description of what the bug is.
+      placeholder: Describe the bug...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: How can we reproduce the issue? Name the topic or pack if it happens while learning.
+      placeholder: |
+        1. Open the pack '...'
+        2. Start a session with '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Error Output
+      description: Errors from the browser console, the Worker logs (wrangler tail) or the Docker container. Remove secrets, email addresses and other personal data first.
+      render: shell
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: If applicable, add screenshots to help explain the problem.
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Device, browser and anything else that might matter.
+      placeholder: |
+        - Device: iPhone 15 / Windows laptop
+        - Browser: Safari 18 / Firefox 128
+        - Installed as an app: yes / no
+        - Language: German
+        - Theme: dark / light

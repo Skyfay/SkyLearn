@@ -1,0 +1,78 @@
+name: Feature Request
+description: Suggest a new feature or an improvement to an existing one
+title: "[Feature Request]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea for SkyLearn? Describe what you would like to see. A new topic or pack has its own template: **Learning Content**.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - New feature
+        - Improvement to an existing feature
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Motivation
+      description: What problem does this solve? How does it work today, and what bothers you about it?
+      placeholder: I'm always frustrated when...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the solution you would like.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Any alternative solutions or workarounds you have considered?
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of SkyLearn does this relate to?
+      options:
+        - Learning (sessions, exercises, answers, Learn today)
+        - Topics and packs (topic pages, collections, topic list)
+        - Statistics (overview, statistics, gems, personal bests)
+        - Account (sign-up, sign-in, passkeys, two-factor, recovery, settings)
+        - Notifications (inbox, push, reminders)
+        - Admin area
+        - App (layout, navigation, theme, languages, installing it)
+        - Self-hosting (configuration, Docker, deploy, mail, OpenID Connect)
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: instance_type
+    attributes:
+      label: Instance
+      description: Where do you use SkyLearn?
+      options:
+        - skylearn.app (official instance)
+        - Another public instance
+        - Self-hosted on Cloudflare Workers
+        - Self-hosted with Docker
+        - Not applicable
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Any other context, screenshots or mockups.
