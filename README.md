@@ -1,19 +1,54 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="brand/wordmark-dark.svg" />
-  <img src="brand/wordmark-light.svg" alt="SkyLearn" height="48" />
-</picture>
+<div align="center">
+  <img src="docs/public/logo.svg" alt="SkyLearn Logo" width="120">
+</div>
 
-# SkyLearn
+<h1 align="center">SkyLearn</h1>
 
-A mobile-first learning app that shows how well you know something and plans your reviews with spaced repetition. Runs on Cloudflare Workers and D1 at [skylearn.app](https://skylearn.app).
+<p align="center">
+  <strong>A mobile-first learning app that shows how well you know something and plans your reviews with spaced repetition.</strong>
+</p>
 
-**Status:** early development. The app skeleton is in place; features follow.
+<p align="center">
+  <a href="https://github.com/Skyfay/SkyLearn/actions/workflows/validate.yml"><img src="https://github.com/Skyfay/SkyLearn/actions/workflows/validate.yml/badge.svg?branch=dev" alt="Validate"></a>
+  <a href="https://discord.com/invite/YvgPyky"><img src="https://img.shields.io/discord/580801656707350529?label=Discord&color=%235865f2" alt="Discord"></a>
+</p>
 
-## Stack
+<p align="center">
+  <a href="https://skylearn.app">Website</a> •
+  <a href="docs/guide/introduction.md">Documentation</a> •
+  <a href="docs/self-hosting/index.md">Self-Hosting</a> •
+  <a href="docs/developer-guide/index.md">Developer Guide</a> •
+  <a href="https://github.com/Skyfay/SkyLearn/releases">Changelog</a>
+</p>
 
-React 19 SPA (TanStack Router and Query, Tailwind 4, shadcn/ui on Base UI, Paraglide i18n) and a Hono API with Better Auth in one Cloudflare Worker. D1 through Prisma 7. Spaced repetition with ts-fsrs.
+### What is SkyLearn?
 
-## Development
+SkyLearn is for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
+
+Use it on [skylearn.app](https://skylearn.app), the official instance, or run your own for a school, a family, a club or a company. It runs as one Cloudflare Worker with one D1 database, under your name, your colours and your sign-in.
+
+**Status:** early development. Features land on `dev` first and reach skylearn.app with each release.
+
+## ✨ Highlights
+
+- **Learn by heart, not by chance** - every answer updates a schedule based on [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm), and "Learn today" collects what is due
+- **Several ways to practise** - find a country on the map, name it or pick its flag
+- **See your progress** - items move from new to learning, consolidated and mastered, and packs earn gem badges from Topaz (50 %) to Diamond (100 %)
+- **Made for the phone** - a web app with a tab bar, large touch targets, push reminders and a light and a dark theme
+- **Secure sign-in** - passkeys, password with an authenticator app, email codes and recovery codes, or your own OpenID Connect providers
+- **Your own instance** - name, logo, accent colour, start page, closed registration and an admin area, all from the configuration
+- **Content is code** - every topic is plain JSON in the repository, checked on every build, so a new pack is a pull request
+
+## 📚 Topics
+
+| Topic | Packs |
+| :--- | :--- |
+| Geography | Countries and flags of the world and of every continent, capitals, Swiss cantons and German states, German cities, coats of arms |
+| Chemistry | The periodic table: the first 20 elements, up to krypton, common metals, all elements |
+| Space | The order of the planets, planet profiles, the major moons |
+| Mythology | The major Greek gods |
+
+## 🚀 Quick Start
 
 Requires Node 24 and pnpm 10.
 
@@ -24,13 +59,40 @@ pnpm db:migrate:local
 pnpm dev               # http://localhost:5173
 ```
 
-`pnpm validate` runs lint, typecheck and tests. See [CLAUDE.md](CLAUDE.md) for conventions and project layout.
+`pnpm validate` runs the content check, lint, typecheck and tests. To run your own instance on Cloudflare, follow the [self-hosting guide](docs/self-hosting/index.md); the [configuration reference](docs/self-hosting/configuration.md) lists every variable and secret.
 
-## Documentation
+## 🧱 Built with
 
-The documentation, with the self-hosting guide and the configuration reference, is a VitePress site in [docs/](docs/): `cd docs && pnpm install && pnpm dev`.
+React 19 (TanStack Router and Query, Tailwind 4, shadcn/ui on Base UI, Paraglide for translations) and a Hono API with Better Auth, served together by one Cloudflare Worker. D1 through Prisma 7 is the only database. Spaced repetition with ts-fsrs.
 
-## Self-hosting
+## 💖 Sponsors
 
-- [Sign-in with OpenID Connect](docs/self-hosting/oidc.md): offer sign-in through your own providers (Pocket ID, Authentik, Keycloak, ...).
-- Closed registration: set `REGISTRATION_ENABLED` to `"false"` in `wrangler.jsonc`. The first account can still register and becomes admin; after that nobody can create an account, and the sign-in page offers sign-in only.
+SkyLearn is free. [Sponsoring Skyfay](https://github.com/sponsors/Skyfay) keeps it that way.
+
+<p align="center">
+  <a href="https://github.com/sponsors/Skyfay">
+    <img src="https://raw.githubusercontent.com/Skyfay/DBackup/sponsors/sponsors.svg" alt="The monthly sponsors of Skyfay" width="800">
+  </a>
+</p>
+
+<!-- The image is drawn every night by the Sponsors workflow of Skyfay/DBackup, which publishes the
+     GitHub Sponsors of Skyfay to its sponsors branch. -->
+
+## 🛠️ Contributing
+
+Pull requests go into the `dev` branch, never into `main`. [CONTRIBUTING.md](CONTRIBUTING.md) explains the workflow and the pull request titles, [CLAUDE.md](CLAUDE.md) the conventions for code, content and tests, and [content/README.md](content/README.md) the format of a pack.
+
+## 💬 Community & Support
+
+- 💬 **Discord**: [dc.skyfay.ch](https://dc.skyfay.ch)
+- 🐛 **Issues**: bugs and feature requests on [GitHub Issues](https://github.com/Skyfay/SkyLearn/issues)
+- 📧 **Support**: [support@skylearn.app](mailto:support@skylearn.app)
+- 🔒 **Security**: report vulnerabilities privately to [support@skylearn.app](mailto:support@skylearn.app), never in a public issue
+
+## 🧪 Development, Testing & Security
+
+The architecture, the technology stack and the feature specifications of SkyLearn are designed and directed by a human system engineer. The code is written by AI coding agents that follow those specifications and the guidelines of the project.
+
+Every feature is tested by hand and backed by unit tests. Every account feature (sign-in, setup, recovery, settings) has an end-to-end test in Playwright against a production build, with passkeys through a virtual authenticator and OpenID Connect against a stand-in provider. The learning content is checked against its schemas on every build.
+
+A formal security audit by an external firm has not been done yet. If you review code or work in security, your findings are very welcome.
