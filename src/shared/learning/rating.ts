@@ -11,6 +11,8 @@ export const SESSION_MODES = ["learn", "practice"] as const satisfies readonly S
 export const RATING_THRESHOLDS = {
   "multiple-choice": { slowMs: 8_000 },
   match: { slowMs: 8_000 },
+  /** Per item: the time of a board divided by its items. */
+  order: { slowMs: 8_000 },
   "type-in": { slowMs: 8_000, fastMs: 2_000 },
   "map-tap": { fastMs: 2_000 },
 } as const
@@ -41,6 +43,7 @@ function rateRaw(module: ExerciseModuleType, answer: RatedAnswer, flashcardRatin
       return flashcardRating && flashcardRating > 1 ? flashcardRating : 3
     case "multiple-choice":
     case "match":
+    case "order":
       // Never Easy: guessing among four options hits a quarter of the time.
       return answer.durationMs > RATING_THRESHOLDS[module].slowMs ? 2 : 3
     case "type-in": {
@@ -58,7 +61,7 @@ function rateRaw(module: ExerciseModuleType, answer: RatedAnswer, flashcardRatin
 /** Whether a rating is possible for an answer in this module. */
 export function isRatingAllowed(module: ExerciseModuleType, correct: boolean, rating: number, difficulty?: Difficulty): boolean {
   if (!correct) return rating === 1
-  if (module === "multiple-choice" || module === "match") return rating === 2 || rating === 3
+  if (module === "multiple-choice" || module === "match" || module === "order") return rating === 2 || rating === 3
   if (module === "map-tap") return rating === 3 || (rating === 4 && difficulty !== "easy")
   return rating >= 2 && rating <= (difficulty === "easy" ? 3 : 4)
 }

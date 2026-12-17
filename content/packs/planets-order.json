@@ -1,0 +1,66 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "planets-order",
+  "dataset": "planets",
+  "title": {
+    "en": "Order of the planets",
+    "de": "Reihenfolge der Planeten"
+  },
+  "shortTitle": {
+    "en": "Order",
+    "de": "Reihenfolge"
+  },
+  "description": {
+    "en": "The eight planets from the Sun outwards. Mnemonic: My Very Educated Mother Just Served Us Nachos.",
+    "de": "Die acht Planeten von der Sonne aus. Eselsbrücke: Mein Vater erklärt mir jeden Sonntag unseren Nachthimmel."
+  },
+  "collection": "space",
+  "group": "planets",
+  "exercises": [
+    {
+      "id": "order-from-sun",
+      "prompt": "name",
+      "answer": "position",
+      "modules": [
+        {
+          "type": "order",
+          "config": {
+            "size": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "position-to-name",
+      "prompt": "position",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "name-to-position",
+      "prompt": "name",
+      "answer": "position",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in",
+          "config": {
+            "keyboard": "numeric"
+          }
+        }
+      ]
+    }
+  ]
+}

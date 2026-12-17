@@ -402,7 +402,7 @@
   "typein_suggest_hint": "Fang an zu tippen: Passende Antworten aus diesem Thema erscheinen zur Auswahl.",
   "typein_free_hint": "Ohne Vorschläge, die kennst du schon. Kleine Tippfehler sind okay.",
   "match_title": "Ordne die Paare zu",
-  "match_hint": "Tippe zuerst eine Flagge an, dann den passenden Namen.",
+  "match_hint": "Tippe zuerst eine Frage an, dann die passende Antwort.",
   "match_prompts": "Flaggen",
   "match_answers": "Namen",
   "match_done": "{first} von {total} auf Anhieb richtig.",
@@ -827,5 +827,55 @@
   "settings_summary_2fa_off": "Authenticator aus",
   "settings_summary_reminder": "Erinnerung {time}",
   "settings_summary_devices": "Angemeldete Geräte: {count}",
-  "settings_summary_leave": "Abmelden oder Konto löschen"
+  "settings_summary_leave": "Abmelden oder Konto löschen",
+  "mode_order": "Ordnen",
+  "order_hint": "Tippe die Einträge der Reihe nach an, beginnend mit Platz 1. Ein gesetzter Eintrag geht mit einem Tipp zurück.",
+  "order_places": "Plätze",
+  "order_pool": "Noch einzuordnen",
+  "order_take_back": "{name} zurücknehmen",
+  "order_next_place": "Tippe unten einen Eintrag an",
+  "order_reset": "Neu beginnen",
+  "order_result": "{right} von {total} am richtigen Platz",
+  "order_perfect": "Alles in der richtigen Reihenfolge!",
+  "order_wrong": "Nicht ganz. Richtig wäre:",
+  "collection_space": "Weltall",
+  "group_planets": "Planeten",
+  "group_moons": "Monde",
+  "exercise_order_from_sun_title": "Reihenfolge ab der Sonne",
+  "exercise_order_from_sun_text": "Du bringst die Planeten in ihre Reihenfolge, vom sonnennächsten nach aussen.",
+  "exercise_order_from_sun_question": "Ordne die Planeten von der Sonne aus nach aussen",
+  "exercise_name_to_position_title": "Platz ab der Sonne",
+  "exercise_name_to_position_text": "Ein Planet wird genannt, du wählst oder tippst seinen Platz, von der Sonne aus gezählt.",
+  "exercise_name_to_position_question": "Der wievielte Planet von der Sonne ist das?",
+  "exercise_position_to_name_title": "Planet zum Platz",
+  "exercise_position_to_name_text": "Ein Platz ab der Sonne wird genannt, du nennst den Planeten dort.",
+  "exercise_position_to_name_question": "Welcher Planet steht an diesem Platz ab der Sonne?",
+  "exercise_feature_to_name_title": "Steckbriefe",
+  "exercise_feature_to_name_text": "Ein typisches Merkmal wird beschrieben, du wählst oder tippst den Himmelskörper dazu.",
+  "exercise_feature_to_name_question": "Wer ist gemeint?",
+  "exercise_name_to_feature_title": "Merkmale",
+  "exercise_name_to_feature_text": "Ein Himmelskörper wird genannt, du wählst sein typisches Merkmal.",
+  "exercise_name_to_feature_question": "Was ist typisch für ihn?",
+  "exercise_order_by_size_title": "Nach Grösse ordnen",
+  "exercise_order_by_size_text": "Du ordnest die Himmelskörper nach ihrem Durchmesser, den kleinsten zuerst.",
+  "exercise_order_by_size_question": "Ordne nach Grösse, den kleinsten zuerst",
+  "exercise_moon_to_planet_title": "Wessen Mond?",
+  "exercise_moon_to_planet_text": "Ein Mond wird genannt, du wählst oder tippst, um wen er kreist.",
+  "exercise_moon_to_planet_question": "Um wen kreist dieser Mond?",
+  "collection_summary_areas": "{groups} Bereiche · {packs} Pakete",
+  "collection_summary_packs": [
+    {
+      "declarations": [
+        "input packs",
+        "local packsPlural = packs: plural"
+      ],
+      "selectors": [
+        "packsPlural"
+      ],
+      "match": {
+        "packsPlural=one": "1 Paket",
+        "packsPlural=*": "{packs} Pakete"
+      }
+    }
+  ]
 }

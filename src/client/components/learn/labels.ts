@@ -1,4 +1,4 @@
-import { GlobeIcon, LandmarkIcon, LayersIcon, type LucideIcon } from "lucide-react"
+import { GlobeIcon, LandmarkIcon, LayersIcon, OrbitIcon, type LucideIcon } from "lucide-react"
 import type { Difficulty } from "@shared/exercises/registry"
 import type { ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
@@ -19,6 +19,13 @@ const exercises: Record<string, { title: () => string; text: () => string; quest
   "name-to-domain": { title: m.exercise_name_to_domain_title, text: m.exercise_name_to_domain_text, question: m.exercise_name_to_domain_question },
   "symbol-to-name": { title: m.exercise_symbol_to_name_title, text: m.exercise_symbol_to_name_text, question: m.exercise_symbol_to_name_question },
   "name-to-roman": { title: m.exercise_name_to_roman_title, text: m.exercise_name_to_roman_text, question: m.exercise_name_to_roman_question },
+  "order-from-sun": { title: m.exercise_order_from_sun_title, text: m.exercise_order_from_sun_text, question: m.exercise_order_from_sun_question },
+  "name-to-position": { title: m.exercise_name_to_position_title, text: m.exercise_name_to_position_text, question: m.exercise_name_to_position_question },
+  "position-to-name": { title: m.exercise_position_to_name_title, text: m.exercise_position_to_name_text, question: m.exercise_position_to_name_question },
+  "feature-to-name": { title: m.exercise_feature_to_name_title, text: m.exercise_feature_to_name_text, question: m.exercise_feature_to_name_question },
+  "name-to-feature": { title: m.exercise_name_to_feature_title, text: m.exercise_name_to_feature_text, question: m.exercise_name_to_feature_question },
+  "order-by-size": { title: m.exercise_order_by_size_title, text: m.exercise_order_by_size_text, question: m.exercise_order_by_size_question },
+  "moon-to-planet": { title: m.exercise_moon_to_planet_title, text: m.exercise_moon_to_planet_text, question: m.exercise_moon_to_planet_question },
 }
 
 export function exerciseTitle(id: string): string {
@@ -40,6 +47,7 @@ const answers: Record<AnswerPreference, { title: () => string; text: () => strin
   match: { title: m.answer_match, text: m.answer_match_text },
   flashcard: undefined,
   "map-tap": undefined,
+  order: undefined,
 }
 
 export function answerTitle(id: AnswerPreference): string {
@@ -50,13 +58,19 @@ export function answerText(id: AnswerPreference): string {
   return answers[id]?.text() ?? ""
 }
 
-const collections: Record<string, () => string> = { geography: m.collection_geography, mythology: m.collection_mythology }
+const collections: Record<string, () => string> = { geography: m.collection_geography, mythology: m.collection_mythology, space: m.collection_space }
 
 export function collectionTitle(id: string): string {
   return collections[id]?.() ?? id
 }
 
-const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, mythology: LandmarkIcon }
+const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, mythology: LandmarkIcon, space: OrbitIcon }
+
+/** "7 regions · 21 packs" for geography, "2 areas · 3 packs" or "1 pack" elsewhere. */
+export function collectionSummary(id: string, groups: number, packs: number): string {
+  if (groups <= 1) return m.collection_summary_packs({ packs })
+  return id === "geography" ? m.collection_summary({ groups, packs }) : m.collection_summary_areas({ groups, packs })
+}
 
 export function collectionIcon(id: string): LucideIcon {
   return collectionIcons[id] ?? LayersIcon
@@ -72,6 +86,8 @@ const groups: [string, () => string][] = [
   ["oceania", m.group_oceania],
   ["world", m.group_world],
   ["greek", m.group_greek],
+  ["planets", m.group_planets],
+  ["moons", m.group_moons],
 ]
 
 export function groupTitle(id: string): string {
@@ -84,7 +100,7 @@ export function packKind(pack: { shortTitle?: Record<string, string>; title: Rec
 }
 
 /** Kinds in the order the sidebar and the overview show them; others follow by id. */
-const KIND_ORDER = ["countries", "flags", "capitals"]
+const KIND_ORDER = ["countries", "flags", "capitals", "order", "profiles"]
 
 export function kindOrder(kind: string): number {
   const index = KIND_ORDER.indexOf(kind)

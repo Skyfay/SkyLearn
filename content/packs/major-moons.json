@@ -1,0 +1,60 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "major-moons",
+  "dataset": "moons",
+  "title": {
+    "en": "Major moons",
+    "de": "Grosse Monde"
+  },
+  "shortTitle": {
+    "en": "Moons",
+    "de": "Monde"
+  },
+  "description": {
+    "en": "Seventeen well-known moons: whose they are, what makes them special and how big they are.",
+    "de": "Siebzehn bekannte Monde: zu wem sie gehören, was sie besonders macht und wie gross sie sind."
+  },
+  "collection": "space",
+  "group": "moons",
+  "exercises": [
+    {
+      "id": "moon-to-planet",
+      "prompt": "name",
+      "answer": "planet",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        }
+      ]
+    },
+    {
+      "id": "feature-to-name",
+      "prompt": "feature",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        }
+      ]
+    },
+    {
+      "id": "order-by-size",
+      "prompt": "name",
+      "answer": "diameter",
+      "modules": [
+        {
+          "type": "order",
+          "config": {
+            "size": 5
+          }
+        }
+      ]
+    }
+  ]
+}

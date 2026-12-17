@@ -402,7 +402,7 @@
   "typein_suggest_hint": "Start typing: matching answers from this topic appear to pick from.",
   "typein_free_hint": "No suggestions, you know this one. Small typos are fine.",
   "match_title": "Match the pairs",
-  "match_hint": "Tap a flag first, then the matching name.",
+  "match_hint": "Tap a prompt first, then its answer.",
   "match_prompts": "Flags",
   "match_answers": "Names",
   "match_done": "{first} of {total} right on the first try.",
@@ -827,5 +827,55 @@
   "settings_summary_2fa_off": "Authenticator off",
   "settings_summary_reminder": "Reminder {time}",
   "settings_summary_devices": "Devices signed in: {count}",
-  "settings_summary_leave": "Sign out or delete your account"
+  "settings_summary_leave": "Sign out or delete your account",
+  "mode_order": "Order",
+  "order_hint": "Tap the items in order, starting with place 1. Tap a placed item to take it back.",
+  "order_places": "Places",
+  "order_pool": "Still to place",
+  "order_take_back": "Take back {name}",
+  "order_next_place": "Tap an item below",
+  "order_reset": "Start over",
+  "order_result": "{right} of {total} in the right place",
+  "order_perfect": "All in the right order!",
+  "order_wrong": "Not quite. The right order:",
+  "collection_space": "Space",
+  "group_planets": "Planets",
+  "group_moons": "Moons",
+  "exercise_order_from_sun_title": "Order from the Sun",
+  "exercise_order_from_sun_text": "Put the planets in order, from the one closest to the Sun outwards.",
+  "exercise_order_from_sun_question": "Order the planets from the Sun outwards",
+  "exercise_name_to_position_title": "Place from the Sun",
+  "exercise_name_to_position_text": "A planet is named, you pick or type its place counted from the Sun.",
+  "exercise_name_to_position_question": "Which planet from the Sun is this?",
+  "exercise_position_to_name_title": "Planet by place",
+  "exercise_position_to_name_text": "A place counted from the Sun is given, you name the planet there.",
+  "exercise_position_to_name_question": "Which planet is at this place from the Sun?",
+  "exercise_feature_to_name_title": "Profiles",
+  "exercise_feature_to_name_text": "A typical feature is described, you pick or type the body it belongs to.",
+  "exercise_feature_to_name_question": "Which one is described?",
+  "exercise_name_to_feature_title": "Features",
+  "exercise_name_to_feature_text": "A body is named, you pick its typical feature.",
+  "exercise_name_to_feature_question": "What is typical of it?",
+  "exercise_order_by_size_title": "Order by size",
+  "exercise_order_by_size_text": "Put the bodies in order by their diameter, smallest first.",
+  "exercise_order_by_size_question": "Order by size, smallest first",
+  "exercise_moon_to_planet_title": "Whose moon?",
+  "exercise_moon_to_planet_text": "A moon is named, you pick or type the body it circles.",
+  "exercise_moon_to_planet_question": "Which body does this moon circle?",
+  "collection_summary_areas": "{groups} areas · {packs} packs",
+  "collection_summary_packs": [
+    {
+      "declarations": [
+        "input packs",
+        "local packsPlural = packs: plural"
+      ],
+      "selectors": [
+        "packsPlural"
+      ],
+      "match": {
+        "packsPlural=one": "1 pack",
+        "packsPlural=*": "{packs} packs"
+      }
+    }
+  ]
 }

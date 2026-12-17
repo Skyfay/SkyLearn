@@ -2,22 +2,27 @@ import { useCallback, useReducer, useRef } from "react"
 import type { Difficulty, ExerciseModuleType, SessionFormat } from "@shared/exercises/registry"
 import { checkTypedAnswer, type TypedCandidate } from "@shared/learning/answer"
 import { applyAnswer, schedulesCard, type CardState, type Scheduler } from "@shared/learning/fsrs"
-import { MATCH_PAIRS, MAX_REPEATS, moduleFor, pickChoices, planSession, requeue, shuffle, typeInHelp, type AnswerPreference, type Random, type TypeInHelp } from "@shared/learning/plan"
+import { checkOrder, expectedOrder, MATCH_PAIRS, MAX_REPEATS, moduleFor, ORDER_SIZE, pickChoices, planSession, requeue, shuffle, shuffleUnsorted, typeInHelp, type AnswerPreference, type Random, type TypeInHelp } from "@shared/learning/plan"
 import { affectsSchedule, MAP_ATTEMPTS, rateAnswer, type SessionMode } from "@shared/learning/rating"
 import type { SessionUpload, UploadAnswer } from "@shared/learning/upload"
-import { itemText, type ContentExercise, type LoadedPack } from "@/lib/content"
+import { itemNumber, itemText, type ContentExercise, type LoadedPack } from "@/lib/content"
 import { getLocale } from "@/paraglide/runtime.js"
 
 // One learning session in the browser: plan, tasks, answers, local FSRS updates and the upload
 // record. Server and client share the rules (src/shared/learning); the server recomputes the
 // card states from the answers when the session is stored.
 
-export type SingleModule = Exclude<ExerciseModuleType, "match" | "flashcard" | "map-tap">
+export type SingleModule = Exclude<ExerciseModuleType, "match" | "flashcard" | "map-tap" | "order">
 
 export type Task =
   | { kind: "single"; key: string; module: SingleModule; choices: string[]; /** type-in only. */ help: TypeInHelp }
   | { kind: "match"; keys: string[]; names: string[] }
   | { kind: "map"; key: string }
+  /**
+   * order: the items of the board as first shown. `scored` are the ones the session asks; the
+   * others only fill the board (a short queue, or the whole order of the planets) and are not rated.
+   */
+  | { kind: "order"; keys: string[]; scored: string[] }
 
 /** map-tap: how each item asked in this session ended: the try that found it (1–3), 0 not found. */
 export type MapResults = Record<string, number>
@@ -51,6 +56,14 @@ export interface MatchFeedback {
   total: number
 }
 
+export interface OrderFeedback {
+  /** The order the learner gave, and the right one. */
+  placed: string[]
+  expected: string[]
+  /** Items of the board in their right place. */
+  right: string[]
+}
+
 export type Phase = "task" | "feedback" | "done" | "empty"
 
 export interface SessionState {
@@ -65,6 +78,7 @@ export interface SessionState {
   done: number
   feedback: Feedback | null
   matchFeedback: MatchFeedback | null
+  orderFeedback: OrderFeedback | null
   /** match: pairs found so far, and items that took more than one try. */
   matched: string[]
   missed: string[]
@@ -101,6 +115,9 @@ export function useLearningSession(setup: SessionSetup) {
   const modules = exercise.modules.map((m) => m.type)
   const similar = pack.dataset.similar[exercise.answer] ?? pack.dataset.similar[exercise.prompt] ?? []
   const textAnswer = pack.dataset.properties[exercise.answer]?.type === "text"
+  const valueOf = (key: string) => itemNumber(pack.items.get(key), exercise.answer)
+  const answerText = (key: string) => itemText(pack.items.get(key), exercise.answer)
+  const orderSize = Number(exercise.modules.find((m) => m.type === "order")?.config?.size ?? ORDER_SIZE)
 
   const makeTask = useCallback(
     (queue: string[]): { task: Task | null; queue: string[] } => {
@@ -108,6 +125,21 @@ export function useLearningSession(setup: SessionSetup) {
       const [key, ...rest] = queue
       const module = moduleFor(modules, preference, cards.current.get(key))
       if (module === "map-tap") return { task: { kind: "map", key }, queue: rest }
+      if (module === "order") {
+        // The board takes the next items of the queue; other items of the pack fill it up.
+        const size = Math.min(orderSize, pack.keys.length)
+        const scored = [key]
+        const left: string[] = []
+        for (const next of rest) {
+          if (scored.length < size && !scored.includes(next)) scored.push(next)
+          else left.push(next)
+        }
+        const fill = shuffle(
+          pack.keys.filter((k) => !scored.includes(k)),
+          random,
+        ).slice(0, size - scored.length)
+        return { task: { kind: "order", keys: shuffleUnsorted([...scored, ...fill], valueOf, random), scored }, queue: left }
+      }
       if (module === "match") {
         // A board takes the next items that are not already on it; at least two pairs.
         const keys = [key]
@@ -119,7 +151,7 @@ export function useLearningSession(setup: SessionSetup) {
         if (keys.length >= 2) return { task: { kind: "match", keys: shuffle(keys, random), names: shuffle(keys, random) }, queue: left }
       }
       const single: SingleModule = module === "type-in" ? "type-in" : "multiple-choice"
-      const choices = single === "multiple-choice" ? pickChoices(key, pack.keys, similar, random) : []
+      const choices = single === "multiple-choice" ? pickChoices(key, pack.keys, similar, random, undefined, answerText) : []
       // Suggestions only make sense for names, not for numbers.
       const help = textAnswer ? typeInHelp(cards.current.get(key)) : "free"
       return { task: { kind: "single", key, module: single, choices, help }, queue: rest }
@@ -148,6 +180,7 @@ export function useLearningSession(setup: SessionSetup) {
       done: 0,
       feedback: null,
       matchFeedback: null,
+      orderFeedback: null,
       matched: [],
       missed: [],
       lastMatchAt: now,
@@ -269,6 +302,37 @@ export function useLearningSession(setup: SessionSetup) {
     return fits
   }
 
+  /** order: the learner's order of the board, first to last. */
+  const arrange = (placed: string[]) => {
+    setState((s) => {
+      if (s.phase !== "task" || s.task?.kind !== "order" || placed.length !== s.task.keys.length) return s
+      const at = Date.now()
+      const fits = checkOrder(placed, valueOf)
+      const expected = expectedOrder(placed, valueOf)
+      // The board took this long; each item gets its share.
+      const share = Math.round((at - s.shownAt) / placed.length)
+      let { queue } = s
+      const answers = [...s.answers]
+      for (const key of s.task.scored) {
+        const correct = fits.get(key) === true
+        // What sits where this item belongs, for the mix-ups.
+        const given = placed[expected.indexOf(key)]
+        const c = commit({ ...s, queue }, key, "order", correct, correct ? key : (given ?? null), share, false, at)
+        answers.push(c.answer)
+        queue = c.queue
+      }
+      record(answers, s.startedAt, s.id, true)
+      return {
+        ...s,
+        phase: "feedback",
+        answers,
+        queue,
+        done: s.done + s.task.scored.length,
+        orderFeedback: { placed, expected, right: placed.filter((key) => fits.get(key)) },
+      }
+    })
+  }
+
   /**
    * map-tap: the learner picked a country. Right, or the third miss, ends the item and the next
    * one follows at once (no feedback step, as in the GeoGuessr quiz).
@@ -312,10 +376,10 @@ export function useLearningSession(setup: SessionSetup) {
       const { task, queue } = makeTask(s.queue)
       if (!task) {
         record(s.answers, s.startedAt, s.id, false)
-        return { ...s, phase: "done", task: null, queue, feedback: null, matchFeedback: null }
+        return { ...s, phase: "done", task: null, queue, feedback: null, matchFeedback: null, orderFeedback: null }
       }
       const now = Date.now()
-      return { ...s, phase: "task", task, queue, shownAt: now, lastMatchAt: now, feedback: null, matchFeedback: null, matched: [], missed: [] }
+      return { ...s, phase: "task", task, queue, shownAt: now, lastMatchAt: now, feedback: null, matchFeedback: null, orderFeedback: null, matched: [], missed: [] }
     })
   }
 
@@ -334,6 +398,7 @@ export function useLearningSession(setup: SessionSetup) {
     if (s.phase === "task" || s.phase === "feedback") record(s.answers, s.startedAt, s.id, false)
   }
 
-  const remaining = state.queue.length + (state.task ? (state.task.kind === "match" ? state.task.keys.length - state.matched.length : state.phase === "task" ? 1 : 0) : 0)
-  return { state, choose, type, pair, pick, zoomed, next, quit, close, total: state.done + remaining, cards: cards.current }
+  const open = (task: Task) => (task.kind === "match" ? task.keys.length - state.matched.length : task.kind === "order" ? task.scored.length : 1)
+  const remaining = state.queue.length + (state.task && state.phase === "task" ? open(state.task) : state.task?.kind === "match" ? open(state.task) : 0)
+  return { state, choose, type, pair, arrange, pick, zoomed, next, quit, close, total: state.done + remaining, cards: cards.current }
 }

@@ -34,7 +34,11 @@ export const propertySchema = z.discriminatedUnion("type", [
     localized: z.boolean().default(false).describe("Text lives in i18n/<locale>.json instead of items.json"),
     required,
   }),
-  z.strictObject({ type: z.literal("number"), required }),
+  z.strictObject({
+    type: z.literal("number"),
+    unit: z.string().trim().min(1).max(12).optional().describe('Shown after the value, e.g. "km"'),
+    required,
+  }),
   z.strictObject({ type: z.literal("ratio"), required }),
   z.strictObject({
     type: z.literal("image"),

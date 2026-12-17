@@ -1,0 +1,106 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "moon": {
+      "name": "Mond",
+      "planet": "Erde",
+      "feature": "Einziger natürlicher Begleiter der Erde, zeigt ihr immer dieselbe Seite",
+      "aliases": {
+        "name": [
+          "Erdmond",
+          "Luna"
+        ]
+      }
+    },
+    "phobos": {
+      "name": "Phobos",
+      "planet": "Mars",
+      "feature": "Grösserer, innerer Marsmond, der sich Mars langsam nähert"
+    },
+    "deimos": {
+      "name": "Deimos",
+      "planet": "Mars",
+      "feature": "Kleinerer, äusserer Marsmond"
+    },
+    "io": {
+      "name": "Io",
+      "planet": "Jupiter",
+      "feature": "Vulkanisch aktivster Körper des Sonnensystems"
+    },
+    "europa": {
+      "name": "Europa",
+      "planet": "Jupiter",
+      "feature": "Eismond mit einem Ozean aus flüssigem Wasser unter der Kruste"
+    },
+    "ganymede": {
+      "name": "Ganymed",
+      "planet": "Jupiter",
+      "feature": "Grösster Mond des Sonnensystems, grösser als Merkur",
+      "aliases": {
+        "name": [
+          "Ganymedes"
+        ]
+      }
+    },
+    "callisto": {
+      "name": "Kallisto",
+      "planet": "Jupiter",
+      "feature": "Äusserster der vier grossen Jupitermonde, übersät mit Kratern",
+      "aliases": {
+        "name": [
+          "Callisto"
+        ]
+      }
+    },
+    "mimas": {
+      "name": "Mimas",
+      "planet": "Saturn",
+      "feature": "Kleiner Mond mit einem riesigen Krater namens Herschel"
+    },
+    "enceladus": {
+      "name": "Enceladus",
+      "planet": "Saturn",
+      "feature": "Kleiner Eismond, dessen Wasserfontänen einen Saturnring speisen"
+    },
+    "rhea": {
+      "name": "Rhea",
+      "planet": "Saturn",
+      "feature": "Zweitgrösster Saturnmond"
+    },
+    "titan": {
+      "name": "Titan",
+      "planet": "Saturn",
+      "feature": "Einziger Mond mit dichter Atmosphäre und Seen aus flüssigem Methan"
+    },
+    "iapetus": {
+      "name": "Iapetus",
+      "planet": "Saturn",
+      "feature": "Zweifarbiger Mond: eine Seite kohlschwarz, die andere schneehell"
+    },
+    "miranda": {
+      "name": "Miranda",
+      "planet": "Uranus",
+      "feature": "Kleiner Uranusmond mit einer Flickenteppich-Oberfläche und bis zu 20 km hohen Klippen"
+    },
+    "titania": {
+      "name": "Titania",
+      "planet": "Uranus",
+      "feature": "Grösster Uranusmond"
+    },
+    "oberon": {
+      "name": "Oberon",
+      "planet": "Uranus",
+      "feature": "Äusserster der grossen Uranusmonde"
+    },
+    "triton": {
+      "name": "Triton",
+      "planet": "Neptun",
+      "feature": "Grösster Neptunmond, kreist rückwärts und wurde wohl eingefangen"
+    },
+    "charon": {
+      "name": "Charon",
+      "planet": "Pluto",
+      "feature": "Grösster Plutomond, halb so breit wie Pluto selbst"
+    }
+  }
+}

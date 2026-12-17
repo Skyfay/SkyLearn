@@ -106,8 +106,16 @@ export function suggestAnswers(input: string, candidates: readonly TypedCandidat
     if (best) found.push(best)
   }
   const collator = new Intl.Collator(locale)
+  // Items with the same answer (moons of one planet) are suggested once.
+  const seen = new Set<string>()
   return found
     .sort((a, b) => a.rank - b.rank || collator.compare(a.text, b.text))
+    .filter((suggestion) => {
+      const text = normalizeAnswer(suggestion.text)
+      if (seen.has(text)) return false
+      seen.add(text)
+      return true
+    })
     .slice(0, limit)
     .map(({ key, text }) => ({ key, text }))
 }

@@ -15,6 +15,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Flag } from "@/components/learn/flag"
 import { MapBoard } from "@/components/learn/map-board"
 import { MatchBoard } from "@/components/learn/match-board"
+import { OrderBoard } from "@/components/learn/order-board"
 import { clock, difficultyTitle, exerciseQuestion, exerciseTitle, relativeTime } from "@/components/learn/labels"
 import { Gem, gemName } from "@/components/awards/gem"
 import { itemText, localized, type ContentExercise, type LoadedPack } from "@/lib/content"
@@ -188,6 +189,16 @@ export function LearningSession(props: SessionProps) {
             onPick={session.pick}
             onZoomEnd={session.zoomed}
           />
+        ) : state.task?.kind === "order" ? (
+          <OrderBoard
+            key={state.done}
+            pack={pack}
+            exercise={exercise}
+            task={state.task}
+            feedback={state.phase === "feedback" ? state.orderFeedback : null}
+            onArrange={session.arrange}
+            onNext={session.next}
+          />
         ) : state.task?.kind === "match" ? (
           <MatchBoard
             pack={pack}
@@ -212,7 +223,7 @@ export function LearningSession(props: SessionProps) {
             onNext={session.next}
           />
         ) : null}
-        {state.task?.kind !== "map" && <p className="hidden text-xs text-muted-foreground-2 md:block">{m.session_keyboard_hint()}</p>}
+        {state.task?.kind !== "map" && state.task?.kind !== "order" && <p className="hidden text-xs text-muted-foreground-2 md:block">{m.session_keyboard_hint()}</p>}
       </SessionFrame>
     </div>
   )
@@ -408,7 +419,13 @@ function SingleTask(props: {
         </div>
         <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] md:text-[22px]">{exerciseQuestion(exercise.id)}</h1>
         {task.module === "type-in" ? (
-          <TypeIn answered={answered} onType={props.onType} candidates={candidates} freeHint={task.help === "free" && textAnswer} />
+          <TypeIn
+            answered={answered}
+            onType={props.onType}
+            candidates={candidates}
+            freeHint={task.help === "free" && textAnswer}
+            numeric={exercise.modules.find((module) => module.type === "type-in")?.config?.keyboard === "numeric"}
+          />
         ) : (
           <div className={cn("grid gap-2.5", imageAnswer ? "grid-cols-2" : "grid-cols-1 md:grid-cols-2")}>
             {task.choices.map((key, index) => {
@@ -459,7 +476,20 @@ function SingleTask(props: {
  * The answer field. With candidates it is a combobox: from the first letter it lists the items of
  * the pack that fit; arrow keys move through them, Enter or a tap answers with the one picked.
  */
-function TypeIn({ answered, onType, candidates, freeHint }: { answered: boolean; onType: (input: string) => void; candidates: readonly TypedCandidate[] | null; freeHint: boolean }) {
+function TypeIn({
+  answered,
+  onType,
+  candidates,
+  freeHint,
+  numeric,
+}: {
+  answered: boolean
+  onType: (input: string) => void
+  candidates: readonly TypedCandidate[] | null
+  freeHint: boolean
+  /** Numbers only: phones show their number pad. */
+  numeric?: boolean
+}) {
   const [value, setValue] = useState("")
   const [active, setActive] = useState(-1)
   const [open, setOpen] = useState(true)
@@ -522,6 +552,7 @@ function TypeIn({ answered, onType, candidates, freeHint }: { answered: boolean;
         autoCapitalize="off"
         spellCheck={false}
         enterKeyHint="done"
+        inputMode={numeric ? "numeric" : undefined}
         role={candidates ? "combobox" : undefined}
         aria-autocomplete={candidates ? "list" : undefined}
         aria-expanded={candidates ? shown : undefined}

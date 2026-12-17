@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { checkTypedAnswer, editDistance, normalizeAnswer, suggestAnswers } from "./answer"
 import { applyAnswer, isDue, loadScheduler, progressLevel, replayCard, type AnswerEvent, type CardState } from "./fsrs"
-import { interleave, moduleFor, pickChoices, planSession, requeue, seededRandom, typeInHelp } from "./plan"
+import { checkOrder, expectedOrder, interleave, moduleFor, pickChoices, planSession, requeue, seededRandom, shuffleUnsorted, typeInHelp } from "./plan"
 import { affectsSchedule, isRatingAllowed, rateAnswer } from "./rating"
 import { beats, isCompleteRun, scorePercent } from "./score"
 import { checkUpload, sessionUploadSchema, type ContentIndex, type SessionUpload } from "./upload"
@@ -338,5 +338,57 @@ describe("score", () => {
     expect(beats({ scorePercent: 90, timeMs: 90_000 }, { scorePercent: 90, timeMs: 100_000 })).toBe(true)
     expect(beats({ scorePercent: 90, timeMs: 100_000 }, { scorePercent: 90, timeMs: 100_000 })).toBe(false)
     expect(beats({ scorePercent: 85, timeMs: 10_000 }, { scorePercent: 90, timeMs: 100_000 })).toBe(false)
+  })
+})
+
+describe("order", () => {
+  const position: Record<string, number> = { mercury: 1, venus: 2, earth: 3, mars: 4 }
+  const valueOf = (key: string) => position[key]
+
+  it("sorts by value, smallest first", () => {
+    expect(expectedOrder(["mars", "venus", "mercury", "earth"], valueOf)).toEqual(["mercury", "venus", "earth", "mars"])
+  })
+
+  it("marks each item right where it sits in its place", () => {
+    const result = checkOrder(["mercury", "earth", "venus", "mars"], valueOf)
+    expect(Object.fromEntries(result)).toEqual({ mercury: true, earth: false, venus: false, mars: true })
+  })
+
+  it("lets items with the same value swap", () => {
+    const same = { a: 1, b: 2, c: 2 } as Record<string, number>
+    expect([...checkOrder(["a", "c", "b"], (key) => same[key]).values()]).toEqual([true, true, true])
+  })
+
+  it("never starts a board already in order", () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const board = shuffleUnsorted(["mercury", "venus"], valueOf, seededRandom(seed))
+      expect(board).toEqual(["venus", "mercury"])
+    }
+  })
+
+  it("rates like a choice: never Easy, Hard when slow", () => {
+    expect(rateAnswer("order", { correct: true, durationMs: 2_000 })).toBe(3)
+    expect(rateAnswer("order", { correct: true, durationMs: 9_000 })).toBe(2)
+    expect(isRatingAllowed("order", true, 4)).toBe(false)
+    expect(isRatingAllowed("order", false, 1)).toBe(true)
+  })
+})
+
+describe("answers that several items share", () => {
+  const planet: Record<string, string> = { io: "Jupiter", europa: "Jupiter", ganymede: "Jupiter", titan: "Saturn", mimas: "Saturn", triton: "Neptune", phobos: "Mars" }
+  const keys = Object.keys(planet)
+
+  it("offers each answer text only once", () => {
+    for (let seed = 1; seed < 30; seed++) {
+      const choices = pickChoices("io", keys, [], seededRandom(seed), 4, (key) => planet[key])
+      expect(choices).toContain("io")
+      expect(new Set(choices.map((key) => planet[key])).size).toBe(choices.length)
+      expect(choices).toHaveLength(4)
+    }
+  })
+
+  it("suggests a shared answer once", () => {
+    const candidates = keys.map((key) => ({ key, texts: [planet[key]] }))
+    expect(suggestAnswers("jup", candidates).map((s) => s.text)).toEqual(["Jupiter"])
   })
 })

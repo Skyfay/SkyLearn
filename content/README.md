@@ -21,7 +21,8 @@ A dataset holds each item and its text exactly once; packs only select from it. 
 - **Properties** (`dataset.json`) are `text` (localized text lives in `i18n/`, other text in `items.json`), `number`, `ratio` (`"height:width"`, metadata only), `image` (file named by the item key, e.g. flag-icons) and `geo` (map shape named by the key). Every property is required unless it says `"required": false`.
 - **Regions** follow the GeoGuessr (Seterra) quiz lists, not strict geography: an item may sit in several regions (Russia is in `europe` and `asia`, Cyprus only in `europe`, Turkey only in `asia`).
 - **Filters** (`filter` in a pack) select items in any of `regions` and with any of `tags`, then add `include` and drop `exclude`. A filter with only `include` means exactly those items.
-- **Exercises** have a stable `id`, a `prompt` and an `answer` property, and the `modules` that can ask them (`multiple-choice`, `type-in`, `match`, `flashcard`, `map-tap`; see `src/shared/exercises/registry.ts`). All modules of an exercise share its progress. The same id in two packs of one dataset must ask in the same direction; a different direction needs a new id.
+- **Exercises** have a stable `id`, a `prompt` and an `answer` property, and the `modules` that can ask them (`multiple-choice`, `type-in`, `match`, `flashcard`, `map-tap`, `order`; see `src/shared/exercises/registry.ts`). `order` sorts the items of a board by a `number` answer, smallest first (`size` items per board, other items of the pack fill a short one but are not rated).
+- **Shared answers**: several items may have the same answer text (moons of one planet). Multiple choice then never offers the same text twice and the suggestions list it once; leave `match` out of such exercises, since its pairs would be ambiguous. All modules of an exercise share its progress. The same id in two packs of one dataset must ask in the same direction; a different direction needs a new id.
 
 ## Maps
 
@@ -53,4 +54,5 @@ A dataset holds each item and its text exactly once; packs only select from it. 
 - Capitals and flag proportions: Wikidata (CC0), checked and corrected by hand.
 - Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
 - Greek gods (domains, symbols, Roman names): common knowledge of the standard myths, written by hand.
+- Planets and moons (order, mean diameters rounded to km, features): NASA planetary and satellite fact sheets, written by hand.
 - Maps: [Natural Earth](https://www.naturalearthdata.com/) Admin 0 countries, 1:10m, v5.1.2 (public domain).

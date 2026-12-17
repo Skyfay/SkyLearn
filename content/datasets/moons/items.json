@@ -1,0 +1,70 @@
+[
+  {
+    "key": "moon",
+    "diameter": 3475
+  },
+  {
+    "key": "phobos",
+    "diameter": 22
+  },
+  {
+    "key": "deimos",
+    "diameter": 12
+  },
+  {
+    "key": "io",
+    "diameter": 3643
+  },
+  {
+    "key": "europa",
+    "diameter": 3122
+  },
+  {
+    "key": "ganymede",
+    "diameter": 5268
+  },
+  {
+    "key": "callisto",
+    "diameter": 4821
+  },
+  {
+    "key": "mimas",
+    "diameter": 396
+  },
+  {
+    "key": "enceladus",
+    "diameter": 504
+  },
+  {
+    "key": "rhea",
+    "diameter": 1527
+  },
+  {
+    "key": "titan",
+    "diameter": 5150
+  },
+  {
+    "key": "iapetus",
+    "diameter": 1469
+  },
+  {
+    "key": "miranda",
+    "diameter": 472
+  },
+  {
+    "key": "titania",
+    "diameter": 1577
+  },
+  {
+    "key": "oberon",
+    "diameter": 1523
+  },
+  {
+    "key": "triton",
+    "diameter": 2707
+  },
+  {
+    "key": "charon",
+    "diameter": 1212
+  }
+]

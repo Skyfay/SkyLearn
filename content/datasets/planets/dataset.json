@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/dataset.schema.json",
+  "id": "planets",
+  "properties": {
+    "name": {
+      "type": "text",
+      "localized": true
+    },
+    "position": {
+      "type": "number"
+    },
+    "diameter": {
+      "type": "number",
+      "unit": "km"
+    },
+    "feature": {
+      "type": "text",
+      "localized": true
+    }
+  }
+}

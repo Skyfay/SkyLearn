@@ -236,6 +236,56 @@
         "name-to-roman",
         "symbol-to-name"
       ]
+    },
+    "moons": {
+      "version": 1,
+      "hash": "2d6e2af53beea948",
+      "items": [
+        "callisto",
+        "charon",
+        "deimos",
+        "enceladus",
+        "europa",
+        "ganymede",
+        "iapetus",
+        "io",
+        "mimas",
+        "miranda",
+        "moon",
+        "oberon",
+        "phobos",
+        "rhea",
+        "titan",
+        "titania",
+        "triton"
+      ],
+      "exercises": [
+        "feature-to-name",
+        "moon-to-planet",
+        "order-by-size"
+      ]
+    },
+    "planets": {
+      "version": 1,
+      "hash": "f644bac5d34fad05",
+      "items": [
+        "earth",
+        "jupiter",
+        "mars",
+        "mercury",
+        "neptune",
+        "saturn",
+        "uranus",
+        "venus"
+      ],
+      "exercises": [
+        "feature-to-name",
+        "name-to-feature",
+        "name-to-position",
+        "order-by-size",
+        "order-from-sun",
+        "position-to-name"
+      ]
     }
   }
 }
