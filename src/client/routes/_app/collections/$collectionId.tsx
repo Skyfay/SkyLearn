@@ -4,7 +4,7 @@ import { GEM_THRESHOLDS, type GemTier } from "@shared/awards"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
 import { CollectionMobile } from "@/components/learn/collection-mobile"
-import { fadeLeft, RegionOutline } from "@/components/learn/motifs"
+import { fadeLeft, GroupMotif, RegionOutline } from "@/components/learn/motifs"
 import { collectionIcon, collectionSummary, collectionTitle, groupTitle, packKind } from "@/components/learn/labels"
 import { localized } from "@/lib/content"
 import { collectionGroups, GAME_MODES, knownInMode, modeRow, type CollectionGroup, type GameMode, type ModeRow } from "@/lib/learning/collections"
@@ -121,7 +121,7 @@ function CollectionPage() {
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3.5">
           {groups.map((group) => (
-            <GroupCard key={group.id} group={group} mode={mode} bests={bests} signedIn={!!summaries.userId} />
+            <GroupCard key={group.id} group={group} hasMap={!!summaries.index?.maps?.[group.id]} mode={mode} bests={bests} signedIn={!!summaries.userId} />
           ))}
         </div>
       )}
@@ -174,7 +174,7 @@ function Segmented<T extends string>(props: { label: string; name: string; value
   )
 }
 
-function GroupCard({ group, mode, bests, signedIn }: { group: CollectionGroup; mode: GameMode; bests: LearnerStats["bests"] | undefined; signedIn: boolean }) {
+function GroupCard({ group, hasMap, mode, bests, signedIn }: { group: CollectionGroup; hasMap: boolean; mode: GameMode; bests: LearnerStats["bests"] | undefined; signedIn: boolean }) {
   const rows = group.packs.map((pack) => modeRow(pack, mode, bests))
   const dotsRow = rows.find((row) => row.exerciseIds.length) ?? null
   const known = dotsRow ? knownInMode(dotsRow) : null
@@ -183,7 +183,9 @@ function GroupCard({ group, mode, bests, signedIn }: { group: CollectionGroup; m
   return (
     <section id={group.id} className="flex scroll-mt-20 flex-col overflow-hidden rounded-2xl border bg-card shadow-card" data-testid={`group-${group.id}`}>
       <div className="relative flex h-32 flex-col justify-between gap-2 overflow-hidden border-b bg-secondary px-4 py-3.5">
+        {/* The region's outline, or for collections without maps their motif. */}
         <RegionOutline id={group.id} className="absolute top-2 -right-3 h-[120px] w-[78%]" style={fadeLeft(45)} />
+        {!hasMap && <GroupMotif collection={group.packs[0].pack.collection} className="absolute top-2 -right-1 h-[120px] w-[78%]" style={fadeLeft(45)} />}
         <div className="relative flex items-center justify-between gap-2">
           <h2 className="text-[17px] font-semibold tracking-[-0.02em]">
             {/* The region's first pack (its countries, or the only pack of a kind). */}
