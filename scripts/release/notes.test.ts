@@ -22,6 +22,7 @@ import {
   renderInitialBody,
   sections,
   stampBody,
+  splitTitle,
   titleProblem,
   type ChangelogConfig,
   type PullRequest,
@@ -33,7 +34,7 @@ const config = JSON.parse(
 const repo = "Skyfay/SkyLearn"
 
 function pr(number: number, title: string, labels: string[], extra: Partial<PullRequest> = {}): PullRequest {
-  const prefixed = labels.map((l) => (l.startsWith("area:") ? l : `changelog: ${l}`))
+  const prefixed = labels.map((l) => (l.includes(" ") ? l : `changelog: ${l}`))
   return { number, title, body: null, labels: prefixed, author: "Skyfay", contributors: [], issues: [], headRef: `skyfay/b${number}`, baseRef: "dev", ...extra }
 }
 
@@ -54,7 +55,7 @@ describe("mergedPullRequests", () => {
 describe("labels", () => {
   it("accepts only prefixed changelog labels, issue labels do not count", () => {
     expect(labelProblem(["changelog: feature"], config)).toBeNull()
-    expect(labelProblem(["changelog: internal", "area:web"], config)).toBeNull()
+    expect(labelProblem(["changelog: internal", "good first issue"], config)).toBeNull()
     expect(labelProblem(["feature", "bug", "more votes needed"], config)).toContain("changelog: feature")
   })
 
@@ -79,9 +80,9 @@ describe("changelogSection", () => {
 })
 
 describe("entriesOf", () => {
-  it("uses the title, adds area, link and thanks an outside author", () => {
-    expect(entriesOf(pr(31, "Add a space collection", ["content", "area:web"], { author: "someone" }), config, repo, "Skyfay")).toEqual([
-      "- **web**: Add a space collection Thanks @someone ([#31](https://github.com/Skyfay/SkyLearn/pull/31))",
+  it("uses the title, adds scope, link and thanks an outside author", () => {
+    expect(entriesOf(pr(31, "packs: Add a space collection", ["content"], { author: "someone" }), config, repo, "Skyfay")).toEqual([
+      "- **packs**: Add a space collection Thanks @someone ([#31](https://github.com/Skyfay/SkyLearn/pull/31))",
     ])
   })
 
@@ -118,9 +119,9 @@ describe("sections and versions", () => {
     expect(bumpOf(sections([pr(3, "Tidy CI", ["internal"])], config, repo, "Skyfay"))).toBeNull()
   })
 
-  it("sorts entries by area, then by number", () => {
-    const list = sections([pr(9, "b", ["fix", "area:web"]), pr(2, "a", ["fix", "area:server"]), pr(1, "c", ["fix", "area:web"])], config, repo, "Skyfay")
-    expect(list[0].entries.map((e) => e.slice(0, 14))).toEqual(["- **server**: ", "- **web**: c (", "- **web**: b ("])
+  it("groups entries by scope in config order, then by number", () => {
+    const list = sections([pr(9, "stats: B", ["fix"]), pr(2, "account: A", ["fix"]), pr(1, "learning: C", ["fix"]), pr(3, "stats: D", ["fix"])], config, repo, "Skyfay")
+    expect(list[0].entries.map((e) => e.split(" (")[0])).toEqual(["- **learning**: C", "- **stats**: D", "- **stats**: B", "- **account**: A"])
   })
 
   it("counts versions up", () => {
@@ -143,18 +144,48 @@ describe("release body", () => {
   })
 })
 
-describe("titleProblem", () => {
-  it("accepts a plain imperative title", () => {
-    expect(titleProblem("Show the release date in the notes")).toBeNull()
-    expect(titleProblem("Add flag packs: Europe and Asia")).toBeNull()
+describe("scopes in titles", () => {
+  const feature = ["changelog: feature"]
+  const internal = ["changelog: internal"]
+
+  it("accepts a known scope with a capitalised text", () => {
+    expect(titleProblem("learning: Show the due forecast", feature, config)).toBeNull()
+    expect(titleProblem("self-hosting: Add flag packs: Europe and Asia", feature, config)).toBeNull()
+    expect(titleProblem("ci: Split the workflows", internal, config)).toBeNull()
+    expect(titleProblem("learning: Tidy the session code", internal, config)).toBeNull()
   })
 
-  it("refuses type prefixes, bracket tags, a full stop and long titles", () => {
-    expect(titleProblem("feat: add flags")).toContain("prefix")
-    expect(titleProblem("fix(web)!: map")).toContain("prefix")
-    expect(titleProblem("[WIP] Add flags")).toContain("brackets")
-    expect(titleProblem("Add flags.")).toContain("full stop")
-    expect(titleProblem("A".repeat(91))).toContain("90")
+  it("refuses titles without or with an unknown scope, and internal scopes on visible changes", () => {
+    expect(titleProblem("Show the due forecast", feature, config)).toContain("Start the title with a scope")
+    expect(titleProblem("feat: Add flags", feature, config)).toContain("Unknown scope `feat`")
+    expect(titleProblem("fix(web)!: Map", feature, config)).toContain("Start the title with a scope")
+    expect(titleProblem("ci: Split the workflows", feature, config)).toContain("only for pull requests labelled changelog: internal")
+  })
+
+  it("refuses a lower-case text, bracket tags, a full stop and long titles", () => {
+    expect(titleProblem("learning: show it", feature, config)).toContain("capital")
+    expect(titleProblem("learning: [WIP] Add flags", feature, config)).toContain("brackets")
+    expect(titleProblem("packs: Add flags.", feature, config)).toContain("full stop")
+    expect(titleProblem(`packs: ${"A".repeat(90)}`, feature, config)).toContain("90")
+  })
+
+  it("splits the scope off and keeps unknown prefixes as text", () => {
+    expect(splitTitle("stats: Show gems", config)).toEqual({ scope: "stats", text: "Show gems" })
+    expect(splitTitle("Note: something", config)).toEqual({ scope: null, text: "Note: something" })
+  })
+
+  it("prefixes every line with the scope, a changelog line may bring its own", () => {
+    const body = "## Changelog\n- Show gems\n- account: Keep the theme"
+    expect(entriesOf(pr(5, "stats: Rework the page", ["feature"], { body }), config, repo, "Skyfay")).toEqual([
+      "- **stats**: Show gems ([#5](https://github.com/Skyfay/SkyLearn/pull/5))",
+      "- **account**: Keep the theme ([#5](https://github.com/Skyfay/SkyLearn/pull/5))",
+    ])
+  })
+
+  it("every scope id is unique and a valid title prefix", () => {
+    const ids = [...config.scopes, ...config.internalScopes].map((s) => s.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const id of ids) expect(splitTitle(`${id}: X`, config).scope).toBe(id)
   })
 })
 
@@ -194,9 +225,9 @@ describe("lines like DBackup and SkySend", () => {
   const issue = { number: 88, url: "https://github.com/Skyfay/SkyLearn/issues/88" }
 
   it("links the closed issue first and the pull request with the thanks", () => {
-    const outside = pr(118, "Cap the storage", ["feature", "area:server"], { author: "MicLieg", issues: [issue] })
+    const outside = pr(118, "self-hosting: Cap the storage", ["feature"], { author: "MicLieg", issues: [issue] })
     expect(entriesOf(outside, config, repo, "Skyfay")).toEqual([
-      "- **server**: Cap the storage ([#88](https://github.com/Skyfay/SkyLearn/issues/88)) Thanks @MicLieg ([#118](https://github.com/Skyfay/SkyLearn/pull/118))",
+      "- **self-hosting**: Cap the storage ([#88](https://github.com/Skyfay/SkyLearn/issues/88)) Thanks @MicLieg ([#118](https://github.com/Skyfay/SkyLearn/pull/118))",
     ])
     expect(entriesOf(pr(119, "Render HTML in notes", ["feature"], { issues: [issue] }), config, repo, "Skyfay")).toEqual([
       "- Render HTML in notes ([#88](https://github.com/Skyfay/SkyLearn/issues/88))",

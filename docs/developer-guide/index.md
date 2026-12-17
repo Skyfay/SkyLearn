@@ -13,7 +13,7 @@ Thanks for helping with SkyLearn. Contributions of all sizes are welcome: a fix,
 1. Branch from `dev`, and open the pull request into `dev`. `main` only receives releases.
 2. One change per pull request.
 3. Run `pnpm validate` and `pnpm build` before you open it, and `pnpm e2e` when you touched sign-in, setup or settings.
-4. Write the title as the change a user notices: it becomes the line in the release notes.
+4. Write the title as `<scope>: <Text>`, the change a user notices, like `learning: Show the due forecast`: it becomes the line in the release notes (scopes in CONTRIBUTING.md).
 
 ## Branches and releases
 
