@@ -63,9 +63,20 @@ test("a guest finds topics on their own page and pins them to the sidebar", asyn
   // The sidebar entry opens the pack; unpinning empties the sidebar again.
   await sidebar.getByTestId("nav-pin-flags-europe").click()
   await expect(page).toHaveURL(/\/topics\/flags-europe$/)
+
+  // The pack's own page pins and unpins it too, without the search.
+  const headerPin = page.getByTestId("pack-pin")
+  await expect(headerPin).toHaveAttribute("aria-pressed", "true")
+  await headerPin.click()
+  await expect(headerPin).toHaveAttribute("aria-pressed", "false")
+  await expect(sidebar.getByTestId("nav-pinned-empty")).toBeVisible()
+  await headerPin.click()
+  await expect(headerPin).toHaveAttribute("aria-pressed", "true")
+  await expect(sidebar.getByTestId("nav-pin-flags-europe")).toBeVisible()
+
   await page.goto("/topics?filter=pinned")
   await page.getByTestId("pin-flags-europe").click()
-  await expect(page.getByText("Nothing pinned yet. The pin in the list puts a topic into the sidebar.")).toBeVisible()
+  await expect(page.getByText("Nothing pinned yet. The pin in the list or at the top of a topic puts it into the sidebar.")).toBeVisible()
   await expect(sidebar.getByTestId("nav-pinned-empty")).toBeVisible()
 
   // "All topics" under the list leads back to the page.
