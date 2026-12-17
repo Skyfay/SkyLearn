@@ -1,6 +1,6 @@
 import { gemTier, type GemTier } from "@shared/awards"
 import { affectsSchedule } from "@shared/learning/rating"
-import { applyAnswer, replayCard, type AnswerEvent, type CardState, type RatingValue, type Scheduler } from "@shared/learning/fsrs"
+import { applyAnswer, schedulesCard, type AnswerEvent, type CardState, type RatingValue, type Scheduler } from "@shared/learning/fsrs"
 import { isCompleteRun, scorePercent } from "@shared/learning/score"
 import type { SessionUpload } from "@shared/learning/upload"
 import type { PrismaClient } from "./client"
@@ -162,14 +162,17 @@ export async function saveSession(
   }
 
   const byId = (a: NewAnswer, b: NewAnswer) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  const inOrder = (a: NewAnswer, b: NewAnswer) => a.answeredAt - b.answeredAt || byId(a, b)
   const cards: StoredCard[] = []
   for (const [id, entry] of byCard) {
-    let state: CardState | undefined
-    if (replayIds.has(id)) {
-      state = replayCard(sched, [...(history.get(id) ?? []), ...entry.answers], byId)
-    } else {
-      state = current.get(id)
-      for (const answer of [...entry.answers].sort((a, b) => a.answeredAt - b.answeredAt || byId(a, b))) state = applyAnswer(sched, state, answer)
+    // A replay starts from nothing and runs the stored history together with the new answers.
+    const replaying = replayIds.has(id)
+    let state: CardState | undefined = replaying ? undefined : current.get(id)
+    for (const answer of [...(replaying ? (history.get(id) ?? []) : []), ...entry.answers].sort(inOrder)) {
+      // A "when-due" answer is decided against the card as it stands and stored as decided, so a
+      // later replay gives the same card. Stored answers are already decided.
+      answer.affectsSchedule = schedulesCard(state, answer)
+      state = applyAnswer(sched, state, answer)
     }
     if (state) cards.push({ ...state, itemKey: entry.itemKey, exerciseId: entry.exerciseId })
   }
@@ -227,7 +230,7 @@ export async function saveSession(
             a.module,
             a.correct ? 1 : 0,
             a.rating,
-            a.affectsSchedule ? 1 : 0,
+            a.affectsSchedule === true ? 1 : 0,
             a.givenKey,
             a.durationMs,
             iso(a.answeredAt),

@@ -66,12 +66,12 @@ function upload(page: Page, ip: string, body: unknown) {
   return page.request.post("/api/sessions", { data: body, headers: { "cf-connecting-ip": ip, "content-type": "application/json" } })
 }
 
-function sessionBody(answers: { itemKey: string; correct: boolean; at: number }[], id = randomUUID()) {
+function sessionBody(answers: { itemKey: string; correct: boolean; at: number }[], id = randomUUID(), mode: "learn" | "practice" = "learn") {
   const startedAt = Math.min(...answers.map((a) => a.at)) - 2_000
   return {
     id,
     packId: "flags-europe",
-    mode: "learn",
+    mode,
     startedAt,
     finishedAt: Math.max(...answers.map((a) => a.at)),
     locale: "en",
@@ -205,6 +205,44 @@ test("uploads are checked, stored once, and older answers are replayed in order"
   expect((await upload(page, ip, { nonsense: true })).status()).toBe(400)
   const asForm = await page.request.post("/api/sessions", { data: JSON.stringify(later), headers: { "cf-connecting-ip": ip, "content-type": "text/plain" } })
   expect(asForm.status()).toBe(415)
+})
+
+test("practice takes new cards into learning but leaves cards that are not due alone", async ({ page, ip, uid }) => {
+  await registerWithPasskey(page, uid())
+  const now = Date.now()
+  const practice = (answers: { itemKey: string; correct: boolean; at: number }[]) => upload(page, ip, sessionBody(answers, randomUUID(), "practice"))
+  expect((await practice([{ itemKey: "ro", correct: true, at: now - 120_000 }, { itemKey: "md", correct: false, at: now - 110_000 }])).status()).toBe(200)
+  let { cards } = await progress(page, ip)
+  const ro = cards.find((card) => card.itemKey === "ro")!
+  expect(ro).toMatchObject({ reps: 1, correctCount: 1 })
+  expect(ro.state).not.toBe(0)
+  expect(cards.find((card) => card.itemKey === "md")).toMatchObject({ reps: 1, wrongCount: 1 })
+
+  // Practising Romania again a minute later counts the answer, not another review.
+  expect((await practice([{ itemKey: "ro", correct: true, at: now - 60_000 }])).status()).toBe(200)
+  ;({ cards } = await progress(page, ip))
+  expect(cards.find((card) => card.itemKey === "ro")).toMatchObject({ reps: 1, correctCount: 2, due: ro.due })
+
+  // The topic page no longer lists them as new.
+  await page.goto("/topics/flags-europe")
+  await expect(page.getByTestId("level-new")).toHaveText("44")
+})
+
+test("a learn session takes as many new cards as the learner picks", async ({ page, uid }) => {
+  await registerWithPasskey(page, uid())
+  await page.goto("/topics/flags-europe")
+  await expect(page.getByTestId("start-learn")).toHaveText("Learn 10 new")
+  await page.getByTestId("new-cards-20").click()
+  await expect(page.getByTestId("start-learn")).toHaveText("Learn 20 new")
+  await page.getByTestId("start-learn").click()
+  await expect(page).toHaveURL(/newCards=20/)
+  await expect(page.getByTestId("session-count")).toHaveText("0 / 20")
+
+  // The pick stays for the next visit; "all" takes the whole pack.
+  await page.goto("/topics/flags-europe")
+  await expect(page.getByTestId("new-cards-20")).toHaveAttribute("aria-checked", "true")
+  await page.getByTestId("new-cards-all").click()
+  await expect(page.getByTestId("start-learn")).toHaveText("Learn 46 new")
 })
 
 test("a guest who creates an account keeps the result", async ({ page, ip, uid }) => {

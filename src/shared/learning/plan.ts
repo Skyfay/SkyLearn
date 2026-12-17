@@ -30,6 +30,17 @@ export function shuffle<T>(items: readonly T[], random: Random): T[] {
 }
 
 export const NEW_CARDS_PER_SESSION = 10
+/** What the learner can pick for the new cards of a learn session. */
+export const NEW_CARD_CHOICES = [10, 20, "all"] as const
+export type NewCardChoice = (typeof NEW_CARD_CHOICES)[number]
+
+export function isNewCardChoice(value: unknown): value is NewCardChoice {
+  return (NEW_CARD_CHOICES as readonly unknown[]).includes(value)
+}
+
+export function newCardLimit(choice: NewCardChoice | undefined): number {
+  return choice === "all" ? Infinity : (choice ?? NEW_CARDS_PER_SESSION)
+}
 export const MAX_REVIEWS_PER_SESSION = 100
 
 export interface PlanInput {
@@ -45,7 +56,7 @@ export interface PlanInput {
 }
 
 /**
- * learn: due cards (oldest first) mixed with up to ten new ones, spread evenly.
+ * learn: due cards (oldest first) mixed with up to `newLimit` new ones (ten by default), spread evenly.
  * practice: every item of the pack once, shuffled.
  */
 export function planSession(input: PlanInput): string[] {

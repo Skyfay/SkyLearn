@@ -1,7 +1,7 @@
 import { useCallback, useReducer, useRef } from "react"
 import type { Difficulty, ExerciseModuleType, SessionFormat } from "@shared/exercises/registry"
 import { checkTypedAnswer, type TypedCandidate } from "@shared/learning/answer"
-import { applyAnswer, type CardState, type Scheduler } from "@shared/learning/fsrs"
+import { applyAnswer, schedulesCard, type CardState, type Scheduler } from "@shared/learning/fsrs"
 import { MATCH_PAIRS, MAX_REPEATS, moduleFor, pickChoices, planSession, requeue, shuffle, type AnswerPreference, type Random } from "@shared/learning/plan"
 import { affectsSchedule, MAP_ATTEMPTS, rateAnswer, type SessionMode } from "@shared/learning/rating"
 import type { SessionUpload, UploadAnswer } from "@shared/learning/upload"
@@ -82,6 +82,8 @@ export interface SessionSetup {
   random: Random
   difficulty?: Difficulty
   format?: SessionFormat
+  /** learn: how many new cards the session takes at most (default NEW_CARDS_PER_SESSION). */
+  newLimit?: number
   /** Called with the session record after every answer and once at the end. */
   onRecord: (upload: SessionUpload, open: boolean) => void
 }
@@ -93,7 +95,7 @@ export function candidate(pack: LoadedPack, key: string, property: string): Type
 }
 
 export function useLearningSession(setup: SessionSetup) {
-  const { pack, exercise, mode, preference, sched, random, onRecord, difficulty, format } = setup
+  const { pack, exercise, mode, preference, sched, random, onRecord, difficulty, format, newLimit } = setup
   const cards = useRef(new Map(setup.cards))
   const repeats = useRef(new Map<string, number>())
   const modules = exercise.modules.map((m) => m.type)
@@ -130,7 +132,7 @@ export function useLearningSession(setup: SessionSetup) {
   const [, rerender] = useReducer((n: number) => n + 1, 0)
   if (!ref.current) {
     const now = Date.now()
-    const plan = planSession({ mode, items: pack.keys, cards: cards.current, now, random })
+    const plan = planSession({ mode, items: pack.keys, cards: cards.current, now, random, newLimit })
     const first = makeTask(plan)
     ref.current = {
       id: crypto.randomUUID(),
@@ -188,8 +190,9 @@ export function useLearningSession(setup: SessionSetup) {
     const rating = rateAnswer(module, { correct, durationMs, typo, difficulty })
     const answer: UploadAnswer = { itemKey: key, exerciseId: exercise.id, module, correct, rating, givenKey, durationMs: Math.min(durationMs, 600_000), answeredAt: at }
     if (attempt !== undefined) answer.attempt = attempt
-    const affects = affectsSchedule(mode, correct)
-    const next = applyAnswer(sched, cards.current.get(key), { correct, rating, affectsSchedule: affects, answeredAt: at })
+    const before = cards.current.get(key)
+    const affects = schedulesCard(before, { affectsSchedule: affectsSchedule(mode, correct), answeredAt: at })
+    const next = applyAnswer(sched, before, { correct, rating, affectsSchedule: affects, answeredAt: at })
     cards.current.set(key, next)
     const count = repeats.current.get(key) ?? 0
     const again = !correct && mode === "learn" && count < MAX_REPEATS

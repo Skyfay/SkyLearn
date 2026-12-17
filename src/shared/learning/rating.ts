@@ -1,5 +1,5 @@
 import type { Difficulty, ExerciseModuleType } from "../exercises/registry.ts"
-import type { RatingValue } from "./fsrs.ts"
+import type { RatingValue, ScheduleEffect } from "./fsrs.ts"
 
 // How an answer becomes an FSRS rating (1 Again, 2 Hard, 3 Good, 4 Easy). The client rates, the
 // Worker checks that the rating fits the module and the answer (isRatingAllowed).
@@ -62,9 +62,11 @@ export function isRatingAllowed(module: ExerciseModuleType, correct: boolean, ra
 }
 
 /**
- * Practice runs through every item; a right answer there counts but leaves the schedule alone,
- * so a test does not push everything back. Mistakes always count.
+ * Learn sessions and mistakes always move the schedule. Practice (and the time trial) runs through
+ * every item: a right answer there takes a new card into learning and counts as the review of a
+ * due one, but leaves a card that is not due alone (schedulesCard), so repeated runs do not
+ * inflate its stability.
  */
-export function affectsSchedule(mode: SessionMode, correct: boolean): boolean {
-  return mode === "learn" || !correct
+export function affectsSchedule(mode: SessionMode, correct: boolean): ScheduleEffect {
+  return mode === "learn" || !correct ? true : "when-due"
 }

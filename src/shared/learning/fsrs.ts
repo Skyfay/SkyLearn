@@ -50,13 +50,28 @@ export interface CardState {
   lastAnsweredAt: number
 }
 
+/**
+ * Whether an answer moves the card's schedule: always, never (right practice answers stored
+ * before practice counted), or "when-due" (a right answer in practice, see schedulesCard).
+ */
+export type ScheduleEffect = boolean | "when-due"
+
 /** One answer as it feeds the scheduler. */
 export interface AnswerEvent {
   correct: boolean
   rating: RatingValue
-  /** False for practice answers that were right: they count, but leave the schedule alone. */
-  affectsSchedule: boolean
+  affectsSchedule: ScheduleEffect
   answeredAt: number
+}
+
+/**
+ * Whether an answer changes the schedule of the card as it stands. A "when-due" answer counts for
+ * a new card and for one that is due; on a card that is not due yet it only counts as an answer,
+ * so running through a pack again and again does not push its cards to long intervals.
+ */
+export function schedulesCard(previous: CardState | undefined, answer: Pick<AnswerEvent, "affectsSchedule" | "answeredAt">): boolean {
+  if (answer.affectsSchedule !== "when-due") return answer.affectsSchedule
+  return !previous || previous.state === 0 || previous.due <= answer.answeredAt
 }
 
 // ts-fsrs keeps relearning cards in its "learning" schedule status.
@@ -110,7 +125,7 @@ export function applyAnswer(sched: Scheduler, previous: CardState | undefined, a
     streak: answer.correct ? base.streak + 1 : 0,
     lastAnsweredAt: Math.max(previous?.lastAnsweredAt ?? 0, answer.answeredAt),
   }
-  if (!answer.affectsSchedule) return next
+  if (!schedulesCard(previous, answer)) return next
 
   // Never review "before" the last review: clocks of two devices may disagree a little.
   const now = Math.max(answer.answeredAt, base.lastReview ?? 0)

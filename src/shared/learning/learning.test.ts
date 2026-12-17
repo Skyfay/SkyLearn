@@ -87,10 +87,28 @@ describe("rating", () => {
     expect(isRatingAllowed("match", false, 1)).toBe(true)
   })
 
-  it("lets practice answers that were right leave the schedule alone", () => {
+  it("lets right practice answers move only new and due cards", async () => {
     expect(affectsSchedule("learn", true)).toBe(true)
-    expect(affectsSchedule("practice", true)).toBe(false)
+    expect(affectsSchedule("practice", true)).toBe("when-due")
     expect(affectsSchedule("practice", false)).toBe(true)
+
+    const sched = await loadScheduler()
+    const practice = (at: number): AnswerEvent => ({ ...answer(at), affectsSchedule: "when-due" })
+    // A new card leaves "new" after one right answer in practice.
+    const first = applyAnswer(sched, undefined, practice(t0))
+    expect(first.state).not.toBe(0)
+    expect(first.reps).toBe(1)
+    expect(progressLevel(sched, first, t0)).toBe("learning")
+    // Running through the pack again before the card is due changes nothing but the counts.
+    const again = applyAnswer(sched, first, practice(t0 + 60_000))
+    expect(again.reps).toBe(1)
+    expect(again.due).toBe(first.due)
+    expect(again.stability).toBe(first.stability)
+    expect(again.correctCount).toBe(2)
+    // Once it is due, the practice answer is its review.
+    const review = applyAnswer(sched, again, practice(first.due))
+    expect(review.reps).toBe(2)
+    expect(review.due).toBeGreaterThan(first.due)
   })
 })
 
