@@ -4,6 +4,10 @@ An instance is configured with **variables** in the `vars` block of `wrangler.js
 
 For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Values that are JSON in `wrangler.jsonc` are written as a JSON string there.
 
+::: tip All variables at a glance
+[Environment variables](/self-hosting/environment-variables) lists every variable and secret of both deployments in one table.
+:::
+
 ## Instance
 
 | Variable | Default | Meaning |
@@ -42,7 +46,6 @@ Texts that take a per-language object (`{ "en": …, "de": … }`) fall back to 
 | `TURNSTILE_ENABLED` | `false` | `"true"` protects registration, password sign-in and recovery with [Turnstile](#turnstile). |
 | `TURNSTILE_SITE_KEY` | none | Public site key of the Turnstile widget. |
 | `ADMIN_USER_IDS` | none | Comma-separated user ids that are always admins. Only a fallback: normally the first account becomes admin and admins hand out the role in the admin dashboard. |
-
 | `REGISTRATION_ENABLED` | `true` | `"false"` closes registration once the instance has its first account. See [Registration](/self-hosting/registration). |
 
 ## Web Push
