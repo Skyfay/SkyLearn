@@ -210,6 +210,32 @@
         "name-to-capital",
         "name-to-flag"
       ]
+    },
+    "greek-gods": {
+      "version": 2,
+      "hash": "92b7c54be48caa61",
+      "items": [
+        "aphrodite",
+        "apollo",
+        "ares",
+        "artemis",
+        "athena",
+        "demeter",
+        "dionysus",
+        "hades",
+        "hephaestus",
+        "hera",
+        "hermes",
+        "hestia",
+        "poseidon",
+        "zeus"
+      ],
+      "exercises": [
+        "domain-to-name",
+        "name-to-domain",
+        "name-to-roman",
+        "symbol-to-name"
+      ]
     }
   }
 }

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "zeus": { "name": "Zeus", "domain": "Göttervater, Gott des Himmels, des Donners und der Blitze", "symbol": "Blitzbündel und Adler", "roman": "Jupiter", "aliases": { "roman": ["Iuppiter"] } },
+    "hera": { "name": "Hera", "domain": "Götterkönigin, Göttin der Ehe, der Familie und der Frauen", "symbol": "Pfau und Diadem", "roman": "Juno" },
+    "poseidon": { "name": "Poseidon", "domain": "Gott des Meeres, der Erdbeben und der Pferde", "symbol": "Dreizack", "roman": "Neptun", "aliases": { "roman": ["Neptunus"] } },
+    "demeter": { "name": "Demeter", "domain": "Göttin der Landwirtschaft, des Getreides und der Ernte", "symbol": "Ährenbündel", "roman": "Ceres" },
+    "athena": { "name": "Athene", "domain": "Göttin der Weisheit, des Handwerks und der Kriegskunst", "symbol": "Eule und Olivenbaum", "roman": "Minerva", "aliases": { "name": ["Athena", "Pallas Athene"] } },
+    "apollo": { "name": "Apollon", "domain": "Gott des Lichts, der Musik, der Dichtung und der Weissagung", "symbol": "Leier und Lorbeerkranz", "roman": "Apollo", "aliases": { "name": ["Apollo"] } },
+    "artemis": { "name": "Artemis", "domain": "Göttin der Jagd, der Wildnis und des Mondes", "symbol": "Bogen, Hirschkuh und Mondsichel", "roman": "Diana" },
+    "ares": { "name": "Ares", "domain": "Gott des Krieges, der Gewalt und des Blutvergiessens", "symbol": "Speer und Helm", "roman": "Mars" },
+    "aphrodite": { "name": "Aphrodite", "domain": "Göttin der Liebe und der Schönheit", "symbol": "Taube und Muschel", "roman": "Venus" },
+    "hephaestus": { "name": "Hephaistos", "domain": "Gott des Feuers, der Schmiede und der Metallkunst", "symbol": "Hammer und Amboss", "roman": "Vulkan", "aliases": { "name": ["Hephaestus"], "roman": ["Vulcanus", "Vulcan"] } },
+    "hermes": { "name": "Hermes", "domain": "Götterbote, Gott der Reisenden, der Händler und der Diebe", "symbol": "Flügelschuhe und Heroldstab", "roman": "Merkur", "aliases": { "roman": ["Mercurius"] } },
+    "dionysus": { "name": "Dionysos", "domain": "Gott des Weines, des Rausches und des Theaters", "symbol": "Weinrebe und Thyrsosstab", "roman": "Bacchus", "aliases": { "name": ["Dionysus"] }, "hint": "Der jüngste der zwölf Olympier; in vielen Listen übernahm er den Platz von Hestia." },
+    "hestia": { "name": "Hestia", "domain": "Göttin des Herdes und des Herdfeuers", "symbol": "Herd mit ewiger Flamme", "roman": "Vesta", "hint": "Manche Listen zählen sie statt Dionysos zu den zwölf Olympiern, er übernahm ihren Platz." },
+    "hades": { "name": "Hades", "domain": "Gott der Unterwelt und der Toten", "symbol": "Kerberos und Tarnkappe", "roman": "Pluto", "aliases": { "roman": ["Dis Pater"] }, "hint": "Zählt nicht zu den zwölf Olympiern, weil er als Herrscher der Unterwelt nicht auf dem Olymp lebt." }
+  }
+}

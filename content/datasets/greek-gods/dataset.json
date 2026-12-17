@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/dataset.schema.json",
+  "id": "greek-gods",
+  "tags": ["olympian", "underworld"],
+  "properties": {
+    "name": { "type": "text", "localized": true },
+    "domain": { "type": "text", "localized": true },
+    "symbol": { "type": "text", "localized": true },
+    "roman": { "type": "text", "localized": true }
+  }
+}

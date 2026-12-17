@@ -38,11 +38,14 @@ const modeTitle: Record<GameMode, () => string> = {
 function CollectionPage() {
   const { collectionId } = Route.useParams()
   const search = Route.useSearch()
-  const mode = search.mode ?? "map-tap"
   const summaries = usePackSummaries()
   const stats = useLearnerStats(summaries.userId, !!summaries.userId)
   const bests = stats.data?.bests
   const own = summaries.index?.packs.filter((pack) => pack.collection === collectionId && (!search.kind || packKind(pack) === search.kind)) ?? []
+  // Only the game modes some pack here can be played in (mythology has no map); the first is the default.
+  const modes = GAME_MODES.filter((id) => own.some((pack) => pack.exercises.some((exercise) => exercise.modules.some((module) => module.type === id))))
+  const defaultMode = modes[0] ?? "map-tap"
+  const mode = search.mode && modes.includes(search.mode) ? search.mode : defaultMode
   if (summaries.index && !own.length) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
 
   const groups = collectionGroups(summaries.packs, collectionId, search.kind)
@@ -68,7 +71,7 @@ function CollectionPage() {
             <h1 className="text-[30px] font-semibold tracking-[-0.03em]">{kindPack ? localized(kindPack.shortTitle ?? kindPack.title) : collectionTitle(collectionId)}</h1>
             <span className="text-sm text-muted-foreground">
               {kindPack ? `${collectionTitle(collectionId)} · ` : ""}
-              {m.collection_summary({ groups: groupCount, packs: own.length })}
+              {groupCount > 1 ? m.collection_summary({ groups: groupCount, packs: own.length }) : m.pack_items({ count: groups[0]?.keys.length ?? 0 })}
             </span>
           </div>
         </div>
@@ -98,8 +101,8 @@ function CollectionPage() {
           label={m.collection_mode()}
           name="mode"
           value={mode}
-          options={GAME_MODES.map((id) => [id, modeTitle[id]()] as [GameMode, string])}
-          to={(id) => ({ kind: search.kind, mode: id === "map-tap" ? undefined : id })}
+          options={modes.map((id) => [id, modeTitle[id]()] as [GameMode, string])}
+          to={(id) => ({ kind: search.kind, mode: id === defaultMode ? undefined : id })}
         />
       </div>
 

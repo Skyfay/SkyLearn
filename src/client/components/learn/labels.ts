@@ -1,4 +1,4 @@
-import { GlobeIcon, LayersIcon, type LucideIcon } from "lucide-react"
+import { GlobeIcon, LandmarkIcon, LayersIcon, type LucideIcon } from "lucide-react"
 import type { Difficulty } from "@shared/exercises/registry"
 import type { ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
@@ -15,6 +15,10 @@ const exercises: Record<string, { title: () => string; text: () => string; quest
   "flag-on-map": { title: m.exercise_flag_on_map_title, text: m.exercise_flag_on_map_text, question: m.exercise_flag_on_map_question },
   "capital-on-map": { title: m.exercise_capital_on_map_title, text: m.exercise_capital_on_map_text, question: m.exercise_capital_on_map_question },
   "name-to-capital": { title: m.exercise_name_to_capital_title, text: m.exercise_name_to_capital_text, question: m.exercise_name_to_capital_question },
+  "domain-to-name": { title: m.exercise_domain_to_name_title, text: m.exercise_domain_to_name_text, question: m.exercise_domain_to_name_question },
+  "name-to-domain": { title: m.exercise_name_to_domain_title, text: m.exercise_name_to_domain_text, question: m.exercise_name_to_domain_question },
+  "symbol-to-name": { title: m.exercise_symbol_to_name_title, text: m.exercise_symbol_to_name_text, question: m.exercise_symbol_to_name_question },
+  "name-to-roman": { title: m.exercise_name_to_roman_title, text: m.exercise_name_to_roman_text, question: m.exercise_name_to_roman_question },
 }
 
 export function exerciseTitle(id: string): string {
@@ -46,13 +50,13 @@ export function answerText(id: AnswerPreference): string {
   return answers[id]?.text() ?? ""
 }
 
-const collections: Record<string, () => string> = { geography: m.collection_geography }
+const collections: Record<string, () => string> = { geography: m.collection_geography, mythology: m.collection_mythology }
 
 export function collectionTitle(id: string): string {
   return collections[id]?.() ?? id
 }
 
-const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon }
+const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, mythology: LandmarkIcon }
 
 export function collectionIcon(id: string): LucideIcon {
   return collectionIcons[id] ?? LayersIcon
@@ -67,6 +71,7 @@ const groups: [string, () => string][] = [
   ["asia", m.group_asia],
   ["oceania", m.group_oceania],
   ["world", m.group_world],
+  ["greek", m.group_greek],
 ]
 
 export function groupTitle(id: string): string {

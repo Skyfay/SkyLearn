@@ -1,0 +1,16 @@
+[
+  {"key": "zeus", "tags": ["olympian"]},
+  {"key": "hera", "tags": ["olympian"]},
+  {"key": "poseidon", "tags": ["olympian"]},
+  {"key": "demeter", "tags": ["olympian"]},
+  {"key": "athena", "tags": ["olympian"]},
+  {"key": "apollo", "tags": ["olympian"]},
+  {"key": "artemis", "tags": ["olympian"]},
+  {"key": "ares", "tags": ["olympian"]},
+  {"key": "aphrodite", "tags": ["olympian"]},
+  {"key": "hephaestus", "tags": ["olympian"]},
+  {"key": "hermes", "tags": ["olympian"]},
+  {"key": "dionysus", "tags": ["olympian"]},
+  {"key": "hestia"},
+  {"key": "hades", "tags": ["underworld"]}
+]
