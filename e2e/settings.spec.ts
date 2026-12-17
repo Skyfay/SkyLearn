@@ -163,6 +163,22 @@ test("the accent colour is kept with the account and applied before React starts
   await other.waitForURL(/\/dashboard/)
   await expect(other.locator("html")).toHaveAttribute("data-accent", "coral")
 
-  await accent.getByRole("radio", { name: "Default" }).click()
+  await accent.getByRole("radio", { name: "Indigo Default" }).click()
   await expect(html).toHaveAttribute("data-accent", "indigo")
+
+  // An own colour: refused when it would not stand out in one theme, kept with the account otherwise.
+  await page.getByTestId("accent-own").click()
+  const hex = page.getByTestId("accent-own-hex")
+  await hex.fill("#ffd400")
+  await expect(page.getByTestId("accent-own-problem")).toContainText("Too light")
+  await expect(page.getByRole("button", { name: "Use this colour" })).toBeDisabled()
+  await hex.fill("#0e7490")
+  await page.getByRole("button", { name: "Use this colour" }).click()
+  await expect(html).toHaveAttribute("data-accent", "custom")
+  await expect(accent.getByRole("radio", { name: "#0E7490" })).toHaveAttribute("aria-checked", "true")
+  await page.reload()
+  await expect(html).toHaveAttribute("data-accent", "custom")
+  expect(await html.evaluate((el) => el.style.getPropertyValue("--accent-custom"))).toBe("#0e7490")
+  await other.reload()
+  await expect(other.locator("html")).toHaveAttribute("data-accent", "custom")
 })

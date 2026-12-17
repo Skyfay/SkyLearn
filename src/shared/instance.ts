@@ -155,6 +155,34 @@ export function foregroundFor(hex: string): "#ffffff" | "#0b0b0d" {
   return contrastRatio(lum, 1) >= contrastRatio(lum, relativeLuminance("#0b0b0d")) ? "#ffffff" : "#0b0b0d"
 }
 
+/** An accent a user may pick: a preset or their own hex colour (#rrggbb, lower case). */
+export type UserAccent = AccentId | `#${string}`
+
+export function isHexColour(value: unknown): value is `#${string}` {
+  return typeof value === "string" && HEX.test(value)
+}
+
+export function isUserAccent(value: unknown): value is UserAccent {
+  return isAccentId(value) || (isHexColour(value) && value === value.toLowerCase())
+}
+
+/** Card colours of the light and dark theme (src/client/styles.css), which an accent sits on. */
+const CARD_LIGHT = "#ffffff"
+const CARD_DARK = "#141417"
+
+/**
+ * Whether one hex colour works as the accent in both themes: its text (white or near-black) stays
+ * readable (4.5:1), and buttons and highlights stand out from the light and the dark cards (2:1).
+ * "light": too light for the light theme; "dark": too dark for the dark theme.
+ */
+export function accentProblem(hex: string): "light" | "dark" | "text" | null {
+  const lum = relativeLuminance(hex)
+  if (contrastRatio(lum, relativeLuminance(CARD_LIGHT)) < 2) return "light"
+  if (contrastRatio(lum, relativeLuminance(CARD_DARK)) < 2) return "dark"
+  if (contrastRatio(lum, relativeLuminance(foregroundFor(hex))) < 4.5) return "text"
+  return null
+}
+
 export function relativeLuminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255

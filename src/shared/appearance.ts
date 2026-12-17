@@ -1,5 +1,5 @@
 import { locales } from "./i18n"
-import { isAccentId, type AccentId } from "./instance"
+import { isUserAccent, type UserAccent } from "./instance"
 
 /** Theme choices; "system" follows the device's light or dark setting. */
 export const THEME_PREFERENCES = ["light", "dark", "system"] as const
@@ -9,7 +9,7 @@ export type ThemePreference = (typeof THEME_PREFERENCES)[number]
 export interface Appearance {
   locale: string | null
   theme: ThemePreference | null
-  accent: AccentId | null
+  accent: UserAccent | null
 }
 
 export function isThemePreference(value: unknown): value is ThemePreference {
@@ -20,6 +20,6 @@ export function readAppearance(row: { locale: string | null; theme: string | nul
   return {
     locale: row.locale && locales.includes(row.locale) ? row.locale : null,
     theme: isThemePreference(row.theme) ? row.theme : null,
-    accent: isAccentId(row.accent) ? row.accent : null,
+    accent: isUserAccent(row.accent) ? row.accent : null,
   }
 }
