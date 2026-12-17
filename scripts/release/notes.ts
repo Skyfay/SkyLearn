@@ -350,3 +350,40 @@ export function renderChangelogPage(releases: PublishedRelease[]): string {
   out.push(":::", "")
   return out.join("\n")
 }
+
+/** A release version without `v`, optionally with a suffix like `-beta.1`. */
+export const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/
+
+/** Negative, zero or positive as `a` is below, equal to or above `b` (a suffix sorts before its release). */
+export function compareVersions(a: string, b: string): number {
+  const pa = VERSION.exec(a.replace(/^v/, ""))
+  const pb = VERSION.exec(b.replace(/^v/, ""))
+  if (!pa || !pb) throw new Error(`Not a version: ${pa ? b : a}`)
+  for (let i = 1; i <= 3; i++) if (Number(pa[i]) !== Number(pb[i])) return Number(pa[i]) - Number(pb[i])
+  const sa = a.includes("-") ? 0 : 1
+  const sb = b.includes("-") ? 0 : 1
+  return sa - sb
+}
+
+/**
+ * The version of the next release: the one in package.json when someone set it above the last tag
+ * (`pnpm version:set` or Actions > Set version), otherwise the last tag raised by the labels.
+ */
+export function releaseVersion(packageVersion: string, lastTag: string, bump: Bump): string {
+  const computed = nextVersion(lastTag, bump)
+  return compareVersions(packageVersion, lastTag) > 0 ? packageVersion.replace(/^v/, "") : computed
+}
+
+/** The version `set` asks for: an exact version, or patch/minor/major from the current one. */
+export function resolveVersion(wanted: string, current: string): string {
+  if (wanted === "patch" || wanted === "minor" || wanted === "major") return nextVersion(current, wanted)
+  const v = wanted.replace(/^v/, "")
+  if (!VERSION.test(v)) throw new Error(`Not a version: ${wanted} (use 1.2.3, patch, minor, major or auto)`)
+  return v
+}
+
+/** package.json text with another version, the rest of the file as it was. */
+export function withVersion(packageJson: string, version: string): string {
+  if (!/"version":\s*"[^"]*"/.test(packageJson)) throw new Error("package.json has no version field")
+  return packageJson.replace(/"version":\s*"[^"]*"/, `"version": "${version}"`)
+}
