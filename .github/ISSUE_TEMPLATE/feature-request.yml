@@ -1,28 +1,18 @@
 name: Feature Request
-description: Suggest a new feature or an improvement to an existing one
+description: Suggest a completely new feature that does not exist yet
 title: "[Feature Request]: "
-labels: ["enhancement"]
+labels: ["feature request"]
 body:
   - type: markdown
     attributes:
       value: |
-        Have an idea for SkyLearn? Describe what you would like to see. A new topic or pack has its own template: **Learning Content**.
-
-  - type: dropdown
-    id: kind
-    attributes:
-      label: Kind
-      options:
-        - New feature
-        - Improvement to an existing feature
-    validations:
-      required: true
+        Have an idea for a new feature in SkyLearn? Describe what you would like to see added. To improve something that already exists, use **Enhancement**. A new topic or pack has its own template: **Learning Content**.
 
   - type: textarea
     id: problem
     attributes:
       label: Problem / Motivation
-      description: What problem does this solve? How does it work today, and what bothers you about it?
+      description: What problem does this feature solve? Is it related to a frustration?
       placeholder: I'm always frustrated when...
     validations:
       required: true
