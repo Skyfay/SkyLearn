@@ -19,7 +19,7 @@ If you only want to learn, use skylearn.app. If you want control over the data, 
 
 ## What it is built with
 
-A React single-page app and a Hono API with Better Auth, served together by one Cloudflare Worker. D1 (SQLite at the edge) is the only database. The learning content is plain JSON in the repository, checked on every build. The [developer guide](/developer-guide/) has the details.
+A React single-page app and a Hono API with Better Auth, served together by one Cloudflare Worker with D1 (SQLite at the edge) as its only database. The [Docker image](/self-hosting/docker) runs the same Worker on Node.js with a local SQLite file. The learning content is plain JSON in the repository, checked on every build. The [developer guide](/developer-guide/) has the details.
 
 ## Licence
 

@@ -26,10 +26,10 @@ features:
     link: /guide/introduction
     linkText: How it works
   - icon: ☁️
-    title: One Worker, one database
-    details: The app, the content and the API run in a single Cloudflare Worker with D1. No server to look after.
-    link: /self-hosting/cloudflare
-    linkText: Deploy on Cloudflare
+    title: Cloudflare or Docker
+    details: One Cloudflare Worker with D1, or one Docker container with a SQLite file. Either way there is a single piece to look after.
+    link: /self-hosting/
+    linkText: Self-hosting
   - icon: ⚙️
     title: Your instance, your name
     details: Name, logo, accent colour, start page, legal pages and sign-in providers come from configuration, not code.
