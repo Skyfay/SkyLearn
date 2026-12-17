@@ -32,7 +32,6 @@ The sections, their order, the version step each asks for and the label colours 
 - One change per pull request. With two labels the first one in this table wins.
 - `changelog: internal` is for CI, tests, refactoring and follow-up fixes to work that was not released yet, so nothing appears twice.
 - The largest step of the listed pull requests sets the next version. With only internal work there is no draft.
-- An optional `area:<name>` label puts `**<name>**:` in front of the line and groups the lines of a section by it.
 - A pull request merged without a label lands under *Other Changes* and counts as a patch.
 
 ## The first release
@@ -41,18 +40,18 @@ As long as the repository has no `v*` tag, the draft does not list pull requests
 
 ## The line in the notes
 
-The pull request title is the line in the notes, so it is written for the people who use the app, not for the people who read the code. [CONTRIBUTING.md](../../CONTRIBUTING.md#pull-request-titles) has the rules and examples. The `Changelog label` check refuses what a machine can tell: a type prefix (`feat:`), a tag in brackets, a full stop at the end, more than 90 characters.
+The pull request title is the line in the notes, so it is written for the people who use the app, not for the people who read the code. It starts with a scope, `learning: Show the due forecast`: the notes turn it into `- **learning**: Show the due forecast` and group the lines of each section by scope, in the order of `scopes` in `.github/changelog.json`. [CONTRIBUTING.md](../../CONTRIBUTING.md#pull-request-titles) lists the scopes and has the rules and examples. The `Changelog label` check refuses what a machine can tell: no or an unknown scope, an internal scope (`ci`, `tests`, ...) without `changelog: internal`, a lower-case text, a tag in brackets, a full stop at the end, more than 90 characters.
 
 When the title does not fit, or one pull request has several changes, a section in its description replaces it:
 
 ```markdown
 ## Changelog
 
-- Show the release date in the notes.
-- Group the lines of a section by area.
+- Show the gems of a topic on its page.
+- account: Keep the theme with the account.
 ```
 
-A line ends like in DBackup and SkySend: first the issue the pull request closes (`Fixes #88` in the description or a linked issue), then the thanks with the pull request, for example `- **server**: Cap the storage ([#88](…)) Thanks @MicLieg ([#118](…))`. A line with neither links its pull request. The thanks go to everyone outside `maintainers` in the config (and the repository owner) who helped: the author, the authors and `Co-authored-by` co-authors of its commits (when the address is a GitHub noreply address), and the people named in a `Reported-by: @login` line of the description, for example whoever reported a security issue. Bots are never thanked. The maintainer fixes the title or adds the section before merging a pull request from someone else.
+A line ends like in DBackup and SkySend: first the issue the pull request closes (`Fixes #88` in the description or a linked issue), then the thanks with the pull request, for example `- **self-hosting**: Cap the storage ([#88](…)) Thanks @MicLieg ([#118](…))`. A line with neither links its pull request. The thanks go to everyone outside `maintainers` in the config (and the repository owner) who helped: the author, the authors and `Co-authored-by` co-authors of its commits (when the address is a GitHub noreply address), and the people named in a `Reported-by: @login` line of the description, for example whoever reported a security issue. Bots are never thanked. The maintainer fixes the title or adds the section before merging a pull request from someone else.
 
 ## Before updating
 

@@ -189,7 +189,7 @@ function docsChangelog(write: boolean, message = "Update the changelog from the 
 function checkPr(): void {
   const { pull_request: pr } = event<{ pull_request: ApiPull }>()
   if (["dev", "main"].includes(pr.head.ref)) return console.log("Release or sync pull request: no label or title rules.")
-  const problems = [labelProblem(pr.labels.map((l) => l.name), config, pr.body ?? ""), titleProblem(pr.title)].filter(Boolean)
+  const problems = [labelProblem(pr.labels.map((l) => l.name), config, pr.body ?? ""), titleProblem(pr.title, pr.labels.map((l) => l.name), config)].filter(Boolean)
   for (const problem of problems) console.error(`::error::${problem}`)
   if (problems.length) process.exit(1)
   console.log("Changelog label and title are fine.")

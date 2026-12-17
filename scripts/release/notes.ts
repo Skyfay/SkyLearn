@@ -11,11 +11,16 @@ export type Category = {
   description: string
 }
 
+export type Scope = { id: string; description: string }
+
 export type ChangelogConfig = {
   categories: Category[]
   hidden: { label: string; color: string; description: string }[]
   unlabeled: { title: string; bump: Bump }
-  areaPrefix: string
+  /** The scopes a title starts with, in the order the notes group them. */
+  scopes: Scope[]
+  /** Scopes only for pull requests labelled `changelog: internal`. */
+  internalScopes: Scope[]
   /** GitHub logins that are never thanked, besides the repository owner. */
   maintainers: string[]
   /** The time zone of the release date. */
@@ -166,10 +171,19 @@ export function thanksOf(pr: PullRequest, config: ChangelogConfig, owner: string
   return out
 }
 
-/** The changelog lines of one pull request, with its area, link and thanks. */
+const TITLE_SCOPE = /^([a-z][a-z0-9-]*):\s+(.*)$/
+
+/** The scope and the text of a title like `learning: Show the forecast`; scope null without a known one. */
+export function splitTitle(title: string, config: ChangelogConfig): { scope: string | null; text: string } {
+  const t = title.trim()
+  const m = TITLE_SCOPE.exec(t)
+  const known = [...config.scopes, ...config.internalScopes].some((s) => s.id === m?.[1])
+  return m && known ? { scope: m[1], text: m[2].trim() } : { scope: null, text: t }
+}
+
+/** The changelog lines of one pull request, with its scope, the issues it closes and the thanks. */
 export function entriesOf(pr: PullRequest, config: ChangelogConfig, repo: string, owner: string): string[] {
-  const areas = pr.labels.filter((l) => l.startsWith(config.areaPrefix)).map((l) => l.slice(config.areaPrefix.length))
-  const prefix = areas.length ? `**${areas.join(", ")}**: ` : ""
+  const { scope, text: title } = splitTitle(pr.title, config)
   const link = `([#${pr.number}](https://github.com/${repo}/pull/${pr.number}))`
   // As in DBackup and SkySend: the issue it closes, then the thanks with the pull request. A line
   // with neither links the pull request, so every line leads somewhere.
@@ -177,8 +191,12 @@ export function entriesOf(pr: PullRequest, config: ChangelogConfig, repo: string
   const people = thanksOf(pr, config, owner)
   const thanks = people.length ? ` Thanks ${people.map((p) => `@${p}`).join(", ")} ${link}` : ""
   const tail = issues || thanks ? `${issues}${thanks}` : ` ${link}`
-  const texts = changelogSection(pr.body)
-  return (texts.length ? texts : [pr.title.trim()]).map((text) => `- ${prefix}${text}${tail}`)
+  const lines = changelogSection(pr.body).map((line) => splitTitle(line, config))
+  // A line of the `## Changelog` section may name its own scope; otherwise it takes the title's.
+  return (lines.length ? lines : [{ scope: null, text: title }]).map((line) => {
+    const s = line.scope ?? scope
+    return `- ${s ? `**${s}**: ` : ""}${line.text}${tail}`
+  })
 }
 
 type Section = { title: string; bump: Bump; entries: string[] }
@@ -193,14 +211,18 @@ export function sections(prs: PullRequest[], config: ChangelogConfig, repo: stri
     if (section === "hidden") continue
     byTitle.get(section === "unlabeled" ? config.unlabeled.title : section.title)!.prs.push(pr)
   }
-  const area = (pr: PullRequest) => pr.labels.find((l) => l.startsWith(config.areaPrefix)) ?? ""
+  // Grouped by scope in the order of the config, unknown scopes last.
+  const scopeRank = (pr: PullRequest) => {
+    const i = config.scopes.findIndex((s) => s.id === splitTitle(pr.title, config).scope)
+    return i < 0 ? config.scopes.length : i
+  }
   return [...byTitle.values()]
     .filter((s) => s.prs.length)
     .map((s) => ({
       title: s.title,
       bump: s.bump,
       entries: [...s.prs]
-        .sort((a, b) => area(a).localeCompare(area(b)) || a.number - b.number)
+        .sort((a, b) => scopeRank(a) - scopeRank(b) || a.number - b.number)
         .flatMap((pr) => entriesOf(pr, config, repo, owner)),
     }))
 }
@@ -251,14 +273,27 @@ export function renderInitialBody(overview: string, version: string): string {
 }
 
 /**
- * The message of the title check, or null when the title can be a line in the release notes.
- * Only what a machine can tell: no type prefix like `feat:`, no full stop, no ticket in brackets.
+ * The message of the title check, or null when the title can be a line in the release notes:
+ * `<scope>: <Text>` with a scope of the config (an internal one only with `changelog: internal`),
+ * the text starting with a capital letter, no tag in brackets, no full stop, at most 90 characters.
  */
-export function titleProblem(title: string): string | null {
+export function titleProblem(title: string, labels: string[], config: ChangelogConfig): string | null {
   const t = title.trim()
-  if (/^[\w-]+(\([^)]*\))?!?:\s/.test(t)) return "Write the title without a type prefix like `feat:` or `fix(web):`; the label says the kind of change."
-  if (/^\[[^\]]*\]/.test(t)) return "Write the title without a tag in brackets at the start."
-  if (/[.]$/.test(t)) return "Write the title without a full stop at the end."
+  const internal = sectionOf(labels, config) === "hidden"
+  const allowed = internal ? [...config.scopes, ...config.internalScopes] : config.scopes
+  const list = allowed.map((s) => s.id).join(", ")
+  const m = TITLE_SCOPE.exec(t)
+  if (!m) return `Start the title with a scope, like \`learning: Show the due forecast\`. Scopes: ${list}. See CONTRIBUTING.md.`
+  if (!allowed.some((s) => s.id === m[1])) {
+    const onlyInternal = config.internalScopes.some((s) => s.id === m[1])
+    return onlyInternal
+      ? `The scope \`${m[1]}\` is only for pull requests labelled changelog: internal. Scopes: ${list}.`
+      : `Unknown scope \`${m[1]}\`. Scopes: ${list}. See CONTRIBUTING.md.`
+  }
+  const text = m[2].trim()
+  if (/^\[[^\]]*\]/.test(text)) return "Write the title without a tag in brackets."
+  if (!/^[A-Z0-9`]/.test(text)) return "Start the text after the scope with a capital letter, like `learning: Show ...`."
+  if (/[.]$/.test(text)) return "Write the title without a full stop at the end."
   if (t.length > 90) return "Keep the title under 90 characters; longer explanations go in a `## Changelog` section of the description."
   return null
 }

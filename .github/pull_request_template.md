@@ -1,7 +1,7 @@
 <!--
 Changelog: give this pull request one label, `changelog: feature`, `changelog: fix`, ... or
 `changelog: internal` to keep it out of the release notes. Its title becomes the line in the notes
-(rules in CONTRIBUTING.md). For a different line or several, add a section:
+and starts with a scope, like `learning: Show the due forecast` (scopes and rules in CONTRIBUTING.md). For a different line or several, add a section:
 
 ## Changelog
 
