@@ -133,7 +133,11 @@
   "admin_reauth_text": "Changing a role and deleting an account need a sign-in from the last 15 minutes.",
   "page_placeholder": "This page is part of the app skeleton and has no content yet.",
   "not_found_title": "Page not found",
-  "back_to_overview": "Back to the overview",
+  "not_found_heading": "We could not find this page.",
+  "not_found_text": "It has moved, is private or never existed. There is no gem to earn here, sorry.",
+  "not_found_badge": "Not earned yet · 0 %",
+  "not_found_home": "To the start page",
+  "not_found_topics": "Browse topics",
   "mail_code_subject": "Confirm your email for {app}",
   "mail_code_intro": "Enter this code in {app} to confirm your email address and create your account:",
   "mail_code_validity": "The code is valid for 10 minutes. Never share it with anyone.",
@@ -1531,9 +1535,6 @@
   "profile_invite_title": "Want to learn too?",
   "profile_invite_text": "Countries, flags, gods and more. Free and open source.",
   "profile_invite_button": "Try {app}",
-  "profile_missing_title": "Profile not found",
-  "profile_missing_text": "There is no public profile called “{name}”. It may be private, or the name may have changed.",
-  "profile_missing_home": "To {app}",
   "profile_og_tagline": "learns with {app}",
   "profile_og_streak": [
     {
