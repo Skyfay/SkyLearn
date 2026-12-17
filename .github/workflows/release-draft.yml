@@ -32,6 +32,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          # Only node runs here: no pnpm, so no package manager cache either.
+          package-manager-cache: false
       - run: node scripts/release/cli.ts draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,6 +46,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          # Only node runs here: no pnpm, so no package manager cache either.
+          package-manager-cache: false
       - run: node scripts/release/cli.ts publish
         env:
           GH_TOKEN: ${{ github.token }}
