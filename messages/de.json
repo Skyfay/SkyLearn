@@ -1362,5 +1362,9 @@
   "settings_accent_too_dark": "Zu dunkel: Knöpfe würden sich im dunklen Design kaum abheben.",
   "settings_accent_low_contrast": "Text auf dieser Farbe wäre schwer lesbar. Wähle einen helleren oder dunkleren Ton.",
   "settings_accent_invalid": "Gib eine Farbe als #RRGGBB ein.",
-  "settings_accent_apply": "Farbe übernehmen"
+  "settings_accent_apply": "Farbe übernehmen",
+  "seo_landing_title": "{app}: Länder, Flaggen, Hauptstädte und mehr lernen",
+  "seo_topics_description": "Alle Themen auf {app}: Länder auf der Karte, Flaggen, Hauptstädte, Wappen, griechische Götter, Planeten und das Periodensystem. Kostenlose Quiz mit verteilter Wiederholung.",
+  "seo_collection_description": "{collection} auf {app}: {packs} Themen mit Quiz und verteilter Wiederholung. Kostenlos, und du kannst ohne Konto loslegen.",
+  "seo_pack_description": "Lerne {title} mit {app}: {count} Karten mit Quiz und verteilter Wiederholung, die dich kurz vor dem Vergessen wieder abfragt. Kostenlos, ohne Konto."
 }

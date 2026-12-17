@@ -3,7 +3,9 @@ import { deleteExpiredAuthRows, deleteUnfinishedAccounts } from "./db/accounts"
 import { createPrisma } from "./db/client"
 import { deleteOldNotices } from "./db/notifications"
 import { deleteStaleThrottles } from "./db/throttle"
-import { LOGO_PATH, serveLogo, serveManifest, servePage } from "./html"
+import { instanceFromEnv, loadContentIndex, LOGO_PATH, serveLogo, serveManifest, servePage } from "./html"
+import { seoSettings } from "./seo/pages"
+import { robotsTxt, sitemapXml } from "./seo/sitemap"
 import { runReminders } from "./notifications/reminders"
 
 // One Worker serves everything: the SPA and content as static assets (wrangler.jsonc → assets),
@@ -15,6 +17,8 @@ export default {
     if (pathname === "/api" || pathname.startsWith("/api/")) return app.fetch(request, env, ctx)
     if (pathname === "/manifest.webmanifest") return serveManifest(env)
     if (pathname === LOGO_PATH) return serveLogo(env)
+    if (pathname === "/robots.txt") return serveRobots(request, env)
+    if (pathname === "/sitemap.xml") return serveSitemap(request, env)
     return servePage(request, env)
   },
 
@@ -36,3 +40,14 @@ export default {
     }
   },
 } satisfies ExportedHandler<Env>
+
+function serveRobots(request: Request, env: Env): Response {
+  return new Response(robotsTxt(seoSettings(env, request)), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } })
+}
+
+async function serveSitemap(request: Request, env: Env): Promise<Response> {
+  const settings = seoSettings(env, request)
+  if (!settings.indexing) return new Response("Not found", { status: 404 })
+  const xml = await sitemapXml({ env, instance: instanceFromEnv(env), content: await loadContentIndex(request, env) }, settings)
+  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } })
+}

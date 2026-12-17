@@ -20,3 +20,17 @@ The start page, the sign-in and the account menu link to the pages that exist. W
 ::: warning
 The texts are yours to write. SkyLearn ships no template, because what a privacy policy must say depends on where you are and how you run the instance.
 :::
+
+## Search engines
+
+Every page reaches the browser with its own title, description and language, so search engines and link previews see more than an empty app shell:
+
+- **Indexed:** the start page (only with `LANDING_PAGE` on), `/topics`, each collection and each topic, and the privacy policy and imprint written in the admin dashboard. Each in English and German, with `hreflang` links between them and a canonical address on `APP_URL`.
+- **Not indexed** (`noindex`): sign-in, setup, recovery, the overview, learning sessions, statistics, settings and the admin dashboard. Unknown addresses answer with status 404.
+- `/sitemap.xml` lists the indexed pages in every language, built on `APP_URL`. `/robots.txt` points to it and keeps crawlers out of `/api/`.
+- Link previews (Open Graph and Twitter cards) use `OG_IMAGE_URL`, or the SkyLearn card while the instance keeps the default name and logo, otherwise the instance's logo.
+
+An instance for a closed group should set `SEARCH_INDEXING` to `"false"`: `robots.txt` then disallows everything, every page carries `noindex` and `/sitemap.xml` answers 404.
+
+Set `APP_URL` to the address users actually open (with `https://`), because the canonical addresses and the sitemap are built on it.
+

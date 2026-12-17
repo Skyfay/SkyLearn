@@ -17,6 +17,8 @@ For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Va
 | `SERVICES_LINKS` | `[]` | Links in the start page's footer: `[{ "label": "Docs", "url": "https://…" }]`, at most 12. A label can be a text or per-language object. |
 | `FOOTER_NOTE` | none | One line in the start page footer, such as `{ "en": "Made in Switzerland", "de": "Made in Switzerland" }`. |
 | `PRIVACY_URL`, `IMPRINT_URL` | none | Privacy policy and imprint on another site. Empty: the pages admins write in the admin dashboard. See [Start and legal pages](/self-hosting/pages). |
+| `SEARCH_INDEXING` | `true` | `"false"` keeps the instance out of search engines: `robots.txt` disallows everything, every page is `noindex` and there is no sitemap. See [Search engines](/self-hosting/pages#search-engines). |
+| `OG_IMAGE_URL` | see below | Image of link previews (Open Graph), 1200 × 630 px, an absolute URL or a path on the instance. Empty: the SkyLearn card while the instance keeps the default name and logo, otherwise its logo. |
 
 Texts that take a per-language object (`{ "en": …, "de": … }`) fall back to English, then to the first entry, for a language that is missing.
 

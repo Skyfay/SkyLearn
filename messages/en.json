@@ -1362,5 +1362,9 @@
   "settings_accent_too_dark": "Too dark: buttons would hardly stand out in the dark theme.",
   "settings_accent_low_contrast": "Text on this colour would be hard to read. Pick a lighter or darker shade.",
   "settings_accent_invalid": "Enter a colour as #RRGGBB.",
-  "settings_accent_apply": "Use this colour"
+  "settings_accent_apply": "Use this colour",
+  "seo_landing_title": "{app}: learn countries, flags, capitals and more",
+  "seo_topics_description": "Every topic on {app}: countries on the map, flags, capitals, coats of arms, Greek gods, planets and the periodic table. Free quizzes with spaced repetition.",
+  "seo_collection_description": "{collection} on {app}: {packs} topics with quizzes and spaced repetition. Free, and you can start without an account.",
+  "seo_pack_description": "Learn {title} with {app}: {count} cards with quizzes and spaced repetition that asks again right before you forget. Free, no account needed."
 }

@@ -19,6 +19,7 @@
     "content:update": "node scripts/content/cli.ts update",
     "content:build": "node scripts/content/cli.ts build",
     "maps:build": "node scripts/maps/build.ts",
+    "brand:og": "node scripts/brand/og-image.mjs",
     "vapid:generate": "node scripts/vapid.mjs",
     "release:preview": "node scripts/release/cli.ts draft --dry-run",
     "release:labels": "node scripts/release/cli.ts labels",
