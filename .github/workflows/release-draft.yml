@@ -1,0 +1,53 @@
+# Keeps a draft release of the next version up to date: version, release notes from the pull
+# requests merged since the last tag, the date once published. Publishing the draft in GitHub
+# creates the tag on main. See scripts/release/README.md.
+name: Release draft
+
+on:
+  push:
+    branches: [main]
+  # After relabelling a merged pull request: Actions > Release draft > Run workflow.
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: release-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          # The notes need every merge commit and tag since the last release.
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          # Only node runs here: no pnpm, so no package manager cache either.
+          package-manager-cache: false
+      - run: node scripts/release/cli.ts draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  published:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          # Only node runs here: no pnpm, so no package manager cache either.
+          package-manager-cache: false
+      - run: node scripts/release/cli.ts publish
+        env:
+          GH_TOKEN: ${{ github.token }}
