@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 import { brand } from "@/lib/instance"
+import { oidcProviderName } from "@/lib/oidc"
 
 // Setup after registration and after a recovery code: username, a sign-in method, then the
 // recovery codes. The session stays restricted to these steps until finish-setup.
@@ -54,7 +55,7 @@ function Welcome() {
       <div className="flex flex-col gap-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-[-0.02em]">{recovery ? m.setup_recovery_title() : m.setup_title()}</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">{recovery ? m.setup_recovery_lead(brand) : m.setup_lead()}</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">{recovery ? m.setup_recovery_lead() : m.setup_lead()}</p>
         </div>
         <ol className="grid grid-cols-3 gap-2 text-[12px]">
           {steps.map((item, index) => {
@@ -149,10 +150,10 @@ function MethodStep({
       ? "passkey"
       : overview.methods.hasPassword
         ? "password"
-        : overview.methods.hasSkyAuth
-          ? "skyauth"
+        : overview.methods.linkedProviders.length
+          ? "provider"
           : null
-  const [done, setDone] = useState<"passkey" | "password" | "skyauth" | null>(existing)
+  const [done, setDone] = useState<"passkey" | "password" | "provider" | null>(existing)
   const [showPassword, setShowPassword] = useState(false)
   const [password, setPassword] = useState("")
   const [repeat, setRepeat] = useState("")
@@ -198,7 +199,7 @@ function MethodStep({
       {done ? (
         <p role="status" className="flex items-center gap-2 rounded-xl border border-brand-line bg-brand-soft px-4 py-3 text-sm">
           <CheckCircle2Icon className="size-5 text-brand-text" aria-hidden="true" />
-          {done === "passkey" ? m.setup_method_done_passkey() : done === "password" ? m.setup_method_done_password() : m.setup_skyauth_done(brand)}
+          {done === "passkey" ? m.setup_method_done_passkey() : done === "password" ? m.setup_method_done_password() : m.setup_provider_done({ provider: oidcProviderName(overview.methods.linkedProviders[0]) })}
         </p>
       ) : (
         <>

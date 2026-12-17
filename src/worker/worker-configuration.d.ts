@@ -15,16 +15,13 @@ interface __BaseEnv_Env {
 	FOOTER_NOTE: {"en":"Made in Switzerland","de":"Made in Switzerland"};
 	MAIL_FROM: "no-reply@mail.skylearn.app";
 	MAIL_REPLY_TO: "support@skylearn.app";
-	SKYAUTH_NAME: "SkyAuth";
+	OIDC_PROVIDERS: [] | [{"id":"skyauth","name":"SkyAuth","issuer":"https://skyauth.ch","clientId":"skylearn"}];
 	ADMIN_USER_IDS: "";
 	APP_URL: string;
 	BETTER_AUTH_SECRET: string;
 	TURNSTILE_ENABLED: string;
 	TURNSTILE_SITE_KEY: string;
 	TURNSTILE_SECRET_KEY: string;
-	SKYAUTH_ISSUER: string;
-	SKYAUTH_CLIENT_ID: string;
-	SKYAUTH_CLIENT_SECRET: string;
 	VAPID_PUBLIC_KEY: string;
 	VAPID_PRIVATE_KEY: string;
 }
@@ -47,17 +44,14 @@ declare namespace Cloudflare {
 		FOOTER_NOTE: {"en":"Made in Switzerland","de":"Made in Switzerland"};
 		MAIL_FROM: "no-reply@mail.skylearn.app";
 		MAIL_REPLY_TO: "support@skylearn.app";
-		SKYAUTH_NAME: "SkyAuth";
+		OIDC_PROVIDERS: [];
 		ADMIN_USER_IDS: "";
 		APP_URL: string;
 		BETTER_AUTH_SECRET: string;
 		TURNSTILE_ENABLED: string;
 		TURNSTILE_SITE_KEY: string;
 		TURNSTILE_SECRET_KEY: string;
-		SKYAUTH_ISSUER: string;
-		SKYAUTH_CLIENT_ID: string;
-		SKYAUTH_CLIENT_SECRET: string;
-		VAPID_PUBLIC_KEY: string;
+					VAPID_PUBLIC_KEY: string;
 		VAPID_PRIVATE_KEY: string;
 	}
 	interface Env extends __BaseEnv_Env {}
@@ -67,7 +61,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "APP_NAME" | "APP_LOGO_URL" | "ACCENT_COLOR" | "LANDING_PAGE" | "SERVICES_NAME" | "SERVICES_LINKS" | "FOOTER_NOTE" | "MAIL_FROM" | "MAIL_REPLY_TO" | "SKYAUTH_NAME" | "ADMIN_USER_IDS" | "APP_URL" | "BETTER_AUTH_SECRET" | "TURNSTILE_ENABLED" | "TURNSTILE_SITE_KEY" | "TURNSTILE_SECRET_KEY" | "SKYAUTH_ISSUER" | "SKYAUTH_CLIENT_ID" | "SKYAUTH_CLIENT_SECRET" | "VAPID_PUBLIC_KEY" | "VAPID_PRIVATE_KEY">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "APP_NAME" | "APP_LOGO_URL" | "ACCENT_COLOR" | "LANDING_PAGE" | "SERVICES_NAME" | "SERVICES_LINKS" | "FOOTER_NOTE" | "MAIL_FROM" | "MAIL_REPLY_TO" | "OIDC_PROVIDERS" | "ADMIN_USER_IDS" | "APP_URL" | "BETTER_AUTH_SECRET" | "TURNSTILE_ENABLED" | "TURNSTILE_SITE_KEY" | "TURNSTILE_SECRET_KEY" | "VAPID_PUBLIC_KEY" | "VAPID_PRIVATE_KEY">> {}
 }
 declare module "*.txt" {
 	const value: string;

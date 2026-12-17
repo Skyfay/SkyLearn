@@ -1,4 +1,5 @@
 import { isAccentId, readInstance, type Instance } from "@shared/instance"
+import { publicOidcProviders } from "./auth/oidc"
 
 // Pages of the SPA pass through the Worker (wrangler.jsonc → assets.run_worker_first) so each
 // instance gets its own name, logo and accent colour in index.html before the first paint, and its
@@ -14,6 +15,7 @@ export const LOGO_PATH = "/brand/logo"
 export function instanceFromEnv(env: Env): Instance {
   const instance = readInstance(env as unknown as Record<string, unknown>)
   if (instance.logoUrl && !instance.logoUrl.startsWith("/")) instance.logoUrl = `${LOGO_PATH}?v=${shortHash(instance.logoUrl)}`
+  instance.oidcProviders = publicOidcProviders(env)
   return instance
 }
 
@@ -23,6 +25,11 @@ const LOGO_TYPES = ["image/svg+xml", "image/png", "image/webp", "image/jpeg", "i
 export async function serveLogo(env: Env): Promise<Response> {
   const source = readInstance(env as unknown as Record<string, unknown>).logoUrl
   if (!source || source.startsWith("/")) return new Response("Not found", { status: 404 })
+  return proxyImage(source)
+}
+
+/** An image from another origin (logo, sign-in provider icon), served from this one. */
+export async function proxyImage(source: string): Promise<Response> {
   const upstream = await fetch(source, { cf: { cacheTtl: 3600, cacheEverything: true } }).catch(() => null)
   const type = upstream?.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase() ?? ""
   if (!upstream?.ok || !LOGO_TYPES.includes(type)) return new Response("Logo unavailable", { status: 502 })

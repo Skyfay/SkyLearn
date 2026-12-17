@@ -6,10 +6,10 @@ BETTER_AUTH_SECRET=dev-secret-change-me-at-least-32-characters
 TURNSTILE_ENABLED=true
 TURNSTILE_SITE_KEY=1x00000000000000000000AA
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
-# SkyAuth stays hidden while these are empty.
-SKYAUTH_ISSUER=
-SKYAUTH_CLIENT_ID=
-SKYAUTH_CLIENT_SECRET=
+# OpenID Connect sign-in (docs/self-hosting/oidc.md): the providers as JSON and one secret each.
+# No provider button shows while OIDC_PROVIDERS is empty.
+# OIDC_PROVIDERS=[{"id":"pocket-id","name":"Pocket ID","issuer":"https://id.example.com","clientId":"skylearn"}]
+# OIDC_CLIENT_SECRET_POCKET_ID=
 # Web Push stays off while this is empty; `pnpm vapid:generate` prints a pair (public key goes in VAPID_PUBLIC_KEY).
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=

@@ -25,3 +25,7 @@ pnpm dev               # http://localhost:5173
 ```
 
 `pnpm validate` runs lint, typecheck and tests. See [CLAUDE.md](CLAUDE.md) for conventions and project layout.
+
+## Self-hosting
+
+- [Sign-in with OpenID Connect](docs/self-hosting/oidc.md): offer sign-in through your own providers (Pocket ID, Authentik, Keycloak, ...).

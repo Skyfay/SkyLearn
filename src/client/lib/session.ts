@@ -33,9 +33,8 @@ export interface AccountOverview {
   onboardingCompleted: boolean
   restriction: "setup" | "recovery" | null
   twoFactorEnabled: boolean
-  methods: { hasPassword: boolean; passkeyCount: number; hasSkyAuth: boolean }
+  methods: { hasPassword: boolean; passkeyCount: number; linkedProviders: string[] }
   recoveryCodesLeft: number
-  skyAuthAvailable: boolean
   isAdmin: boolean
   appearance: Appearance
 }
@@ -51,14 +50,13 @@ export const overviewQuery = queryOptions({
 
 export interface PublicConfig {
   turnstileSiteKey: string | null
-  skyAuth: boolean
 }
 
 export const configQuery = queryOptions({
   queryKey: ["config"],
   queryFn: async () => {
     const { data } = await apiFetch<PublicConfig>("/api/config")
-    return data ?? { turnstileSiteKey: null, skyAuth: false }
+    return data ?? { turnstileSiteKey: null }
   },
   staleTime: Infinity,
 })
