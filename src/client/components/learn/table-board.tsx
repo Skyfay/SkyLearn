@@ -88,7 +88,10 @@ export function TableBoard(props: {
   // Flash the last wrong pick once per pick. The element missed three times stays marked until it
   // is picked; every other cell does nothing until then.
   useEffect(() => {
+    // A new pick ends the flash of the one before, also when it comes before the flash is over
+    // (the timer of that pick is cleared with this effect).
     if (!props.wrong && !props.revealed) {
+      setFlash(null)
       setHint(props.last ? m.map_that_is({ name: props.nameOf(props.last) }) : null)
       return
     }

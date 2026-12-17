@@ -68,11 +68,15 @@ test("a guest finds countries on the easy map; misses cost tries and come back",
   await clickCountry(page, wrong)
   await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "2")
   await expect(page.getByTestId("map-hint")).toContainText("That is")
-  await clickCountry(page, await wrongCountry(page))
+  // The right click comes before the red flash of the miss is over: the flash ends with it.
+  const missed = await wrongCountry(page)
+  await clickCountry(page, missed)
   await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "1")
+  await expect(shape(page, missed)).toHaveAttribute("data-state", "wrong")
   await clickCountry(page, second)
   await expect(target(page)).not.toHaveAttribute("data-key", second)
   await expect(shape(page, second)).toHaveAttribute("data-state", "late")
+  await expect(shape(page, missed)).toHaveAttribute("data-state", "open")
 
   // Three misses: the country stays marked, and only a click on it moves on. It counts as missed.
   const third = await targetKey(page)
