@@ -220,7 +220,7 @@
   "username_taken": "Already taken",
   "username_too_short": "At least 3 characters",
   "username_too_long": "At most 20 characters",
-  "username_invalid_characters": "Only a–z, 0–9, and _ or - between them",
+  "username_invalid_characters": "Only a–z, 0–9 and _ or - between them, no spaces",
   "username_reserved": "This name is reserved for {app} itself. Please choose another one.",
   "setup_method_lead": "How do you want to sign in?",
   "setup_passkey_title": "Passkey",

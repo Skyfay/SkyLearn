@@ -134,7 +134,7 @@ function LogPage() {
                 </span>
                 {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
                 <span className="font-mono text-[11.5px] text-muted-foreground">
-                  {formatDateTime(entry.createdAt)} · {entry.actor.name ? `@${entry.actor.name}` : "–"}
+                  {formatDateTime(entry.createdAt)} · {entry.actor.name ?? "–"}
                 </span>
               </li>
             )
@@ -163,13 +163,13 @@ function Person({ person }: { person: { id: string; name: string | null } }) {
   if (!person.name) return <span className="text-muted-foreground">{m.admin_log_deleted_account()}</span>
   return (
     <Link to="/admin/users" search={{ user: person.id }} className="text-brand-text hover:underline">
-      @{person.name}
+      {person.name}
     </Link>
   )
 }
 
 function Target({ entry }: { entry: LogEntry }) {
   if (!entry.target) return <span className="text-muted-foreground">{m.admin_log_instance()}</span>
-  if (entry.action === "delete_user") return <span className="text-muted-foreground">{entry.target.name ? `@${entry.target.name}` : m.admin_log_deleted_account()}</span>
+  if (entry.action === "delete_user") return <span className="text-muted-foreground">{entry.target.name ?? m.admin_log_deleted_account()}</span>
   return <Person person={entry.target} />
 }

@@ -42,7 +42,7 @@ test("the me tab shows the account, theme and sign-out", async ({ page, uid }) =
   await page.goto("/dashboard")
   await page.getByTestId("tab-me").click()
   await expect(page).toHaveURL(/\/me$/)
-  await expect(page.getByText(`@${account.username}`, { exact: true })).toBeVisible()
+  await expect(page.getByText(account.username, { exact: true })).toBeVisible()
 
   await page.getByRole("radio", { name: "Light" }).click()
   await expect(page.locator("html")).not.toHaveClass(/dark/)

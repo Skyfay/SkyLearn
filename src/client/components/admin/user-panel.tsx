@@ -75,7 +75,7 @@ export function UserPanel({ userId, onClose }: { userId: string; onClose: () => 
   }
 
   const status = userStatus(data)
-  const name = data.username ? `@${data.username}` : data.email
+  const name = data.username ?? data.email
   const locked = data.isSelf
   const isAdmin = data.role === "admin" || data.fixedAdmin
 
@@ -321,7 +321,7 @@ function AuditLog({ data }: { data: AdminUserDetail }) {
             <li key={entry.id} className="flex flex-col px-5 py-2" data-action={entry.action}>
               <span className="text-sm font-medium">{logAction(entry).label}</span>
               {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
-              <span className="text-xs text-muted-foreground">{m.admin_log_by({ name: entry.actor ? `@${entry.actor}` : "–", date: formatDateTime(entry.createdAt) })}</span>
+              <span className="text-xs text-muted-foreground">{m.admin_log_by({ name: entry.actor ?? "–", date: formatDateTime(entry.createdAt) })}</span>
             </li>
           )
         })}

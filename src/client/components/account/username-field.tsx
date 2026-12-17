@@ -90,7 +90,6 @@ export function UsernameField({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="relative">
-        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono text-[15px] text-muted-foreground">@</span>
         <Input
           id={id}
           autoComplete="off"
@@ -99,9 +98,10 @@ export function UsernameField({
           maxLength={USERNAME_MAX_LENGTH + 4}
           aria-describedby={describedBy}
           aria-invalid={availability.state === "problem"}
-          className={cn(inputClass, "pl-7 font-mono")}
+          className={cn(inputClass, "font-mono")}
           value={value}
-          onChange={(event) => onChange(event.target.value.toLowerCase())}
+          // A leading "@" from habit is dropped; spaces stay and are refused like any other character.
+          onChange={(event) => onChange(event.target.value.toLowerCase().replace(/^@/, ""))}
         />
       </div>
       <p id={describedBy} aria-live="polite" className="flex min-h-5 items-center gap-1.5 text-[12px]">

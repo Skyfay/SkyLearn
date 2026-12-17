@@ -58,7 +58,7 @@ function useAccount(): Account | null {
   const username = overview?.username ?? session.user.username ?? null
   return {
     overview,
-    username: username ? `@${username}` : session.user.email,
+    username: username ?? session.user.email,
     email: overview?.email ?? session.user.email,
     isAdmin: !!overview?.isAdmin,
     warnSecurity: !!overview && overview.methods.hasPassword && !overview.twoFactorEnabled,
