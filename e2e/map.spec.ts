@@ -74,12 +74,24 @@ test("a guest finds countries on the easy map; misses cost tries and come back",
   await expect(target(page)).not.toHaveAttribute("data-key", second)
   await expect(shape(page, second)).toHaveAttribute("data-state", "late")
 
-  // Three misses: the country is shown, and the next one is asked.
+  // Three misses: the country stays marked, and only a click on it moves on. It counts as missed.
   const third = await targetKey(page)
   for (let i = 0; i < 3; i++) await clickCountry(page, await wrongCountry(page))
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "0")
+  await expect(shape(page, third)).toHaveAttribute("data-state", "revealed")
+  await expect(page.getByTestId("map-hint")).toContainText("is here. Pick it to go on.")
+  await expect(page.getByTestId("session-count")).toHaveText("3 / 12")
+  // Any other country does nothing now.
+  await clickCountry(page, await wrongCountry(page))
+  await page.waitForTimeout(300)
+  await expect(target(page)).toHaveAttribute("data-key", third)
+  await expect(shape(page, third)).toHaveAttribute("data-state", "revealed")
+  await clickCountry(page, third)
   await expect(target(page)).not.toHaveAttribute("data-key", third)
-  await expect(page.getByTestId("map-hint")).toContainText("is here")
-  await expect(shape(page, third)).toHaveAttribute("data-state", /revealed|failed/)
+  await expect(shape(page, third)).toHaveAttribute("data-state", "failed")
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "3")
+  await expect(page.getByTestId("map-hint")).toBeHidden()
+  await expect(page.getByTestId("session-count")).toHaveText("3 / 12")
 
   // A tap on the open sea is no answer.
   const now = await targetKey(page)
@@ -198,8 +210,35 @@ test("on a touch screen the first tap marks a country and the second confirms it
   await page.waitForTimeout(400)
   await page.touchscreen.tap(...point)
   await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "1")
+
+  // After the third miss one tap on the marked country moves on, without the confirm step.
+  await page.touchscreen.tap(...point)
+  await page.waitForTimeout(400)
+  await page.touchscreen.tap(...point)
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "0")
+  await expect(shape(page, asked)).toHaveAttribute("data-state", "revealed")
+  await bringIntoView(page, asked)
+  await page.touchscreen.tap(...(await pointOf(page, asked)))
+  await expect(page.getByTestId("map-confirm")).toBeHidden()
+  await expect(target(page)).not.toHaveAttribute("data-key", asked)
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "3")
   await context.close()
 })
+
+/** Drags the map with the mouse until a country's label point is in the middle of the map. */
+async function bringIntoView(page: Page, key: string) {
+  const box = (await page.getByTestId("map").boundingBox())!
+  const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2]
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = await pointOf(page, key)
+    if (x > box.x + 40 && x < box.x + box.width - 40 && y > box.y + 40 && y < box.y + box.height - 80) return
+    await page.mouse.move(cx, cy)
+    await page.mouse.down()
+    await page.mouse.move(cx + (cx - x) / 2, cy + (cy - y) / 2, { steps: 8 })
+    await page.mouse.move(cx + (cx - x), cy + (cy - y), { steps: 8 })
+    await page.mouse.up()
+  }
+}
 
 test("map answers are checked on upload", async ({ page, ip, uid }) => {
   await registerWithPasskey(page, uid())

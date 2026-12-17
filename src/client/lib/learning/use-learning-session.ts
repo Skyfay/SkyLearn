@@ -32,7 +32,10 @@ export interface MapState {
   /** Wrong picks for the current item, in order. */
   misses: string[]
   results: MapResults
-  /** The item just missed three times, shown blinking; and the last wrong pick, flashed. */
+  /**
+   * The item just missed three times: it stays marked until the learner picks it, then the next
+   * task follows. Its answer is already stored as wrong. The last wrong pick is only flashed.
+   */
   revealed: string | null
   wrong: string | null
   /** Changes with every pick, so the board can replay its flash. */
@@ -335,13 +338,16 @@ export function useLearningSession(setup: SessionSetup) {
   }
 
   /**
-   * map-tap: the learner picked a country. Right, or the third miss, ends the item and the next
-   * one follows at once (no feedback step, as in the GeoGuessr quiz).
+   * map-tap: the learner picked a country. A right pick ends the item and the next one follows at
+   * once (no feedback step, as in the GeoGuessr quiz). The third miss stores the item as wrong and
+   * marks it on the board; the learner has to pick it before the next one follows, and any other
+   * pick does nothing until then.
    */
   const pick = (givenKey: string) => {
     setState((s) => {
       if (s.phase !== "task" || s.task?.kind !== "map") return s
       const at = Date.now()
+      if (s.map.revealed) return givenKey === s.map.revealed ? advanceMap(s, s.answers, at) : s
       const key = s.task.key
       const map: MapState = { ...s.map, pickId: s.map.pickId + 1, revealed: null, wrong: null }
       if (givenKey !== key) {
@@ -355,15 +361,23 @@ export function useLearningSession(setup: SessionSetup) {
       const answers = [...s.answers, c.answer]
       record(answers, s.startedAt, s.id, true)
       map.results = { ...s.map.results, [key]: attempt }
-      map.revealed = found ? null : key
-      map.misses = []
-      const following = makeTask(c.queue)
-      if (!following.task) {
-        record(answers, s.startedAt, s.id, false)
-        return { ...s, phase: "done", task: null, queue: following.queue, answers, done: s.done + 1, map }
-      }
-      return { ...s, task: following.task, queue: following.queue, answers, done: s.done + 1, shownAt: at, map }
+      const answered = { ...s, queue: c.queue, done: s.done + 1, map }
+      if (found) return advanceMap(answered, answers, at)
+      // Missed three times: the tries stay used up until the learner picks the item.
+      map.revealed = key
+      return { ...answered, answers }
     })
+  }
+
+  /** map-tap: the next task after an answered item, or the end of the session. */
+  const advanceMap = (s: SessionState, answers: UploadAnswer[], at: number): SessionState => {
+    const map: MapState = { ...s.map, pickId: s.map.pickId + 1, misses: [], revealed: null, wrong: null }
+    const following = makeTask(s.queue)
+    if (!following.task) {
+      record(answers, s.startedAt, s.id, false)
+      return { ...s, phase: "done", task: null, queue: following.queue, answers, map }
+    }
+    return { ...s, task: following.task, queue: following.queue, answers, shownAt: at, map }
   }
 
   /** map-tap: zooming or panning ended; the answer time runs from here. */
@@ -399,7 +413,8 @@ export function useLearningSession(setup: SessionSetup) {
     if (s.phase === "task" || s.phase === "feedback") record(s.answers, s.startedAt, s.id, false)
   }
 
-  const open = (task: Task) => (task.kind === "match" ? task.keys.length - state.matched.length : task.kind === "order" ? task.scored.length : 1)
+  // A map item waiting for its click after the third miss is already answered.
+  const open = (task: Task) => (task.kind === "match" ? task.keys.length - state.matched.length : task.kind === "order" ? task.scored.length : task.kind === "map" && state.map.revealed ? 0 : 1)
   const remaining = state.queue.length + (state.task && state.phase === "task" ? open(state.task) : state.task?.kind === "match" ? open(state.task) : 0)
   return { state, choose, type, pair, arrange, pick, zoomed, next, quit, close, total: state.done + remaining, cards: cards.current }
 }

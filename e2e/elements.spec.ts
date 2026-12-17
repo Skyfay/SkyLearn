@@ -22,6 +22,12 @@ test("a found element is named, three misses show the right cell", async ({ page
   const wrong = second === "hydrogen" ? "helium" : "hydrogen"
   for (let i = 0; i < 3; i++) await cell(page, wrong).click()
   await expect(cell(page, second)).toHaveAttribute("data-state", "revealed")
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "0")
+  // Only the marked cell can be picked now, and picking it moves on.
+  await expect(cell(page, wrong)).toBeDisabled()
+  await cell(page, second).click()
+  await expect.poll(() => target(page)).not.toBe(second)
+  await expect(cell(page, second)).toHaveAttribute("data-state", "failed")
   await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "3")
 })
 
