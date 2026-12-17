@@ -62,11 +62,11 @@
   //   VAPID_PRIVATE_KEY      private VAPID key, base64url (pnpm vapid:generate makes the pair)
 
   "env": {
-    // A separate Worker with its own D1, so preview data never touches production.
-    // Build with CLOUDFLARE_ENV=preview.
-    "preview": {
-      "name": "skylearn-preview",
-      "routes": [{ "pattern": "preview.skylearn.app", "custom_domain": true }],
+    // The test instance: a separate Worker with its own D1 and secrets, built from the `dev` branch,
+    // so test data never touches production. Build with CLOUDFLARE_ENV=dev. Behind Cloudflare Access.
+    "dev": {
+      "name": "skylearn-dev",
+      "routes": [{ "pattern": "dev.skylearn.app", "custom_domain": true }],
       "d1_databases": [
         {
           "binding": "DB",
@@ -83,14 +83,18 @@
       ],
       "triggers": { "crons": ["*/15 * * * *"] },
       "vars": {
-        "APP_URL": "https://preview.skylearn.app",
+        "APP_URL": "https://dev.skylearn.app",
         "MAIL_FROM": "no-reply@mail.skylearn.app",
         "MAIL_REPLY_TO": "support@skylearn.app",
-        "TURNSTILE_SITE_KEY": "",
+        // The Turnstile widget of production; its hostname skylearn.app covers the subdomain.
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGy4jMQ6XB7pDUb_",
+        // Empty until the test instance has its own Pocket ID client (redirect URI
+        // https://dev.skylearn.app/api/auth/callback/skyauth).
         "SKYAUTH_ISSUER": "",
         "SKYAUTH_CLIENT_ID": "",
         "ADMIN_USER_IDS": "",
-        "VAPID_PUBLIC_KEY": ""
+        // Its own pair: push subscriptions belong to one origin.
+        "VAPID_PUBLIC_KEY": "BE0KgFnjJEyB3LSYB4XFG2-mAfmIsiL_EUQo2O6WuOqkk3cU6YpH_cIy2IgVvI4nu5pP2_V_qsS9Rie9FxE-puk"
       }
     }
   }

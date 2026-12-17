@@ -1,4 +1,4 @@
-import { GlobeIcon, LandmarkIcon, LayersIcon, MapIcon, OrbitIcon, type LucideIcon } from "lucide-react"
+import { AtomIcon, Building2Icon, FlagIcon, GlobeIcon, LandmarkIcon, LayersIcon, MapIcon, OrbitIcon, ShieldIcon, type LucideIcon } from "lucide-react"
 import type { Difficulty } from "@shared/exercises/registry"
 import type { ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
@@ -18,6 +18,11 @@ const exercises: Record<string, { title: () => string; text: () => string; quest
   "domain-to-name": { title: m.exercise_domain_to_name_title, text: m.exercise_domain_to_name_text, question: m.exercise_domain_to_name_question },
   "name-to-domain": { title: m.exercise_name_to_domain_title, text: m.exercise_name_to_domain_text, question: m.exercise_name_to_domain_question },
   "symbol-to-name": { title: m.exercise_symbol_to_name_title, text: m.exercise_symbol_to_name_text, question: m.exercise_symbol_to_name_question },
+  "symbol-to-element": { title: m.exercise_symbol_to_element_title, text: m.exercise_symbol_to_element_text, question: m.exercise_symbol_to_element_question },
+  "element-to-symbol": { title: m.exercise_element_to_symbol_title, text: m.exercise_element_to_symbol_text, question: m.exercise_element_to_symbol_question },
+  "locate-in-table": { title: m.exercise_locate_in_table_title, text: m.exercise_locate_in_table_text, question: m.exercise_locate_in_table_question },
+  "element-to-number": { title: m.exercise_element_to_number_title, text: m.exercise_element_to_number_text, question: m.exercise_element_to_number_question },
+  "element-to-category": { title: m.exercise_element_to_category_title, text: m.exercise_element_to_category_text, question: m.exercise_element_to_category_question },
   "name-to-roman": { title: m.exercise_name_to_roman_title, text: m.exercise_name_to_roman_text, question: m.exercise_name_to_roman_question },
   "order-from-sun": { title: m.exercise_order_from_sun_title, text: m.exercise_order_from_sun_text, question: m.exercise_order_from_sun_question },
   "name-to-position": { title: m.exercise_name_to_position_title, text: m.exercise_name_to_position_text, question: m.exercise_name_to_position_question },
@@ -58,6 +63,7 @@ const answers: Record<AnswerPreference, { title: () => string; text: () => strin
   match: { title: m.answer_match, text: m.answer_match_text },
   flashcard: undefined,
   "map-tap": undefined,
+  "table-tap": undefined,
   order: undefined,
 }
 
@@ -74,10 +80,11 @@ const collections: Record<string, () => string> = {
   regions: m.collection_regions,
   mythology: m.collection_mythology,
   space: m.collection_space,
+  chemistry: m.collection_chemistry,
 }
 
 /** Collections in the order the sidebar and the start page list them; others follow by id. */
-const COLLECTION_ORDER = ["geography", "regions", "mythology", "space"]
+const COLLECTION_ORDER = ["geography", "regions", "mythology", "space", "chemistry"]
 
 /** The ids of the collections of these packs, in display order. */
 export function collectionIds(packs: readonly { collection: string }[]): string[] {
@@ -89,7 +96,14 @@ export function collectionTitle(id: string): string {
   return collections[id]?.() ?? id
 }
 
-const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, regions: MapIcon, mythology: LandmarkIcon, space: OrbitIcon }
+const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, regions: MapIcon, mythology: LandmarkIcon, space: OrbitIcon, chemistry: AtomIcon }
+
+const kindIcons: Record<string, LucideIcon> = { countries: GlobeIcon, flags: FlagIcon, capitals: Building2Icon, "coats-of-arms": ShieldIcon, cantons: MapIcon, states: MapIcon, "top-20-cities": Building2Icon, "big-cities": Building2Icon }
+
+/** Icon of a kind of pack ("flags"), or of its collection for kinds without their own. */
+export function kindIcon(kind: string, collection: string): LucideIcon {
+  return kindIcons[kind] ?? collectionIcon(collection)
+}
 
 /** "7 regions · 21 packs" for geography, "2 countries · 8 packs" for regions, "2 areas · 3 packs" or "1 pack" elsewhere. */
 export function collectionSummary(id: string, groups: number, packs: number): string {
@@ -116,6 +130,7 @@ const groups: [string, () => string][] = [
   ["greek", m.group_greek],
   ["planets", m.group_planets],
   ["moons", m.group_moons],
+  ["periodic-table", m.group_periodic_table],
 ]
 
 export function groupTitle(id: string): string {
@@ -128,7 +143,22 @@ export function packKind(pack: { shortTitle?: Record<string, string>; title: Rec
 }
 
 /** Kinds in the order the sidebar and the overview show them; others follow by id. */
-const KIND_ORDER = ["countries", "cantons", "states", "flags", "coats-of-arms", "capitals", "top-20-cities", "big-cities", "order", "profiles"]
+const KIND_ORDER = [
+  "countries",
+  "cantons",
+  "states",
+  "flags",
+  "coats-of-arms",
+  "capitals",
+  "top-20-cities",
+  "big-cities",
+  "order",
+  "profiles",
+  "first-20",
+  "up-to-krypton",
+  "metals",
+  "all-118",
+]
 
 export function kindOrder(kind: string): number {
   const index = KIND_ORDER.indexOf(kind)

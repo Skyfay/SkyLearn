@@ -16,9 +16,10 @@ import { Flag } from "@/components/learn/flag"
 import { MapBoard } from "@/components/learn/map-board"
 import { MatchBoard } from "@/components/learn/match-board"
 import { OrderBoard } from "@/components/learn/order-board"
+import { TableBoard, type TableItem } from "@/components/learn/table-board"
 import { clock, difficultyTitle, exerciseQuestion, exerciseTitle, relativeTime } from "@/components/learn/labels"
 import { Gem, gemName } from "@/components/awards/gem"
-import { itemText, localized, pictureProperty, type ContentExercise, type LoadedPack } from "@/lib/content"
+import { itemNumber, itemText, localized, pictureProperty, type ContentExercise, type LoadedPack } from "@/lib/content"
 import { flushOutbox, keepGuestResult, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
 import { useBests, type Best } from "@/lib/learning/bests"
 import { candidate, useLearningSession, type Feedback, type MapState, type Task } from "@/lib/learning/use-learning-session"
@@ -84,7 +85,7 @@ export function LearningSession(props: SessionProps) {
   if (bestBefore.current === undefined && (bests.isSuccess || !userId)) {
     bestBefore.current = bests.data?.find((b) => b.exerciseId === exercise.id && b.format === props.format && b.difficulty === (props.difficulty ?? "")) ?? null
   }
-  const isMap = exercise.modules.some((module) => module.type === "map-tap")
+  const isMap = exercise.modules.some((module) => module.type === "map-tap" || module.type === "table-tap")
   const navigate = useNavigate()
   const packTitle = localized(pack.pack.title)
   const backToTopic = () => void navigate({ to: "/topics/$packId", params: { packId: pack.pack.id } })
@@ -177,7 +178,16 @@ export function LearningSession(props: SessionProps) {
     <div className="flex min-h-svh flex-col">
       <SessionTopBar label={label} done={state.done} total={session.total} progress={progress} startedAt={state.startedAt} onQuit={session.quit} />
       <SessionFrame wide={state.task?.kind === "map"}>
-        {state.task?.kind === "map" ? (
+        {state.task?.kind === "map" && state.task.module === "table-tap" ? (
+          <TableTask
+            pack={pack}
+            exercise={exercise}
+            target={state.task.key}
+            map={state.map}
+            difficulty={props.difficulty ?? "normal"}
+            onPick={session.pick}
+          />
+        ) : state.task?.kind === "map" ? (
           <MapTask
             pack={pack}
             exercise={exercise}
@@ -314,6 +324,49 @@ function MapTask(props: {
           {error ? m.content_error() : m.session_loading()}
         </p>
       )}
+    </div>
+  )
+}
+
+/** A table-tap task: the element to find above the periodic table, with the tries left. */
+function TableTask(props: { pack: LoadedPack; exercise: ContentExercise; target: string; map: MapState; difficulty: Difficulty; onPick: (key: string) => void }) {
+  const { pack, exercise } = props
+  const elements = useMemo<TableItem[]>(
+    () => pack.dataset.items.map((item) => ({ key: item.key, number: itemNumber(item, exercise.answer), symbol: itemText(item, "symbol") })),
+    [pack.dataset.items, exercise.answer],
+  )
+  const nameOf = (key: string) => itemText(pack.items.get(key), "name")
+  const left = MAP_ATTEMPTS - props.map.misses.length
+  return (
+    <div className="flex w-full max-w-[1100px] flex-col gap-3">
+      <section className="flex items-center justify-between gap-4 rounded-2xl border bg-card px-4 py-3 shadow-card md:px-5" aria-live="polite">
+        <div className="flex min-w-0 flex-col">
+          <span className="text-[13px] text-muted-foreground">{exerciseQuestion(exercise.id)}</span>
+          <h1 className="truncate text-[22px] font-semibold tracking-[-0.02em] text-brand-text md:text-[26px]" data-testid="map-target" data-key={props.target}>
+            {itemText(pack.items.get(props.target), exercise.prompt)}
+          </h1>
+        </div>
+        <div className="flex flex-none flex-col items-end gap-1.5">
+          <span className="flex gap-1" role="img" aria-label={m.map_tries_left({ count: left })} data-testid="map-tries" data-left={left}>
+            {Array.from({ length: MAP_ATTEMPTS }, (_, i) => (
+              <span key={i} className={cn("size-2.5 rounded-full", i < left ? "bg-primary" : "bg-destructive/60")} />
+            ))}
+          </span>
+          <span className="font-mono text-xs text-muted-foreground">{difficultyTitle(props.difficulty)}</span>
+        </div>
+      </section>
+      <TableBoard
+        elements={elements}
+        items={pack.keys}
+        target={props.target}
+        results={props.map.results}
+        difficulty={props.difficulty}
+        wrong={props.map.wrong}
+        revealed={props.map.revealed}
+        pickId={props.map.pickId}
+        nameOf={nameOf}
+        onPick={props.onPick}
+      />
     </div>
   )
 }

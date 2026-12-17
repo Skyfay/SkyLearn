@@ -1,5 +1,6 @@
 import type { z } from "zod"
 import { EXERCISE_MODULES, isExerciseModuleType, type PropertyType } from "../exercises/registry.ts"
+import { periodicCell } from "../periodic-table.ts"
 import {
   datasetSchema,
   i18nSchema,
@@ -310,6 +311,20 @@ export function validateContent(raw: RawContent, options: ValidateOptions = {}):
           } else {
             const missing = items.filter((key) => !Object.hasOwn(map.labels, key))
             if (missing.length) error(file, `${where}: map "${id}" has no shape for ${missing.join(", ")}`)
+          }
+        }
+        if (config.success && module.type === "table-tap") {
+          // Every item needs a cell of its own: an atomic number from 1 to 118, used once.
+          const seen = new Map<number, string>()
+          for (const key of items) {
+            const value = data.items.find((entry) => entry.key === key)?.[exercise.answer]
+            if (typeof value !== "number" || !periodicCell(value)) {
+              error(file, `${where}: item "${key}" has no place in the table (${exercise.answer} ${String(value)})`)
+              continue
+            }
+            const other = seen.get(value)
+            if (other) error(file, `${where}: items "${other}" and "${key}" share the place ${value}`)
+            seen.set(value, key)
           }
         }
         const promptType = prompt && askableType(prompt)

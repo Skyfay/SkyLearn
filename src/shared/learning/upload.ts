@@ -31,7 +31,7 @@ export const answerSchema = z.strictObject({
   givenKey: key.nullable(),
   durationMs: z.number().int().min(0).max(UPLOAD_LIMITS.answerMs),
   answeredAt: time,
-  /** map-tap only: the try that found the item (1–3), 0 if it was not found. Correct means found on the first try. */
+  /** map-tap and table-tap only: the try that found the item (1–3), 0 if it was not found. Correct means found on the first try. */
   attempt: z.number().int().min(0).max(MAP_ATTEMPTS).optional(),
 })
 export type UploadAnswer = z.output<typeof answerSchema>
@@ -85,7 +85,7 @@ export function checkUpload(upload: SessionUpload, index: ContentIndex, now: num
     if (answer.givenKey !== null && !datasetItems.has(answer.givenKey)) return "unknown_item"
     if (answer.answeredAt < startedAt || answer.answeredAt > finishedAt) return "answer_outside_session"
     if (!isRatingAllowed(answer.module, answer.correct, answer.rating, upload.difficulty)) return "bad_rating"
-    if (answer.module === "map-tap") {
+    if (answer.module === "map-tap" || answer.module === "table-tap") {
       if (answer.attempt === undefined || answer.correct !== (answer.attempt === 1)) return "bad_attempt"
     } else if (answer.attempt !== undefined) return "bad_attempt"
     answerTime += answer.durationMs

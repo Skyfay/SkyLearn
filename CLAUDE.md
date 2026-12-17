@@ -25,17 +25,17 @@ When this file and the architecture document disagree, the code and this file wi
 9. **Mail goes through `sendMail()`** in `src/worker/mail/send-mail.ts` only (Cloudflare Email Service binding `EMAIL`). Sender `no-reply@mail.skylearn.app`, Reply-To `support@skylearn.app`. `pnpm dev` only logs mails.
 10. **Notifications go through `notify()`** in `src/worker/notifications/service.ts` only: it applies the user's preferences per type and channel and the quiet hours, then hands the notice to every channel in `channels/index.ts` (in-app inbox, Web Push). A new type needs an id in `src/shared/notifications.ts`, defaults there and its texts (`notify_<type>_*`); a new channel (email, ...) is a provider implementing `Channel` plus its id in `CHANNELS`. Texts are never stored, only type and parameters. Push goes only to known push-service hosts (`push-endpoint.ts`).
 11. **No secrets in the repository.** Worker secrets (`BETTER_AUTH_SECRET`, `VAPID_PRIVATE_KEY`, the SkyAuth client secret) are set with `wrangler secret put`; local values go in `.dev.vars` (copy `.dev.vars.example`).
-12. **`main` deploys** to production through Cloudflare Workers Builds. Work on a feature branch with a name of the form `skyfay/<topic>` (never `claude/...`), run `pnpm validate` and `pnpm build`, push the branch and open a pull request into `main`; the owner merges it with a merge commit (no squash). Commit subjects are imperative English without a type prefix. Commits and pull requests carry no AI attribution: no `Co-Authored-By` trailer, no "Generated with" line, no "Requested by", project thread or session links.
+12. **`dev` deploys the test instance, `main` production**, both through Cloudflare Workers Builds. Work on a feature branch with a name of the form `skyfay/<topic>` (never `claude/...`) from `origin/dev`, run `pnpm validate` and `pnpm build`, push the branch and open a pull request into `dev`; it goes live on dev.skylearn.app once merged. A release is a pull request from `dev` into `main`. The owner merges every pull request with a merge commit (no squash). Commit subjects are imperative English without a type prefix. Commits and pull requests carry no AI attribution: no `Co-Authored-By` trailer, no "Generated with" line, no "Requested by", project thread or session links.
 
 ## Commands
 
 ```bash
 pnpm dev                 # SPA + Worker (workerd) + local D1 on http://localhost:5173
 pnpm db:migrate:local    # apply migrations to the local D1 (needed once before pnpm dev)
-pnpm validate            # content check, lint, typecheck, tests (CI runs the same plus the build; pnpm e2e runs in CI only on main or by hand)
+pnpm validate            # content check, lint, typecheck, tests (CI runs the same plus the build; pnpm e2e runs in CI only on dev, main or by hand)
 pnpm content:update      # after changing content/: raise dataset versions in content-lock.json, regenerate content/schemas/
 pnpm e2e                 # Playwright tests against a production build (own server on :5174, SKYLEARN_E2E_PORT moves it; own D1, SkyAuth stand-in)
-pnpm build               # production build into dist/ (CLOUDFLARE_ENV=preview for the preview Worker)
+pnpm build               # production build into dist/ (CLOUDFLARE_ENV=dev for the test instance)
 pnpm db:diff <name>      # next migration from prisma/schema.prisma
 pnpm cf-typegen          # regenerate src/worker/worker-configuration.d.ts after changing wrangler.jsonc
 pnpm maps:build          # cut content/maps/ from Natural Earth again (only when a map changes; commit the result)
@@ -68,8 +68,8 @@ e2e/                      Playwright tests; server.mjs starts the app and the Sk
 
 From the design canvas, round 3: graphite surfaces with a single accent, ultramarine (`#4d5eff` dark, `#3d4bff` light). Font Geist, numbers and small labels in Geist Mono (self-hosted via Fontsource, no Google Fonts). Cards have a 16 px radius, a 1 px border and the `shadow-card` highlight; dotted backgrounds (`--dots`) mark hero cards and empty states.
 
-- **Desktop:** sidebar 264 px, collapsible to a 68 px icon rail (button top left, Ctrl/⌘+B). Order: main menu (Overview, Learn today, Statistics), "Topics" with the packs, then Settings and the account card at the bottom. Top bar 60 px with breadcrumb, language, theme toggle and "Start session". Content column at most 1180 px.
-- **Phone:** header with logo, theme and language; bottom tab bar (Overview, Topics, raised Learn button, Statistics, More); "Topics" opens the sidebar as a sheet. Touch targets at least 44 px.
+- **Desktop:** sidebar 264 px, collapsible to a 68 px icon rail (button top left, Ctrl/⌘+B). Order: main menu (Overview, Learn today, Statistics), "Topics" with the packs, the account card at the bottom. Settings are no sidebar entry: the account card opens a popover with the settings pages, theme, language, the admin dashboard (admins) and sign-out. Top bar 60 px with breadcrumb, language, theme toggle and "Start session". Content column at most 1180 px.
+- **Phone:** header with logo, theme and language; bottom tab bar (Overview, Topics, raised Learn button, Statistics, Me). "Topics" is its own page (`/topics`: search, filter chips, collections; a collection shows a kind selector and a list with progress rings), "Me" (`/me`) holds what the account popover holds. Touch targets at least 44 px.
 - **Gem badges:** five tiers stored as `1` to `5`, shown as Topaz (≥ 50 %), Emerald (≥ 70 %), Amethyst (≥ 80 %), Ruby (≥ 90 %), Diamond (100 %), each with its own colour and cut (design variant A2).
 - **Progress colours:** new grey, learning orange, consolidated yellow, mastered green.
 
@@ -78,7 +78,7 @@ From the design canvas, round 3: graphite surfaces with a single accent, ultrama
 - `@cloudflare/vite-plugin` stays on 1.x with `wrangler.jsonc`: 2.0 (December 2026) replaces it with `cloudflare.config.ts` and the new `cf` CLI. Move with `cf migrate` once that settles.
 - `prisma`, `@prisma/client` and `@prisma/adapter-d1` are pinned to exactly 7.10.1 (npm `latest` points to 8.0 RC). `prisma.config.ts` names a scratch SQLite file only because the CLI needs a datasource; the Worker uses the D1 binding.
 - TypeScript stays on 6.0 until `typescript-eslint` supports 7.
-- Production and preview are separate Workers (`skylearn`, `skylearn-preview` via `env.preview`) with their own D1, because preview versions of one Worker would share the production database.
+- Production and the test instance are separate Workers (`skylearn` on skylearn.app, `skylearn-dev` on dev.skylearn.app via `env.dev`) with their own D1 and secrets, because preview versions of one Worker would share the production database. Keep Workers Builds preview versions (non-production branch builds) off for both.
 
 ## Auth
 
@@ -97,7 +97,7 @@ Better Auth with SkyLearn's own plugin (`src/worker/auth/skylearn-plugin.ts`). T
 
 ## Deploy setup
 
-Both D1 databases exist with jurisdiction `eu` (data stays in the EU); any new database must be created the same way (`wrangler d1 create <name> --jurisdiction eu`). Still to do before the first deploy: set the secrets `BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`, `SKYAUTH_CLIENT_SECRET` and `VAPID_PRIVATE_KEY` (with the matching `VAPID_PUBLIC_KEY` var in `wrangler.jsonc`) per Worker and connect the repository to Workers Builds with build command `pnpm build` and deploy command `pnpm db:migrate:remote && pnpm exec wrangler deploy` (for preview: `CLOUDFLARE_ENV=preview` and `--env preview` on the migration).
+Both D1 databases exist with jurisdiction `eu` (data stays in the EU): `skylearn` for production, `skylearn-preview` for the test instance (created under that name). Any new database must be created the same way (`wrangler d1 create <name> --jurisdiction eu`). Each Worker has its own secrets `BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`, `VAPID_PRIVATE_KEY` (with the matching `VAPID_PUBLIC_KEY` var in `wrangler.jsonc`) and, once it has a Pocket ID client, `SKYAUTH_CLIENT_SECRET`. Workers Builds: `skylearn` builds `main` with build command `pnpm build` and deploy command `pnpm db:migrate:remote && pnpm exec wrangler deploy`; `skylearn-dev` builds `dev` with build command `CLOUDFLARE_ENV=dev pnpm build` and deploy command `pnpm db:migrate:remote:dev && pnpm exec wrangler deploy`. dev.skylearn.app always stays behind Cloudflare Access.
 
 ## Keeping this file useful
 

@@ -62,9 +62,23 @@ test("a flag is found on the map", async ({ page }) => {
   await expect(page.locator("h1")).toHaveCount(0)
 })
 
-test("the account menu opens", async ({ page, uid }) => {
+test("the account menu holds the settings, theme and language", async ({ page, uid }) => {
   await registerWithPasskey(page, uid())
   await page.goto("/dashboard")
+  // Settings are no sidebar entry any more.
+  await expect(page.getByRole("link", { name: "Settings", exact: true })).toHaveCount(0)
   await page.getByRole("button", { name: "Account menu" }).click()
-  await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible()
+  const menu = page.getByRole("dialog")
+  await expect(menu.getByRole("button", { name: "Sign out" })).toBeVisible()
+
+  // The theme switch works in place and keeps the menu open.
+  await menu.getByRole("radio", { name: "Light" }).click()
+  await expect(page.locator("html")).not.toHaveClass(/dark/)
+  await menu.getByRole("radio", { name: "Dark" }).click()
+  await expect(page.locator("html")).toHaveClass(/dark/)
+
+  // A settings entry opens its category and closes the menu.
+  await menu.getByRole("link", { name: "Sign-in & security" }).click()
+  await expect(page).toHaveURL(/\/settings\?section=security/)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
 })
