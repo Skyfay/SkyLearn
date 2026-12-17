@@ -175,6 +175,17 @@ export function endCodeCooldown(email: string, instance?: "smtp" | "resend"): vo
   sqlOnTestDatabase(`DELETE FROM "throttle" WHERE "key" = ${quoted(`otp-cooldown:${subject}`)}`, instance)
 }
 
+/**
+ * Counts `count` answers against an account's daily limit, as if it had stored them in the last
+ * hours, so a test need not upload twenty thousand answers.
+ */
+export function countDailyAnswers(email: string, count: number): void {
+  sqlOnTestDatabase(
+    `INSERT INTO "throttle" ("key", "count", "window_start") SELECT 'answers:' || "id", ${count}, ${Date.now()} FROM "user" WHERE "email" = ${quoted(email)} ` +
+      `ON CONFLICT ("key") DO UPDATE SET "count" = excluded."count", "window_start" = excluded."window_start"`,
+  )
+}
+
 /** Gives an account the admin role. */
 export function makeAdmin(email: string): void {
   sqlOnTestDatabase(`UPDATE "user" SET "role" = 'admin' WHERE "email" = ${quoted(email)}`)

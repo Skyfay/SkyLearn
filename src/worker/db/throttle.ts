@@ -10,19 +10,20 @@ export interface ThrottleResult {
   retryAfter: number
 }
 
-/** Counts one attempt and says whether it is within `limit` per `windowSeconds`. */
+/** Counts one attempt (or `amount` units) and says whether the total is within `limit` per `windowSeconds`. */
 export async function hitThrottle(
   prisma: PrismaClient,
   key: string,
   limit: number,
   windowSeconds: number,
+  amount = 1,
 ): Promise<ThrottleResult> {
   const now = Date.now()
   const expired = now - windowSeconds * 1000
   const rows = await prisma.$queryRaw<{ count: number | bigint; window_start: number | bigint }[]>`
-    INSERT INTO "throttle" ("key", "count", "window_start") VALUES (${key}, 1, ${now})
+    INSERT INTO "throttle" ("key", "count", "window_start") VALUES (${key}, ${amount}, ${now})
     ON CONFLICT ("key") DO UPDATE SET
-      "count" = CASE WHEN "throttle"."window_start" <= ${expired} THEN 1 ELSE "throttle"."count" + 1 END,
+      "count" = CASE WHEN "throttle"."window_start" <= ${expired} THEN ${amount} ELSE "throttle"."count" + ${amount} END,
       "window_start" = CASE WHEN "throttle"."window_start" <= ${expired} THEN ${now} ELSE "throttle"."window_start" END
     RETURNING "count", "window_start"`
   const row = rows[0]
