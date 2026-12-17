@@ -10,7 +10,8 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      # The SQLite database (skylearn.db plus its -wal and -shm files). Back up this volume.
+      # The SQLite database (skylearn.db plus its -wal and -shm files). Back up this volume. A folder
+      # works too (./data:/data): the container makes it its own on start (PUID, PGID).
       - skylearn-data:/data
 
 volumes:
