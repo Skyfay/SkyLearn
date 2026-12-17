@@ -726,6 +726,8 @@
     }
   ],
   "notifications_empty": "Nichts Neues. Erinnerungen und neue Edelsteine erscheinen hier.",
+  "notifications_delete": "Mitteilung löschen",
+  "notifications_clear": "Alle löschen",
   "settings_notifications": "Mitteilungen",
   "settings_notifications_lead": "Was dir {app} mitteilt und wo. Hinweise in der App sind still; Push-Mitteilungen erscheinen auf diesem Gerät auch dann, wenn {app} geschlossen ist.",
   "notify_type_review_due": "Fällige Karten",

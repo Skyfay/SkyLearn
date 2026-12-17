@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { AwardIcon, BellIcon, FlameIcon, LayersIcon, SendIcon } from "lucide-react"
+import { AwardIcon, BellIcon, FlameIcon, LayersIcon, SendIcon, XIcon } from "lucide-react"
 import { Gem, gemName } from "@/components/awards/gem"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -15,7 +15,8 @@ import type { InboxItem } from "@shared/notifications"
 import { brand } from "@/lib/instance"
 
 // The bell in the top bar: the in-app inbox of the notification service. Opening it marks every
-// notice read.
+// notice read; a notice goes with its × button (or Delete on the focused one), all of them with
+// "Clear all".
 
 export function NotificationBell({ signedIn }: { signedIn: boolean }) {
   const queryClient = useQueryClient()
@@ -30,6 +31,20 @@ export function NotificationBell({ signedIn }: { signedIn: boolean }) {
       queryClient.setQueryData<Inbox>(inboxQuery.queryKey, (data) => data && { ...data, unread: 0, items: data.items.map((item) => ({ ...item, read: true })) })
     })
   }
+
+  // Removes notices from the cached inbox right away; the server answer only refreshes it.
+  const drop = (keep: (item: InboxItem) => boolean) =>
+    queryClient.setQueryData<Inbox>(inboxQuery.queryKey, (data) => data && { ...data, items: data.items.filter(keep), unread: data.items.filter((item) => keep(item) && !item.read).length })
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: inboxQuery.queryKey })
+  const remove = (id: string) => {
+    drop((item) => item.id !== id)
+    void apiFetch("/api/notifications/delete", { body: { id } }).then(refresh)
+  }
+  const clear = () => {
+    drop(() => false)
+    void apiFetch("/api/notifications/clear", { body: {} }).then(refresh)
+  }
+  const items = inbox.data?.items ?? []
 
   return (
     <DropdownMenu onOpenChange={onOpenChange}>
@@ -55,14 +70,26 @@ export function NotificationBell({ signedIn }: { signedIn: boolean }) {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[min(360px,calc(100vw-24px))] p-0" data-testid="notification-inbox">
-        <div className="border-b px-3.5 py-2.5 text-sm font-semibold">{m.notifications_title()}</div>
-        {inbox.data?.items.length ? (
+        <div className="flex min-h-11 items-center justify-between gap-2 border-b py-1.5 pr-1.5 pl-3.5">
+          <span className="text-sm font-semibold">{m.notifications_title()}</span>
+          {items.length > 0 && (
+            <Button variant="ghost" size="sm" className="h-8 text-xs text-muted-foreground hover:text-foreground" onClick={clear} data-testid="notifications-clear">
+              {m.notifications_clear()}
+            </Button>
+          )}
+        </div>
+        {items.length ? (
           <div className="flex max-h-[min(420px,70vh)] flex-col overflow-y-auto p-1">
-            {inbox.data.items.map((item) => (
+            {items.map((item) => (
               <DropdownMenuItem
                 key={item.id}
-                className="items-start gap-3 rounded-md px-2.5 py-2.5"
+                className="group/notice items-start gap-3 rounded-md py-2.5 pr-1.5 pl-2.5"
                 onClick={() => item.url && void navigate({ href: item.url })}
+                onKeyDown={(event) => {
+                  if (event.key !== "Delete" && event.key !== "Backspace") return
+                  event.preventDefault()
+                  remove(item.id)
+                }}
                 data-testid="notification-item"
                 data-type={item.type}
               >
@@ -72,6 +99,22 @@ export function NotificationBell({ signedIn }: { signedIn: boolean }) {
                   <span className="font-mono text-[11px] text-muted-foreground">{relativeTime(item.createdAt)}</span>
                 </div>
                 {!item.read && <span className="mt-1.5 size-2 flex-none rounded-full bg-primary" aria-hidden="true" />}
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={m.notifications_delete()}
+                  title={m.notifications_delete()}
+                  className="-my-1 grid size-8 flex-none place-items-center rounded-md text-muted-foreground opacity-60 hover:bg-secondary hover:text-foreground hover:opacity-100 group-focus/notice:opacity-100"
+                  onClick={(event) => {
+                    // Delete only; the notice neither opens nor closes the menu.
+                    event.stopPropagation()
+                    event.preventDefault()
+                    remove(item.id)
+                  }}
+                  data-testid="notification-delete"
+                >
+                  <XIcon aria-hidden="true" className="size-4" />
+                </button>
               </DropdownMenuItem>
             ))}
           </div>
