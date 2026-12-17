@@ -38,7 +38,7 @@ pnpm e2e                 # Playwright tests against a production build (own serv
 pnpm build               # production build into dist/ (CLOUDFLARE_ENV=dev for the test instance)
 pnpm db:diff <name>      # next migration from prisma/schema.prisma
 pnpm cf-typegen          # regenerate src/worker/worker-configuration.d.ts after changing wrangler.jsonc
-pnpm maps:build          # cut content/maps/ from Natural Earth again (only when a map changes; commit the result)
+pnpm maps:build          # cut content/maps/ from Natural Earth and geoBoundaries again (only when a map changes; commit the result)
 pnpm vapid:generate      # a VAPID key pair for Web Push (once per Worker; a new pair drops every subscription)
 ```
 
@@ -58,7 +58,7 @@ src/worker/notifications/ notify(), channels (in-app, push), the daily reminder 
 public/sw.js              service worker: shows push messages (no offline cache yet)
 src/shared/               code for both sides: i18n, content schemas and checks, exercise registry, later FSRS config, awards
 messages/                 UI translations (Paraglide)
-content/                  learning content (datasets and packs); scripts/content/ builds it into public/content/ and public/flags/ (not committed)
+content/                  learning content (datasets and packs); scripts/content/ builds it into public/content/, public/flags/ and public/images/ (not committed)
 prisma/schema.prisma      database schema; migrations/ holds the SQL Wrangler applies
 brand/                    logo sources (glyph, app icon, wordmarks); favicons and PWA icons are in public/
 e2e/                      Playwright tests; server.mjs starts the app and the SkyAuth stand-in, fixtures.ts holds the helpers
