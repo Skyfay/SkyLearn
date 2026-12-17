@@ -3,7 +3,7 @@ name: Validate
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
   # Starts the e2e tests by hand, e.g. for a pull request branch.
   workflow_dispatch:
 
@@ -29,7 +29,7 @@ jobs:
 
   e2e:
     # While the app is being built out, pull requests wait only for `validate`; the e2e tests run
-    # after a merge into main and by hand (Actions > Validate > Run workflow). Run `pnpm e2e`
+    # after a merge into dev or main and by hand (Actions > Validate > Run workflow). Run `pnpm e2e`
     # locally before opening a pull request.
     if: github.event_name != 'pull_request'
     # Account features in a real browser against a production build in `vite preview` with a fresh
