@@ -13,9 +13,9 @@ For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Va
 | `APP_LOGO_URL` | built-in mark | URL of a square SVG or PNG logo, or a path on the instance. Empty keeps the built-in mark. |
 | `ACCENT_COLOR` | `indigo` | A preset (`indigo`, `ultramarine`, `cobalt`, `violet`, `purple`, `coral`, `teal`, `green`) or a hex colour `#rrggbb`. Users can still pick another preset in their settings. |
 | `LANDING_PAGE` | `false` | `"true"` shows the public start page at `/`. Otherwise `/` leads straight into the app. See [Start and legal pages](/self-hosting/pages). |
-| `SERVICES_NAME` | none | Name of a family of services the instance belongs to, shown above `SERVICES_LINKS`. Text or per-language object. |
+| `SERVICES_NAME` | none | Name of a family of services the instance belongs to, used as the heading above `SERVICES_LINKS` in the start page footer. Text or per-language object. |
 | `SERVICES_LINKS` | `[]` | Links in the start page's footer: `[{ "label": "Docs", "url": "https://…" }]`, at most 12. A label can be a text or per-language object. |
-| `FOOTER_NOTE` | none | One line under the sign-in panel and in the footer, such as `{ "en": "Made in Switzerland", "de": "Made in Switzerland" }`. |
+| `FOOTER_NOTE` | none | One line in the start page footer, such as `{ "en": "Made in Switzerland", "de": "Made in Switzerland" }`. |
 | `PRIVACY_URL`, `IMPRINT_URL` | none | Privacy policy and imprint on another site. Empty: the pages admins write in the admin dashboard. See [Start and legal pages](/self-hosting/pages). |
 
 Texts that take a per-language object (`{ "en": …, "de": … }`) fall back to English, then to the first entry, for a language that is missing.

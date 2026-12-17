@@ -31,11 +31,11 @@ export interface Instance {
   accentForeground: string | null
   /** The public start page at "/"; without it "/" leads to the app (sign-in for guests). */
   landingPage: boolean
-  /** Name of the family of services the instance belongs to ("Sky Services"), for texts that mention it. */
+  /** Heading of the start page footer column with SERVICES_LINKS, such as the name of a family of services. */
   servicesName: LocalizedText | null
   /** Links in the start page's footer, under servicesName. */
   servicesLinks: InstanceLink[]
-  /** One line under the sign-in panel and in the footer ("Made in Switzerland"). */
+  /** One line in the start page footer ("Made in Switzerland"). */
   footerNote: LocalizedText | null
   /** Address users can write to; taken from MAIL_REPLY_TO. */
   supportEmail: string | null

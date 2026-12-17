@@ -953,10 +953,8 @@
   "landing_nav_faq": "FAQ",
   "landing_start_free": "Kostenlos starten",
   "landing_open_app": "{app} öffnen",
-  "landing_badge": "Neu in den {services}",
   "landing_title_1": "Merk dir",
   "landing_title_2": "die Welt.",
-  "landing_see_topics": "Themen ansehen",
   "landing_fact_minutes": "5 Min",
   "landing_fact_minutes_label": "pro Tag reichen",
   "landing_fact_modes": "7",
@@ -1059,7 +1057,6 @@
   "landing_mobile_install_text": "Direkt aus dem Browser auf den Homescreen.",
   "landing_mobile_push": "Erinnerung, wenn es Zeit ist",
   "landing_mobile_push_text": "Eine Push-Nachricht, wenn Karten fällig sind oder deine Serie wackelt, mit Ruhezeiten.",
-  "landing_mobile_account": "Ein Konto für alle {services}",
   "landing_mobile_account_text": "Anmelden mit {provider}, Passkey oder E-Mail.",
   "landing_mobile_account_text_plain": "Anmelden mit Passkey oder E-Mail.",
   "landing_phone_label": "{app} auf dem Handy",
@@ -1142,8 +1139,6 @@
   "landing_oss_docs_ready": "Installation, Konfiguration und das Format der Lernpakete stehen in der Dokumentation.",
   "language_auto": "Auto",
   "language_auto_hint": "Folgt der Sprache deines Browsers",
-  "instance_part_of": "Teil der {services}",
-  "landing_badge_plain": "Kostenlos und ohne Werbung",
   "landing_mobile_account_plain": "Ein Konto auf allen Geräten",
   "landing_faq_lead_plain": "Noch etwas unklar?",
   "landing_footer_links": "Links",
@@ -1176,5 +1171,9 @@
   "admin_legal_hint": "Überschriften mit #, Listen mit -, Links als [Text](https://…). Speichere einen leeren Text, um die Seite in dieser Sprache zu entfernen.",
   "admin_legal_error": "Speichern hat nicht geklappt. Bitte versuch es nochmals.",
   "auth_registration_closed": "Die Registrierung bei {app} ist geschlossen. Wenn du ein Konto brauchst, frag die Person, die {app} betreibt.",
-  "error_registration_closed": "Die Registrierung ist auf dieser Instanz geschlossen."
+  "error_registration_closed": "Die Registrierung ist auf dieser Instanz geschlossen.",
+  "landing_badge_open_source": "Open Source",
+  "landing_try_guest": "Ohne Konto ausprobieren",
+  "auth_guest_lead": "Erst mal reinschauen?",
+  "auth_guest_link": "Ohne Konto ausprobieren"
 }
