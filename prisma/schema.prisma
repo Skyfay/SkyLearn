@@ -319,7 +319,7 @@ model LearnChoice {
 model AdminAuditLog {
   id           String   @id
   actorUserId  String   @map("actor_user_id")
-  action       String // ban | unban | revoke_session | revoke_sessions | set_role | delete_user
+  action       String // ban | unban | revoke_session | revoke_sessions | set_role | delete_user | edit_page
   targetUserId String?  @map("target_user_id")
   detail       String? // JSON
   createdAt    DateTime @default(now()) @map("created_at")
@@ -327,6 +327,19 @@ model AdminAuditLog {
   @@index([targetUserId, createdAt])
   @@index([createdAt])
   @@map("admin_audit_log")
+}
+
+/// The instance's own pages (privacy policy, imprint), written by admins in Markdown, one row per
+/// language. An instance can link to pages elsewhere instead (PRIVACY_URL, IMPRINT_URL).
+model InstancePage {
+  kind      String // privacy | imprint (src/shared/legal.ts)
+  locale    String
+  body      String
+  updatedAt DateTime @default(now()) @map("updated_at")
+  updatedBy String?  @map("updated_by")
+
+  @@id([kind, locale])
+  @@map("instance_page")
 }
 
 // ── Notifications ───────────────────────────────────────────────────

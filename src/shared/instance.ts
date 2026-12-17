@@ -39,6 +39,9 @@ export interface Instance {
   supportEmail: string | null
   /** Label of the OpenID Connect sign-in ("Continue with SkyAuth"). */
   skyAuthName: string
+  /** Privacy policy and imprint elsewhere; null: the instance's own page, if admins wrote one. */
+  privacyUrl: string | null
+  imprintUrl: string | null
 }
 
 /** The environment variables readInstance() looks at; every one is optional. */
@@ -52,6 +55,8 @@ export interface InstanceEnv {
   FOOTER_NOTE?: unknown
   MAIL_REPLY_TO?: unknown
   SKYAUTH_NAME?: unknown
+  PRIVACY_URL?: unknown
+  IMPRINT_URL?: unknown
 }
 
 const HEX = /^#[0-9a-f]{6}$/i
@@ -129,6 +134,8 @@ export function readInstance(env: InstanceEnv): Instance {
     footerNote: localized(env.FOOTER_NOTE),
     supportEmail: text(env.MAIL_REPLY_TO),
     skyAuthName: text(env.SKYAUTH_NAME)?.slice(0, 40) ?? "SkyAuth",
+    privacyUrl: safeUrl(env.PRIVACY_URL),
+    imprintUrl: safeUrl(env.IMPRINT_URL),
   }
 }
 

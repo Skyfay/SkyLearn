@@ -15,6 +15,8 @@ const FALLBACK: Instance = {
   footerNote: null,
   supportEmail: null,
   skyAuthName: "SkyAuth",
+  privacyUrl: null,
+  imprintUrl: null,
 }
 
 function read(): Instance {

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { exerciseTitle } from "@/components/learn/labels"
 import { adminOverviewQuery, adminUsersQuery, type AdminUserRow, type UserFilter } from "@/lib/admin"
 import type { ApiError } from "@/lib/api"
+import { LegalEditor } from "@/components/admin/legal-editor"
 import { AdminProblem, formatDate, lastSeen, userStatus } from "@/components/admin/common"
 import { contentIndexQuery, localized } from "@/lib/content"
 import { cn } from "@/lib/utils"
@@ -36,6 +37,7 @@ function AdminPage() {
         <ContentPacks />
       </div>
       <UserTable />
+      <LegalEditor />
     </div>
   )
 }
