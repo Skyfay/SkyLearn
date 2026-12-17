@@ -146,6 +146,24 @@ export function renderBody(list: Section[], date: string | null = null): string 
   return out.join("\n").trimEnd() + "\n"
 }
 
+/** The body of the first release: the date line and a hand-written overview. */
+export function renderInitialBody(overview: string): string {
+  return `${UNRELEASED_LINE}\n\n${overview.trim()}\n`
+}
+
+/**
+ * The message of the title check, or null when the title can be a line in the release notes.
+ * Only what a machine can tell: no type prefix like `feat:`, no full stop, no ticket in brackets.
+ */
+export function titleProblem(title: string): string | null {
+  const t = title.trim()
+  if (/^[\w-]+(\([^)]*\))?!?:\s/.test(t)) return "Write the title without a type prefix like `feat:` or `fix(web):`; the label says the kind of change."
+  if (/^\[[^\]]*\]/.test(t)) return "Write the title without a tag in brackets at the start."
+  if (/[.]$/.test(t)) return "Write the title without a full stop at the end."
+  if (t.length > 90) return "Keep the title under 90 characters; longer explanations go in a `## Changelog` section of the description."
+  return null
+}
+
 export function releasedLine(date: string): string {
   return `*Released: ${date}*`
 }

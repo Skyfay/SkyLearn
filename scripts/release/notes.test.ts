@@ -11,8 +11,10 @@ import {
   mergedPullRequests,
   nextVersion,
   renderBody,
+  renderInitialBody,
   sections,
   stampBody,
+  titleProblem,
   type ChangelogConfig,
   type PullRequest,
 } from "./notes"
@@ -129,5 +131,26 @@ describe("release body", () => {
 
   it("dates in the configured time zone", () => {
     expect(dateIn("Europe/Zurich", new Date("2026-12-17T23:30:00Z"))).toBe("2026-12-18")
+  })
+})
+
+describe("titleProblem", () => {
+  it("accepts a plain imperative title", () => {
+    expect(titleProblem("Show the release date in the notes")).toBeNull()
+    expect(titleProblem("Add flag packs: Europe and Asia")).toBeNull()
+  })
+
+  it("refuses type prefixes, bracket tags, a full stop and long titles", () => {
+    expect(titleProblem("feat: add flags")).toContain("prefix")
+    expect(titleProblem("fix(web)!: map")).toContain("prefix")
+    expect(titleProblem("[WIP] Add flags")).toContain("brackets")
+    expect(titleProblem("Add flags.")).toContain("full stop")
+    expect(titleProblem("A".repeat(91))).toContain("90")
+  })
+})
+
+describe("first release", () => {
+  it("is the placeholder line and the overview", () => {
+    expect(renderInitialBody("First version.\n\n")).toBe(`${UNRELEASED_LINE}\n\nFirst version.\n`)
   })
 })

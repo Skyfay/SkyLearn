@@ -10,8 +10,10 @@ import {
   mergedPullRequests,
   nextVersion,
   renderBody,
+  renderInitialBody,
   sections,
   stampBody,
+  titleProblem,
   type ChangelogConfig,
   type PullRequest,
 } from "./notes.ts"
@@ -71,7 +73,25 @@ function draft(dryRun: boolean): void {
   const repo = repository()
   const owner = repo.split("/")[0]
   const tag = lastTag()
-  const subjects = run("git", ["log", "--merges", "--format=%s", ...(tag ? [`${tag}..HEAD`] : ["HEAD"])]).split("\n")
+  const ours = dryRun ? [] : gh<ApiRelease[]>([`repos/${repo}/releases?per_page=100`]).filter((r) => r.draft && r.body?.includes(UNRELEASED_LINE))
+  const save = (version: string, body: string) => {
+    if (dryRun) return console.log(`\n${body}`)
+    const release = { tag_name: version, target_commitish: "main", name: version, body, draft: true }
+    const [first, ...rest] = ours
+    if (first) gh(["-X", "PATCH", `repos/${repo}/releases/${first.id}`], release)
+    else gh(["-X", "POST", `repos/${repo}/releases`], release)
+    for (const r of rest) gh(["-X", "DELETE", `repos/${repo}/releases/${r.id}`])
+  }
+
+  // Without a tag this is the first release: the version in package.json and the overview in
+  // .github/initial-release.md instead of every pull request merged so far.
+  if (!tag) {
+    const version = `v${JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version as string}`
+    summary(`Draft ${version}: the first release, notes from .github/initial-release.md.`)
+    return save(version, renderInitialBody(fs.readFileSync(path.join(root, ".github/initial-release.md"), "utf8")))
+  }
+
+  const subjects = run("git", ["log", "--merges", "--format=%s", `${tag}..HEAD`]).split("\n")
   const prs: PullRequest[] = mergedPullRequests(subjects).map((n) => {
     const pr = gh<ApiPull>([`repos/${repo}/pulls/${n}`])
     return {
@@ -87,31 +107,17 @@ function draft(dryRun: boolean): void {
   })
   const list = sections(prs, config, repo, owner)
   const bump = bumpOf(list)
-  const ours = dryRun ? [] : gh<ApiRelease[]>([`repos/${repo}/releases?per_page=100`]).filter((r) => r.draft && r.body?.includes(UNRELEASED_LINE))
-
   if (!bump) {
-    summary(`Nothing to release since ${tag ?? "the start"}: no pull request with a changelog label.`)
+    summary(`Nothing to release since ${tag}: no pull request with a changelog label.`)
     for (const r of ours) if (!dryRun) gh(["-X", "DELETE", `repos/${repo}/releases/${r.id}`])
     return
   }
 
-  // The first release takes the version in package.json as it is.
-  const current = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version as string
-  const version = `v${tag ? nextVersion(tag, bump) : current}`
-  const body = renderBody(list)
+  const version = `v${nextVersion(tag, bump)}`
   const unlabeled = prs.filter((pr) => isChange(pr) && labelProblem(pr.labels, config))
-  summary(`Draft ${version} (${bump}) from ${prs.length} pull requests since ${tag ?? "the start"}.`)
+  summary(`Draft ${version} (${bump}) from ${prs.length} pull requests since ${tag}.`)
   if (unlabeled.length) summary(`Without a changelog label: ${unlabeled.map((pr) => pr.number).sort((a, b) => a - b).map((n) => `#${n}`).join(", ")}`)
-  if (dryRun) {
-    console.log(`\n${body}`)
-    return
-  }
-
-  const release = { tag_name: version, target_commitish: "main", name: version, body, draft: true }
-  const [first, ...rest] = ours
-  if (first) gh(["-X", "PATCH", `repos/${repo}/releases/${first.id}`], release)
-  else gh(["-X", "POST", `repos/${repo}/releases`], release)
-  for (const r of rest) gh(["-X", "DELETE", `repos/${repo}/releases/${r.id}`])
+  save(version, renderBody(list))
 }
 
 /** After publishing: the release date replaces the placeholder, the title follows a changed tag. */
@@ -127,13 +133,11 @@ function publish(): void {
 /** Fails a pull request without a changelog label. Releases and syncs between dev and main need none. */
 function checkPr(): void {
   const { pull_request: pr } = event<{ pull_request: ApiPull }>()
-  if (["dev", "main"].includes(pr.head.ref)) return console.log("Release or sync pull request: no label needed.")
-  const problem = labelProblem(pr.labels.map((l) => l.name), config)
-  if (problem) {
-    console.error(`::error::${problem}`)
-    process.exit(1)
-  }
-  console.log("Changelog label present.")
+  if (["dev", "main"].includes(pr.head.ref)) return console.log("Release or sync pull request: no label or title rules.")
+  const problems = [labelProblem(pr.labels.map((l) => l.name), config), titleProblem(pr.title)].filter(Boolean)
+  for (const problem of problems) console.error(`::error::${problem}`)
+  if (problems.length) process.exit(1)
+  console.log("Changelog label and title are fine.")
 }
 
 /** Creates or updates the labels of the config in the repository. */
