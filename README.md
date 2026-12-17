@@ -129,7 +129,7 @@ Pull requests go into the `dev` branch, never into `main`. [CONTRIBUTING.md](CON
 - 💬 **Discord**: [dc.skyfay.ch](https://dc.skyfay.ch)
 - 🐛 **Issues**: bugs and feature requests on [GitHub Issues](https://github.com/Skyfay/SkyLearn/issues)
 - 📧 **Support**: [support@skylearn.app](mailto:support@skylearn.app)
-- 🔒 **Security**: report vulnerabilities privately to [support@skylearn.app](mailto:support@skylearn.app), never in a public issue
+- 🔒 **Security**: report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), never in a public issue
 
 ## 🧪 Development, Testing & Security
 
