@@ -84,10 +84,6 @@ The first account you register becomes admin. Everything else is in the document
 - [Environment variables](https://docs.skylearn.app/self-hosting/environment-variables): every setting of both deployments in one table
 - [Mail](https://docs.skylearn.app/self-hosting/mail), [Registration](https://docs.skylearn.app/self-hosting/registration) and [OpenID Connect](https://docs.skylearn.app/self-hosting/oidc)
 
-## 🧱 Built with
-
-React 19 (TanStack Router and Query, Tailwind 4, shadcn/ui on Base UI, Paraglide for translations) and a Hono API with Better Auth, served together by one Cloudflare Worker. D1 through Prisma 7 is the only database. Spaced repetition with ts-fsrs.
-
 ## 💖 Sponsors
 
 SkyLearn is free and open source. [Sponsoring it](https://github.com/sponsors/Skyfay) keeps it that way, and from $15 a month or $100 once your name shows up here by itself.
