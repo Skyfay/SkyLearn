@@ -104,7 +104,7 @@ test("a guest plays a session; nothing is stored and the end offers an account",
   expect(uploads).toEqual([])
 })
 
-test("the feedback names the flag's official aspect ratio, and the pack lists it", async ({ page, request }) => {
+test("the feedback names the flag's official aspect ratio, and flag packs list it in a column", async ({ page, request }) => {
   const index = await (await request.get("/content/index.json")).json()
   const dataset = await (await request.get(index.datasets.countries.files.en)).json()
   const aspects = new Map<string, string>(dataset.items.map((item: { key: string; flagAspect: string }) => [item.key, item.flagAspect]))
@@ -114,7 +114,12 @@ test("the feedback names the flag's official aspect ratio, and the pack lists it
   await expect(page.getByTestId("feedback-aspect")).toContainText(`aspect ratio ${aspects.get(key)}`)
 
   await page.goto("/topics/flags-europe")
-  await expect(page.getByRole("rowheader", { name: /Switzerland/ })).toContainText("1:1")
+  await expect(page.getByRole("columnheader", { name: "Aspect ratio" })).toBeVisible()
+  await expect(page.getByRole("row", { name: /Switzerland/ })).toContainText("1:1")
+  // Countries on the map and capitals do not ask about the flag: no column there.
+  await page.goto("/topics/countries-europe")
+  await expect(page.getByRole("columnheader", { name: "Item" })).toBeVisible()
+  await expect(page.getByRole("columnheader", { name: "Aspect ratio" })).toHaveCount(0)
 })
 
 test("a missed card comes back in the same session, and the result is saved", async ({ page, ip, uid }) => {
