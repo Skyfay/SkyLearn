@@ -192,8 +192,17 @@ const Numbers = (
   </svg>
 )
 
+/** The countries of the regions collection as outlines: Germany, and Switzerland south of it. */
+const Regions = (
+  <>
+    <RegionOutline id="germany" className={cn(motifSvg, "top-2 right-2 h-[124px] w-[104px] opacity-75")} />
+    <RegionOutline id="switzerland" className={cn(motifSvg, "top-[124px] right-[58px] h-[38px] w-[72px] opacity-75")} />
+  </>
+)
+
 const motifs: Record<string, ReactNode> = {
   geography: Globe,
+  regions: Regions,
   mythology: (
     <>
       <Temple className={cn(motifSvg, "top-1.5 -right-3.5 h-[158px] w-[210px]")} />
