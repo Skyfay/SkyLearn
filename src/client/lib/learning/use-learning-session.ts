@@ -2,7 +2,7 @@ import { useCallback, useReducer, useRef } from "react"
 import type { Difficulty, ExerciseModuleType, SessionFormat } from "@shared/exercises/registry"
 import { checkTypedAnswer, type TypedCandidate } from "@shared/learning/answer"
 import { applyAnswer, schedulesCard, type CardState, type Scheduler } from "@shared/learning/fsrs"
-import { MATCH_PAIRS, MAX_REPEATS, moduleFor, pickChoices, planSession, requeue, shuffle, type AnswerPreference, type Random } from "@shared/learning/plan"
+import { MATCH_PAIRS, MAX_REPEATS, moduleFor, pickChoices, planSession, requeue, shuffle, typeInHelp, type AnswerPreference, type Random, type TypeInHelp } from "@shared/learning/plan"
 import { affectsSchedule, MAP_ATTEMPTS, rateAnswer, type SessionMode } from "@shared/learning/rating"
 import type { SessionUpload, UploadAnswer } from "@shared/learning/upload"
 import { itemText, type ContentExercise, type LoadedPack } from "@/lib/content"
@@ -15,7 +15,7 @@ import { getLocale } from "@/paraglide/runtime.js"
 export type SingleModule = Exclude<ExerciseModuleType, "match" | "flashcard" | "map-tap">
 
 export type Task =
-  | { kind: "single"; key: string; module: SingleModule; choices: string[] }
+  | { kind: "single"; key: string; module: SingleModule; choices: string[]; /** type-in only. */ help: TypeInHelp }
   | { kind: "match"; keys: string[]; names: string[] }
   | { kind: "map"; key: string }
 
@@ -100,6 +100,7 @@ export function useLearningSession(setup: SessionSetup) {
   const repeats = useRef(new Map<string, number>())
   const modules = exercise.modules.map((m) => m.type)
   const similar = pack.dataset.similar[exercise.answer] ?? pack.dataset.similar[exercise.prompt] ?? []
+  const textAnswer = pack.dataset.properties[exercise.answer]?.type === "text"
 
   const makeTask = useCallback(
     (queue: string[]): { task: Task | null; queue: string[] } => {
@@ -119,7 +120,9 @@ export function useLearningSession(setup: SessionSetup) {
       }
       const single: SingleModule = module === "type-in" ? "type-in" : "multiple-choice"
       const choices = single === "multiple-choice" ? pickChoices(key, pack.keys, similar, random) : []
-      return { task: { kind: "single", key, module: single, choices }, queue: rest }
+      // Suggestions only make sense for names, not for numbers.
+      const help = textAnswer ? typeInHelp(cards.current.get(key)) : "free"
+      return { task: { kind: "single", key, module: single, choices, help }, queue: rest }
     },
     // The setup does not change during a session.
     [],
@@ -186,8 +189,8 @@ export function useLearningSession(setup: SessionSetup) {
   )
 
   /** Stores one answer: rating, local card update, requeue after a mistake. */
-  const commit = (s: SessionState, key: string, module: ExerciseModuleType, correct: boolean, givenKey: string | null, durationMs: number, typo: boolean, at: number, attempt?: number) => {
-    const rating = rateAnswer(module, { correct, durationMs, typo, difficulty })
+  const commit = (s: SessionState, key: string, module: ExerciseModuleType, correct: boolean, givenKey: string | null, durationMs: number, typo: boolean, at: number, attempt?: number, assisted?: boolean) => {
+    const rating = rateAnswer(module, { correct, durationMs, typo, difficulty, assisted })
     const answer: UploadAnswer = { itemKey: key, exerciseId: exercise.id, module, correct, rating, givenKey, durationMs: Math.min(durationMs, 600_000), answeredAt: at }
     if (attempt !== undefined) answer.attempt = attempt
     const before = cards.current.get(key)
@@ -225,7 +228,7 @@ export function useLearningSession(setup: SessionSetup) {
         candidate(pack, key, exercise.answer),
         pack.keys.map((k) => candidate(pack, k, exercise.answer)),
       )
-      const c = commit(s, key, "type-in", result.correct, result.matchedKey, at - s.shownAt, result.typo, at)
+      const c = commit(s, key, "type-in", result.correct, result.matchedKey, at - s.shownAt, result.typo, at, undefined, s.task.help === "suggest")
       const answers = [...s.answers, c.answer]
       record(answers, s.startedAt, s.id, true)
       return {

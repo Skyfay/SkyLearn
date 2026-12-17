@@ -168,9 +168,12 @@ export function isDue(state: CardState | undefined, now: number): boolean {
 /** Progress level shown in the app: new grey, learning orange, consolidated yellow, mastered green. */
 export type ProgressLevel = "new" | "learning" | "consolidated" | "mastered"
 
+/** A card in review from this stability (days) on is consolidated. */
+export const CONSOLIDATED_MIN_STABILITY_DAYS = 7
+
 export function progressLevel(sched: Scheduler, state: CardState | undefined, now: number): ProgressLevel {
   if (!state || state.state === 0) return "new"
-  if (state.state === 1 || state.state === 3 || state.stability < 7) return "learning"
+  if (state.state === 1 || state.state === 3 || state.stability < CONSOLIDATED_MIN_STABILITY_DAYS) return "learning"
   if (state.stability > 30 && retrievability(sched, state, now) > 0.9) return "mastered"
   return "consolidated"
 }

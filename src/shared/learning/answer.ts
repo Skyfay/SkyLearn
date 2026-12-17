@@ -1,5 +1,6 @@
-// Checking typed answers. Case, accents, punctuation and extra spaces never matter; on the
-// "normal" difficulty one typo is allowed in longer answers and makes the answer "Hard".
+// Checking typed answers. Case, accents, punctuation and extra spaces never matter; small typos
+// are allowed in longer answers (one from five characters, two from ten) and make the answer
+// "Hard". Also the suggestions shown while typing.
 
 /** Lower case, without accents, punctuation or extra spaces ("Côte d’Ivoire" → "cote d ivoire"). */
 export function normalizeAnswer(value: string): string {
@@ -31,8 +32,14 @@ export function editDistance(a: string, b: string, max = 2): number {
   return rows[a.length][b.length]
 }
 
-/** Answers at least this long (after normalizing) may have one typo. */
-export const TYPO_MIN_LENGTH = 6
+/** Answers at least this long (after normalizing) may have one typo, and two from TWO_TYPOS_MIN_LENGTH. */
+export const TYPO_MIN_LENGTH = 5
+export const TWO_TYPOS_MIN_LENGTH = 10
+
+/** How many typos an answer of this normalized length tolerates. */
+export function allowedTypos(length: number): number {
+  return length >= TWO_TYPOS_MIN_LENGTH ? 2 : length >= TYPO_MIN_LENGTH ? 1 : 0
+}
 
 export interface TypedCandidate {
   key: string
@@ -58,9 +65,49 @@ export function checkTypedAnswer(input: string, expected: TypedCandidate, others
   if (exact(expected)) return { correct: true, typo: false, matchedKey: expected.key }
   const other = others.find((c) => c.key !== expected.key && exact(c))
   if (other) return { correct: false, typo: false, matchedKey: other.key }
-  const close = expected.texts.some((text) => {
+  // The closest accepted spelling, within the typos its length allows.
+  let distance = Infinity
+  for (const text of expected.texts) {
     const target = normalizeAnswer(text)
-    return target.length >= TYPO_MIN_LENGTH && editDistance(given, target, 1) <= 1
-  })
-  return close ? { correct: true, typo: true, matchedKey: expected.key } : { correct: false, typo: false, matchedKey: null }
+    const allowed = allowedTypos(target.length)
+    const d = allowed ? editDistance(given, target, allowed) : Infinity
+    if (d <= allowed) distance = Math.min(distance, d)
+  }
+  if (distance === Infinity) return { correct: false, typo: false, matchedKey: null }
+  // A typo just as close to another item of the pack is ambiguous and does not count.
+  const ambiguous = others.some((c) => c.key !== expected.key && c.texts.some((text) => editDistance(given, normalizeAnswer(text), distance) <= distance))
+  return ambiguous ? { correct: false, typo: false, matchedKey: null } : { correct: true, typo: true, matchedKey: expected.key }
+}
+
+export interface Suggestion {
+  key: string
+  /** The spelling that matched: the name, or an alias when only that fits. */
+  text: string
+}
+
+export const MAX_SUGGESTIONS = 6
+
+/**
+ * The items of the pack that fit what was typed so far, for the type-in suggestions: names that
+ * start with it first, then names with a word that starts with it, then (from three characters)
+ * names that contain it; each group alphabetical. Every item appears once.
+ */
+export function suggestAnswers(input: string, candidates: readonly TypedCandidate[], locale?: string, limit = MAX_SUGGESTIONS): Suggestion[] {
+  const given = normalizeAnswer(input)
+  if (!given) return []
+  const found: (Suggestion & { rank: number })[] = []
+  for (const candidate of candidates) {
+    let best: (Suggestion & { rank: number }) | null = null
+    for (const text of candidate.texts) {
+      const target = normalizeAnswer(text)
+      const rank = target.startsWith(given) ? 0 : target.split(" ").some((word) => word.startsWith(given)) ? 1 : given.length >= 3 && target.includes(given) ? 2 : -1
+      if (rank >= 0 && (!best || rank < best.rank)) best = { key: candidate.key, text, rank }
+    }
+    if (best) found.push(best)
+  }
+  const collator = new Intl.Collator(locale)
+  return found
+    .sort((a, b) => a.rank - b.rank || collator.compare(a.text, b.text))
+    .slice(0, limit)
+    .map(({ key, text }) => ({ key, text }))
 }

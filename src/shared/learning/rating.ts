@@ -23,6 +23,8 @@ export interface RatedAnswer {
   durationMs: number
   /** type-in: accepted with a typo. */
   typo?: boolean
+  /** type-in: suggestions were shown, so recognising the answer was enough; never Easy. */
+  assisted?: boolean
   /** Easy sessions take answers away and make later tasks simpler, so they never rate Easy (4). */
   difficulty?: Difficulty
 }
@@ -44,7 +46,7 @@ function rateRaw(module: ExerciseModuleType, answer: RatedAnswer, flashcardRatin
     case "type-in": {
       const t = RATING_THRESHOLDS["type-in"]
       if (answer.typo || answer.durationMs > t.slowMs) return 2
-      return answer.durationMs < t.fastMs ? 4 : 3
+      return answer.durationMs < t.fastMs && !answer.assisted ? 4 : 3
     }
     case "map-tap":
       // Only a hit on the first try counts as correct (see answer.attempt); the time runs from the
