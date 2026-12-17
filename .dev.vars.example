@@ -13,3 +13,7 @@ SKYAUTH_CLIENT_SECRET=
 # Web Push stays off while this is empty; `pnpm vapid:generate` prints a pair (public key goes in VAPID_PUBLIC_KEY).
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
+# Instance settings (src/shared/instance.ts) override wrangler.jsonc here, e.g. to try a rebrand:
+# APP_NAME=MyLearn
+# ACCENT_COLOR=teal
+# LANDING_PAGE=false

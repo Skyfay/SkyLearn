@@ -3,13 +3,20 @@ import { deleteExpiredAuthRows, deleteUnfinishedAccounts } from "./db/accounts"
 import { createPrisma } from "./db/client"
 import { deleteOldNotices } from "./db/notifications"
 import { deleteStaleThrottles } from "./db/throttle"
+import { LOGO_PATH, serveLogo, serveManifest, servePage } from "./html"
 import { runReminders } from "./notifications/reminders"
 
-// One Worker serves everything: the SPA and content as static assets (wrangler.jsonc → assets)
-// and the API under /api/*. The cron runs every 15 minutes: the daily reminders each time, the
+// One Worker serves everything: the SPA and content as static assets (wrangler.jsonc → assets),
+// the API under /api/*, and the pages and manifest with the instance's settings (html.ts). The cron runs every 15 minutes: the daily reminders each time, the
 // clean-up of auth data and old notices once an hour.
 export default {
-  fetch: app.fetch,
+  fetch(request, env, ctx) {
+    const { pathname } = new URL(request.url)
+    if (pathname === "/api" || pathname.startsWith("/api/")) return app.fetch(request, env, ctx)
+    if (pathname === "/manifest.webmanifest") return serveManifest(env)
+    if (pathname === LOGO_PATH) return serveLogo(env)
+    return servePage(request, env)
+  },
 
   async scheduled(controller, env, ctx) {
     const prisma = createPrisma(env)

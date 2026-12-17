@@ -1,7 +1,14 @@
+import { instance } from "@/lib/instance"
 import { cn } from "@/lib/utils"
 
-/** The SkyLearn mark: a globe under a graduation cap, on the accent tile (source in brand/). */
+/**
+ * The instance's mark: its own logo (APP_LOGO_URL) or SkyLearn's globe under a graduation cap on
+ * the accent tile (source in brand/).
+ */
 export function LogoMark({ className }: { className?: string }) {
+  if (instance.logoUrl) {
+    return <img src={instance.logoUrl} alt="" className={cn("size-[30px] flex-none rounded-[7px] object-contain", className)} />
+  }
   return (
     <span
       className={cn(

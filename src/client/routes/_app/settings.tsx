@@ -49,6 +49,7 @@ import { m } from "@/paraglide/messages.js"
 import { getLocale, locales, type Locale } from "@/paraglide/runtime.js"
 import { PASSKEY_NAME_MAX_LENGTH } from "@shared/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
+import { brand } from "@/lib/instance"
 
 const CATEGORIES = ["account", "security", "notifications", "appearance", "devices", "leave"] as const
 type CategoryId = (typeof CATEGORIES)[number]
@@ -162,7 +163,7 @@ function CategoryContent({ category, overview, report, onChange }: { category: C
   switch (category) {
     case "account":
       return (
-        <Category title={m.settings_account()} lead={m.settings_account_lead()}>
+        <Category title={m.settings_account()} lead={m.settings_account_lead(brand)}>
           <AccountSection overview={overview} report={report} onChange={onChange} />
         </Category>
       )
@@ -178,7 +179,7 @@ function CategoryContent({ category, overview, report, onChange }: { category: C
       )
     case "notifications":
       return (
-        <Category title={m.settings_notifications()} lead={m.settings_notifications_lead()}>
+        <Category title={m.settings_notifications()} lead={m.settings_notifications_lead(brand)}>
           <NotificationsSection report={report} />
         </Category>
       )
@@ -356,7 +357,7 @@ function AccountSection({ overview, report, onChange }: { overview: AccountOverv
           <Field id="settings-username" label={m.setup_step_username()}>
             <UsernameField id="settings-username" value={username} onChange={setUsername} current={overview.username} allowReserved={overview.isAdmin} onValidity={setValid} />
           </Field>
-          <p className="text-[12px] text-muted-foreground">{m.setup_username_lead()}</p>
+          <p className="text-[12px] text-muted-foreground">{m.setup_username_lead(brand)}</p>
           <div className="flex gap-2">
             <Button type="submit" className="h-10 flex-1" disabled={busy || !valid || username === overview.username}>
               {m.common_save()}
@@ -874,8 +875,8 @@ function SkyAuthSection({ overview, report, onChange }: { overview: AccountOverv
 
   return (
     <Section
-      title={m.settings_skyauth()}
-      lead={m.settings_skyauth_lead()}
+      title={m.settings_skyauth(brand)}
+      lead={m.settings_skyauth_lead(brand)}
       status={<StatusPill active={linked}>{linked ? m.settings_status_active() : m.settings_status_inactive()}</StatusPill>}
     >
       <FormError>{error}</FormError>

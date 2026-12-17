@@ -17,6 +17,7 @@ import { isRestricted, overviewQuery, refreshSession, sessionQuery, signOut, typ
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
+import { brand } from "@/lib/instance"
 
 // Setup after registration and after a recovery code: username, a sign-in method, then the
 // recovery codes. The session stays restricted to these steps until finish-setup.
@@ -53,7 +54,7 @@ function Welcome() {
       <div className="flex flex-col gap-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-[-0.02em]">{recovery ? m.setup_recovery_title() : m.setup_title()}</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">{recovery ? m.setup_recovery_lead() : m.setup_lead()}</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">{recovery ? m.setup_recovery_lead(brand) : m.setup_lead()}</p>
         </div>
         <ol className="grid grid-cols-3 gap-2 text-[12px]">
           {steps.map((item, index) => {
@@ -109,7 +110,7 @@ function UsernameStep({ overview, onDone }: { overview: AccountOverview; onDone:
 
   return (
     <form className="flex flex-col gap-4" onSubmit={submit}>
-      <p className="text-sm text-muted-foreground">{m.setup_username_lead()}</p>
+      <p className="text-sm text-muted-foreground">{m.setup_username_lead(brand)}</p>
       <FormError>{error}</FormError>
       <Field id="setup-username" label={m.setup_step_username()}>
         <UsernameField id="setup-username" value={username} onChange={setUsername} current={overview.username} allowReserved={overview.isAdmin} onValidity={setValid} />
@@ -197,7 +198,7 @@ function MethodStep({
       {done ? (
         <p role="status" className="flex items-center gap-2 rounded-xl border border-brand-line bg-brand-soft px-4 py-3 text-sm">
           <CheckCircle2Icon className="size-5 text-brand-text" aria-hidden="true" />
-          {done === "passkey" ? m.setup_method_done_passkey() : done === "password" ? m.setup_method_done_password() : m.setup_skyauth_done()}
+          {done === "passkey" ? m.setup_method_done_passkey() : done === "password" ? m.setup_method_done_password() : m.setup_skyauth_done(brand)}
         </p>
       ) : (
         <>
@@ -294,7 +295,7 @@ function CodesStep({ codes, email }: { codes: string[]; email: string }) {
           await navigate({ to: "/dashboard" })
         }}
       >
-        {m.codes_done()}
+        {m.codes_done(brand)}
       </Button>
     </div>
   )

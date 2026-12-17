@@ -6,11 +6,25 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
-  // The SPA from the Vite build. Unknown paths fall back to index.html; /api/* always reaches the Worker.
+  // The SPA from the Vite build. Unknown paths fall back to index.html. The API and the pages reach
+  // the Worker first (it writes the instance settings into index.html, src/worker/html.ts); static
+  // files are served directly.
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/content/*",
+      "!/flags/*",
+      "!/images/*",
+      "!/icons/*",
+      "!/sw.js",
+      "!/theme-init.js",
+      "!/favicon.ico",
+      "!/icon.svg",
+      "!/apple-touch-icon.png"
+    ]
   },
 
   "routes": [{ "pattern": "skylearn.app", "custom_domain": true }],
@@ -41,6 +55,24 @@
   "triggers": { "crons": ["*/15 * * * *"] },
 
   "vars": {
+    // The instance (src/shared/instance.ts). Everything is optional: without it the instance is
+    // called SkyLearn, uses the built-in logo and ultramarine, and "/" leads straight into the app.
+    "APP_NAME": "SkyLearn",
+    // URL of a square SVG or PNG logo; empty keeps the built-in mark.
+    "APP_LOGO_URL": "",
+    // A preset (ultramarine, violet, pink, red, orange, green, teal, sky) or a hex colour (#rrggbb).
+    "ACCENT_COLOR": "ultramarine",
+    // The public start page at "/".
+    "LANDING_PAGE": "true",
+    // The family of services the instance belongs to, its links in the start page's footer, and one
+    // line under the sign-in panel and in the footer. Texts are a string or one per locale.
+    "SERVICES_NAME": "Sky Services",
+    "SERVICES_LINKS": [
+      { "label": "SkyAuth", "url": "https://skyauth.ch" },
+      { "label": "SkySend", "url": "https://skysend.app" },
+      { "label": "SkyChess", "url": "https://skychess.ch" }
+    ],
+    "FOOTER_NOTE": { "en": "Made in Switzerland", "de": "Made in Switzerland" },
     "APP_URL": "https://skylearn.app",
     "MAIL_FROM": "no-reply@mail.skylearn.app",
     "MAIL_REPLY_TO": "support@skylearn.app",
@@ -48,7 +80,9 @@
     // Worker secret).
     "TURNSTILE_ENABLED": "true",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGy4jMQ6XB7pDUb_",
-    // SkyAuth (Pocket ID). Empty issuer or client id hides "Continue with SkyAuth".
+    // SkyAuth (any OpenID Connect provider, built for Pocket ID). Empty issuer or client id hides
+    // "Continue with SkyAuth"; SKYAUTH_NAME is the name the buttons and texts show.
+    "SKYAUTH_NAME": "SkyAuth",
     "SKYAUTH_ISSUER": "https://skyauth.ch",
     "SKYAUTH_CLIENT_ID": "skylearn",
     // Optional fallback: comma-separated user ids that are always admins. Normally empty: the first
@@ -85,6 +119,17 @@
       ],
       "triggers": { "crons": ["*/15 * * * *"] },
       "vars": {
+        "APP_NAME": "SkyLearn",
+        "APP_LOGO_URL": "",
+        "ACCENT_COLOR": "ultramarine",
+        "LANDING_PAGE": "true",
+        "SERVICES_NAME": "Sky Services",
+        "SERVICES_LINKS": [
+          { "label": "SkyAuth", "url": "https://skyauth.ch" },
+          { "label": "SkySend", "url": "https://skysend.app" },
+          { "label": "SkyChess", "url": "https://skychess.ch" }
+        ],
+        "FOOTER_NOTE": { "en": "Made in Switzerland", "de": "Made in Switzerland" },
         "APP_URL": "https://dev.skylearn.app",
         "MAIL_FROM": "no-reply@mail.skylearn.app",
         "MAIL_REPLY_TO": "support@skylearn.app",
@@ -93,6 +138,7 @@
         "TURNSTILE_SITE_KEY": "",
         // Empty until the test instance has its own Pocket ID client (redirect URI
         // https://dev.skylearn.app/api/auth/callback/skyauth).
+        "SKYAUTH_NAME": "SkyAuth",
         "SKYAUTH_ISSUER": "",
         "SKYAUTH_CLIENT_ID": "",
         "ADMIN_USER_IDS": "",

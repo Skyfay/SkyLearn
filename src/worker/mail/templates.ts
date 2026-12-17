@@ -8,33 +8,39 @@ interface Context {
   locale: Locale
   appUrl: string
   support: string
+  /** The instance's name (APP_NAME) and the name of its OpenID Connect sign-in (SKYAUTH_NAME). */
+  app: string
+  provider: string
 }
 
 /** The 6-digit code that confirms the address of a new account. */
 export function registrationCodeMail(to: string, code: string, ctx: Context): Mail {
   const o = { locale: ctx.locale }
-  const lines = [m.mail_code_intro({}, o), "", code, "", m.mail_code_validity({}, o), m.mail_code_ignore({}, o)]
-  return compose(to, m.mail_code_subject({}, o), lines, ctx, code)
+  const b = { app: ctx.app }
+  const lines = [m.mail_code_intro(b, o), "", code, "", m.mail_code_validity({}, o), m.mail_code_ignore({}, o)]
+  return compose(to, m.mail_code_subject(b, o), lines, ctx, code)
 }
 
 /** Sent instead of a code when the address already has a finished account. */
 export function accountExistsMail(to: string, ctx: Context): Mail {
   const o = { locale: ctx.locale }
+  const b = { app: ctx.app }
   const signInUrl = `${ctx.appUrl}${ctx.locale === "en" ? "" : `/${ctx.locale}`}/login`
   const lines = [
-    m.mail_exists_body({}, o),
+    m.mail_exists_body(b, o),
     "",
-    m.mail_exists_signin({ url: signInUrl }, o),
+    m.mail_exists_signin({ url: signInUrl, provider: ctx.provider }, o),
     m.mail_exists_recover({}, o),
     "",
     m.mail_exists_ignore({}, o),
   ]
-  return compose(to, m.mail_exists_subject({}, o), lines, ctx)
+  return compose(to, m.mail_exists_subject(b, o), lines, ctx)
 }
 
 function compose(to: string, subject: string, lines: string[], ctx: Context, highlight?: string): Mail {
   const footer = m.mail_footer({ support: ctx.support }, { locale: ctx.locale })
-  const text = [...lines, "", "—", "SkyLearn · skylearn.app", footer].join("\n")
+  const signature = `${ctx.app} · ${new URL(ctx.appUrl).host}`
+  const text = [...lines, "", "—", signature, footer].join("\n")
   const html = [
     '<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.5;color:#18181b;max-width:480px">',
     ...lines.map((line) =>
@@ -44,7 +50,7 @@ function compose(to: string, subject: string, lines: string[], ctx: Context, hig
           ? `<p style="font-family:ui-monospace,Menlo,monospace;font-size:28px;letter-spacing:0.2em;font-weight:600;margin:16px 0">${escapeHtml(line)}</p>`
           : `<p style="margin:0 0 8px">${escapeHtml(line)}</p>`,
     ),
-    `<p style="margin:24px 0 0;font-size:13px;color:#71717a">SkyLearn · skylearn.app<br>${escapeHtml(footer)}</p>`,
+    `<p style="margin:24px 0 0;font-size:13px;color:#71717a">${escapeHtml(signature)}<br>${escapeHtml(footer)}</p>`,
     "</div>",
   ].join("")
   return { to, subject, text, html }

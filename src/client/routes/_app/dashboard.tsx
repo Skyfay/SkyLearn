@@ -13,6 +13,7 @@ import { overviewQuery } from "@/lib/session"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import { brand } from "@/lib/instance"
 
 // The overview of the design canvas ("Desktop · Übersicht"): greeting, what is due today in the
 // packs of "Learn today" with a bar per topic, the streak with the last 14 days, the topics with
@@ -46,7 +47,7 @@ function Dashboard() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-semibold tracking-[-0.03em]">{userId && name ? m.dashboard_greeting({ name }) : m.dashboard_greeting_guest()}</h1>
+        <h1 className="text-[28px] font-semibold tracking-[-0.03em]">{userId && name ? m.dashboard_greeting({ name }) : m.dashboard_greeting_guest(brand)}</h1>
         <span className="text-sm text-muted-foreground">
           {new Intl.DateTimeFormat(getLocale(), { weekday: "long", day: "numeric", month: "long" }).format(new Date())}
           {run && ` · ${run.current ? m.dashboard_streak_line({ count: run.current }) : m.dashboard_streak_start()}`}

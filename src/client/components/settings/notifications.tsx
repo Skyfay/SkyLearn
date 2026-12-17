@@ -21,6 +21,7 @@ import {
   type NotificationSettings,
   type NotificationType,
 } from "@shared/notifications"
+import { brand } from "@/lib/instance"
 
 // Settings of the notification service: push on this device, which notice goes where, the daily
 // reminder time, quiet hours and the time zone. Every change is saved at once.
@@ -226,7 +227,7 @@ function PushControl({ data, report }: { data: SettingsResponse; report: Report 
     const result = await enablePush(data.push.publicKey)
     setBusy(false)
     if (result.ok) return setActive(true)
-    setProblem(result.reason === "denied" ? m.settings_push_denied() : result.reason === "unsupported" ? m.settings_push_unsupported() : report(result.error ?? null))
+    setProblem(result.reason === "denied" ? m.settings_push_denied(brand) : result.reason === "unsupported" ? m.settings_push_unsupported() : report(result.error ?? null))
   }
 
   const turnOff = async () => {
@@ -247,9 +248,9 @@ function PushControl({ data, report }: { data: SettingsResponse; report: Report 
 
   let hint: string | null = null
   if (!data.push.available) hint = m.settings_push_unavailable()
-  else if (support === "ios-browser") hint = m.settings_push_ios()
+  else if (support === "ios-browser") hint = m.settings_push_ios(brand)
   else if (support === "unsupported") hint = m.settings_push_unsupported()
-  else if (typeof Notification !== "undefined" && Notification.permission === "denied" && !active) hint = m.settings_push_denied()
+  else if (typeof Notification !== "undefined" && Notification.permission === "denied" && !active) hint = m.settings_push_denied(brand)
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border bg-background/40 p-4" data-testid="push-control">

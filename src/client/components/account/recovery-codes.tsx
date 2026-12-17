@@ -3,12 +3,13 @@ import { CheckIcon, CopyIcon, DownloadIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import { brand } from "@/lib/instance"
 
 /** The ten recovery codes, shown once, with copy and download. */
 export function RecoveryCodes({ codes, email }: { codes: string[]; email: string }) {
   const [copied, setCopied] = useState(false)
   const text = [
-    m.codes_file_title({ email }),
+    m.codes_file_title({ ...brand, email }),
     m.codes_file_note({ date: new Date().toLocaleDateString(getLocale()) }),
     "",
     ...codes,

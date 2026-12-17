@@ -1,10 +1,12 @@
 import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
+import { instanceNote, InstanceLinks } from "@/components/layout/instance-links"
 import { LanguageSwitch } from "@/components/layout/language-switch"
 import { LogoMark } from "@/components/layout/logo"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+import { instance } from "@/lib/instance"
 
 // Frame of the sign-in, recovery and setup pages (design board R3-Login): the form column on the
 // left, a dotted panel with a sample card on the right (desktop only).
@@ -15,7 +17,7 @@ export function AuthShell({ children, panel = true }: { children: ReactNode; pan
         <header className="flex h-[60px] items-center justify-between gap-3 px-5 md:px-8">
           <Link to="/" className="inline-flex items-center gap-2.5 font-semibold tracking-tight">
             <LogoMark />
-            {m.app_name()}
+            {instance.name}
           </Link>
           <div className="flex items-center gap-2">
             <LanguageSwitch />
@@ -25,6 +27,7 @@ export function AuthShell({ children, panel = true }: { children: ReactNode; pan
         <main className="flex flex-1 items-start justify-center px-5 pt-6 pb-12 md:items-center md:px-8">
           <div className="w-full max-w-[400px]">{children}</div>
         </main>
+        <InstanceLinks className="justify-center px-5 pb-6 md:px-8" />
       </div>
       {panel && <AuthPanel />}
     </div>
@@ -65,7 +68,7 @@ function AuthPanel() {
         </div>
       </div>
 
-      <p className="relative font-mono text-[11px] text-muted-foreground">{m.auth_panel_note()}</p>
+      <p className="relative font-mono text-[11px] text-muted-foreground">{instanceNote()}</p>
     </aside>
   )
 }

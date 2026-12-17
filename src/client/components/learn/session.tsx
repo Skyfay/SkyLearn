@@ -27,6 +27,7 @@ import { useMap } from "@/lib/map/use-map"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import { brand } from "@/lib/instance"
 
 // The learning session of the design canvas ("Lern-Session", desktop and mobile): a top bar with
 // "End", progress, timer and theme; the task in a card on a dotted ground; feedback below it (on
@@ -807,7 +808,7 @@ function Summary(props: {
       {props.guest && total > 0 && (
         <section className="relative flex w-full max-w-[620px] flex-col gap-3 overflow-hidden rounded-[20px] border border-brand-line bg-brand-soft p-6" data-testid="guest-save">
           <h2 className="text-[17px] font-semibold">{m.guest_save_title()}</h2>
-          <p className="text-sm leading-[1.5] text-muted-foreground">{m.guest_save_text()}</p>
+          <p className="text-sm leading-[1.5] text-muted-foreground">{m.guest_save_text(brand)}</p>
           <div className="flex flex-wrap gap-2">
             <Button nativeButton={false} render={<Link to="/login" search={{ tab: "register" }} />} className="h-10 rounded-[10px] px-4 font-semibold">
               {m.guest_create_account()}
