@@ -48,7 +48,15 @@ describe("describePage", () => {
     const block = /fullPaths:([\s\S]*?)fileRoutesByTo/.exec(routeTree)?.[1] ?? ""
     const paths = [...block.matchAll(/'([^']+)'/g)].map((match) => match[1].replace(/\$packId/, "flags-europe").replace(/\$[a-zA-Z]+/, "geography"))
     expect(paths.length).toBeGreaterThan(10)
-    for (const route of paths) expect(page(route).status, route).toBe(200)
+    for (const route of paths.filter((path) => !path.startsWith("/user/"))) expect(page(route).status, route).toBe(200)
+  })
+
+  it("shows a public profile and answers 404 for any other name", () => {
+    const profile = { username: "ada", indexable: false, image: "/api/users/ada/og.png?lang=en&v=1" }
+    expect(page("/user/ada")).toMatchObject({ status: 404, index: false })
+    expect(describePage(new URL("https://learn.example/user/ada"), instance(), settings(), content, profile)).toMatchObject({ status: 200, index: false, type: "profile" })
+    expect(describePage(new URL("https://learn.example/user/ada"), instance(), settings(), content, { ...profile, indexable: true }).index).toBe(true)
+    expect(describePage(new URL("https://learn.example/user/ada"), instance(), settings({ indexing: false }), content, { ...profile, indexable: true }).index).toBe(false)
   })
 
   it("names collections like the client", () => {

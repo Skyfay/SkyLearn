@@ -21,6 +21,7 @@ import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppMeRouteImport } from './routes/_app/me'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppStatsRouteImport } from './routes/_app/stats'
+import { Route as UserUsernameRouteImport } from './routes/user.$username'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
 import { Route as AppAdminInstanceRouteImport } from './routes/_app/admin/instance'
 import { Route as AppAdminLegalRouteImport } from './routes/_app/admin/legal'
@@ -92,6 +93,11 @@ const AppStatsRoute = AppStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AppRoute,
 } as any)
+const UserUsernameRoute = UserUsernameRouteImport.update({
+  id: '/user/$username',
+  path: '/user/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/me': typeof AppMeRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/user/$username': typeof UserUsernameRoute
   '/admin/instance': typeof AppAdminInstanceRoute
   '/admin/legal': typeof AppAdminLegalRoute
   '/admin/log': typeof AppAdminLogRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/me': typeof AppMeRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/user/$username': typeof UserUsernameRoute
   '/admin/instance': typeof AppAdminInstanceRoute
   '/admin/legal': typeof AppAdminLegalRoute
   '/admin/log': typeof AppAdminLogRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/_app/me': typeof AppMeRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/stats': typeof AppStatsRoute
+  '/user/$username': typeof UserUsernameRoute
   '/_app/admin/instance': typeof AppAdminInstanceRoute
   '/_app/admin/legal': typeof AppAdminLegalRoute
   '/_app/admin/log': typeof AppAdminLogRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/me'
     | '/settings'
     | '/stats'
+    | '/user/$username'
     | '/admin/instance'
     | '/admin/legal'
     | '/admin/log'
@@ -259,6 +269,7 @@ export interface FileRouteTypes {
     | '/me'
     | '/settings'
     | '/stats'
+    | '/user/$username'
     | '/admin/instance'
     | '/admin/legal'
     | '/admin/log'
@@ -284,6 +295,7 @@ export interface FileRouteTypes {
     | '/_app/me'
     | '/_app/settings'
     | '/_app/stats'
+    | '/user/$username'
     | '/_app/admin/instance'
     | '/_app/admin/legal'
     | '/_app/admin/log'
@@ -305,6 +317,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   RecoverRoute: typeof RecoverRoute
   WelcomeRoute: typeof WelcomeRoute
+  UserUsernameRoute: typeof UserUsernameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -392,6 +405,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/stats'
       preLoaderRoute: typeof AppStatsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/user/$username': {
+      id: '/user/$username'
+      path: '/user/$username'
+      fullPath: '/user/$username'
+      preLoaderRoute: typeof UserUsernameRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/admin/': {
       id: '/_app/admin/'
@@ -531,6 +551,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   RecoverRoute: RecoverRoute,
   WelcomeRoute: WelcomeRoute,
+  UserUsernameRoute: UserUsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

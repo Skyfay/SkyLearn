@@ -1,7 +1,9 @@
 import { isAccentId, readInstance, type Instance } from "@shared/instance"
 import { publicOidcProviders } from "./auth/oidc"
 import { headTags } from "./seo/head"
-import { describePage, seoSettings, splitUrl, type ContentIndex } from "./seo/pages"
+import { createPrisma } from "./db/client"
+import type { Locale } from "../client/paraglide/runtime.js"
+import { describePage, profilePath, seoSettings, splitUrl, type ContentIndex, type ProfilePage } from "./seo/pages"
 
 // Pages of the SPA pass through the Worker (wrangler.jsonc → assets.run_worker_first) so each
 // instance gets its own name, logo and accent colour in index.html before the first paint, and its
@@ -46,7 +48,7 @@ export async function proxyImage(source: string): Promise<Response> {
   })
 }
 
-function shortHash(value: string): string {
+export function shortHash(value: string): string {
   let hash = 5381
   for (let i = 0; i < value.length; i++) hash = ((hash << 5) + hash + value.charCodeAt(i)) >>> 0
   return hash.toString(36)
@@ -65,8 +67,11 @@ export async function servePage(request: Request, env: Env): Promise<Response> {
   const settings = seoSettings(env, request)
   const url = new URL(request.url)
   // Only topic and collection pages need the packs.
-  const content = /^\/(topics|collections)\/./.test(splitUrl(url).path) ? await loadContentIndex(request, env) : null
-  const meta = describePage(url, instance, settings, content)
+  const { path, locale } = splitUrl(url)
+  const content = /^\/(topics|collections)\/./.test(path) ? await loadContentIndex(request, env) : null
+  const username = profilePath(path)
+  const profile = username === null ? null : await profilePage(env, username, locale)
+  const meta = describePage(url, instance, settings, content, profile)
   const page = renderPage(await response.text(), instance, { locale: meta.locale, title: meta.title, head: headTags(meta, instance, settings) })
   const headers = new Headers(response.headers)
   headers.delete("Content-Length")
@@ -76,6 +81,19 @@ export async function servePage(request: Request, env: Env): Promise<Response> {
   if (!meta.index) headers.set("X-Robots-Tag", "noindex")
   const status = fallback && meta.status === 404 ? 404 : response.status
   return new Response(page, { status, statusText: status === 404 ? "Not Found" : response.statusText, headers })
+}
+
+/** The head of a public profile's page, or null when the name has none (also when it is private). */
+async function profilePage(env: Env, username: string, locale: Locale): Promise<ProfilePage | null> {
+  // Loaded on demand: the profile service pulls in the content index, which only the Worker build provides.
+  const { loadPublicProfile, ogImagePath } = await import("./profile/service")
+  const prisma = createPrisma(env)
+  try {
+    const loaded = await loadPublicProfile(prisma, username)
+    return loaded && { username: loaded.owner.username, indexable: loaded.owner.indexable, image: ogImagePath(loaded.profile, locale) }
+  } finally {
+    await prisma.$disconnect()
+  }
 }
 
 /** public/content/index.json (the packs), or null if it cannot be read. */

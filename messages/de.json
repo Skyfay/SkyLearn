@@ -1384,5 +1384,189 @@
   "admin_legal_link_remove": "Link entfernen",
   "admin_legal_link_removed": "Link entfernt. Die Seite zeigt wieder ihren eigenen Text, falls sie einen hat.",
   "admin_legal_link_invalid": "Gib eine vollständige Adresse mit https:// ein.",
-  "admin_legal_link_active": "Diese Seite verlinkt auf {url}, deshalb werden diese Texte nicht angezeigt. Entferne den Link unter «Link», um sie zu zeigen."
+  "admin_legal_link_active": "Diese Seite verlinkt auf {url}, deshalb werden diese Texte nicht angezeigt. Entferne den Link unter «Link», um sie zu zeigen.",
+  "profile_settings_title": "Öffentliches Profil",
+  "profile_settings_lead": "Privat, bis du es einschaltest. Dann wählst du, was andere sehen.",
+  "profile_settings_error": "Die Profil-Einstellungen konnten nicht geladen werden.",
+  "profile_public": "Öffentlich",
+  "profile_private": "Privat",
+  "profile_public_note": "Jeder mit dem Link sieht die Bereiche unten.",
+  "profile_private_note": "Nur du siehst dein Profil. Standard für alle neuen Konten.",
+  "profile_link": "Dein Link",
+  "profile_link_note": "Der Nutzername ist auch dein Anzeigename. Ändern geht, der alte Link hört dann auf zu funktionieren.",
+  "profile_copy_link": "Link kopieren",
+  "profile_copied": "Kopiert",
+  "profile_view_as_visitor": "Als Besucher ansehen",
+  "profile_visible": "Was andere sehen",
+  "profile_visible_off": "Schalte das Profil ein, um die Bereiche zu wählen.",
+  "profile_section_streak": "Serie und Lerntage",
+  "profile_section_streak_text": "Aktuelle Serie, Rekord, Anzahl Lerntage",
+  "profile_section_calendar": "Lerntage-Kalender",
+  "profile_section_calendar_text": "Kästchen pro Tag, ohne Uhrzeit",
+  "profile_section_gems": "Edelsteine",
+  "profile_section_gems_text": "Bestes Ergebnis pro Übung",
+  "profile_section_topics": "Themen mit Fortschritt",
+  "profile_section_topics_text": "Nur Themen, die du angefangen hast",
+  "profile_section_map": "Wissenskarte",
+  "profile_section_map_text": "Karte nach Lernstand eingefärbt, zu öffnen beim Thema",
+  "profile_section_map_needs_topics": "Öffnet sich bei den Themen: schalte diese zuerst ein",
+  "profile_indexable": "In Suchmaschinen anzeigen",
+  "profile_indexable_text": "Aus: Nur wer den Link hat, findet dich. Google und Co. sehen „noindex“.",
+  "profile_never_title": "Nie öffentlich, egal was du einstellst",
+  "profile_never_email": "E-Mail-Adresse und Login-Methode",
+  "profile_never_answers": "Einzelne Antworten, Fehler und Verwechslungen",
+  "profile_never_due": "Was gerade fällig ist",
+  "profile_never_times": "Uhrzeiten, Geräte, Sitzungen",
+  "profile_never_role": "Rolle (z. B. Admin)",
+  "profile_share": "Profil teilen",
+  "profile_share_title": "Profil teilen",
+  "profile_share_preview_note": "So sieht der Link in WhatsApp, Discord oder einer E-Mail aus.",
+  "profile_share_visible": "Öffentlich · {count} von {total} Bereichen sichtbar",
+  "profile_share_choose": "Bereiche wählen",
+  "profile_hint_title": "Profil teilen?",
+  "profile_hint_first": "Dein erster Diamant ist da.",
+  "profile_hint_text": "Dein Profil ist privat. Mit einem öffentlichen Profil bekommst du einen Link wie {link}. Du wählst, was man sieht. E-Mail und Antworten bleiben immer privat.",
+  "profile_hint_banner": "Dein erster Diamant. Profil teilen?",
+  "profile_hint_banner_text": "Dein Profil ist privat. Wenn du willst, machst du es öffentlich und bestimmst selbst, was man sieht.",
+  "profile_hint_set_up": "Ja, einrichten",
+  "profile_hint_set_up_short": "Einrichten",
+  "profile_hint_later": "Später",
+  "profile_hint_never": "Nicht mehr fragen",
+  "profile_to_app": "Zur Übersicht",
+  "profile_start": "Starten",
+  "profile_learn_free": "Kostenlos lernen",
+  "profile_since": "lernt seit {date}",
+  "profile_own_note": "So sehen Besucher dein öffentliches Profil.",
+  "profile_own_edit": "Bereiche wählen",
+  "profile_streak": "Serie",
+  "profile_streak_record": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Rekord 1 Tag",
+        "countPlural=*": "Rekord {count} Tage"
+      }
+    }
+  ],
+  "profile_days_since": "seit {date}",
+  "profile_days_none": "noch keine",
+  "profile_known_topics": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "in 1 Thema",
+        "countPlural=*": "über {count} Themen"
+      }
+    }
+  ],
+  "profile_gems": "Edelsteine",
+  "profile_gems_diamonds": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "davon 1 Diamant",
+        "countPlural=*": "davon {count} Diamanten"
+      }
+    }
+  ],
+  "profile_gems_note": "bestes Ergebnis pro Übung",
+  "profile_gems_empty": "Noch keine Edelsteine.",
+  "profile_weeks": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "letzte Woche",
+        "countPlural=*": "letzte {count} Wochen"
+      }
+    }
+  ],
+  "profile_days_label": "Lerntage der letzten {count} Wochen",
+  "profile_topics": "Themen",
+  "profile_topics_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Thema",
+        "countPlural=*": "{count} Themen"
+      }
+    }
+  ],
+  "profile_topics_empty": "Noch keine Themen begonnen.",
+  "profile_map": "Karte",
+  "profile_open_map": "Karte von {title} öffnen",
+  "profile_map_known": "{known} von {count} sicher · {percent} %",
+  "profile_map_label": "Karte des Themas, nach Lernstand eingefärbt",
+  "profile_map_hint": "Tippe auf die Karte, um Name und Stand zu sehen.",
+  "profile_map_note": "Nur der Stand pro Eintrag. Welche Antworten falsch waren, sieht niemand.",
+  "profile_invite_title": "Selber lernen?",
+  "profile_invite_text": "Länder, Flaggen, Götter und mehr. Kostenlos und Open Source.",
+  "profile_invite_button": "{app} ausprobieren",
+  "profile_missing_title": "Profil nicht gefunden",
+  "profile_missing_text": "Es gibt kein öffentliches Profil mit dem Namen „{name}“. Vielleicht ist es privat, oder der Name hat sich geändert.",
+  "profile_missing_home": "Zu {app}",
+  "profile_og_tagline": "lernt mit {app}",
+  "profile_og_streak": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Tag Serie",
+        "countPlural=*": "Tage Serie"
+      }
+    }
+  ],
+  "profile_og_gems": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Edelstein",
+        "countPlural=*": "Edelsteine"
+      }
+    }
+  ],
+  "seo_profile_description": "{name} lernt mit {app}: Themen, Lerntage und Edelsteine im öffentlichen Profil.",
+  "profile_hint_next": "Noch ein Diamant ist da.",
+  "profile_hint_banner_next": "Noch ein Diamant. Profil teilen?",
+  "profile_stat_known": "Sicher gewusst"
 }

@@ -16,6 +16,14 @@ export const levelFill: Record<ProgressLevel, string> = {
   mastered: "fill-level-mastered",
 }
 
+/** The same levels in tones of the accent only, as the public profile shows them. */
+export const brandFill: Record<ProgressLevel, string> = {
+  new: "fill-map-land",
+  learning: "fill-primary/30",
+  consolidated: "fill-primary/60",
+  mastered: "fill-primary",
+}
+
 /** Dot radius on screen, in pixels. */
 const DOT_PX = 4.5
 
@@ -25,8 +33,12 @@ export function ProgressMap(props: {
   selected: string | null
   onSelect: (key: string) => void
   nameOf: (key: string) => string
+  /** Fill per level; the statistics colours unless given. */
+  fills?: Record<ProgressLevel, string>
+  label?: string
 }) {
   const { map, levels, selected } = props
+  const fills = props.fills ?? levelFill
   const svgRef = useRef<SVGSVGElement>(null)
   const [width, setWidth] = useState(0)
   useEffect(() => {
@@ -55,7 +67,7 @@ export function ProgressMap(props: {
       viewBox={`0 0 ${map.width} ${map.height}`}
       className="block h-auto w-full cursor-pointer rounded-xl border bg-map-sea select-none"
       role="img"
-      aria-label={m.stats_map_label()}
+      aria-label={props.label ?? m.stats_map_label()}
       onClick={onClick}
       data-testid="progress-map"
     >
@@ -68,7 +80,7 @@ export function ProgressMap(props: {
             d={shape.d}
             data-key={shape.key}
             data-level={level}
-            className={cn("stroke-map-border", level ? levelFill[level] : "fill-map-land-muted")}
+            className={cn("stroke-map-border", level ? fills[level] : "fill-map-land-muted")}
             strokeWidth={0.6}
             vectorEffect="non-scaling-stroke"
           >
@@ -87,7 +99,7 @@ export function ProgressMap(props: {
             cx={shape.label![0]}
             cy={shape.label![1]}
             r={DOT_PX * unit}
-            className={cn(levelFill[levels.get(shape.key)!], shape.key === selected ? "stroke-foreground" : "stroke-map-sea")}
+            className={cn(fills[levels.get(shape.key)!], shape.key === selected ? "stroke-foreground" : "stroke-map-sea")}
             strokeWidth={(shape.key === selected ? 2 : 1.2) * unit}
           >
             <title>{props.nameOf(shape.key)}</title>

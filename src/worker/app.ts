@@ -11,6 +11,7 @@ import { learning } from "./learning/routes"
 import { limiterKey } from "./limiter-key"
 import { emailCodesEnabled, type MailEnv } from "./mail/config"
 import { notifications } from "./notifications/routes"
+import { profile } from "./profile/routes"
 
 export type AppEnv = {
   Bindings: Env
@@ -134,6 +135,7 @@ app.route("/", learning)
 app.route("/admin", admin)
 app.route("/notifications", notifications)
 app.route("/legal", legal)
+app.route("/", profile)
 
 app.get("/health", (c) => c.json({ ok: true }))
 

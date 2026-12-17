@@ -1384,5 +1384,189 @@
   "admin_legal_link_remove": "Remove link",
   "admin_legal_link_removed": "Link removed. The page shows its own text again, if it has one.",
   "admin_legal_link_invalid": "Enter a full address starting with https://.",
-  "admin_legal_link_active": "This page links to {url}, so these texts are not shown. Remove the link under “Link” to show them."
+  "admin_legal_link_active": "This page links to {url}, so these texts are not shown. Remove the link under “Link” to show them.",
+  "profile_settings_title": "Public profile",
+  "profile_settings_lead": "Private until you switch it on. Then you choose what others see.",
+  "profile_settings_error": "The profile settings could not be loaded.",
+  "profile_public": "Public",
+  "profile_private": "Private",
+  "profile_public_note": "Anyone with the link sees the sections below.",
+  "profile_private_note": "Only you see your profile. The default for every new account.",
+  "profile_link": "Your link",
+  "profile_link_note": "Your username is also your display name. You can change it; the old link then stops working.",
+  "profile_copy_link": "Copy link",
+  "profile_copied": "Copied",
+  "profile_view_as_visitor": "View as visitor",
+  "profile_visible": "What others see",
+  "profile_visible_off": "Switch the profile on to choose its sections.",
+  "profile_section_streak": "Streak and learning days",
+  "profile_section_streak_text": "Current streak, record, number of learning days",
+  "profile_section_calendar": "Learning days calendar",
+  "profile_section_calendar_text": "A square per day, without times",
+  "profile_section_gems": "Gems",
+  "profile_section_gems_text": "Best result per exercise",
+  "profile_section_topics": "Topics with progress",
+  "profile_section_topics_text": "Only topics you have started",
+  "profile_section_map": "Knowledge map",
+  "profile_section_map_text": "Map topics coloured by level, opened from the topic",
+  "profile_section_map_needs_topics": "Opens from the topics: switch them on first",
+  "profile_indexable": "Show in search engines",
+  "profile_indexable_text": "Off: only people with the link find you. Google and others see “noindex”.",
+  "profile_never_title": "Never public, whatever you choose",
+  "profile_never_email": "Email address and sign-in method",
+  "profile_never_answers": "Single answers, mistakes and mix-ups",
+  "profile_never_due": "What is due right now",
+  "profile_never_times": "Times of day, devices, sessions",
+  "profile_never_role": "Role (e.g. admin)",
+  "profile_share": "Share profile",
+  "profile_share_title": "Share profile",
+  "profile_share_preview_note": "This is how the link looks in WhatsApp, Discord or an email.",
+  "profile_share_visible": "Public · {count} of {total} sections visible",
+  "profile_share_choose": "Choose sections",
+  "profile_hint_title": "Share your profile?",
+  "profile_hint_first": "Your first diamond is here.",
+  "profile_hint_text": "Your profile is private. A public profile gets a link like {link}. You choose what others see; your email and your answers always stay private.",
+  "profile_hint_banner": "Your first diamond. Share your profile?",
+  "profile_hint_banner_text": "Your profile is private. If you like, make it public and choose what others see.",
+  "profile_hint_set_up": "Yes, set it up",
+  "profile_hint_set_up_short": "Set up",
+  "profile_hint_later": "Later",
+  "profile_hint_never": "Don't ask again",
+  "profile_to_app": "To the overview",
+  "profile_start": "Start",
+  "profile_learn_free": "Learn for free",
+  "profile_since": "learning since {date}",
+  "profile_own_note": "This is how visitors see your public profile.",
+  "profile_own_edit": "Choose sections",
+  "profile_streak": "Streak",
+  "profile_streak_record": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Record 1 day",
+        "countPlural=*": "Record {count} days"
+      }
+    }
+  ],
+  "profile_days_since": "since {date}",
+  "profile_days_none": "none yet",
+  "profile_known_topics": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "in 1 topic",
+        "countPlural=*": "across {count} topics"
+      }
+    }
+  ],
+  "profile_gems": "Gems",
+  "profile_gems_diamonds": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 of them a diamond",
+        "countPlural=*": "{count} of them diamonds"
+      }
+    }
+  ],
+  "profile_gems_note": "best result per exercise",
+  "profile_gems_empty": "No gems yet.",
+  "profile_weeks": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "last week",
+        "countPlural=*": "last {count} weeks"
+      }
+    }
+  ],
+  "profile_days_label": "Learning days of the last {count} weeks",
+  "profile_topics": "Topics",
+  "profile_topics_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 topic",
+        "countPlural=*": "{count} topics"
+      }
+    }
+  ],
+  "profile_topics_empty": "No topics started yet.",
+  "profile_map": "Map",
+  "profile_open_map": "Open the map of {title}",
+  "profile_map_known": "{known} of {count} known · {percent} %",
+  "profile_map_label": "Map of the topic, coloured by level",
+  "profile_map_hint": "Tap the map to see a name and its level.",
+  "profile_map_note": "Only the level of each entry. Nobody sees which answers were wrong.",
+  "profile_invite_title": "Want to learn too?",
+  "profile_invite_text": "Countries, flags, gods and more. Free and open source.",
+  "profile_invite_button": "Try {app}",
+  "profile_missing_title": "Profile not found",
+  "profile_missing_text": "There is no public profile called “{name}”. It may be private, or the name may have changed.",
+  "profile_missing_home": "To {app}",
+  "profile_og_tagline": "learns with {app}",
+  "profile_og_streak": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "day streak",
+        "countPlural=*": "day streak"
+      }
+    }
+  ],
+  "profile_og_gems": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "gem",
+        "countPlural=*": "gems"
+      }
+    }
+  ],
+  "seo_profile_description": "{name} learns with {app}: topics, learning days and gems on a public profile.",
+  "profile_hint_next": "Another diamond is here.",
+  "profile_hint_banner_next": "Another diamond. Share your profile?",
+  "profile_stat_known": "Known for sure"
 }
