@@ -107,7 +107,7 @@ function UsersPage() {
                 <Link to="/admin/users" search={{ ...search, user: user.id }} className="flex min-h-[60px] items-center gap-3 px-4 py-2.5" data-testid={`admin-user-card-${user.username ?? user.id}`}>
                   <Avatar name={user.username ?? user.email} />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-sm font-medium">{user.username ? `@${user.username}` : user.email}</span>
+                    <span className="truncate text-sm font-medium">{user.username ?? user.email}</span>
                     <span className="truncate text-xs text-muted-foreground">{user.email}</span>
                   </span>
                   <StatusChips user={user} />
@@ -213,7 +213,7 @@ function UserTable({
                     <Avatar name={user.username ?? user.email} size="sm" />
                     <span className="flex min-w-0 flex-col">
                       <span className="flex items-center gap-1.5 truncate">
-                        {user.username ? `@${user.username}` : user.email}
+                        {user.username ?? user.email}
                         {user.admin && <Chip tone="brand">{m.admin_role_admin()}</Chip>}
                       </span>
                       <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>

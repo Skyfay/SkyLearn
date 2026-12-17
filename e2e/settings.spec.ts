@@ -9,7 +9,7 @@ test("the username can be changed once in 30 days", async ({ page, uid }) => {
   await account.getByLabel("Username").fill(name)
   await expect(account.getByText("Available")).toBeVisible()
   await account.getByRole("button", { name: "Save" }).click()
-  await expect(account.getByText(`@${name}`)).toBeVisible()
+  await expect(account.getByText(name, { exact: true })).toBeVisible()
   await expect(account.getByText(/Next change possible on/)).toBeVisible()
   await expect(account.getByRole("button", { name: "Change" })).toHaveCount(0)
 })
@@ -70,7 +70,7 @@ test("reserved names are refused, except for admins", async ({ page, uid }) => {
   await section.getByLabel("Username").fill("status")
   await expect(section.getByText("Available")).toBeVisible()
   await section.getByRole("button", { name: "Save" }).click()
-  await expect(section.getByText("@status")).toBeVisible()
+  await expect(section.getByText("status", { exact: true })).toBeVisible()
 })
 
 test("settings show one category at a time, on phones listed on the me page", async ({ page, uid }) => {

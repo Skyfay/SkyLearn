@@ -395,7 +395,7 @@ function AccountSection({ overview, report, onChange }: { overview: AccountOverv
         <div>
           <dt className="text-[12px] text-muted-foreground">{m.setup_step_username()}</dt>
           <dd className="flex items-center justify-between gap-3">
-            <span className="font-mono font-medium">@{overview.username}</span>
+            <span className="font-mono font-medium">{overview.username}</span>
             {!editing && !nextChange && (
               <Button variant="outline" size="sm" className="h-9 px-3" onClick={() => setEditing(true)}>
                 {m.settings_username_change()}
