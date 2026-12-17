@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/Skyfay/SkyLearn/actions/workflows/validate.yml"><img src="https://github.com/Skyfay/SkyLearn/actions/workflows/validate.yml/badge.svg?branch=dev" alt="Validate"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="License"></a>
   <a href="https://discord.com/invite/YvgPyky"><img src="https://img.shields.io/discord/580801656707350529?label=Discord&color=%235865f2" alt="Discord"></a>
 </p>
 
@@ -96,3 +97,7 @@ The architecture, the technology stack and the feature specifications of SkyLear
 Every feature is tested by hand and backed by unit tests. Every account feature (sign-in, setup, recovery, settings) has an end-to-end test in Playwright against a production build, with passkeys through a virtual authenticator and OpenID Connect against a stand-in provider. The learning content is checked against its schemas on every build.
 
 A formal security audit by an external firm has not been done yet. If you review code or work in security, your findings are very welcome.
+
+## 📝 License
+
+[GNU Affero General Public License v3.0](LICENSE). Any hosted instance that changes the code must offer its source code to its users.
