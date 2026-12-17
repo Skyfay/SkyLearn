@@ -6,6 +6,7 @@ import { checkUpload, sessionUploadSchema } from "@shared/learning/upload"
 import type { AppEnv } from "../app"
 import { currentUser } from "../current-user"
 import { loadBests, loadCardStates, saveSession } from "../db/learning"
+import { loadLearnSelection, setLearnChoice } from "../db/selection"
 import { loadLearnerStats } from "../db/stats"
 import { notify } from "../notifications/service"
 
@@ -16,6 +17,8 @@ import { notify } from "../notifications/service"
 //   GET  /api/bests/:pack         personal bests of the signed-in user in one pack
 //   GET  /api/stats               daily totals, all bests (gems) and frequent mix-ups of the signed-in user
 //   POST /api/sessions            store a finished session (idempotent by session id)
+//   GET  /api/learn-today         packs started so far and the learner's own choices for "Learn today"
+//   POST /api/learn-today/:pack   { included: boolean }: add a pack to "Learn today" or leave it out
 
 export const learning = new Hono<AppEnv>()
 
@@ -50,6 +53,28 @@ learning.get("/stats", async (c) => {
   const userId = await learner(c)
   if (!userId) return unauthorized(c)
   return c.json(await loadLearnerStats(c.var.prisma, userId))
+})
+
+learning.get("/learn-today", async (c) => {
+  const userId = await learner(c)
+  if (!userId) return unauthorized(c)
+  const { started, choices } = await loadLearnSelection(c.var.prisma, userId)
+  // Packs no longer shipped are left out.
+  const known = (id: string) => Object.hasOwn(contentIndex.packs, id)
+  return c.json({ started: started.filter(known), choices: Object.fromEntries(Object.entries(choices).filter(([id]) => known(id))) })
+})
+
+learning.post("/learn-today/:pack", async (c) => {
+  const userId = await learner(c)
+  if (!userId) return unauthorized(c)
+  const pack = c.req.param("pack")
+  if (!Object.hasOwn(contentIndex.packs, pack)) return c.json({ code: "NOT_FOUND" }, 404)
+  if (!c.req.header("content-type")?.toLowerCase().startsWith("application/json")) return c.json({ code: "UNSUPPORTED_MEDIA_TYPE" }, 415)
+  const body: unknown = await c.req.json().catch(() => null)
+  const included = body && typeof body === "object" && "included" in body ? body.included : undefined
+  if (typeof included !== "boolean") return c.json({ code: "INVALID_BODY" }, 400)
+  await setLearnChoice(c.var.prisma, userId, pack, included)
+  return c.json({ pack, included })
 })
 
 learning.post("/sessions", async (c) => {

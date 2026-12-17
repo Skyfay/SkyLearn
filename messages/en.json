@@ -443,7 +443,7 @@
   "level_mastered": "Mastered",
   "due_now": "now",
   "no_cards_match": "No cards here.",
-  "learn_lead": "Due reviews and new cards from your topics.",
+  "learn_lead": "Due reviews and new cards from the topics you are learning.",
   "learn_due": "{count} due",
   "learn_new": "{count} new",
   "learn_start": "Learn",
@@ -710,5 +710,14 @@
   "settings_push_test": "Send a test",
   "settings_push_test_sent": "Test sent. It should appear in a moment.",
   "settings_push_test_inbox": "Test sent to the app. Turn on push to get it on this device too.",
-  "settings_saved": "Saved."
+  "settings_saved": "Saved.",
+  "learn_empty_title": "Nothing to learn here yet",
+  "learn_empty_text": "A topic joins \"Learn today\" as soon as you start it. You can also add it beforehand on its page with the switch \"In Learn today\".",
+  "learn_empty_browse": "Browse {collection}",
+  "learn_more_hint": "More topics:",
+  "learn_remove": "Remove {pack} from Learn today",
+  "pack_learn_today": "In Learn today",
+  "pack_learn_today_started": "Part of Learn today because you have started it. Switch it off to leave it out.",
+  "pack_learn_today_on": "You added this topic to Learn today.",
+  "pack_learn_today_off": "Not in Learn today. Switch it on to see its cards there."
 }

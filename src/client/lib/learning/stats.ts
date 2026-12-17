@@ -1,6 +1,7 @@
 import { queryOptions, useQueries, useQuery } from "@tanstack/react-query"
 import { gemTier, type GemTier } from "@shared/awards"
 import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel } from "@shared/learning/fsrs"
+import { cardId } from "@shared/learning/selection"
 import { localDay } from "@shared/learning/streak"
 import type { SessionUpload } from "@shared/learning/upload"
 import { apiFetch } from "@/lib/api"
@@ -58,7 +59,7 @@ export interface PackSummary {
   due: number
   /** Share of cards at least consolidated, 0–100. */
   percent: number
-  exercises: { id: string; due: number; levels: LevelCounts; /** Items at least consolidated. */ known: Set<string> }[]
+  exercises: { id: string; due: number; levels: LevelCounts; /** Items at least consolidated. */ known: Set<string>; /** Items due now. */ dueKeys: string[] }[]
   /** Cards already answered wrong at least once, weakest recall first. */
   weak: WeakCard[]
 }
@@ -120,24 +121,31 @@ export function usePackSummaries(): Summaries {
       const cards: Map<string, CardState> = byExercise.get(exercise.id) ?? new Map()
       const own = emptyLevels()
       const known = new Set<string>()
-      let ownDue = 0
+      const dueKeys: string[] = []
       for (const key of keys) {
         const card = cards.get(key)
         const level = progressLevel(sched, card, now)
         own[level]++
         if (level === "consolidated" || level === "mastered") known.add(key)
-        if (isDue(card, now)) ownDue++
+        if (isDue(card, now)) dueKeys.push(key)
         if (card && card.lapses + card.wrongCount > 0) weak.push({ itemKey: key, exerciseId: exercise.id, recall: retrievability(sched, card, now), lapses: card.lapses })
       }
       for (const level of Object.keys(own) as ProgressLevel[]) levels[level] += own[level]
-      due += ownDue
-      return { id: exercise.id, due: ownDue, levels: own, known }
+      due += dueKeys.length
+      return { id: exercise.id, due: dueKeys.length, levels: own, known, dueKeys }
     })
     const cards = keys.length * pack.exercises.length
     weak.sort((a, b) => a.recall - b.recall || b.lapses - a.lapses)
     return { pack, keys, levels, cards, due, percent: knownPercent(levels, cards), exercises, weak }
   })
   return { ready: true, index: index.data, packs: summaries, datasets, userId, progressError }
+}
+
+/** Due cards across packs, each card once even where packs overlap (Europe within the world). */
+export function distinctDue(packs: PackSummary[]): number {
+  const ids = new Set<string>()
+  for (const pack of packs) for (const exercise of pack.exercises) for (const key of exercise.dueKeys) ids.add(cardId(pack.pack.dataset, exercise.id, key))
+  return ids.size
 }
 
 /** The text of a dataset item's property in the loaded language, e.g. a country name. */
