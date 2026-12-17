@@ -3,7 +3,7 @@
 SkyLearn runs as one Cloudflare Worker with one D1 database. Running your own instance means forking the repository, connecting the fork to your Cloudflare account and letting Cloudflare build and deploy it on every push.
 
 ::: tip Do you need your own instance?
-For learning on your own, [skylearn.app](https://skylearn.app) is the easier way. Run your own instance when you want your own name and domain, your own sign-in provider, closed registration, or the data in an account you control.
+For learning on your own, [skylearn.app](https://skylearn.app) is the easier way. Run your own instance when you want your own name and domain, your own sign-in provider, [closed registration](/self-hosting/registration), or the data in an account you control.
 :::
 
 ## How it works
@@ -23,8 +23,9 @@ GitHub fork ──push──▶ Cloudflare Workers Builds ──▶ your Worker 
 
 | | Why |
 | :--- | :--- |
-| A Cloudflare account with the **Workers Paid** plan (5 USD a month) | The free plan allows 10 ms of CPU time per request, too little for password hashing and the other work of signing in. Sending mail to any address through Cloudflare Email Service also needs the paid plan. |
-| A domain in that Cloudflare account | The Worker is served on a custom domain, and mail is sent from it. |
+| A Cloudflare account with the **Workers Paid** plan (5 USD a month) | The free plan allows 10 ms of CPU time per request, too little for password hashing and the other work of signing in. Cloudflare Email Service, if you send mail through it, also needs the paid plan. |
+| A domain in that Cloudflare account | The Worker is served on a custom domain. |
+| A way to send mail (optional) | Cloudflare Email Service, an SMTP server, or Resend, Postmark or Brevo. An instance can also run [without mail](/self-hosting/mail#no-mail). |
 | A GitHub account | For the fork that Workers Builds deploys from. |
 | Node 24 and pnpm 10 on your computer | Only for the one-time setup with Wrangler (creating the database and the secrets). |
 

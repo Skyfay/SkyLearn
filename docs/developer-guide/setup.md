@@ -11,7 +11,7 @@ pnpm db:migrate:local
 pnpm dev
 ```
 
-The app runs on [http://localhost:5173](http://localhost:5173). Mails are not sent: their content, including codes, is printed in the terminal.
+The app runs on [http://localhost:5173](http://localhost:5173). Mails are not sent: with the default mail provider their content, including codes, is printed in the terminal. To try another provider, set `MAIL_PROVIDER` and its settings in `.dev.vars`.
 
 ## Commands
 
