@@ -5,11 +5,12 @@
   "title": { "en": "The major Greek gods", "de": "Die grossen griechischen Götter" },
   "shortTitle": { "en": "Major gods", "de": "Hauptgötter" },
   "description": {
-    "en": "The twelve Olympians with both Dionysus and Hestia (lists differ on which of them is one of the twelve), plus Hades.",
-    "de": "Die zwölf Olympier mit Dionysos und Hestia (je nach Liste zählt einer von beiden), dazu Hades."
+    "en": "The twelve Olympians, plus Hades.",
+    "de": "Die zwölf Olympier, dazu Hades."
   },
   "collection": "mythology",
   "group": "greek",
+  "filter": { "exclude": ["hestia"] },
   "exercises": [
     {
       "id": "domain-to-name",
