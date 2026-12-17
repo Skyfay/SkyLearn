@@ -13,6 +13,8 @@ test("the geography overview lists every region and follows the game mode", asyn
   }
   const europe = page.getByTestId("group-europe")
   await expect(europe.locator("[data-testid^='row-']")).toHaveText([/Countries/, /Flags/, /Capitals/])
+  // The header counts the known items instead of drawing a dot per item.
+  await expect(europe.getByTestId("group-bar")).toContainText("0 of 46 known")
 
   // Pin: every pack has a map exercise.
   await expect(europe.locator("[data-available='false']")).toHaveCount(0)
