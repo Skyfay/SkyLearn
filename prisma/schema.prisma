@@ -51,6 +51,7 @@ model User {
   reviews             Review[]
   dailyStats          DailyStat[]
   personalBests       PersonalBest[]
+  learnChoices        LearnChoice[]
   notificationSetting NotificationSetting?
   pushSubscriptions   PushSubscription[]
   notifications       Notification[]
@@ -295,6 +296,19 @@ model PersonalBest {
 
   @@id([userId, packId, exerciseId, format, difficulty, filterHash])
   @@map("personal_best")
+}
+
+/// A learner's own choice whether a pack is part of "Learn today". Without a row a pack is part of it
+/// once the learner has started it (any session); a row overrides that either way.
+model LearnChoice {
+  userId    String   @map("user_id")
+  packId    String   @map("pack_id")
+  included  Boolean
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, packId])
+  @@map("learn_choice")
 }
 
 /// Every admin action (who, what, when, on whom). No foreign keys, so the log outlives deleted

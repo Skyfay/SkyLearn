@@ -183,6 +183,29 @@ test("the daily reminder tells about due cards once a day, quietly in quiet hour
   expect(await received(page.request, browser.id)).toHaveLength(1)
 })
 
+test("the daily reminder counts only the topics in Learn today", async ({ page, ip, uid }) => {
+  await registerWithPasskey(page, uid())
+  expect((await post(page, ip, "/api/sessions", learnSession())).status()).toBe(200)
+  const settings = (await (await page.request.get("/api/notifications/settings", { headers: { "cf-connecting-ip": ip } })).json()).settings
+  // 05:30 UTC; no other test uses this time.
+  expect((await post(page, ip, "/api/notifications/settings", { ...settings, timezone: "UTC", reminderMinute: 5 * 60 + 30 })).status()).toBe(200)
+
+  // The learner left the only started pack out: nothing is due for the reminder.
+  expect((await post(page, ip, "/api/learn-today/flags-europe", { included: false })).status()).toBe(200)
+  expect((await post(page, ip, "/api/learn-today/no-such-pack", { included: true })).status()).toBe(404)
+  expect((await post(page, ip, "/api/learn-today/flags-europe", { included: "yes" })).status()).toBe(400)
+  const day = Math.floor(Date.now() / DAY) * DAY + 30 * DAY
+  await runCron(page, day + 5 * 3_600_000 + 30 * 60_000)
+  expect((await inbox(page, ip)).items).toHaveLength(0)
+
+  // Back in: the next day the three cards count again.
+  expect((await post(page, ip, "/api/learn-today/flags-europe", { included: true })).status()).toBe(200)
+  await runCron(page, day + DAY + 5 * 3_600_000 + 30 * 60_000)
+  const items = (await inbox(page, ip)).items
+  expect(items).toHaveLength(1)
+  expect(items[0]).toMatchObject({ type: "review_due", data: { count: 3 } })
+})
+
 test("a streak that would end tonight is worth a warning instead", async ({ page, ip, uid }) => {
   await registerWithPasskey(page, uid())
   const now = Date.now()

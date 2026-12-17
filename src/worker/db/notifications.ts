@@ -1,4 +1,5 @@
 import type { AnyNotificationType, InboxItem } from "@shared/notifications"
+import { cardId } from "@shared/learning/selection"
 import type { PrismaClient } from "./client"
 
 // Notification data: settings, push subscriptions and the in-app inbox. Plain Prisma calls only,
@@ -168,9 +169,11 @@ export async function claimReminder(prisma: PrismaClient, userId: string, date: 
   return count === 1
 }
 
-/** Cards of the user whose review is due by `now`. */
-export function countDueCards(prisma: PrismaClient, userId: string, now: Date): Promise<number> {
-  return prisma.cardState.count({ where: { userId, due: { lte: now } } })
+/** Cards of the user whose review is due by `now`, among `cards` (keys of cardId()). */
+export async function countDueCards(prisma: PrismaClient, userId: string, now: Date, cards: ReadonlySet<string>): Promise<number> {
+  if (!cards.size) return 0
+  const rows = await prisma.cardState.findMany({ where: { userId, due: { lte: now } }, select: { datasetId: true, exerciseId: true, itemKey: true } })
+  return rows.filter((row) => cards.has(cardId(row.datasetId, row.exerciseId, row.itemKey))).length
 }
 
 /** Local dates with answers in the last `days` days (daily_stat), newest first. */
