@@ -138,6 +138,8 @@ function actionError(error: ApiError): string {
       return m.admin_target_admin()
     case "NOT_ON_YOURSELF":
       return m.admin_self()
+    case "LAST_ADMIN":
+      return m.admin_last_admin()
     case "NOT_FOUND":
       return m.admin_not_found()
     default:

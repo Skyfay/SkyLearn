@@ -16,6 +16,11 @@ async function openUser(page: Page, username: string) {
 
 test("users without the admin role get no admin area", async ({ page, uid, ip }) => {
   await registerWithPasskey(page, uid())
+  await page.goto("/settings")
+  await page.getByRole("button", { name: "Account menu" }).click()
+  await expect(page.getByRole("menuitem", { name: "Settings" })).toBeVisible()
+  await expect(page.getByRole("menuitem", { name: "Admin dashboard" })).toHaveCount(0)
+  await page.keyboard.press("Escape")
   await page.goto("/admin")
   await page.waitForURL(/\/dashboard/)
   for (const path of ["/api/admin/overview", "/api/admin/users"]) {
@@ -44,7 +49,11 @@ test("an admin ends sessions, bans, unbans, sets the role and deletes an account
   const admin = await registerWithPasskey(page, uid())
   makeAdmin(admin.email)
 
-  await page.goto("/admin")
+  // The account menu leads admins to the admin area.
+  await page.goto("/dashboard")
+  await page.getByRole("button", { name: "Account menu" }).click()
+  await page.getByRole("menuitem", { name: "Admin dashboard" }).click()
+  await page.waitForURL(/\/admin$/)
   await expect(page.getByRole("heading", { name: "Instance overview" })).toBeVisible()
   await expect(page.getByTestId("admin-kpi-users")).not.toHaveText("–")
 

@@ -49,7 +49,8 @@
     // SkyAuth (Pocket ID). Empty issuer or client id hides "Continue with SkyAuth".
     "SKYAUTH_ISSUER": "https://skyauth.ch",
     "SKYAUTH_CLIENT_ID": "skylearn",
-    // Comma-separated user ids that are always admins (Better Auth admin plugin, adminUserIds).
+    // Optional fallback: comma-separated user ids that are always admins. Normally empty: the first
+    // account becomes admin and admins hand out the role in the admin area.
     "ADMIN_USER_IDS": "",
     // Web Push: public VAPID key (base64url). Empty hides push; the private key is a secret.
     "VAPID_PUBLIC_KEY": "BNaaJ3b7gIhbliIGgnla3h0aQ9-T7AD7ePqI73VwGH2GaVSDCEpBZjCJeCXB_5wLbRjYazHzQD4aHi2gmFM_wSE"

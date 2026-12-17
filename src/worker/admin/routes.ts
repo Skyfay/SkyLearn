@@ -19,11 +19,12 @@ import {
   type UserFilter,
 } from "../db/admin"
 
-// The admin API. Every request checks on the server that the caller is an admin (ADMIN_USER_IDS
-// or role "admin") with an unrestricted session of the current auth epoch; an admin who signs in
+// The admin API. Every request checks on the server that the caller is an admin (role "admin",
+// or listed in the optional ADMIN_USER_IDS fallback) with an unrestricted session of the current auth epoch; an admin who signs in
 // with a password must have the authenticator app on. Changing a role and deleting an account
 // also need a sign-in from the last 15 minutes. Admins never act on themselves here, and an
-// account that is an admin must lose the role before it can be banned or deleted.
+// account that is an admin must lose the role before it can be banned or deleted. The role is
+// never taken from the last account that has it.
 //
 //   GET  /api/admin/overview                     figures of the instance
 //   GET  /api/admin/users?q=&filter=&page=       user list
@@ -31,7 +32,7 @@ import {
 //   POST /api/admin/users/:id/ban                { reason?, days? }
 //   POST /api/admin/users/:id/unban
 //   POST /api/admin/users/:id/revoke-sessions    { sessionId? }  one session or all
-//   POST /api/admin/users/:id/role               { role }        fresh sign-in
+//   POST /api/admin/users/:id/role               { role }        fresh sign-in, never from the last admin
 //   POST /api/admin/users/:id/delete             { email }       fresh sign-in, the account's email as confirmation
 
 export const admin = new Hono<AppEnv>()
@@ -135,7 +136,8 @@ admin.post("/users/:id/role", async (c) => {
   const body = await parseBody(c, z.strictObject({ role: z.enum(["user", "admin"]) }))
   if (body instanceof Response) return body
   if (body.role === "user" && guarded.adminUserIds.includes(guarded.target.id)) return c.json({ code: "FIXED_ADMIN" }, 400)
-  await setRole(c.env.DB, guarded.actor.id, guarded.target.id, body.role)
+  // An UPDATE that sets the same value still counts as a change, so false only means the last admin.
+  if (!(await setRole(c.env.DB, guarded.actor.id, guarded.target.id, body.role))) return c.json({ code: "LAST_ADMIN" }, 400)
   return c.json({ ok: true })
 })
 

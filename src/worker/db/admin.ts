@@ -223,8 +223,30 @@ export async function revokeSessions(db: D1Database, actorUserId: string, userId
   return true
 }
 
-export async function setRole(db: D1Database, actorUserId: string, userId: string, role: "user" | "admin") {
-  await db.batch([db.prepare('UPDATE "user" SET "role" = ? WHERE "id" = ?').bind(role, userId), auditRow(db, actorUserId, "set_role", userId, { role })])
+/**
+ * Sets the role of an account. Taking the role away needs another account that keeps it, checked in
+ * the same statement, so the instance never ends up without an admin in its database (the optional
+ * ADMIN_USER_IDS do not count here). False when that refused the change.
+ */
+export async function setRole(db: D1Database, actorUserId: string, userId: string, role: "user" | "admin"): Promise<boolean> {
+  const keepsAnAdmin = role === "admin" ? "" : ' AND EXISTS (SELECT 1 FROM "user" WHERE "role" = \'admin\' AND "id" <> ?)'
+  const update = db.prepare(`UPDATE "user" SET "role" = ? WHERE "id" = ?${keepsAnAdmin}`)
+  const [changed] = await db.batch([
+    role === "admin" ? update.bind(role, userId) : update.bind(role, userId, userId),
+    db
+      .prepare('INSERT INTO "admin_audit_log" ("id", "actor_user_id", "action", "target_user_id", "detail", "created_at") SELECT ?, ?, ?, ?, ?, ? WHERE changes() > 0')
+      .bind(crypto.randomUUID(), actorUserId, "set_role", userId, JSON.stringify({ role }), new Date().toISOString()),
+  ])
+  return (changed.meta.changes ?? 0) > 0
+}
+
+/** Whether the account is the only one with the admin role (it may not delete itself then). */
+export async function isLastAdmin(prisma: PrismaClient, userId: string): Promise<boolean> {
+  const [own, others] = await Promise.all([
+    prisma.user.count({ where: { id: userId, role: "admin" } }),
+    prisma.user.count({ where: { role: "admin", id: { not: userId } } }),
+  ])
+  return own === 1 && others === 0
 }
 
 /** Deletes the account; its sessions, sign-in methods and learning data follow (ON DELETE CASCADE). */

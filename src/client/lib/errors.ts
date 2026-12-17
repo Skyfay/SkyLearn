@@ -40,6 +40,8 @@ export function errorMessage(error: ApiError | null | undefined): string | null 
       return m.error_password_long()
     case "PASSWORD_COMPROMISED":
       return m.error_password_compromised()
+    case "LAST_ADMIN":
+      return m.error_last_admin()
     case "USERNAME_TAKEN":
       return m.username_taken()
     case "USERNAME_TOO_SHORT":
