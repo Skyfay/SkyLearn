@@ -88,7 +88,10 @@ export function MapBoard(props: MapBoardProps) {
 
   // Flash the last wrong pick once per pick; the hint names it, or the country to pick now.
   useEffect(() => {
+    // A new pick ends the flash of the one before, also when it comes before the flash is over
+    // (the timer of that pick is cleared with this effect).
     if (!props.wrong && !props.revealed) {
+      setFlash(null)
       setHint(props.last ? m.map_that_is({ name: props.nameOf(props.last) }) : null)
       return
     }
