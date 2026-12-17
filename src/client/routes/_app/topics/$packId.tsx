@@ -6,12 +6,14 @@ import { isDue, progressLevel, retrievability, type CardState, type ProgressLeve
 import { NEW_CARD_CHOICES, newCardLimit, type AnswerPreference, type NewCardChoice } from "@shared/learning/plan"
 import { gemTier } from "@shared/awards"
 import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
 import { Gem, gemName } from "@/components/awards/gem"
 import { Flag } from "@/components/learn/flag"
 import { answerText, answerTitle, clock, collectionTitle, difficultyTitle, exerciseText, exerciseTitle, levelTitle, relativeTime } from "@/components/learn/labels"
 import { useBests } from "@/lib/learning/bests"
 import { itemText, localized, usePack } from "@/lib/content"
 import { useCardStates, useScheduler } from "@/lib/learning/progress"
+import { useLearnToday } from "@/lib/learning/selection"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -43,6 +45,8 @@ function TopicPage() {
   const [difficulty, setDifficulty] = useState<Difficulty>("normal")
   const [newCards, setNewCards] = useNewCardChoice()
   const bests = useBests(packId, states.userId)
+  const learnToday = useLearnToday()
+  const inToday = learnToday.has(packId)
 
   if (pack.notFound) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
   if (!pack.data) return <p className="text-sm text-muted-foreground" role="status">{m.session_loading()}</p>
@@ -92,6 +96,15 @@ function TopicPage() {
               {m.pack_items({ count: info.itemCount })} · {collectionTitle(info.collection)}
             </span>
           </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <label
+            className="inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] border border-border-strong px-3.5 text-sm font-medium"
+            title={inToday ? (learnToday.byStart(packId) ? m.pack_learn_today_started() : m.pack_learn_today_on()) : m.pack_learn_today_off()}
+          >
+            <Switch checked={inToday} disabled={!learnToday.ready} onCheckedChange={(checked) => learnToday.setIncluded(packId, checked)} data-testid="pack-learn-today" />
+            {m.pack_learn_today()}
+          </label>
         </div>
       </div>
 

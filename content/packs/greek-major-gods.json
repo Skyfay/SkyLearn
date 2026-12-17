@@ -1,0 +1,39 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "greek-major-gods",
+  "dataset": "greek-gods",
+  "title": { "en": "The major Greek gods", "de": "Die grossen griechischen Götter" },
+  "shortTitle": { "en": "Major gods", "de": "Hauptgötter" },
+  "description": {
+    "en": "The twelve Olympians with both Dionysus and Hestia (lists differ on which of them is one of the twelve), plus Hades.",
+    "de": "Die zwölf Olympier mit Dionysos und Hestia (je nach Liste zählt einer von beiden), dazu Hades."
+  },
+  "collection": "mythology",
+  "group": "greek",
+  "exercises": [
+    {
+      "id": "domain-to-name",
+      "prompt": "domain",
+      "answer": "name",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "name-to-domain",
+      "prompt": "name",
+      "answer": "domain",
+      "modules": [{ "type": "multiple-choice" }, { "type": "match" }]
+    },
+    {
+      "id": "symbol-to-name",
+      "prompt": "symbol",
+      "answer": "name",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    },
+    {
+      "id": "name-to-roman",
+      "prompt": "name",
+      "answer": "roman",
+      "modules": [{ "type": "multiple-choice" }, { "type": "type-in" }, { "type": "match" }]
+    }
+  ]
+}

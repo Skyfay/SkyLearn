@@ -7,15 +7,16 @@ import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
 import { collectionIcon, collectionTitle } from "@/components/learn/labels"
 import { localized, type DatasetFile } from "@/lib/content"
-import { datasetText, knownPercent, packGem, today, useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
+import { datasetText, distinctDue, knownPercent, packGem, today, useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
+import { useLearnToday } from "@/lib/learning/selection"
 import { overviewQuery } from "@/lib/session"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-// The overview of the design canvas ("Desktop · Übersicht"): greeting, what is due today with a
-// bar per topic, the streak with the last 14 days, the topics with how well they are known and
-// their best gem, and the weak spots.
+// The overview of the design canvas ("Desktop · Übersicht"): greeting, what is due today in the
+// packs of "Learn today" with a bar per topic, the streak with the last 14 days, the topics with
+// how well they are known and their best gem, and the weak spots.
 export const Route = createFileRoute("/_app/dashboard")({
   staticData: { title: m.page_dashboard_title },
   component: Dashboard,
@@ -32,9 +33,14 @@ function Dashboard() {
   const day = today()
   const run = stats.data ? streak(stats.data.days.filter((d) => d.reviews > 0).map((d) => d.date), day) : null
   const packs = summaries.packs
-  const due = packs.reduce((sum, pack) => sum + pack.due, 0)
-  const dueTopics = packs.filter((pack) => pack.due > 0).sort((a, b) => b.due - a.due)
-  const next = dueTopics[0] ?? packs.find((pack) => pack.levels.new > 0)
+  // What is due counts only the packs in "Learn today"; with none chosen yet the first pack with
+  // new cards is where to begin.
+  const learnToday = useLearnToday()
+  const selected = packs.filter((pack) => learnToday.has(pack.pack.id))
+  const ready = summaries.ready && learnToday.ready
+  const due = distinctDue(selected)
+  const dueTopics = selected.filter((pack) => pack.due > 0).sort((a, b) => b.due - a.due)
+  const next = dueTopics[0] ?? selected.find((pack) => pack.levels.new > 0) ?? packs.find((pack) => pack.levels.new > 0)
   const name = overview.data?.username
 
   return (
@@ -58,13 +64,13 @@ function Dashboard() {
               <span className="text-[13px] text-muted-foreground">{m.dashboard_due()}</span>
               <div className="flex flex-wrap items-baseline gap-2.5">
                 <strong className="text-[64px] leading-[0.9] font-semibold tracking-[-0.05em]" data-testid="due-count">
-                  {summaries.ready ? due : "–"}
+                  {ready ? due : "–"}
                 </strong>
-                {summaries.ready && due > 0 && (
+                {ready && due > 0 && (
                   <span className="text-base text-muted-foreground">{m.dashboard_due_cards({ count: due, minutes: Math.max(1, Math.ceil((due * SECONDS_PER_CARD) / 60)) })}</span>
                 )}
               </div>
-              {summaries.ready && !due && <span className="text-sm text-muted-foreground">{m.dashboard_nothing_due()}</span>}
+              {ready && !due && <span className="text-sm text-muted-foreground">{m.dashboard_nothing_due()}</span>}
             </div>
             {next && (
               <Button
