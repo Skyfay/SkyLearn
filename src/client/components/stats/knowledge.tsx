@@ -4,7 +4,8 @@ import type { ProgressLevel, Scheduler } from "@shared/learning/fsrs"
 import { Button } from "@/components/ui/button"
 import { Flag } from "@/components/learn/flag"
 import { levelTitle, relativeTime } from "@/components/learn/labels"
-import { localized, type ContentPack, type DatasetFile } from "@/lib/content"
+import { itemNumber, itemText, localized, type ContentPack, type DatasetFile } from "@/lib/content"
+import { PeriodicGrid, tableCells } from "@/components/learn/table-board"
 import { datasetText, itemProgress, type ItemProgress, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
 import { useMap } from "@/lib/map/use-map"
 import { cn } from "@/lib/utils"
@@ -24,7 +25,7 @@ const levelBg: Record<ProgressLevel, string> = {
   mastered: "bg-level-mastered",
 }
 
-type View = { kind: "map"; mapId: string } | { kind: "grid"; image: string } | { kind: "chips" }
+type View = { kind: "map"; mapId: string } | { kind: "table"; number: string } | { kind: "grid"; image: string } | { kind: "chips" }
 
 /** How a pack is shown: pictures (flags) as a grid first, then a map, else names. */
 function packView(pack: ContentPack, dataset: DatasetFile | undefined): View {
@@ -32,6 +33,7 @@ function packView(pack: ContentPack, dataset: DatasetFile | undefined): View {
     for (const property of [exercise.prompt, exercise.answer]) if (dataset?.properties[property]?.type === "image") return { kind: "grid", image: property }
   for (const exercise of pack.exercises)
     for (const module of exercise.modules) if (module.type === "map-tap" && typeof module.config?.map === "string") return { kind: "map", mapId: module.config.map }
+  for (const exercise of pack.exercises) if (exercise.modules.some((module) => module.type === "table-tap")) return { kind: "table", number: exercise.answer }
   return { kind: "chips" }
 }
 
@@ -131,6 +133,8 @@ function TopicPanel(props: { pack: PackSummary; datasets: Map<string, DatasetFil
     <div role="tabpanel" className="flex flex-col gap-4" data-testid={`stats-${pack.pack.id}`}>
       {view.kind === "map" ? (
         <MapView mapId={view.mapId} levels={levels} selected={selected} onSelect={setSelected} nameOf={nameOf} detail={detail} topicLink={topicLink} />
+      ) : view.kind === "table" ? (
+        <TableView dataset={dataset} number={view.number} levels={levels} selected={selected} onSelect={setSelected} nameOf={nameOf} detail={detail} topicLink={topicLink} />
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
           <div className="flex flex-col gap-3">
@@ -213,6 +217,58 @@ function MapView(props: {
       <div className="flex flex-col gap-3">
         {props.detail}
         <p className="text-xs leading-normal text-muted-foreground-2">{m.stats_map_hint()}</p>
+        {props.topicLink}
+      </div>
+    </div>
+  )
+}
+
+/** The periodic table coloured by level; elements outside the pack stay grey. */
+function TableView(props: {
+  dataset: DatasetFile | undefined
+  number: string
+  levels: Map<string, ProgressLevel>
+  selected: string | null
+  onSelect: (key: string) => void
+  nameOf: (key: string) => string
+  detail: React.ReactNode
+  topicLink: React.ReactNode
+}) {
+  const cells = useMemo(
+    () => [...tableCells((props.dataset?.items ?? []).map((item) => ({ key: item.key, number: itemNumber(item, props.number), symbol: itemText(item, "symbol") }))).values()],
+    [props.dataset, props.number],
+  )
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+      <PeriodicGrid label={m.stats_table_label()} className="min-w-[460px]" compact>
+        {cells.map((cell) => {
+          const level = props.levels.get(cell.key)
+          const position = { gridRow: cell.row, gridColumn: cell.column }
+          if (!level) return <span key={cell.key} aria-hidden="true" className="aspect-square rounded-[4px] bg-secondary/60" style={position} />
+          return (
+            <button
+              key={cell.key}
+              type="button"
+              style={position}
+              title={props.nameOf(cell.key)}
+              aria-label={`${props.nameOf(cell.key)}: ${levelTitle(level)}`}
+              aria-pressed={cell.key === props.selected}
+              onClick={() => props.onSelect(cell.key)}
+              className={cn(
+                "flex aspect-square items-center justify-center rounded-[4px] font-mono text-[10px] font-semibold text-background",
+                levelBg[level],
+                cell.key === props.selected && "outline-2 outline-offset-1 outline-foreground",
+              )}
+              data-key={cell.key}
+              data-level={level}
+            >
+              {cell.symbol}
+            </button>
+          )
+        })}
+      </PeriodicGrid>
+      <div className="flex flex-col gap-3">
+        {props.detail}
         {props.topicLink}
       </div>
     </div>

@@ -31,6 +31,7 @@ export const Route = createFileRoute("/_app/collections/$collectionId")({
 
 const modeTitle: Record<GameMode, () => string> = {
   "map-tap": m.mode_map,
+  "table-tap": m.mode_table,
   "type-in": m.mode_type_in,
   "multiple-choice": m.mode_multiple_choice,
   order: m.mode_order,
