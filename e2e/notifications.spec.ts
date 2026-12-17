@@ -124,6 +124,31 @@ test("a test notice reaches the inbox and an encrypted push with VAPID", async (
   })
 })
 
+test("notices can be deleted one by one or all at once", async ({ page, ip, uid }) => {
+  await registerWithPasskey(page, uid())
+  await page.goto("/dashboard")
+  for (let i = 0; i < 3; i++) expect((await post(page, ip, "/api/notifications/test", {})).status()).toBe(200)
+  await page.reload()
+  await expect(page.getByTestId("notification-count")).toHaveText("3")
+
+  // The × deletes one notice and leaves the menu open.
+  await page.getByTestId("notification-bell").click()
+  await expect(page.getByTestId("notification-item")).toHaveCount(3)
+  await page.getByTestId("notification-delete").first().click()
+  await expect(page.getByTestId("notification-item")).toHaveCount(2)
+  await expect.poll(async () => (await inbox(page, ip)).items.length).toBe(2)
+
+  // The Delete key removes the focused one.
+  await page.getByTestId("notification-item").first().focus()
+  await page.keyboard.press("Delete")
+  await expect(page.getByTestId("notification-item")).toHaveCount(1)
+
+  // "Clear all" empties the inbox.
+  await page.getByTestId("notifications-clear").click()
+  await expect(page.getByTestId("notification-inbox")).toContainText("Nothing new.")
+  await expect.poll(async () => (await inbox(page, ip)).items.length).toBe(0)
+})
+
 test("notification settings are kept, and only push services are accepted", async ({ page, ip, uid }) => {
   await registerWithPasskey(page, uid())
   await page.goto("/settings?section=notifications")

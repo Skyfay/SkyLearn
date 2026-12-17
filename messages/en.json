@@ -726,6 +726,8 @@
     }
   ],
   "notifications_empty": "Nothing new. Reminders and new gems show up here.",
+  "notifications_delete": "Delete notification",
+  "notifications_clear": "Clear all",
   "settings_notifications": "Notifications",
   "settings_notifications_lead": "What {app} tells you, and where. Notices in the app are silent; push messages show on this device even when {app} is closed.",
   "notify_type_review_due": "Cards due",
