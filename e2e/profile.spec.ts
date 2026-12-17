@@ -131,7 +131,7 @@ test("a profile is private until switched on and then shows only what its owner 
   expect((await request.get(`/user/${name}`)).status()).toBe(404)
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain(`/user/${name}`)
   await visitor.reload()
-  await expect(visitor.getByTestId("profile-missing")).toBeVisible()
+  await expect(visitor.getByTestId("not-found")).toBeVisible()
   await visitor.close()
 })
 

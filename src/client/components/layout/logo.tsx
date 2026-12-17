@@ -22,6 +22,29 @@ export function LogoMark({ className }: { className?: string }) {
         strokeWidth="1.8"
         strokeLinecap="round"
       />
+      <MarkPaths />
+    </svg>
+  )
+}
+
+/**
+ * The reduced mark, the gem under the graduation cap without the book (brand/mark.svg, the
+ * favicon). An instance with its own logo shows that instead.
+ */
+export function CapMark({ className }: { className?: string }) {
+  if (instance.logoUrl) {
+    return <img src={instance.logoUrl} alt="" className={cn("size-[30px] flex-none rounded-[7px] object-contain", className)} />
+  }
+  return (
+    <svg className={cn("size-[30px] flex-none", className)} viewBox="4 2 56 46" aria-hidden="true">
+      <MarkPaths />
+    </svg>
+  )
+}
+
+function MarkPaths() {
+  return (
+    <>
       <path d="M22 21H42L49 28H15Z" className="fill-logo-light" />
       <path d="M15 28H49L32 45Z" className="fill-logo" />
       <path d="M24.5 28L32 45L39.5 28Z" className="fill-logo-deep" fillOpacity=".55" />
@@ -32,6 +55,6 @@ export function LogoMark({ className }: { className?: string }) {
       <circle cx="50.40" cy="21.93" r="2.2" className="fill-logo" />
       <path d="M56 27.6Q56.952 30.048 59.4 31Q56.952 31.952 56 34.4Q55.048 31.952 52.6 31Q55.048 30.048 56 27.6Z" className="fill-logo-light" />
       <path d="M8 24.6Q8.672 26.328 10.4 27Q8.672 27.672 8 29.4Q7.328 27.672 5.6 27Q7.328 26.328 8 24.6Z" className="fill-logo" />
-    </svg>
+    </>
   )
 }

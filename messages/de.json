@@ -131,7 +131,11 @@
   "admin_reauth_text": "Rolle ändern und Konto löschen brauchen eine Anmeldung aus den letzten 15 Minuten.",
   "page_placeholder": "Diese Seite gehört zum Grundgerüst der App und hat noch keinen Inhalt.",
   "not_found_title": "Seite nicht gefunden",
-  "back_to_overview": "Zurück zur Übersicht",
+  "not_found_heading": "Diese Seite haben wir nicht gefunden.",
+  "not_found_text": "Sie wurde verschoben, ist privat oder hat es nie gegeben. Ein Edelstein ist hier leider nicht zu holen.",
+  "not_found_badge": "Noch offen · 0 %",
+  "not_found_home": "Zur Startseite",
+  "not_found_topics": "Themen ansehen",
   "mail_code_subject": "Bestätige deine E-Mail-Adresse für {app}",
   "mail_code_intro": "Gib diesen Code in {app} ein, um deine E-Mail-Adresse zu bestätigen und dein Konto zu erstellen:",
   "mail_code_validity": "Der Code ist 10 Minuten gültig. Gib ihn nie an andere weiter.",
@@ -1545,9 +1549,6 @@
   "profile_invite_title": "Selber lernen?",
   "profile_invite_text": "Länder, Flaggen, Götter und mehr. Kostenlos und Open Source.",
   "profile_invite_button": "{app} ausprobieren",
-  "profile_missing_title": "Profil nicht gefunden",
-  "profile_missing_text": "Es gibt kein öffentliches Profil mit dem Namen „{name}“. Vielleicht ist es privat, oder der Name hat sich geändert.",
-  "profile_missing_home": "Zu {app}",
   "profile_og_tagline": "lernt mit {app}",
   "profile_og_streak": [
     {

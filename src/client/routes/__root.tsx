@@ -1,13 +1,12 @@
 import { useEffect, useRef } from "react"
-import { createRootRouteWithContext, Link, Outlet, useMatches, useRouterState } from "@tanstack/react-router"
-import { Button } from "@/components/ui/button"
+import { createRootRouteWithContext, Outlet, useMatches, useRouterState } from "@tanstack/react-router"
+import { NotFoundPage } from "@/components/layout/not-found"
 import { instance } from "@/lib/instance"
-import { m } from "@/paraglide/messages.js"
 import type { RouterContext } from "../router"
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: Root,
-  notFoundComponent: NotFound,
+  notFoundComponent: NotFoundPage,
 })
 
 function Root() {
@@ -30,13 +29,4 @@ function useDocumentTitle() {
     }
     document.title = title ? `${title()} · ${instance.name}` : instance.name
   }, [pathname, title])
-}
-
-function NotFound() {
-  return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">{m.not_found_title()}</h1>
-      <Button nativeButton={false} render={<Link to="/dashboard" />}>{m.back_to_overview()}</Button>
-    </main>
-  )
 }
