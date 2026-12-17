@@ -9,7 +9,7 @@ import type { OidcProviderInfo } from "./oidc"
 export const DEFAULT_APP_NAME = "SkyLearn"
 
 /** Accent colours with light and dark values in src/client/styles.css (`[data-accent="<id>"]`). */
-export const ACCENTS = ["ultramarine", "violet", "pink", "red", "orange", "green", "teal", "sky"] as const
+export const ACCENTS = ["ultramarine", "indigo", "cobalt", "violet", "purple", "coral", "teal", "green"] as const
 export type AccentId = (typeof ACCENTS)[number]
 export const DEFAULT_ACCENT: AccentId = "ultramarine"
 
