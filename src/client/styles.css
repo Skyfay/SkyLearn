@@ -87,12 +87,15 @@
   --brand-text: #4338ca;
   --brand-soft: #eef2ff;
   --brand-line: #c7d2fe;
-  /* The logo's mark (components/layout/logo.tsx): the gem in three shades and the cap */
+  /* The logo (components/layout/logo.tsx): the gem in three shades, the cap and the book's pages */
   --logo: #6366f1;
   --logo-light: #a5b0ff;
   --logo-deep: #4338ca;
   --logo-cap: #29324f;
   --logo-cap-top: #394566;
+  --logo-page: #eef1f7;
+  --logo-page-shade: #dde3ee;
+  --logo-line: #dfe4ff;
 
   --card-highlight: 0 1px 2px rgba(10, 10, 20, 0.04);
   --dots: rgba(0, 0, 0, 0.06);
@@ -200,6 +203,7 @@
   --logo: var(--primary);
   --logo-light: color-mix(in oklab, var(--primary) 50%, white);
   --logo-deep: color-mix(in oklab, var(--primary) 75%, black);
+  --logo-line: color-mix(in oklab, var(--primary) 15%, white);
 }
 .dark[data-accent]:not([data-accent="indigo"]),
 .dark [data-accent]:not([data-accent="indigo"]) {
@@ -254,6 +258,9 @@
   --color-logo-deep: var(--logo-deep);
   --color-logo-cap: var(--logo-cap);
   --color-logo-cap-top: var(--logo-cap-top);
+  --color-logo-page: var(--logo-page);
+  --color-logo-page-shade: var(--logo-page-shade);
+  --color-logo-line: var(--logo-line);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

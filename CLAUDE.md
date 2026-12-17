@@ -57,7 +57,7 @@ src/shared/               code for both sides: i18n, content schemas and checks,
 messages/                 UI translations (Paraglide)
 content/                  learning content (datasets and packs); scripts/content/ builds it into public/content/, public/flags/ and public/images/ (not committed)
 prisma/schema.prisma      database schema; migrations/ holds the SQL Wrangler applies
-brand/                    logo sources (logo, the reduced mark for small sizes, wordmarks); favicons and PWA icons are in public/
+brand/                    logo sources (logo, the reduced mark used only for the favicon, wordmarks); favicons and PWA icons are in public/
 docs/                     documentation site (VitePress, own package: cd docs && pnpm install && pnpm dev)
 e2e/                      Playwright tests; server.mjs starts the app, one more instance per other mail provider and the stand-ins (OpenID Connect, push, SMTP, mail API), fixtures.ts holds the helpers
 ```
