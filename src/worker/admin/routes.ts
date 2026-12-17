@@ -28,11 +28,11 @@ import {
   type UserFilter,
 } from "../db/admin"
 import { allLegalPages, legalLinks, saveLegalLink, saveLegalPage } from "../db/legal"
-import { instanceFromEnv } from "../html"
 import { requestLocale } from "../i18n"
 import { mailProviderId, type MailEnv } from "../mail/config"
 import { sendMail } from "../mail/send-mail"
 import { testMail } from "../mail/templates"
+import { mailContext } from "../mail/context"
 import { instanceStatus } from "./instance"
 
 // The admin API. Every request checks on the server that the caller is an admin (role "admin",
@@ -162,7 +162,7 @@ admin.post("/test-mail", async (c) => {
   if ((await countActions(c.var.prisma, guarded.actor.id, "test_mail", new Date(Date.now() - 3_600_000))) >= TEST_MAILS_PER_HOUR) {
     return c.json({ code: "RATE_LIMITED" }, 429)
   }
-  const ctx = { locale: requestLocale(c.req.raw), appUrl: new URL(c.env.APP_URL).origin, support: c.env.MAIL_REPLY_TO, app: instanceFromEnv(c.env).name }
+  const ctx = await mailContext(c.env, c.var.prisma, requestLocale(c.req.raw))
   let failure: string | null = null
   try {
     await sendMail(c.env, testMail(user.email, ctx))

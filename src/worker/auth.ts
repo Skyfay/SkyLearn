@@ -31,12 +31,14 @@ import { limiterKey } from "./limiter-key"
 import { accountExistsMail, registrationCodeMail } from "./mail/templates"
 import { readMailConfig, type MailEnv } from "./mail/config"
 import { sendMail } from "./mail/send-mail"
+import { mailContext } from "./mail/context"
 import { authCookieOptions } from "./auth/cookies"
 import { readOidcProviders } from "./auth/oidc"
 import { checkEndpoint, isRestricted, type PolicySession } from "./auth/policy"
 import { isPwnedPassword } from "./auth/pwned"
 import { sha256Hex } from "./auth/recovery-codes"
 import { skylearnAccount } from "./auth/skylearn-plugin"
+import { signInAlerts } from "./auth/sign-in-alerts"
 import { instanceFromEnv } from "./html"
 
 // Better Auth, built per request because D1 is only reachable through the request's env.
@@ -517,7 +519,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         // Runs in the background, so both answers take the same time.
         async sendVerificationOTP({ email, otp, type }, ctx) {
           if (type !== "sign-in") return
-          const mailCtx = { locale: requestLocale(ctx?.request), appUrl: appUrl.origin, support: env.MAIL_REPLY_TO, app: instance.name }
+          const mailCtx = await mailContext(env, prisma, requestLocale(ctx?.request))
           const existing = await findUserByEmail(prisma, email)
           const mail = existing?.onboardingCompleted ? accountExistsMail(email, mailCtx) : registrationCodeMail(email, otp, mailCtx)
           await sendMail(env, mail)
@@ -547,6 +549,16 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         : []),
       skylearnAccount({ prisma, db: env.DB, secret, oidcProviders: oidcIds, adminUserIds, emailCodes }),
       ...(withOidc ? [oidc] : []),
+      // Last, after the two-factor plugin's hook (see auth/sign-in-alerts.ts).
+      signInAlerts({
+        env,
+        prisma,
+        db: env.DB,
+        background,
+        oidcProviders: oidcProviders.map((provider) => ({ id: provider.id, name: provider.name })),
+        mailEnabled: emailCodes,
+        secure: appUrl.protocol === "https:",
+      }),
     ],
   } satisfies BetterAuthOptions
 
