@@ -285,6 +285,9 @@
   }
   html {
     color-scheme: light;
+    /* Keep room for the scrollbar on short pages too, so the layout does not jump sideways
+       when switching to a page long enough to scroll. */
+    scrollbar-gutter: stable;
   }
   html.dark {
     color-scheme: dark;
