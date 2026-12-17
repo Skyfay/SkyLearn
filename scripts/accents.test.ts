@@ -33,13 +33,13 @@ describe("accent presets", () => {
 
 describe("instance", () => {
   it("falls back to the defaults", () => {
-    expect(readInstance({})).toMatchObject({ name: "SkyLearn", accent: "ultramarine", landingPage: false, servicesLinks: [], logoUrl: null })
+    expect(readInstance({})).toMatchObject({ name: "SkyLearn", accent: "indigo", landingPage: false, servicesLinks: [], logoUrl: null })
   })
 
   it("accepts presets and hex colours only", () => {
     expect(parseAccent("Teal")).toBe("teal")
     expect(parseAccent("#12AB34")).toBe("#12ab34")
-    expect(parseAccent("red; background: url(x)")).toBe("ultramarine")
+    expect(parseAccent("red; background: url(x)")).toBe("indigo")
   })
 
   it("picks the readable foreground for a custom accent", () => {

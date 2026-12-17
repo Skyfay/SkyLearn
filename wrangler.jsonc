@@ -58,13 +58,13 @@
 
   "vars": {
     // The instance (src/shared/instance.ts). Everything is optional: without it the instance is
-    // called SkyLearn, uses the built-in logo and ultramarine, and "/" leads straight into the app.
+    // called SkyLearn, uses the built-in logo and indigo, and "/" leads straight into the app.
     "APP_NAME": "SkyLearn",
     // URL of a square SVG or PNG logo; empty keeps the built-in mark.
     "APP_LOGO_URL": "",
-    // A preset (ultramarine, indigo, cobalt, violet, purple, coral, teal, green) or a hex colour
+    // A preset (indigo, ultramarine, cobalt, violet, purple, coral, teal, green) or a hex colour
     // (#rrggbb). Each user can pick another preset in the settings.
-    "ACCENT_COLOR": "ultramarine",
+    "ACCENT_COLOR": "indigo",
     // The public start page at "/".
     "LANDING_PAGE": "true",
     // "false": nobody can register any more once the instance has its first account (which
@@ -131,7 +131,7 @@
       "vars": {
         "APP_NAME": "SkyLearn",
         "APP_LOGO_URL": "",
-        "ACCENT_COLOR": "ultramarine",
+        "ACCENT_COLOR": "indigo",
         "LANDING_PAGE": "true",
         "REGISTRATION_ENABLED": "true",
         "SERVICES_NAME": "Sky Services",

@@ -15,7 +15,7 @@
 }
 
 /*
- * SkyLearn design tokens ("graphite", one accent: ultramarine). Source: the design canvas, round 3.
+ * SkyLearn design tokens ("graphite", one accent: indigo). Source: the design canvas, round 3.
  * Dark is the default theme. shadcn components read the standard variables; the extra ones
  * (brand-*, muted-foreground-2, success, warning) are for SkyLearn's own components.
  * Change colours here only, never as hex values in components.
@@ -29,7 +29,7 @@
   --card-foreground: #0a0a0c;
   --popover: #ffffff;
   --popover-foreground: #0a0a0c;
-  --primary: #3d4bff;
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
   --secondary: #f2f2f4;
   --secondary-foreground: #0a0a0c;
@@ -81,24 +81,30 @@
   --border: #e6e6ea;
   --border-strong: #d6d6dc;
   --input: #d6d6dc;
-  --ring: #3d4bff;
+  --ring: #4f46e5;
 
   /* Accent in its three strengths: text on neutral ground, tinted surface, tinted outline */
-  --brand-text: #2f3bdb;
-  --brand-soft: #eef0ff;
-  --brand-line: #c3c9ff;
+  --brand-text: #4338ca;
+  --brand-soft: #eef2ff;
+  --brand-line: #c7d2fe;
+  /* The logo's mark (components/layout/logo.tsx): the gem in three shades and the cap */
+  --logo: #6366f1;
+  --logo-light: #a5b0ff;
+  --logo-deep: #4338ca;
+  --logo-cap: #29324f;
+  --logo-cap-top: #394566;
 
   --card-highlight: 0 1px 2px rgba(10, 10, 20, 0.04);
   --dots: rgba(0, 0, 0, 0.06);
 
   --sidebar: #ffffff;
   --sidebar-foreground: #0a0a0c;
-  --sidebar-primary: #3d4bff;
+  --sidebar-primary: #4f46e5;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #f2f2f4;
   --sidebar-accent-foreground: #0a0a0c;
   --sidebar-border: #e6e6ea;
-  --sidebar-ring: #3d4bff;
+  --sidebar-ring: #4f46e5;
 }
 
 .dark {
@@ -108,7 +114,7 @@
   --card-foreground: #f4f4f5;
   --popover: #141417;
   --popover-foreground: #f4f4f5;
-  --primary: #4d5eff;
+  --primary: #5b5ef0;
   --primary-foreground: #ffffff;
   --secondary: #1c1c20;
   --secondary-foreground: #f4f4f5;
@@ -137,32 +143,32 @@
   --border: rgba(255, 255, 255, 0.07);
   --border-strong: rgba(255, 255, 255, 0.13);
   --input: rgba(255, 255, 255, 0.13);
-  --ring: #4d5eff;
+  --ring: #5b5ef0;
 
-  --brand-text: #9aa5ff;
-  --brand-soft: rgba(91, 108, 255, 0.13);
-  --brand-line: rgba(91, 108, 255, 0.38);
+  --brand-text: #a5b0ff;
+  --brand-soft: rgba(99, 102, 241, 0.13);
+  --brand-line: rgba(99, 102, 241, 0.38);
 
   --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   --dots: rgba(255, 255, 255, 0.05);
 
   --sidebar: #0e0e11;
   --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: #4d5eff;
+  --sidebar-primary: #5b5ef0;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #1c1c20;
   --sidebar-accent-foreground: #f4f4f5;
   --sidebar-border: rgba(255, 255, 255, 0.07);
-  --sidebar-ring: #4d5eff;
+  --sidebar-ring: #5b5ef0;
 }
 
 /*
  * Accent colours (ACCENTS in src/shared/instance.ts). The Worker puts the instance's accent on
  * <html data-accent="…">; an element can carry its own (colour swatches). Each preset sets the
  * accent and the text on it per theme (scripts/accents.test.ts checks the contrast); the other
- * accent tokens follow from it. Ultramarine keeps the hand-tuned values above. Where the contrast
- * allows, the dark values are the colours of the logo candidates (indigo #6366f1, cobalt #5274f5 and
- * violet #8b5cf6 are a shade darker there so white text stays readable).
+ * accent tokens follow from it. Indigo, the default and the colour of the logo, keeps the hand-tuned
+ * values above. The logo's indigo #6366f1 is a shade darker on buttons (#5b5ef0), cobalt #5274f5 and
+ * violet #8b5cf6 too, so white text on them stays readable (4.5:1).
  * "custom" is an instance hex colour: public/theme-init.js sets --accent-custom and its foreground.
  */
 [data-accent="ultramarine"] { --primary: #3d4bff; --primary-foreground: #ffffff; }
@@ -181,9 +187,9 @@
 .dark[data-accent="teal"], .dark [data-accent="teal"] { --primary: #14b3a2; --primary-foreground: #0b0b0d; }
 [data-accent="green"] { --primary: #15803d; --primary-foreground: #ffffff; }
 .dark[data-accent="green"], .dark [data-accent="green"] { --primary: #34c66f; --primary-foreground: #0b0b0d; }
-[data-accent="custom"] { --primary: var(--accent-custom, #3d4bff); --primary-foreground: var(--accent-custom-foreground, #ffffff); }
+[data-accent="custom"] { --primary: var(--accent-custom, #4f46e5); --primary-foreground: var(--accent-custom-foreground, #ffffff); }
 
-[data-accent]:not([data-accent="ultramarine"]) {
+[data-accent]:not([data-accent="indigo"]) {
   --ring: var(--primary);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -191,9 +197,12 @@
   --brand-text: color-mix(in oklab, var(--primary) 82%, black);
   --brand-soft: color-mix(in oklab, var(--primary) 8%, white);
   --brand-line: color-mix(in oklab, var(--primary) 32%, white);
+  --logo: var(--primary);
+  --logo-light: color-mix(in oklab, var(--primary) 50%, white);
+  --logo-deep: color-mix(in oklab, var(--primary) 75%, black);
 }
-.dark[data-accent]:not([data-accent="ultramarine"]),
-.dark [data-accent]:not([data-accent="ultramarine"]) {
+.dark[data-accent]:not([data-accent="indigo"]),
+.dark [data-accent]:not([data-accent="indigo"]) {
   --brand-text: color-mix(in oklab, var(--primary) 62%, white);
   --brand-soft: color-mix(in srgb, var(--primary) 13%, transparent);
   --brand-line: color-mix(in srgb, var(--primary) 38%, transparent);
@@ -240,6 +249,11 @@
   --color-brand-text: var(--brand-text);
   --color-brand-soft: var(--brand-soft);
   --color-brand-line: var(--brand-line);
+  --color-logo: var(--logo);
+  --color-logo-light: var(--logo-light);
+  --color-logo-deep: var(--logo-deep);
+  --color-logo-cap: var(--logo-cap);
+  --color-logo-cap-top: var(--logo-cap-top);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

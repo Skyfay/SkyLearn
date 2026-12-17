@@ -8,7 +8,7 @@ interface __BaseEnv_Env {
 	ASSETS: Fetcher;
 	APP_NAME: "SkyLearn";
 	APP_LOGO_URL: "";
-	ACCENT_COLOR: "ultramarine";
+	ACCENT_COLOR: "indigo";
 	LANDING_PAGE: "true";
 	REGISTRATION_ENABLED: "true";
 	SERVICES_NAME: "Sky Services";
@@ -40,7 +40,7 @@ declare namespace Cloudflare {
 		ASSETS: Fetcher;
 		APP_NAME: "SkyLearn";
 		APP_LOGO_URL: "";
-		ACCENT_COLOR: "ultramarine";
+		ACCENT_COLOR: "indigo";
 		LANDING_PAGE: "true";
 		REGISTRATION_ENABLED: "true";
 		SERVICES_NAME: "Sky Services";

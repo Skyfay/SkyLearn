@@ -9,9 +9,9 @@ import type { OidcProviderInfo } from "./oidc"
 export const DEFAULT_APP_NAME = "SkyLearn"
 
 /** Accent colours with light and dark values in src/client/styles.css (`[data-accent="<id>"]`). */
-export const ACCENTS = ["ultramarine", "indigo", "cobalt", "violet", "purple", "coral", "teal", "green"] as const
+export const ACCENTS = ["indigo", "ultramarine", "cobalt", "violet", "purple", "coral", "teal", "green"] as const
 export type AccentId = (typeof ACCENTS)[number]
-export const DEFAULT_ACCENT: AccentId = "ultramarine"
+export const DEFAULT_ACCENT: AccentId = "indigo"
 
 /** A text the operator gives either once for every language or per locale ({ "en": …, "de": … }). */
 export type LocalizedText = string | Record<string, string>

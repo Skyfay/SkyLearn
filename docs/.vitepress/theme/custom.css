@@ -1,37 +1,37 @@
 /*
- * SkyLearn's accent, ultramarine: #4d5eff on dark surfaces, #3d4bff on light ones.
+ * SkyLearn's accent, indigo: #6366f1 in the logo, #5b5ef0 on dark surfaces, #4f46e5 on light ones.
  * https://vitepress.dev/reference/default-theme-config#default-theme-css-variables
  */
 
 :root {
-  --vp-c-brand-1: #3d4bff;
-  --vp-c-brand-2: #4d5eff;
-  --vp-c-brand-3: #3d4bff;
-  --vp-c-brand-soft: rgba(61, 75, 255, 0.12);
+  --vp-c-brand-1: #4f46e5;
+  --vp-c-brand-2: #6366f1;
+  --vp-c-brand-3: #4f46e5;
+  --vp-c-brand-soft: rgba(99, 102, 241, 0.12);
 
   --vp-button-brand-border: transparent;
   --vp-button-brand-text: #fff;
-  --vp-button-brand-bg: #3d4bff;
+  --vp-button-brand-bg: #4f46e5;
   --vp-button-brand-hover-border: transparent;
   --vp-button-brand-hover-text: #fff;
-  --vp-button-brand-hover-bg: #4d5eff;
+  --vp-button-brand-hover-bg: #5b5ef0;
   --vp-button-brand-active-border: transparent;
   --vp-button-brand-active-text: #fff;
-  --vp-button-brand-active-bg: #2f3be0;
+  --vp-button-brand-active-bg: #4338ca;
 
   --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: linear-gradient(120deg, #3d4bff 30%, #7b88ff);
-  --vp-home-hero-image-background-image: linear-gradient(-45deg, rgba(77, 94, 255, 0.35) 50%, rgba(123, 136, 255, 0.25) 50%);
+  --vp-home-hero-name-background: linear-gradient(120deg, #4f46e5 30%, #a5b0ff);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, rgba(99, 102, 241, 0.35) 50%, rgba(165, 176, 255, 0.25) 50%);
   --vp-home-hero-image-filter: blur(56px);
 }
 
 .dark {
-  --vp-c-brand-1: #8592ff;
-  --vp-c-brand-2: #6b79ff;
-  --vp-c-brand-3: #4d5eff;
-  --vp-c-brand-soft: rgba(77, 94, 255, 0.16);
+  --vp-c-brand-1: #a5b0ff;
+  --vp-c-brand-2: #818cf8;
+  --vp-c-brand-3: #6366f1;
+  --vp-c-brand-soft: rgba(99, 102, 241, 0.16);
 
-  --vp-button-brand-bg: #4d5eff;
-  --vp-button-brand-hover-bg: #6b79ff;
-  --vp-button-brand-active-bg: #3d4bff;
+  --vp-button-brand-bg: #5b5ef0;
+  --vp-button-brand-hover-bg: #6366f1;
+  --vp-button-brand-active-bg: #4f46e5;
 }
