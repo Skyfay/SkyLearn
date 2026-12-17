@@ -1,4 +1,4 @@
-import { Building2Icon, FlagIcon, GlobeIcon, LandmarkIcon, LayersIcon, OrbitIcon, type LucideIcon } from "lucide-react"
+import { AtomIcon, Building2Icon, FlagIcon, GlobeIcon, LandmarkIcon, LayersIcon, OrbitIcon, type LucideIcon } from "lucide-react"
 import type { Difficulty } from "@shared/exercises/registry"
 import type { ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
@@ -18,6 +18,11 @@ const exercises: Record<string, { title: () => string; text: () => string; quest
   "domain-to-name": { title: m.exercise_domain_to_name_title, text: m.exercise_domain_to_name_text, question: m.exercise_domain_to_name_question },
   "name-to-domain": { title: m.exercise_name_to_domain_title, text: m.exercise_name_to_domain_text, question: m.exercise_name_to_domain_question },
   "symbol-to-name": { title: m.exercise_symbol_to_name_title, text: m.exercise_symbol_to_name_text, question: m.exercise_symbol_to_name_question },
+  "symbol-to-element": { title: m.exercise_symbol_to_element_title, text: m.exercise_symbol_to_element_text, question: m.exercise_symbol_to_element_question },
+  "element-to-symbol": { title: m.exercise_element_to_symbol_title, text: m.exercise_element_to_symbol_text, question: m.exercise_element_to_symbol_question },
+  "locate-in-table": { title: m.exercise_locate_in_table_title, text: m.exercise_locate_in_table_text, question: m.exercise_locate_in_table_question },
+  "element-to-number": { title: m.exercise_element_to_number_title, text: m.exercise_element_to_number_text, question: m.exercise_element_to_number_question },
+  "element-to-category": { title: m.exercise_element_to_category_title, text: m.exercise_element_to_category_text, question: m.exercise_element_to_category_question },
   "name-to-roman": { title: m.exercise_name_to_roman_title, text: m.exercise_name_to_roman_text, question: m.exercise_name_to_roman_question },
   "order-from-sun": { title: m.exercise_order_from_sun_title, text: m.exercise_order_from_sun_text, question: m.exercise_order_from_sun_question },
   "name-to-position": { title: m.exercise_name_to_position_title, text: m.exercise_name_to_position_text, question: m.exercise_name_to_position_question },
@@ -47,6 +52,7 @@ const answers: Record<AnswerPreference, { title: () => string; text: () => strin
   match: { title: m.answer_match, text: m.answer_match_text },
   flashcard: undefined,
   "map-tap": undefined,
+  "table-tap": undefined,
   order: undefined,
 }
 
@@ -58,13 +64,13 @@ export function answerText(id: AnswerPreference): string {
   return answers[id]?.text() ?? ""
 }
 
-const collections: Record<string, () => string> = { geography: m.collection_geography, mythology: m.collection_mythology, space: m.collection_space }
+const collections: Record<string, () => string> = { geography: m.collection_geography, mythology: m.collection_mythology, space: m.collection_space, chemistry: m.collection_chemistry }
 
 export function collectionTitle(id: string): string {
   return collections[id]?.() ?? id
 }
 
-const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, mythology: LandmarkIcon, space: OrbitIcon }
+const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, mythology: LandmarkIcon, space: OrbitIcon, chemistry: AtomIcon }
 
 const kindIcons: Record<string, LucideIcon> = { countries: GlobeIcon, flags: FlagIcon, capitals: Building2Icon }
 
@@ -95,6 +101,7 @@ const groups: [string, () => string][] = [
   ["greek", m.group_greek],
   ["planets", m.group_planets],
   ["moons", m.group_moons],
+  ["periodic-table", m.group_periodic_table],
 ]
 
 export function groupTitle(id: string): string {
@@ -107,7 +114,7 @@ export function packKind(pack: { shortTitle?: Record<string, string>; title: Rec
 }
 
 /** Kinds in the order the sidebar and the overview show them; others follow by id. */
-const KIND_ORDER = ["countries", "flags", "capitals", "order", "profiles"]
+const KIND_ORDER = ["countries", "flags", "capitals", "order", "profiles", "first-20", "up-to-krypton", "metals", "all-118"]
 
 export function kindOrder(kind: string): number {
   const index = KIND_ORDER.indexOf(kind)

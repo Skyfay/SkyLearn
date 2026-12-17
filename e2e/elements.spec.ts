@@ -1,0 +1,39 @@
+import type { Page } from "@playwright/test"
+import { expect, registerWithPasskey, test } from "./fixtures"
+
+// The periodic table (table-tap): three tries per element like the map, and answers the server
+// accepts and shows on the statistics page.
+
+const cell = (page: Page, key: string) => page.getByTestId("periodic-table").locator(`button[data-key="${key}"]`)
+const target = (page: Page) => page.getByTestId("map-target").getAttribute("data-key") as Promise<string>
+
+test("a found element is named, three misses show the right cell", async ({ page }) => {
+  await page.goto("/learn/elements-first-20?exercise=locate-in-table&mode=practice")
+  await expect(page.getByText("Find in the periodic table")).toBeVisible()
+  // Elements outside the pack cannot be tapped.
+  await expect(cell(page, "iron")).toHaveCount(0)
+
+  const first = await target(page)
+  await cell(page, first).click()
+  await expect(cell(page, first)).toHaveAttribute("data-state", "found")
+
+  const second = await target(page)
+  expect(second).not.toBe(first)
+  const wrong = second === "hydrogen" ? "helium" : "hydrogen"
+  for (let i = 0; i < 3; i++) await cell(page, wrong).click()
+  await expect(cell(page, second)).toHaveAttribute("data-state", "revealed")
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "3")
+})
+
+test("table answers are stored and show up in the statistics", async ({ page, uid }) => {
+  await registerWithPasskey(page, uid())
+  await page.goto("/learn/elements-first-20?exercise=locate-in-table")
+  for (let i = 0; i < 3; i++) await cell(page, await target(page)).click()
+  await page.getByRole("button", { name: "End", exact: true }).click()
+  await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "done")
+
+  await page.goto("/stats")
+  await page.getByTestId("stats-tab-elements-first-20").click()
+  await expect(page.getByTestId("stats-elements-first-20").getByTestId("periodic-table")).toBeVisible()
+  await expect(page.getByTestId("stats-elements-first-20").locator('button[data-level="learning"], button[data-level="consolidated"], button[data-level="mastered"]')).not.toHaveCount(0)
+})

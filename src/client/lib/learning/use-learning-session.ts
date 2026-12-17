@@ -12,12 +12,13 @@ import { getLocale } from "@/paraglide/runtime.js"
 // record. Server and client share the rules (src/shared/learning); the server recomputes the
 // card states from the answers when the session is stored.
 
-export type SingleModule = Exclude<ExerciseModuleType, "match" | "flashcard" | "map-tap" | "order">
+export type SingleModule = Exclude<ExerciseModuleType, "match" | "flashcard" | "map-tap" | "table-tap" | "order">
 
 export type Task =
   | { kind: "single"; key: string; module: SingleModule; choices: string[]; /** type-in only. */ help: TypeInHelp }
   | { kind: "match"; keys: string[]; names: string[] }
-  | { kind: "map"; key: string }
+  /** map-tap on a map, table-tap on the periodic table: tap the item, three tries. */
+  | { kind: "map"; key: string; module: "map-tap" | "table-tap" }
   /**
    * order: the items of the board as first shown. `scored` are the ones the session asks; the
    * others only fill the board (a short queue, or the whole order of the planets) and are not rated.
@@ -124,7 +125,7 @@ export function useLearningSession(setup: SessionSetup) {
       if (!queue.length) return { task: null, queue }
       const [key, ...rest] = queue
       const module = moduleFor(modules, preference, cards.current.get(key))
-      if (module === "map-tap") return { task: { kind: "map", key }, queue: rest }
+      if (module === "map-tap" || module === "table-tap") return { task: { kind: "map", key, module }, queue: rest }
       if (module === "order") {
         // The board takes the next items of the queue; other items of the pack fill it up.
         const size = Math.min(orderSize, pack.keys.length)
@@ -350,7 +351,7 @@ export function useLearningSession(setup: SessionSetup) {
       }
       const found = givenKey === key
       const attempt = found ? map.misses.length + 1 : 0
-      const c = commit(s, key, "map-tap", attempt === 1, map.misses[0] ?? null, at - Math.max(s.shownAt, s.map.zoomedAt), false, at, attempt)
+      const c = commit(s, key, s.task.module, attempt === 1, map.misses[0] ?? null, at - Math.max(s.shownAt, s.map.zoomedAt), false, at, attempt)
       const answers = [...s.answers, c.answer]
       record(answers, s.startedAt, s.id, true)
       map.results = { ...s.map.results, [key]: attempt }

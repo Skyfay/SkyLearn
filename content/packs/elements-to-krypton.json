@@ -1,0 +1,94 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "elements-to-krypton",
+  "dataset": "elements",
+  "title": {
+    "en": "Elements up to krypton",
+    "de": "Elemente bis Krypton"
+  },
+  "shortTitle": {
+    "en": "Up to krypton",
+    "de": "Bis Krypton"
+  },
+  "description": {
+    "en": "The first four periods, with the first row of transition metals.",
+    "de": "Die ersten vier Perioden, mit der ersten Reihe der Übergangsmetalle."
+  },
+  "collection": "chemistry",
+  "group": "periodic-table",
+  "filter": {
+    "tags": [
+      "first-36"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "symbol-to-element",
+      "prompt": "symbol",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "element-to-symbol",
+      "prompt": "name",
+      "answer": "symbol",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "locate-in-table",
+      "prompt": "name",
+      "answer": "number",
+      "modules": [
+        {
+          "type": "table-tap",
+          "config": {
+            "table": "periodic"
+          }
+        }
+      ]
+    },
+    {
+      "id": "element-to-number",
+      "prompt": "name",
+      "answer": "number",
+      "modules": [
+        {
+          "type": "type-in",
+          "config": {
+            "keyboard": "numeric"
+          }
+        }
+      ]
+    },
+    {
+      "id": "element-to-category",
+      "prompt": "name",
+      "answer": "category",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        }
+      ]
+    }
+  ]
+}

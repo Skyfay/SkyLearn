@@ -1,0 +1,94 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "elements-first-20",
+  "dataset": "elements",
+  "title": {
+    "en": "The first 20 elements",
+    "de": "Die ersten 20 Elemente"
+  },
+  "shortTitle": {
+    "en": "First 20",
+    "de": "Erste 20"
+  },
+  "description": {
+    "en": "Hydrogen to calcium: the elements of school chemistry.",
+    "de": "Wasserstoff bis Calcium: die Elemente aus dem Chemieunterricht."
+  },
+  "collection": "chemistry",
+  "group": "periodic-table",
+  "filter": {
+    "tags": [
+      "first-20"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "symbol-to-element",
+      "prompt": "symbol",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "element-to-symbol",
+      "prompt": "name",
+      "answer": "symbol",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "locate-in-table",
+      "prompt": "name",
+      "answer": "number",
+      "modules": [
+        {
+          "type": "table-tap",
+          "config": {
+            "table": "periodic"
+          }
+        }
+      ]
+    },
+    {
+      "id": "element-to-number",
+      "prompt": "name",
+      "answer": "number",
+      "modules": [
+        {
+          "type": "type-in",
+          "config": {
+            "keyboard": "numeric"
+          }
+        }
+      ]
+    },
+    {
+      "id": "element-to-category",
+      "prompt": "name",
+      "answer": "category",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        }
+      ]
+    }
+  ]
+}

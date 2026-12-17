@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schemas/dataset.schema.json",
+  "id": "elements",
+  "tags": [
+    "first-20",
+    "first-36"
+  ],
+  "properties": {
+    "name": {
+      "type": "text",
+      "localized": true
+    },
+    "symbol": {
+      "type": "text"
+    },
+    "number": {
+      "type": "number"
+    },
+    "category": {
+      "type": "text",
+      "localized": true
+    }
+  }
+}

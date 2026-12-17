@@ -1,0 +1,70 @@
+{
+  "$schema": "../../schemas/similar.schema.json",
+  "groups": {
+    "symbol": [
+      [
+        "sodium",
+        "nitrogen",
+        "neon"
+      ],
+      [
+        "potassium",
+        "krypton"
+      ],
+      [
+        "silver",
+        "gold",
+        "argon"
+      ],
+      [
+        "copper",
+        "cobalt",
+        "carbon",
+        "calcium"
+      ],
+      [
+        "iron",
+        "fluorine"
+      ],
+      [
+        "phosphorus",
+        "lead",
+        "potassium"
+      ],
+      [
+        "tin",
+        "sulfur",
+        "silicon",
+        "antimony"
+      ],
+      [
+        "mercury",
+        "hafnium",
+        "holmium"
+      ],
+      [
+        "tungsten",
+        "vanadium"
+      ],
+      [
+        "manganese",
+        "magnesium",
+        "molybdenum"
+      ]
+    ],
+    "name": [
+      [
+        "sodium",
+        "potassium"
+      ],
+      [
+        "manganese",
+        "magnesium"
+      ],
+      [
+        "silicon",
+        "selenium"
+      ]
+    ]
+  }
+}
