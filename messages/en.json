@@ -388,6 +388,8 @@
   "feedback_next_review": "Next review {when}.",
   "feedback_again": "The card comes back in this session.",
   "feedback_similar": "Tip: {given} looks very similar.",
+  "feedback_aspect": "Flag of {name}: aspect ratio {ratio}",
+  "aspect_ratio_label": "Aspect ratio",
   "feedback_practice": "Practice: this card is not due yet, so its schedule stays as it is.",
   "typein_label": "Your answer",
   "typein_placeholder": "Type the answer",

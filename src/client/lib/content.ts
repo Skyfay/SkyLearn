@@ -143,6 +143,15 @@ export function pictureProperty(dataset: Pick<DatasetFile, "properties"> | undef
   return Object.entries(dataset?.properties ?? {}).find(([, property]) => property.type === "image")?.[0]
 }
 
+/**
+ * The official proportions of an item's picture as "height:width" (a flag's "2:3"): the first
+ * ratio property. Empty if the dataset has none. The pictures themselves are always shown at 4:3.
+ */
+export function itemAspect(dataset: Pick<DatasetFile, "properties"> | undefined, item: DatasetItem | undefined): string {
+  const property = Object.entries(dataset?.properties ?? {}).find(([, p]) => p.type === "ratio")?.[0]
+  return property ? itemText(item, property) : ""
+}
+
 /** A number property of an item (NaN if it has none). */
 export function itemNumber(item: DatasetItem | undefined, property: string): number {
   const value = item?.[property]
