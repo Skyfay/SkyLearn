@@ -3,6 +3,7 @@ import type { Difficulty } from "@shared/exercises/registry"
 import { PERIODIC_COLUMNS, PERIODIC_PLACEHOLDERS, PERIODIC_ROWS, periodicCell, type TableCell } from "@shared/periodic-table"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 // The periodic table of a table-tap task: one cell per element, placed by its atomic number.
 // Elements outside the pack stay grey and cannot be tapped. Like the map, a wrong tap flashes and
@@ -27,7 +28,7 @@ export function tableCells(items: readonly TableItem[]): Map<string, TableCell &
 /** The grid itself, shared with the statistics page: 18 columns, a gap row before the f-block. */
 export function PeriodicGrid(props: { className?: string; children: React.ReactNode; label: string; /** Small cells: the placeholders show * and ** instead of their range. */ compact?: boolean }) {
   return (
-    <div className="w-full overflow-x-auto pb-1" data-testid="periodic-table">
+    <ScrollArea orientation="horizontal" className="w-full" viewportClassName="pb-2.5" data-testid="periodic-table">
       <div
         role="group"
         aria-label={props.label}
@@ -49,7 +50,7 @@ export function PeriodicGrid(props: { className?: string; children: React.ReactN
         ))}
         {props.children}
       </div>
-    </div>
+    </ScrollArea>
   )
 }
 
