@@ -577,12 +577,7 @@
   "dashboard_weak_practice": "Gezielt üben",
   "dashboard_weak_none": "Noch keine Schwachstellen. Fehler tauchen hier auf.",
   "stats_lead": "Wie viel du lernst und wie gut es sitzt.",
-  "stats_answers": "Antworten",
   "stats_accuracy": "Richtig, letzte 30 Tage",
-  "stats_time": "Lernzeit",
-  "stats_sessions": "Sessions",
-  "stats_activity": "Letzte 30 Tage",
-  "stats_activity_label": "Antworten pro Tag in den letzten 30 Tagen",
   "stats_day": [
     {
       "declarations": [
@@ -598,15 +593,71 @@
       }
     }
   ],
-  "stats_topics": "Themen",
-  "stats_known": "{percent} % sitzt",
   "stats_gems_empty": "Schliesse ein Zeitrennen ab, um deinen ersten Edelstein zu holen.",
-  "stats_treasure": "Schatzkiste",
-  "stats_confusions": "Verwechslungen",
-  "stats_confusion": "{wanted}, verwechselt mit {given}",
-  "stats_confusions_empty": "Bisher keine Verwechslungen.",
   "stats_signin": "Melde dich an, damit Statistik, Serie und Edelsteine gespeichert werden.",
   "stats_error": "Die Statistik konnte nicht geladen werden.",
+  "stats_known_pill": "sicher gewusst",
+  "stats_week_pill": "neu diese Woche",
+  "stats_accuracy_pill": "richtig",
+  "stats_streak_pill": "Serie",
+  "stats_days": "Lerntage",
+  "stats_days_label": "Antworten pro Tag in den letzten 12 Wochen",
+  "stats_streak_line": "Serie {current} · Rekord {record}",
+  "stats_less": "weniger",
+  "stats_more": "mehr",
+  "stats_forecast": "Was als Nächstes fällig wird",
+  "stats_forecast_days": "7 Tage",
+  "stats_forecast_label": "Fällige Karten in den nächsten 7 Tagen",
+  "stats_today": "Heute",
+  "stats_review_now": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 fällige jetzt wiederholen",
+        "countPlural=*": "{count} fällige jetzt wiederholen"
+      }
+    }
+  ],
+  "stats_nothing_due": "Gerade ist nichts fällig.",
+  "stats_knowledge": "Was du schon weisst",
+  "stats_knowledge_note": "nur deine Themen",
+  "stats_topic_tabs": "Thema",
+  "stats_more_topics": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "+ 1 weiteres Thema",
+        "countPlural=*": "+ {count} weitere Themen"
+      }
+    }
+  ],
+  "stats_none_title": "Noch keine Themen",
+  "stats_none_text": "Beginne ein Thema, dann erscheint hier dein Fortschritt.",
+  "stats_map_label": "Karte des Themas, Länder nach Lernstand eingefärbt",
+  "stats_map_hint": "Tippe ein Land an. Kleine Länder sind Punkte, wie in der Übung.",
+  "stats_pick_hint": "Tippe einen Eintrag an, um zu sehen, wie gut du ihn kannst.",
+  "stats_next_review": "Wieder dran:",
+  "stats_never": "noch nie geübt",
+  "stats_now": "jetzt",
+  "stats_mixed_up": "oft verwechselt mit {name}",
+  "stats_no_mixups": "keine Verwechslungen",
+  "stats_recall": "Chance, es jetzt zu wissen",
+  "stats_open_topic": "Zum Thema",
+  "stats_not_started": "Noch nicht begonnen. Mit jeder Runde färben sich die Einträge ein.",
+  "stats_vitrine": "Vitrine",
+  "stats_vitrine_count": "{earned} von {total} Plätzen",
   "duration_hours": "{hours} h {minutes} Min.",
   "duration_minutes": "{minutes} Min.",
   "difficulty_none": "Alle",

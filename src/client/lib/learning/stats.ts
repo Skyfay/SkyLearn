@@ -1,6 +1,6 @@
 import { queryOptions, useQueries, useQuery } from "@tanstack/react-query"
 import { gemTier, type GemTier } from "@shared/awards"
-import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel } from "@shared/learning/fsrs"
+import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel, type Scheduler } from "@shared/learning/fsrs"
 import { cardId } from "@shared/learning/selection"
 import { localDay } from "@shared/learning/streak"
 import type { SessionUpload } from "@shared/learning/upload"
@@ -59,7 +59,17 @@ export interface PackSummary {
   due: number
   /** Share of cards at least consolidated, 0–100. */
   percent: number
-  exercises: { id: string; due: number; levels: LevelCounts; /** Items at least consolidated. */ known: Set<string>; /** Items due now. */ dueKeys: string[] }[]
+  exercises: {
+    id: string
+    due: number
+    levels: LevelCounts
+    /** Items at least consolidated. */
+    known: Set<string>
+    /** Items due now. */
+    dueKeys: string[]
+    /** Card states by item key, of the whole dataset (with the answers still waiting on the device). */
+    cards: Map<string, CardState>
+  }[]
   /** Cards already answered wrong at least once, weakest recall first. */
   weak: WeakCard[]
 }
@@ -79,6 +89,9 @@ export interface Summaries {
   userId: string | undefined
   /** The server's progress could not be loaded (offline); what the device knows is shown. */
   progressError: boolean
+  /** The scheduler and the time the summaries were made, to read single cards the same way. */
+  sched: Scheduler | null
+  now: number
 }
 
 /** Summaries of every pack for the signed-in learner (or a guest's last session). */
@@ -103,7 +116,7 @@ export function usePackSummaries(): Summaries {
   const progressError = progress.some((query) => query.isError)
   const ready =
     !!index.data && !!sched && packFiles.every((query) => query.data) && progress.every((query) => query.data || query.isError)
-  if (!ready || !sched) return { ready: false, index: index.data, packs: [], datasets, userId, progressError }
+  if (!ready || !sched) return { ready: false, index: index.data, packs: [], datasets, userId, progressError, sched: null, now: Date.now() }
 
   const packDataset = (id: string) => packs.find((pack) => pack.id === id)?.dataset
   const pending: SessionUpload[] = userId ? outboxEntries(userId).map((entry) => entry.upload) : [guestResult()].filter((u): u is SessionUpload => !!u)
@@ -132,13 +145,74 @@ export function usePackSummaries(): Summaries {
       }
       for (const level of Object.keys(own) as ProgressLevel[]) levels[level] += own[level]
       due += dueKeys.length
-      return { id: exercise.id, due: dueKeys.length, levels: own, known, dueKeys }
+      return { id: exercise.id, due: dueKeys.length, levels: own, known, dueKeys, cards }
     })
     const cards = keys.length * pack.exercises.length
     weak.sort((a, b) => a.recall - b.recall || b.lapses - a.lapses)
     return { pack, keys, levels, cards, due, percent: knownPercent(levels, cards), exercises, weak }
   })
-  return { ready: true, index: index.data, packs: summaries, datasets, userId, progressError }
+  return { ready: true, index: index.data, packs: summaries, datasets, userId, progressError, sched, now }
+}
+
+const LEVEL_ORDER: ProgressLevel[] = ["new", "learning", "consolidated", "mastered"]
+
+export interface ItemProgress {
+  /** The weakest level among the exercises already practised; new if none is. */
+  level: ProgressLevel
+  /** Lowest chance to recall it now among those exercises, 0–1; null if none is practised. */
+  recall: number | null
+  /** The earliest next review, epoch ms; null if none is practised. */
+  due: number | null
+}
+
+/** How well each item of a pack is known, over all its exercises. */
+export function itemProgress(pack: PackSummary, sched: Scheduler, now: number): Map<string, ItemProgress> {
+  const out = new Map<string, ItemProgress>()
+  for (const key of pack.keys) {
+    let level: ProgressLevel | null = null
+    let recall: number | null = null
+    let due: number | null = null
+    for (const exercise of pack.exercises) {
+      const card = exercise.cards.get(key)
+      if (!card || card.state === 0) continue
+      const own = progressLevel(sched, card, now)
+      if (level === null || LEVEL_ORDER.indexOf(own) < LEVEL_ORDER.indexOf(level)) level = own
+      recall = Math.min(recall ?? 1, retrievability(sched, card, now))
+      due = Math.min(due ?? Infinity, card.due)
+    }
+    out.set(key, { level: level ?? "new", recall, due })
+  }
+  return out
+}
+
+/**
+ * Cards coming due on each of the next `days` days (index 0 is today, with everything overdue),
+ * each card once even where packs overlap. `dayOf` turns a time into the learner's local date.
+ */
+export function dueForecast(packs: PackSummary[], dates: string[], dayOf: (ms: number) => string): number[] {
+  const seen = new Set<string>()
+  const counts = dates.map(() => 0)
+  for (const pack of packs) {
+    const keys = new Set(pack.keys)
+    for (const exercise of pack.exercises)
+      for (const [key, card] of exercise.cards) {
+        if (card.state === 0 || !keys.has(key)) continue
+        const id = cardId(pack.pack.dataset, exercise.id, key)
+        if (seen.has(id)) continue
+        seen.add(id)
+        const day = dayOf(card.due)
+        const index = day <= dates[0] ? 0 : dates.indexOf(day)
+        if (index >= 0) counts[index]++
+      }
+  }
+  return counts
+}
+
+/** Cards at least consolidated across packs, each card once. */
+export function distinctKnown(packs: PackSummary[]): number {
+  const ids = new Set<string>()
+  for (const pack of packs) for (const exercise of pack.exercises) for (const key of exercise.known) ids.add(cardId(pack.pack.dataset, exercise.id, key))
+  return ids.size
 }
 
 /** Due cards across packs, each card once even where packs overlap (Europe within the world). */

@@ -56,6 +56,8 @@ export interface LearnToday {
   has: (packId: string) => boolean
   /** Whether the pack is in it only because the learner has started it. */
   byStart: (packId: string) => boolean
+  /** Whether the learner has started the pack (any session), whether or not it is in "Learn today". */
+  started: (packId: string) => boolean
   choices: LearnChoices
   setIncluded: (packId: string, included: boolean) => void
   saving: boolean
@@ -96,6 +98,7 @@ export function useLearnToday(): LearnToday {
     ready: !!query.data || query.isError,
     has: (packId) => isSelected(packId, started, choices),
     byStart: (packId) => !Object.hasOwn(choices, packId) && started.has(packId),
+    started: (packId) => started.has(packId),
     choices,
     setIncluded: (packId, included) => mutation.mutate({ packId, included }),
     saving: mutation.isPending,
