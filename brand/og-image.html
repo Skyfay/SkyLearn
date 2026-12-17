@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Source of public/og.png, the link preview (Open Graph) of instances that keep the SkyLearn name
+     and logo. Rendered at 1200 × 630 by `pnpm brand:og` (scripts/brand/og-image.mjs). -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face { font-family: Geist; src: url("../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "Geist Mono"; src: url("../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 1200px; height: 630px; }
+      body {
+        position: relative;
+        overflow: hidden;
+        font-family: Geist, sans-serif;
+        color: #f4f4f6;
+        background:
+          radial-gradient(900px 520px at 88% 8%, rgba(99, 102, 241, 0.34), transparent 62%),
+          radial-gradient(700px 420px at 0% 100%, rgba(99, 102, 241, 0.16), transparent 60%),
+          radial-gradient(circle, rgba(255, 255, 255, 0.07) 1.2px, transparent 1.4px) 0 0 / 22px 22px,
+          #0b0b0d;
+      }
+      .content { position: absolute; left: 88px; top: 92px; right: 88px; }
+      .wordmark { height: 92px; display: block; }
+      h1 { margin-top: 64px; font-size: 84px; line-height: 1.02; font-weight: 640; letter-spacing: -0.035em; }
+      h1 span { background: linear-gradient(120deg, #a5b0ff, #6366f1); -webkit-background-clip: text; color: transparent; }
+      p { margin-top: 26px; font-size: 30px; color: #a1a1aa; letter-spacing: -0.01em; }
+      .chips { position: absolute; left: 88px; bottom: 72px; display: flex; gap: 12px; }
+      .chip {
+        font-family: "Geist Mono", monospace; font-size: 20px; color: #d4d4d8;
+        padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(20, 20, 23, 0.85);
+      }
+      .chip b { color: #a5b0ff; font-weight: 500; }
+      .mark { position: absolute; right: 64px; top: 150px; width: 360px; height: 360px; filter: drop-shadow(0 30px 60px rgba(99, 102, 241, 0.35)); }
+    </style>
+  </head>
+  <body>
+    <div class="content">
+      <img class="wordmark" src="wordmark-dark.svg" alt="" />
+      <h1>Remember<br /><span>the world.</span></h1>
+      <p>Spaced repetition for countries, flags and more.</p>
+    </div>
+    <img class="mark" src="logo.svg" alt="" />
+    <div class="chips">
+      <div class="chip"><b>●</b> Countries</div>
+      <div class="chip"><b>●</b> Flags</div>
+      <div class="chip"><b>●</b> Capitals</div>
+      <div class="chip"><b>●</b> Greek gods</div>
+      <div class="chip"><b>●</b> Planets</div>
+      <div class="chip"><b>●</b> Elements</div>
+    </div>
+  </body>
+</html>

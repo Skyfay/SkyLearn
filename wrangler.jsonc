@@ -25,7 +25,8 @@
       "!/asset-recovery.js",
       "!/favicon.ico",
       "!/icon.svg",
-      "!/apple-touch-icon.png"
+      "!/apple-touch-icon.png",
+      "!/og.png"
     ]
   },
 
@@ -68,6 +69,10 @@
     "ACCENT_COLOR": "indigo",
     // The public start page at "/".
     "LANDING_PAGE": "true",
+    // Search engines (src/worker/seo/): "false" keeps the whole instance out of them (robots.txt
+    // disallows everything, no sitemap). OG_IMAGE_URL replaces the link preview image (1200 × 630).
+    "SEARCH_INDEXING": "true",
+    "OG_IMAGE_URL": "",
     // "false": nobody can register any more once the instance has its first account (which
     // becomes admin). On unless "false".
     "REGISTRATION_ENABLED": "true",
@@ -145,6 +150,9 @@
         "APP_LOGO_URL": "",
         "ACCENT_COLOR": "indigo",
         "LANDING_PAGE": "true",
+        // The test instance stays out of search engines (it is behind Cloudflare Access anyway).
+        "SEARCH_INDEXING": "false",
+        "OG_IMAGE_URL": "",
         "REGISTRATION_ENABLED": "true",
         "SERVICES_NAME": "Sky Services",
         "SERVICES_LINKS": [
