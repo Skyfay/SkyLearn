@@ -155,6 +155,18 @@ jobs:
     if: vars.DOCKERHUB_USERNAME != ''
     steps:
       - uses: actions/checkout@v5
+      # Docker Hub shows the README without the repository, so relative paths would break there.
+      # The action completes relative Markdown links and images (enable-url-completion), but not
+      # HTML attributes: this step points the src and href of the HTML at the top to the release tag.
+      - name: Make the README's HTML paths absolute
+        env:
+          REF: ${{ github.event.release.tag_name }}
+        run: |
+          sed -E -i \
+            -e "s|src=\"([^\":]+)\"|src=\"https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${REF}/\1\"|g" \
+            -e "s|href=\"([^\":#]+)\"|href=\"https://github.com/${GITHUB_REPOSITORY}/blob/${REF}/\1\"|g" \
+            README.md
+
       - name: Push README to Docker Hub
         uses: peter-evans/dockerhub-description@v5
         with:
@@ -162,3 +174,4 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: skyfay/skylearn
           readme-filepath: README.md
+          enable-url-completion: true
