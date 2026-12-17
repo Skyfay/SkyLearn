@@ -67,22 +67,75 @@ A new pair later drops every device's subscription, so keep it.
 
 ## Behind a reverse proxy
 
-The app limits requests per client address. Behind a proxy, every request comes from the proxy, so tell the container which header carries the real address:
+The proxy terminates HTTPS and passes every request on to port 3000 of the container. Nothing else is needed:
+
+- **Security headers come from the container.** It sends the Content-Security-Policy, HSTS, `Cross-Origin-Opener-Policy`, `X-Frame-Options` and the others itself, so the proxy should not add or change them. The HSTS header covers subdomains (`includeSubDomains`), so serve every subdomain of that domain over HTTPS.
+- **No path prefix.** SkyLearn runs at the root of its own (sub)domain, such as `https://learn.example.com`, not under `/skylearn`.
+- **The client's address** goes in a header the container is told about with `CLIENT_IP_HEADER`. Without it, every request seems to come from the proxy, and all users share one rate limit.
 
 | Proxy | `CLIENT_IP_HEADER` |
 | :--- | :--- |
-| Caddy, Traefik, nginx (with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`) | `x-forwarded-for` |
-| Cloudflare Tunnel or Cloudflare proxy | `cf-connecting-ip` |
+| Caddy, Traefik, nginx (configured as below) | `x-forwarded-for` |
+| Cloudflare Tunnel | `cf-connecting-ip` |
 
-The container trusts this header, so it must not be reachable without the proxy: keep the port bound to `127.0.0.1` or to a network only the proxy is in. With a list in the header, the last entry counts, the one your proxy added.
+The container trusts this header, so it must not be reachable without the proxy: keep the port bound to `127.0.0.1` (as in `compose.yaml`) or to a Docker network only the proxy is in. When the header holds a list, the container takes the last entry, the one your proxy added, so a client cannot fake its address by sending the header itself.
 
-A minimal Caddyfile:
+The three configurations below were tested with the container on `127.0.0.1:3000`: sign-up, sign-in with a passkey, the security headers and the client's address in the sessions. Replace `learn.example.com` with your domain.
+
+### Caddy
+
+Caddy gets a certificate on its own and sets `X-Forwarded-For`:
 
 ```
 learn.example.com {
-  reverse_proxy 127.0.0.1:3000
+	reverse_proxy 127.0.0.1:3000
 }
 ```
+
+### nginx
+
+nginx needs the headers spelled out. `$proxy_add_x_forwarded_for` appends the client's address to the list:
+
+```nginx
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name learn.example.com;
+    ssl_certificate     /etc/letsencrypt/live/learn.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/learn.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+### Traefik
+
+A router in Traefik's file provider; Traefik sets `X-Forwarded-For` on its own. With Docker labels instead, the same router and service go on the SkyLearn container.
+
+```yaml
+http:
+  routers:
+    skylearn:
+      rule: Host(`learn.example.com`)
+      entryPoints: [websecure]
+      tls:
+        certResolver: letsencrypt
+      service: skylearn
+  services:
+    skylearn:
+      loadBalancer:
+        servers:
+          - url: http://127.0.0.1:3000
+```
+
+### Cloudflare Tunnel
+
+Point the tunnel's public hostname at `http://localhost:3000` (or the container's name in a shared Docker network) and set `CLIENT_IP_HEADER=cf-connecting-ip`. The container then needs no published port at all.
 
 ## Updates
 
@@ -93,7 +146,6 @@ The image follows SkyLearn's releases:
 | `latest` | The newest release. |
 | `v1.4.2` | One exact release. Pin one to update on your own schedule. |
 | `v1` | The newest release of a major version (from v1 on): updates without breaking changes. |
-| `dev` | The test version from the `dev` branch. Not for real use. |
 
 Each release's notes list its tags under "🐳 Docker". The tags are the same on Docker Hub and on `ghcr.io/skyfay/skylearn`.
 
