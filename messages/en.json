@@ -24,8 +24,8 @@
   "page_statistics_title": "Statistics",
   "page_settings_title": "Settings",
   "page_admin_title": "Admin",
-  "admin_title": "Instance overview",
-  "admin_lead": "Only admins see this. Learning content and answers of the users are not visible here.",
+  "admin_title": "Overview",
+  "admin_lead": "Only admins see this. Answers and the learning progress of single users are never shown here.",
   "admin_kpi_users": "Users",
   "admin_kpi_new": "+{count} this week",
   "admin_kpi_active": "Active (7 days)",
@@ -73,8 +73,7 @@
   "admin_2fa_required_text": "You sign in with a password. The admin area needs a second factor: turn on the authenticator app in the settings, or switch to a passkey.",
   "admin_to_settings": "Open settings",
   "admin_error": "The admin data could not be loaded.",
-  "admin_back": "All users",
-  "admin_user_meta": "{email} · ID {id} · registered {date}",
+  "admin_user_meta": "{email} · registered {date}",
   "admin_ban": "Ban",
   "admin_unban": "Unban",
   "admin_delete": "Delete account",
@@ -115,7 +114,6 @@
   "admin_usage_streak": "streak",
   "admin_usage_note": "Totals only, no single answers.",
   "admin_log": "Admin log",
-  "admin_log_empty": "No admin actions on this account yet.",
   "admin_log_ban": "Banned",
   "admin_log_unban": "Unbanned",
   "admin_log_revoke_session": "Session ended",
@@ -165,6 +163,7 @@
   "auth_sign_in_lead": "Pick up where you left off.",
   "auth_register_title": "Create an account",
   "auth_register_lead": "Free. Confirm your email, then choose a passkey or a password.",
+  "auth_register_lead_no_mail": "Free. Enter your email, then choose a passkey or a password.",
   "auth_continue_provider": "Continue with {provider}",
   "auth_sign_in_passkey": "Sign in with a passkey",
   "auth_or_email": "or with email",
@@ -184,6 +183,7 @@
   "auth_code_sent": "A new code is on its way.",
   "auth_fine_sign_in": "Accounts with a password can add an authenticator app as a second step.",
   "auth_fine_register": "With a passkey you need no password. We only use your email for this code.",
+  "auth_fine_register_no_mail": "With a passkey you need no password. Here your email is only your sign-in name: {app} sends no mail.",
   "auth_two_factor_title": "Two-step sign-in",
   "auth_two_factor_lead": "Enter the 6-digit code from your authenticator app.",
   "auth_two_factor_backup_lead": "Enter one of your backup codes for the authenticator app.",
@@ -220,7 +220,7 @@
   "username_taken": "Already taken",
   "username_too_short": "At least 3 characters",
   "username_too_long": "At most 20 characters",
-  "username_invalid_characters": "Only a–z, 0–9, and _ or - between them",
+  "username_invalid_characters": "Only a–z, 0–9 and _ or - between them, no spaces",
   "username_reserved": "This name is reserved for {app} itself. Please choose another one.",
   "setup_method_lead": "How do you want to sign in?",
   "setup_passkey_title": "Passkey",
@@ -308,6 +308,7 @@
   "error_code_expired": "The code has expired. Request a new one.",
   "error_code_attempts": "Too many wrong entries. Request a new code.",
   "error_invalid_email": "Please enter a valid email address.",
+  "error_email_in_use": "An account with this email already exists. Sign in, or use a recovery code if you can no longer sign in.",
   "error_invalid_recovery": "Email or recovery code is wrong.",
   "error_password_short": "At least 12 characters.",
   "error_password_long": "At most 128 characters.",
@@ -347,7 +348,8 @@
   "collection_soon": "soon",
   "collection_mode_missing": "Not available in this game mode yet",
   "collection_legend": "Gems per region, topic and game mode",
-  "collection_dots": "One dot per item, coloured = known",
+  "collection_bar": "Bar: known, then due",
+  "collection_known_of": "{known} of {count} known",
   "exercise_flag_to_name_title": "Recognize the flag",
   "exercise_flag_to_name_text": "A flag is shown, you pick or type the country.",
   "exercise_flag_to_name_question": "Which country is this?",
@@ -386,6 +388,8 @@
   "feedback_next_review": "Next review {when}.",
   "feedback_again": "The card comes back in this session.",
   "feedback_similar": "Tip: {given} looks very similar.",
+  "feedback_aspect": "Flag of {name}: aspect ratio {ratio}",
+  "aspect_ratio_label": "Aspect ratio",
   "feedback_practice": "Practice: this card is not due yet, so its schedule stays as it is.",
   "typein_label": "Your answer",
   "typein_placeholder": "Type the answer",
@@ -414,9 +418,13 @@
   "summary_signin": "Your sign-in has expired. Sign in again and your result is saved.",
   "summary_nothing": "No answers, nothing to save.",
   "guest_save_title": "Do you want to keep your result?",
-  "guest_save_text": "Create an account and {app} remembers what you know and plans your reviews. Close this tab and the result is gone.",
+  "guest_save_text": "Create an account and {app} remembers what you know and plans your reviews. Until then your results stay on this device only.",
   "guest_create_account": "Create an account",
-  "guest_note": "You are learning as a guest: nothing is saved.",
+  "guest_note": "You are learning as a guest: your progress stays on this device only.",
+  "guest_adopt_title": "Take over your guest answers?",
+  "guest_adopt_text": "This device has {count} answers from learning as a guest. Add them to your account? Only do so if they are yours.",
+  "guest_adopt_confirm": "Add to my account",
+  "guest_adopt_discard": "Discard",
   "empty_title": "All done for now",
   "empty_text": "No card is due and every new card has been started. Practice everything, or come back later.",
   "pack_items": "{count} items",
@@ -478,7 +486,7 @@
   "map_zoom_reset": "Show the whole map",
   "map_confirm": "Confirm",
   "map_that_is": "That is {name}.",
-  "map_was_here": "{name} is here.",
+  "map_was_here": "{name} is here. Pick it to go on.",
   "map_tries_left": "{count} tries left",
   "difficulty_heading": "Difficulty",
   "difficulty_easy": "Easy",
@@ -567,6 +575,7 @@
   "dashboard_topics": "Your topics",
   "dashboard_topic_done": "done",
   "dashboard_weak": "Weak spots",
+  "dashboard_weak_hint": "What went wrong most often lately",
   "dashboard_weak_practice": "Practise",
   "dashboard_weak_none": "No weak spots yet. Mistakes show up here.",
   "stats_lead": "How much you learn and how well it sticks.",
@@ -724,6 +733,8 @@
     }
   ],
   "notifications_empty": "Nothing new. Reminders and new gems show up here.",
+  "notifications_delete": "Delete notification",
+  "notifications_clear": "Clear all",
   "settings_notifications": "Notifications",
   "settings_notifications_lead": "What {app} tells you, and where. Notices in the app are silent; push messages show on this device even when {app} is closed.",
   "notify_type_review_due": "Cards due",
@@ -926,7 +937,7 @@
   "table_cell": "Period {period}, group {group}",
   "table_cell_lanthanides": "Period 6, lanthanides",
   "table_cell_actinides": "Period 7, actinides",
-  "table_was_here": "{name} is here.",
+  "table_was_here": "{name} is here. Pick it to go on.",
   "exercise_symbol_to_element_title": "Symbol to name",
   "exercise_symbol_to_element_text": "An element symbol is shown, you pick or type the element's name.",
   "exercise_symbol_to_element_question": "Which element has this symbol?",
@@ -950,10 +961,8 @@
   "landing_nav_faq": "FAQ",
   "landing_start_free": "Start for free",
   "landing_open_app": "Open {app}",
-  "landing_badge": "New in {services}",
   "landing_title_1": "Remember",
   "landing_title_2": "the world.",
-  "landing_see_topics": "See topics",
   "landing_fact_minutes": "5 min",
   "landing_fact_minutes_label": "a day is enough",
   "landing_fact_modes": "7",
@@ -1056,7 +1065,6 @@
   "landing_mobile_install_text": "Straight from the browser to your home screen.",
   "landing_mobile_push": "Reminders when it is time",
   "landing_mobile_push_text": "A push message when cards are due or your streak is at risk, with quiet hours.",
-  "landing_mobile_account": "One account for all {services}",
   "landing_mobile_account_text": "Sign in with {provider}, a passkey or email.",
   "landing_mobile_account_text_plain": "Sign in with a passkey or email.",
   "landing_phone_label": "{app} on a phone",
@@ -1139,8 +1147,6 @@
   "landing_oss_docs_ready": "Installation, configuration and the format of the learning packs are in the documentation.",
   "language_auto": "Auto",
   "language_auto_hint": "Follows the language of your browser",
-  "instance_part_of": "Part of {services}",
-  "landing_badge_plain": "Free and without ads",
   "landing_mobile_account_plain": "One account on every device",
   "landing_faq_lead_plain": "Something still unclear?",
   "landing_footer_links": "Links",
@@ -1163,7 +1169,7 @@
   "legal_other_language": "This page is not available in your language yet.",
   "legal_back": "Back",
   "admin_legal_title": "Legal pages",
-  "admin_legal_lead": "Privacy policy and imprint of this instance, written in Markdown. They appear at /privacy and /imprint and are linked on the start page, at sign-in and in the account menu.",
+  "admin_legal_lead": "Privacy policy and imprint of this instance: a link to another site, or your own text in Markdown, shown at /privacy and /imprint. They are linked on the start page, at sign-in and in the account menu; a page with neither stays hidden.",
   "admin_legal_external": "This instance links to {url} instead (set in the Worker settings), so this text is not shown.",
   "admin_legal_language": "Language",
   "admin_legal_preview": "Preview",
@@ -1173,5 +1179,394 @@
   "admin_legal_hint": "Headings with #, lists with -, links as [text](https://…). Save an empty text to remove the page in this language.",
   "admin_legal_error": "Saving failed. Please try again.",
   "auth_registration_closed": "Registration on {app} is closed. If you need an account, ask whoever runs it.",
-  "error_registration_closed": "Registration is closed on this instance."
+  "error_registration_closed": "Registration is closed on this instance.",
+  "landing_badge_open_source": "Open source",
+  "landing_try_guest": "Try without an account",
+  "auth_guest_lead": "Just want to look around?",
+  "auth_guest_link": "Try without an account",
+  "admin_nav": "Admin",
+  "admin_nav_overview": "Overview",
+  "admin_nav_users": "Users",
+  "admin_nav_log": "Log",
+  "admin_nav_instance": "Instance",
+  "admin_nav_legal": "Legal pages",
+  "admin_back_to_app": "Back to the app",
+  "admin_instance_status": "Setup of the instance",
+  "admin_status_registration": "Registration",
+  "admin_registration_open": "Open",
+  "admin_registration_closed": "Closed",
+  "admin_registration_open_text": "Anyone can create an account.",
+  "admin_registration_closed_text": "No new accounts. Existing accounts sign in as usual.",
+  "admin_registration_first_text": "Closed, but the instance has no owner yet, so the first account can still register.",
+  "admin_status_mail": "Email",
+  "admin_mail_none": "Off",
+  "admin_mail_none_text": "No mail is sent. New accounts start without confirming their address.",
+  "admin_mail_from": "Sender {address}",
+  "admin_mail_sender": "Sender",
+  "admin_mail_reply_to": "Reply-To",
+  "admin_mail_provider_label": "Mail provider",
+  "admin_status_broken": "Broken",
+  "admin_status_check": "Check",
+  "admin_status_signin": "Sign-in",
+  "admin_signin_ways": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 way",
+        "countPlural=*": "{count} ways"
+      }
+    }
+  ],
+  "admin_method_email_code": "Email code",
+  "admin_status_turnstile": "Bot protection",
+  "admin_turnstile_on_text": "Turnstile checks registration and code requests.",
+  "admin_turnstile_off_text": "Turnstile is off.",
+  "admin_status_push": "Push notifications",
+  "admin_push_ready": "Ready",
+  "admin_push_off": "Off",
+  "admin_push_devices": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 device subscribed",
+        "countPlural=*": "{count} devices subscribed"
+      }
+    }
+  ],
+  "admin_push_off_text": "No VAPID key pair set, so devices cannot subscribe.",
+  "admin_attention": "Needs attention",
+  "admin_attention_none": "Nothing needs attention right now.",
+  "admin_attention_open": "Open",
+  "admin_attention_show": "Show",
+  "admin_attention_write": "Write",
+  "admin_attention_mail": "The mail setup is broken",
+  "admin_attention_oidc": "Sign-in with {provider} does not work",
+  "admin_attention_no2fa": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 account without a second factor",
+        "countPlural=*": "{count} accounts without a second factor"
+      }
+    }
+  ],
+  "admin_attention_no2fa_text": "They sign in with a password only.",
+  "admin_attention_ban_ends": "Ban of {name} ends on {date}",
+  "admin_attention_ban_forever": "{name} is banned until lifted",
+  "admin_attention_ban_no_reason": "No reason given",
+  "admin_attention_legal_missing": "{page} is missing",
+  "admin_attention_legal_language": "{page} is missing in {languages}",
+  "admin_attention_legal_text": "Visitors see no link for it in that language.",
+  "admin_recent": "Latest admin actions",
+  "admin_log_whole": "Whole log",
+  "admin_log_none": "No admin actions yet.",
+  "admin_log_lead": "Every admin action with its time, the admin and the account it was about. Entries cannot be changed or removed.",
+  "admin_log_search": "Search admin or account",
+  "admin_log_col_time": "Time",
+  "admin_log_col_action": "Action",
+  "admin_log_col_admin": "Admin",
+  "admin_log_col_target": "Concerns",
+  "admin_log_col_detail": "Details",
+  "admin_log_group_all": "All",
+  "admin_log_group_bans": "Bans",
+  "admin_log_group_roles": "Roles",
+  "admin_log_group_deletions": "Deletions",
+  "admin_log_group_sessions": "Sessions",
+  "admin_log_group_instance": "Instance",
+  "admin_log_instance": "Instance",
+  "admin_log_deleted_account": "deleted account",
+  "admin_log_delete_user": "Account deleted",
+  "admin_log_edit_page": "Legal page changed",
+  "admin_log_removed": "removed",
+  "admin_log_test_mail": "Test mail sent",
+  "admin_log_test_mail_failed": "Test mail failed",
+  "admin_log_export_users": "User list exported",
+  "admin_log_rows": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 account",
+        "countPlural=*": "{count} accounts"
+      }
+    }
+  ],
+  "admin_log_by_name": "by {name}",
+  "admin_log_all": "All entries",
+  "admin_filter": "Filter",
+  "admin_filter_inactive": "Inactive {count}",
+  "admin_filter_setup": "Setup open {count}",
+  "admin_users_lead": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 account",
+        "countPlural=*": "{count} accounts"
+      }
+    }
+  ],
+  "admin_csv": "CSV",
+  "admin_user_panel": "Account",
+  "admin_close_panel": "Close",
+  "admin_danger": "Danger zone",
+  "admin_delete_hint": "Asks for the email address and a sign-in from the last 15 minutes.",
+  "admin_ban_ends": "Ends on {date}",
+  "admin_instance_lead": "This setup comes from the Worker's variables and secrets. To change it, set the variable and deploy again. Secrets are only shown as set or missing.",
+  "admin_test_mail": "Send a test mail to me",
+  "admin_test_mail_sent": "Sent to {address}.",
+  "admin_test_mail_failed": "Sending failed: {reason}",
+  "admin_test_mail_limit": "Five test mails per hour at most. Try again later.",
+  "admin_oidc_none": "No OpenID Connect provider is set up (OIDC_PROVIDERS).",
+  "admin_oidc_col_provider": "Provider",
+  "admin_oidc_col_id": "ID",
+  "admin_oidc_col_linked": "Linked accounts",
+  "admin_oidc_col_state": "State",
+  "admin_oidc_ok": "Works",
+  "admin_oidc_secret_missing": "Client secret missing",
+  "admin_oidc_invalid": "Entry incomplete",
+  "admin_version": "Version",
+  "admin_version_app": "App",
+  "admin_version_migration": "Database",
+  "admin_version_url": "Address",
+  "mail_test_subject": "{app}: test mail",
+  "mail_test_body": "This mail confirms that {app} can send email. An admin asked for it in the admin area.",
+  "settings_accent_own": "Own colour",
+  "settings_accent_own_title": "Your own colour",
+  "settings_accent_own_text": "Pick a colour or type its hex value. It has to work in the light and the dark theme.",
+  "settings_accent_hex": "Hex value",
+  "settings_accent_sample": "Aa",
+  "settings_accent_readable": "Readable in both themes.",
+  "settings_accent_too_light": "Too light: buttons would hardly stand out in the light theme.",
+  "settings_accent_too_dark": "Too dark: buttons would hardly stand out in the dark theme.",
+  "settings_accent_low_contrast": "Text on this colour would be hard to read. Pick a lighter or darker shade.",
+  "settings_accent_invalid": "Enter a colour as #RRGGBB.",
+  "settings_accent_apply": "Use this colour",
+  "seo_landing_title": "{app}: learn countries, flags, capitals and more",
+  "seo_topics_description": "Every topic on {app}: countries on the map, flags, capitals, coats of arms, Greek gods, planets and the periodic table. Free quizzes with spaced repetition.",
+  "seo_collection_description": "{collection} on {app}: {packs} topics with quizzes and spaced repetition. Free, and you can start without an account.",
+  "seo_pack_description": "Learn {title} with {app}: {count} cards with quizzes and spaced repetition that asks again right before you forget. Free, no account needed.",
+  "admin_legal_mode": "Page",
+  "admin_legal_mode_text": "Own text",
+  "admin_legal_mode_link": "Link",
+  "admin_legal_all_languages": "All languages",
+  "admin_legal_all_hint": "This text applies to every language without a text of its own. Headings with #, lists with -, links as [text](https://…). Save an empty text to remove it.",
+  "admin_legal_link_label": "Address of the {page}",
+  "admin_legal_link_hint": "The link goes straight to this address, for example the imprint on your own website. Your own texts stay saved but are not shown while the link is set.",
+  "admin_legal_link_remove": "Remove link",
+  "admin_legal_link_removed": "Link removed. The page shows its own text again, if it has one.",
+  "admin_legal_link_invalid": "Enter a full address starting with https://.",
+  "admin_legal_link_active": "This page links to {url}, so these texts are not shown. Remove the link under “Link” to show them.",
+  "profile_settings_title": "Public profile",
+  "profile_settings_lead": "Private until you switch it on. Then you choose what others see.",
+  "profile_settings_error": "The profile settings could not be loaded.",
+  "profile_public": "Public",
+  "profile_private": "Private",
+  "profile_public_note": "Anyone with the link sees the sections below.",
+  "profile_private_note": "Only you see your profile. The default for every new account.",
+  "profile_link": "Your link",
+  "profile_link_note": "Your username is also your display name. You can change it; the old link then stops working.",
+  "profile_copy_link": "Copy link",
+  "profile_copied": "Copied",
+  "profile_view_as_visitor": "View as visitor",
+  "profile_visible": "What others see",
+  "profile_visible_off": "Switch the profile on to choose its sections.",
+  "profile_section_streak": "Streak and learning days",
+  "profile_section_streak_text": "Current streak, record, number of learning days",
+  "profile_section_calendar": "Learning days calendar",
+  "profile_section_calendar_text": "A square per day, without times",
+  "profile_section_gems": "Gems",
+  "profile_section_gems_text": "Best result per exercise",
+  "profile_section_topics": "Topics with progress",
+  "profile_section_topics_text": "Only topics you have started",
+  "profile_section_map": "Knowledge map",
+  "profile_section_map_text": "Map topics coloured by level, opened from the topic",
+  "profile_section_map_needs_topics": "Opens from the topics: switch them on first",
+  "profile_indexable": "Show in search engines",
+  "profile_indexable_text": "Off: only people with the link find you. Google and others see “noindex”.",
+  "profile_never_title": "Never public, whatever you choose",
+  "profile_never_email": "Email address and sign-in method",
+  "profile_never_answers": "Single answers, mistakes and mix-ups",
+  "profile_never_due": "What is due right now",
+  "profile_never_times": "Times of day, devices, sessions",
+  "profile_never_role": "Role (e.g. admin)",
+  "profile_share": "Share profile",
+  "profile_share_title": "Share profile",
+  "profile_share_preview_note": "This is how the link looks in WhatsApp, Discord or an email.",
+  "profile_share_visible": "Public · {count} of {total} sections visible",
+  "profile_share_choose": "Choose sections",
+  "profile_hint_title": "Share your profile?",
+  "profile_hint_first": "Your first diamond is here.",
+  "profile_hint_text": "Your profile is private. A public profile gets a link like {link}. You choose what others see; your email and your answers always stay private.",
+  "profile_hint_banner": "Your first diamond. Share your profile?",
+  "profile_hint_banner_text": "Your profile is private. If you like, make it public and choose what others see.",
+  "profile_hint_set_up": "Yes, set it up",
+  "profile_hint_set_up_short": "Set up",
+  "profile_hint_later": "Later",
+  "profile_hint_never": "Don't ask again",
+  "profile_to_app": "To the overview",
+  "profile_start": "Start",
+  "profile_learn_free": "Learn for free",
+  "profile_since": "learning since {date}",
+  "profile_own_note": "This is how visitors see your public profile.",
+  "profile_own_edit": "Choose sections",
+  "profile_streak": "Streak",
+  "profile_streak_record": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Record 1 day",
+        "countPlural=*": "Record {count} days"
+      }
+    }
+  ],
+  "profile_days_since": "since {date}",
+  "profile_days_none": "none yet",
+  "profile_known_topics": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "in 1 topic",
+        "countPlural=*": "across {count} topics"
+      }
+    }
+  ],
+  "profile_gems": "Gems",
+  "profile_gems_diamonds": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 of them a diamond",
+        "countPlural=*": "{count} of them diamonds"
+      }
+    }
+  ],
+  "profile_gems_note": "best result per exercise",
+  "profile_gems_empty": "No gems yet.",
+  "profile_weeks": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "last week",
+        "countPlural=*": "last {count} weeks"
+      }
+    }
+  ],
+  "profile_days_label": "Learning days of the last {count} weeks",
+  "profile_topics": "Topics",
+  "profile_topics_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 topic",
+        "countPlural=*": "{count} topics"
+      }
+    }
+  ],
+  "profile_topics_empty": "No topics started yet.",
+  "profile_map": "Map",
+  "profile_open_map": "Open the map of {title}",
+  "profile_map_known": "{known} of {count} known · {percent} %",
+  "profile_map_label": "Map of the topic, coloured by level",
+  "profile_map_hint": "Tap the map to see a name and its level.",
+  "profile_map_note": "Only the level of each entry. Nobody sees which answers were wrong.",
+  "profile_invite_title": "Want to learn too?",
+  "profile_invite_text": "Countries, flags, gods and more. Free and open source.",
+  "profile_invite_button": "Try {app}",
+  "profile_missing_title": "Profile not found",
+  "profile_missing_text": "There is no public profile called “{name}”. It may be private, or the name may have changed.",
+  "profile_missing_home": "To {app}",
+  "profile_og_tagline": "learns with {app}",
+  "profile_og_streak": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "day streak",
+        "countPlural=*": "day streak"
+      }
+    }
+  ],
+  "profile_og_gems": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "gem",
+        "countPlural=*": "gems"
+      }
+    }
+  ],
+  "seo_profile_description": "{name} learns with {app}: topics, learning days and gems on a public profile.",
+  "profile_hint_next": "Another diamond is here.",
+  "profile_hint_banner_next": "Another diamond. Share your profile?",
+  "profile_stat_known": "Known for sure"
 }

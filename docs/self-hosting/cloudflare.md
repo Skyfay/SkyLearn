@@ -31,12 +31,12 @@ Add `--jurisdiction eu` to keep the data inside the EU (see [data location](http
 | `name` | The name of your Worker, for example `learn`. Workers Builds needs the same name later. |
 | `routes` | Your domain: `[{ "pattern": "learn.example.com", "custom_domain": true }]`. Cloudflare creates the DNS record on deploy. |
 | `d1_databases[0].database_name`, `database_id` | The database from step 2. |
-| `send_email[0].allowed_sender_addresses` | The address mail is sent from, the same as `MAIL_FROM`. See [Mail](/self-hosting/mail). |
+| `send_email` | With Cloudflare Email Service: the address mail is sent from, the same as `MAIL_FROM`. With another mail provider: remove it. See [Mail](/self-hosting/mail). |
 | `ratelimits[].namespace_id` | Any two numbers that no other Worker in your account uses. |
 | `vars` | Your instance: at least `APP_URL`, `MAIL_FROM`, `MAIL_REPLY_TO`, and `OIDC_PROVIDERS` (an empty list `[]` until you set up a provider). The [configuration reference](/self-hosting/configuration) lists every variable. |
 | `env.dev` | Delete the block. It describes the test instance of skylearn.app; you can add your own later. |
 
-Set `TURNSTILE_ENABLED` to `"false"` for now, or follow [Turnstile](/self-hosting/configuration#turnstile) to set it up right away.
+Choose a mail provider with `MAIL_PROVIDER` ([Mail](/self-hosting/mail)). To keep registration for yourself, set `REGISTRATION_ENABLED` to `"false"`: you can still create the first account ([Registration](/self-hosting/registration)). Set `TURNSTILE_ENABLED` to `"false"` for now, or follow [Turnstile](/self-hosting/configuration#turnstile) to set it up right away.
 
 Create a key pair for Web Push and put the public key in `VAPID_PUBLIC_KEY`. Keep the private key for step 5.
 
@@ -82,7 +82,7 @@ openssl rand -base64 48 | pnpm exec wrangler secret put BETTER_AUTH_SECRET
 pnpm exec wrangler secret put VAPID_PRIVATE_KEY
 ```
 
-Add `TURNSTILE_SECRET_KEY` when Turnstile is on and one `OIDC_CLIENT_SECRET_<ID>` per [OpenID Connect provider](/self-hosting/oidc). The [secrets table](/self-hosting/configuration#secrets) lists them all.
+Add `SMTP_PASSWORD` or `MAIL_API_KEY` for your [mail provider](/self-hosting/mail), `TURNSTILE_SECRET_KEY` when Turnstile is on and one `OIDC_CLIENT_SECRET_<ID>` per [OpenID Connect provider](/self-hosting/oidc). The [secrets table](/self-hosting/configuration#secrets) lists them all.
 
 ::: warning Keep BETTER_AUTH_SECRET
 It signs sessions and encrypts stored second factors. Changing it signs everybody out and breaks authenticator-app sign-in for accounts that set it up.
@@ -90,10 +90,10 @@ It signs sessions and encrypts stored second factors. Changing it signs everybod
 
 ## 6. Set up mail
 
-New accounts confirm their email address with a code, so the instance has to be able to send mail. Follow [Mail](/self-hosting/mail).
+New accounts confirm their email address with a code, so the instance has to be able to send mail, unless you run it without (`MAIL_PROVIDER` `none`). Follow [Mail](/self-hosting/mail) for the provider you chose.
 
 ## 7. Create the first account
 
-Open your domain and register. The first account that finishes its setup becomes admin. It reaches the admin dashboard from the account menu, where it can hand the role to others, write the privacy policy and imprint, and manage accounts.
+Open your domain and register. With `REGISTRATION_ENABLED` `"false"` registration closes right after. The first account that finishes its setup becomes admin. It reaches the admin dashboard from the account menu, where it can hand the role to others, write the privacy policy and imprint, and manage accounts.
 
 Your instance is ready. From here on, [updates](/self-hosting/updates) are a merge and a push.

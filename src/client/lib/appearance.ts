@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import type { Appearance, ThemePreference } from "@shared/appearance"
-import type { AccentId } from "@shared/instance"
+import type { UserAccent } from "@shared/instance"
 import { getLocale, setLocale, type Locale } from "@/paraglide/runtime.js"
 import { applyLocaleChoice, rememberLocaleChoice, type LocaleChoice } from "./locale"
 import { apiFetch } from "./api"
@@ -15,7 +15,7 @@ import { getAccentChoice, setAccentChoice, useAccentChoice } from "./accent"
 
 async function saveAppearance(
   queryClient: QueryClient,
-  changes: { locale?: LocaleChoice; theme?: ThemePreference; accent?: AccentId | "instance" },
+  changes: { locale?: LocaleChoice; theme?: ThemePreference; accent?: UserAccent | "instance" },
 ): Promise<void> {
   const session = queryClient.getQueryData(sessionQuery.queryKey)
   if (!session || isRestricted(session)) return
@@ -42,9 +42,9 @@ export function useAppearance() {
     theme,
     preference,
     setTheme,
-    /** The user's accent preset; null follows the instance. */
+    /** The user's accent, a preset or a hex colour; null follows the instance. */
     accent,
-    setAccent: (next: AccentId | null) => {
+    setAccent: (next: UserAccent | null) => {
       setAccentChoice(next)
       void saveAppearance(queryClient, { accent: next ?? "instance" })
     },

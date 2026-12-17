@@ -13,15 +13,26 @@ test("a found element is named, three misses show the right cell", async ({ page
   // Elements outside the pack cannot be tapped.
   await expect(cell(page, "iron")).toHaveCount(0)
 
+  // A miss flashes red; the right pick right after it ends the flash.
   const first = await target(page)
+  const missed = first === "hydrogen" ? "helium" : "hydrogen"
+  await cell(page, missed).click()
+  await expect(cell(page, missed)).toHaveAttribute("data-state", "wrong")
   await cell(page, first).click()
-  await expect(cell(page, first)).toHaveAttribute("data-state", "found")
+  await expect(cell(page, first)).toHaveAttribute("data-state", "late")
+  await expect(cell(page, missed)).toHaveAttribute("data-state", "open")
 
   const second = await target(page)
   expect(second).not.toBe(first)
   const wrong = second === "hydrogen" ? "helium" : "hydrogen"
   for (let i = 0; i < 3; i++) await cell(page, wrong).click()
   await expect(cell(page, second)).toHaveAttribute("data-state", "revealed")
+  await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "0")
+  // Only the marked cell can be picked now, and picking it moves on.
+  await expect(cell(page, wrong)).toBeDisabled()
+  await cell(page, second).click()
+  await expect.poll(() => target(page)).not.toBe(second)
+  await expect(cell(page, second)).toHaveAttribute("data-state", "failed")
   await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "3")
 })
 

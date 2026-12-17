@@ -9,7 +9,9 @@ import { createPrisma, type PrismaClient } from "./db/client"
 import { legal } from "./legal"
 import { learning } from "./learning/routes"
 import { limiterKey } from "./limiter-key"
+import { emailCodesEnabled, type MailEnv } from "./mail/config"
 import { notifications } from "./notifications/routes"
+import { profile } from "./profile/routes"
 
 export type AppEnv = {
   Bindings: Env
@@ -33,6 +35,20 @@ app.use(
 app.use("*", async (c, next) => {
   await next()
   if (!c.res.headers.has("Cache-Control")) c.res.headers.set("Cache-Control", "no-store")
+})
+
+// SkyLearn's own API changes state only through JSON requests. An HTML form, also one on a
+// same-site page that still gets the SameSite=Lax session cookie, cannot send application/json
+// without a CORS preflight, which this API never answers. Checked here for every route instead of
+// per handler, so a handler without a body is covered too. Better Auth checks the Origin of its
+// own endpoints under /api/auth.
+app.use("*", async (c, next) => {
+  const method = c.req.method
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS" || c.req.path.startsWith("/api/auth/")) return next()
+  if (!c.req.header("content-type")?.toLowerCase().startsWith("application/json")) {
+    return c.json({ code: "UNSUPPORTED_MEDIA_TYPE" }, 415)
+  }
+  await next()
 })
 
 // Coarse per-IP limits (Workers Rate Limiting): all API calls, and stricter for auth POSTs.
@@ -95,7 +111,15 @@ function hideAccountExistence(response: Response): Response {
 
 // Public settings the SPA needs before sign-in.
 app.get("/config", async (c) =>
-  c.json({ turnstileSiteKey: (turnstileEnabled(c.env) && c.env.TURNSTILE_SITE_KEY) || null, registrationOpen: await registrationOpen(c.env) }, 200, {
+  c.json(
+    {
+      turnstileSiteKey: (turnstileEnabled(c.env) && c.env.TURNSTILE_SITE_KEY) || null,
+      registrationOpen: await registrationOpen(c.env),
+      // false: registration asks for no code (MAIL_PROVIDER none), see /account/register.
+      emailCodes: emailCodesEnabled(c.env as unknown as MailEnv),
+    },
+    200,
+    {
     "Cache-Control": "public, max-age=60",
   }),
 )
@@ -111,6 +135,7 @@ app.route("/", learning)
 app.route("/admin", admin)
 app.route("/notifications", notifications)
 app.route("/legal", legal)
+app.route("/", profile)
 
 app.get("/health", (c) => c.json({ ok: true }))
 

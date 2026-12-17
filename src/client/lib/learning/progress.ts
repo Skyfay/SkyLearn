@@ -5,7 +5,8 @@ import { applyAnswer, loadScheduler, type CardState, type RatingValue, type Sche
 import type { SessionUpload } from "@shared/learning/upload"
 import { apiFetch } from "@/lib/api"
 import { sessionQuery } from "@/lib/session"
-import { guestResult, outboxEntries } from "./outbox"
+import { guestSessions } from "./guest-sessions"
+import { outboxEntries } from "./outbox"
 
 // The learner's card states for one dataset: what the server has, plus the answers still waiting
 // in the outbox (or a guest's last session), so planning works offline and right after a session.
@@ -76,7 +77,7 @@ export interface CardStates {
   error: boolean
 }
 
-/** Card states of the signed-in user (or of the guest's last session) in one dataset. */
+/** Card states of the signed-in user (or of the guest's sessions on this device) in one dataset. */
 export function useCardStates(datasetId: string | undefined, packDataset: (packId: string) => string | undefined): CardStates {
   const { data: session, isPending: sessionPending } = useQuery(sessionQuery)
   const userId = session?.user.id
@@ -85,6 +86,6 @@ export function useCardStates(datasetId: string | undefined, packDataset: (packI
   // Offline the server's states are missing; planning goes on with what the device knows.
   const server = progress.data?.cards ?? (progress.isError ? [] : null)
   if (!datasetId || !sched || !server) return { cards: new Map(), userId, ready: false, error: false }
-  const pending = userId ? outboxEntries(userId).map((entry) => entry.upload) : [guestResult()].filter((u): u is SessionUpload => !!u)
+  const pending = userId ? outboxEntries(userId).map((entry) => entry.upload) : guestSessions()
   return { cards: withPending(sched, server, pending, packDataset, datasetId), userId, ready: true, error: progress.isError }
 }

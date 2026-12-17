@@ -1,4 +1,4 @@
-// Usernames are public handles (later: profiles at /u/<name>, shared packs). Login never uses them.
+// Usernames are public handles (the public profile at /user/<name>, later shared packs). Login never uses them.
 // Stored lower case, so uniqueness is case-insensitive: "Manu" and "manu" are the same name.
 
 export const USERNAME_MIN_LENGTH = 3

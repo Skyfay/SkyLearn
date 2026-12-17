@@ -71,7 +71,10 @@ export function TableBoard(props: {
   results: Record<string, number>
   difficulty: Difficulty
   wrong: string | null
+  /** The element missed three times, marked until it is picked. */
   revealed: string | null
+  /** The last element of the session, shown with its result (also on hard) until the summary. */
+  last?: string | null
   pickId: number
   nameOf: (key: string) => string
   onPick: (key: string) => void
@@ -79,12 +82,20 @@ export function TableBoard(props: {
   const { difficulty } = props
   const cells = useMemo(() => [...tableCells(props.elements).values()], [props.elements])
   const pickable = useMemo(() => new Set(props.items), [props.items])
-  const [flash, setFlash] = useState<{ wrong: string | null; revealed: string | null }>({ wrong: null, revealed: null })
+  const [flash, setFlash] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
 
+  // Flash the last wrong pick once per pick. The element missed three times stays marked until it
+  // is picked; every other cell does nothing until then.
   useEffect(() => {
-    if (!props.wrong && !props.revealed) return
-    setFlash({ wrong: props.wrong, revealed: props.revealed })
+    // A new pick ends the flash of the one before, also when it comes before the flash is over
+    // (the timer of that pick is cleared with this effect).
+    if (!props.wrong && !props.revealed) {
+      setFlash(null)
+      setHint(props.last ? m.map_that_is({ name: props.nameOf(props.last) }) : null)
+      return
+    }
+    setFlash(props.revealed ? null : props.wrong)
     setHint(
       props.revealed
         ? m.table_was_here({ name: props.nameOf(props.revealed) })
@@ -92,17 +103,17 @@ export function TableBoard(props: {
           ? m.map_that_is({ name: props.nameOf(props.wrong) })
           : null,
     )
-    const timer = setTimeout(() => setFlash({ wrong: null, revealed: null }), props.revealed ? 2400 : 900)
+    const timer = setTimeout(() => setFlash(null), 900)
     return () => clearTimeout(timer)
     // Only a new pick replays it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.pickId])
 
   const stateOf = (key: string): CellState => {
-    if (flash.revealed === key) return "revealed"
-    if (flash.wrong === key) return "wrong"
+    if (props.revealed === key) return "revealed"
+    if (flash === key) return "wrong"
     const attempt = props.results[key]
-    if (attempt === undefined || difficulty === "hard") return "open"
+    if (attempt === undefined || (difficulty === "hard" && key !== props.last)) return "open"
     return attempt === 1 ? "found" : attempt === 0 ? "failed" : "late"
   }
 
@@ -123,7 +134,7 @@ export function TableBoard(props: {
                 key={cell.key}
                 type="button"
                 style={position}
-                disabled={difficulty === "easy" && done}
+                disabled={props.last ? true : props.revealed ? props.revealed !== cell.key : difficulty === "easy" && done}
                 aria-label={cellLabel(cell)}
                 onClick={() => props.onPick(cell.key)}
                 data-key={cell.key}

@@ -35,6 +35,8 @@ export function errorMessage(error: ApiError | null | undefined): string | null 
       return m.error_code_attempts()
     case "INVALID_EMAIL":
       return m.error_invalid_email()
+    case "EMAIL_IN_USE":
+      return m.error_email_in_use()
     case "INVALID_RECOVERY_CODE":
       return m.error_invalid_recovery()
     case "PASSWORD_TOO_SHORT":

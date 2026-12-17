@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["@cloudflare/workers-types", "node", "vite/client"],
+    "paths": {
+      "@shared/*": ["./src/shared/*"],
+      "@/paraglide/*": ["./src/client/paraglide/*"]
+    }
+  },
+  "include": ["src/node", "src/worker", "src/shared"]
+}

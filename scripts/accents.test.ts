@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { ACCENTS, contrastRatio, foregroundFor, parseAccent, readInstance, relativeLuminance } from "../src/shared/instance"
+import { ACCENT_DARK, ACCENTS, accentProblem, contrastRatio, foregroundFor, parseAccent, readInstance, relativeLuminance } from "../src/shared/instance"
 
 // The accent presets live in src/client/styles.css; every one needs both themes, and the text on
 // the accent (buttons, the logo tile) must stay readable: at least 4.5:1 (WCAG AA).
@@ -33,13 +33,20 @@ describe("accent presets", () => {
 
 describe("instance", () => {
   it("falls back to the defaults", () => {
-    expect(readInstance({})).toMatchObject({ name: "SkyLearn", accent: "ultramarine", landingPage: false, servicesLinks: [], logoUrl: null })
+    expect(readInstance({})).toMatchObject({ name: "SkyLearn", accent: "indigo", landingPage: false, servicesLinks: [], logoUrl: null })
   })
 
   it("accepts presets and hex colours only", () => {
     expect(parseAccent("Teal")).toBe("teal")
     expect(parseAccent("#12AB34")).toBe("#12ab34")
-    expect(parseAccent("red; background: url(x)")).toBe("ultramarine")
+    expect(parseAccent("red; background: url(x)")).toBe("indigo")
+  })
+
+  it("checks an own accent against both themes", () => {
+    expect(accentProblem("#0e7490")).toBeNull()
+    expect(accentProblem("#6366f1")).toBe("text")
+    expect(accentProblem("#ffd400")).toBe("light")
+    expect(accentProblem("#222222")).toBe("dark")
   })
 
   it("picks the readable foreground for a custom accent", () => {
@@ -59,5 +66,11 @@ describe("instance", () => {
     ])
     expect(instance.landingPage).toBe(true)
     expect(instance.logoUrl).toBeNull()
+  })
+})
+
+describe("dark accent values for pictures", () => {
+  it("match the dark accent values of styles.css", () => {
+    for (const id of ACCENTS) expect(ACCENT_DARK[id], id).toBe(preset(id, true)?.primary)
   })
 })

@@ -32,7 +32,7 @@ import {
   relativeTime,
 } from "@/components/learn/labels"
 import { useBests } from "@/lib/learning/bests"
-import { itemText, localized, pictureProperty, usePack } from "@/lib/content"
+import { itemAspect, itemText, localized, pictureProperty, usePack } from "@/lib/content"
 import { useCardStates, useScheduler } from "@/lib/learning/progress"
 import { useLearnToday } from "@/lib/learning/selection"
 import { cn } from "@/lib/utils"
@@ -85,13 +85,19 @@ function TopicPage() {
   const preference = answer === "auto" || modules.includes(answer) ? answer : "auto"
   const cards = states.cards.get(exercise.id) ?? new Map<string, CardState>()
   const now = Date.now()
-  const picture = pictureProperty(pack.data.dataset)
+  const dataset = pack.data.dataset
+  const picture = pictureProperty(dataset)
+  // A column for the flags' official proportions, only in packs that ask about the picture (flags,
+  // not the countries on the map or their capitals).
+  const flagPack = !!picture && info.exercises.some((e) => e.prompt === picture || e.answer === picture)
+  const showAspect = flagPack && keys.some((key) => itemAspect(dataset, items.get(key)))
   const rows = keys.map((key) => {
     const card = cards.get(key)
     return {
       key,
       name: itemText(items.get(key), "name"),
       flag: picture ? itemText(items.get(key), picture) : "",
+      aspect: flagPack ? itemAspect(dataset, items.get(key)) : "",
       card,
       level: sched ? progressLevel(sched, card, now) : ("new" as ProgressLevel),
       recall: sched && card ? retrievability(sched, card, now) : null,
@@ -189,6 +195,7 @@ function TopicPage() {
             <thead>
               <tr className="text-left text-xs text-muted-foreground">
                 <th scope="col" className="border-b px-4 py-3 font-medium">{m.col_item()}</th>
+                {showAspect && <th scope="col" className="border-b px-4 py-3 font-medium">{m.aspect_ratio_label()}</th>}
                 <th scope="col" className="border-b px-4 py-3 font-medium">{m.col_status()}</th>
                 <th scope="col" className="border-b px-4 py-3 font-medium">{m.col_next()}</th>
                 <th scope="col" className="border-b px-4 py-3 font-medium">{m.col_recall()}</th>
@@ -203,6 +210,7 @@ function TopicPage() {
                       {row.name}
                     </span>
                   </th>
+                  {showAspect && <td className="px-4 py-2.5 font-mono text-[13px] text-muted-foreground">{row.aspect || "–"}</td>}
                   <td className="px-4 py-2.5">
                     <span className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
                       <span aria-hidden="true" className={cn("size-2 rounded-full", levelDot[row.level])} />
@@ -226,7 +234,7 @@ function TopicPage() {
               ))}
               {!shown.length && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-6 text-center text-[13px] text-muted-foreground">
+                  <td colSpan={showAspect ? 5 : 4} className="px-4 py-6 text-center text-[13px] text-muted-foreground">
                     {m.no_cards_match()}
                   </td>
                 </tr>

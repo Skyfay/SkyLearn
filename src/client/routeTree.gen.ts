@@ -21,13 +21,18 @@ import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppMeRouteImport } from './routes/_app/me'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppStatsRouteImport } from './routes/_app/stats'
+import { Route as UserUsernameRouteImport } from './routes/user.$username'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
+import { Route as AppAdminInstanceRouteImport } from './routes/_app/admin/instance'
+import { Route as AppAdminLegalRouteImport } from './routes/_app/admin/legal'
+import { Route as AppAdminLogRouteImport } from './routes/_app/admin/log'
+import { Route as AppAdminUsersRouteImport } from './routes/_app/admin/users'
 import { Route as AppCollectionsCollectionIdRouteImport } from './routes/_app/collections/$collectionId'
 import { Route as AppLearnIndexRouteImport } from './routes/_app/learn/index'
 import { Route as AppLearnPackIdRouteImport } from './routes/_app/learn/$packId'
 import { Route as AppTopicsIndexRouteImport } from './routes/_app/topics/index'
 import { Route as AppTopicsPackIdRouteImport } from './routes/_app/topics/$packId'
-import { Route as AppAdminUsersUserIdRouteImport } from './routes/_app/admin/users.$userId'
+import { Route as AppAdminUsersUserIdRouteImport } from './routes/_app/admin/users_.$userId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,9 +93,34 @@ const AppStatsRoute = AppStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AppRoute,
 } as any)
+const UserUsernameRoute = UserUsernameRouteImport.update({
+  id: '/user/$username',
+  path: '/user/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminInstanceRoute = AppAdminInstanceRouteImport.update({
+  id: '/instance',
+  path: '/instance',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminLegalRoute = AppAdminLegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminLogRoute = AppAdminLogRouteImport.update({
+  id: '/log',
+  path: '/log',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminUsersRoute = AppAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AppAdminRoute,
 } as any)
 const AppCollectionsCollectionIdRoute =
@@ -120,7 +150,7 @@ const AppTopicsPackIdRoute = AppTopicsPackIdRouteImport.update({
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminUsersUserIdRoute = AppAdminUsersUserIdRouteImport.update({
-  id: '/users/$userId',
+  id: '/users_/$userId',
   path: '/users/$userId',
   getParentRoute: () => AppAdminRoute,
 } as any)
@@ -137,6 +167,11 @@ export interface FileRoutesByFullPath {
   '/me': typeof AppMeRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/user/$username': typeof UserUsernameRoute
+  '/admin/instance': typeof AppAdminInstanceRoute
+  '/admin/legal': typeof AppAdminLegalRoute
+  '/admin/log': typeof AppAdminLogRoute
+  '/admin/users': typeof AppAdminUsersRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/learn/$packId': typeof AppLearnPackIdRoute
   '/topics/$packId': typeof AppTopicsPackIdRoute
@@ -156,6 +191,11 @@ export interface FileRoutesByTo {
   '/me': typeof AppMeRoute
   '/settings': typeof AppSettingsRoute
   '/stats': typeof AppStatsRoute
+  '/user/$username': typeof UserUsernameRoute
+  '/admin/instance': typeof AppAdminInstanceRoute
+  '/admin/legal': typeof AppAdminLegalRoute
+  '/admin/log': typeof AppAdminLogRoute
+  '/admin/users': typeof AppAdminUsersRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/learn/$packId': typeof AppLearnPackIdRoute
   '/topics/$packId': typeof AppTopicsPackIdRoute
@@ -178,13 +218,18 @@ export interface FileRoutesById {
   '/_app/me': typeof AppMeRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/stats': typeof AppStatsRoute
+  '/user/$username': typeof UserUsernameRoute
+  '/_app/admin/instance': typeof AppAdminInstanceRoute
+  '/_app/admin/legal': typeof AppAdminLegalRoute
+  '/_app/admin/log': typeof AppAdminLogRoute
+  '/_app/admin/users': typeof AppAdminUsersRoute
   '/_app/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/_app/learn/$packId': typeof AppLearnPackIdRoute
   '/_app/topics/$packId': typeof AppTopicsPackIdRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/learn/': typeof AppLearnIndexRoute
   '/_app/topics/': typeof AppTopicsIndexRoute
-  '/_app/admin/users/$userId': typeof AppAdminUsersUserIdRoute
+  '/_app/admin/users_/$userId': typeof AppAdminUsersUserIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -200,6 +245,11 @@ export interface FileRouteTypes {
     | '/me'
     | '/settings'
     | '/stats'
+    | '/user/$username'
+    | '/admin/instance'
+    | '/admin/legal'
+    | '/admin/log'
+    | '/admin/users'
     | '/collections/$collectionId'
     | '/learn/$packId'
     | '/topics/$packId'
@@ -219,6 +269,11 @@ export interface FileRouteTypes {
     | '/me'
     | '/settings'
     | '/stats'
+    | '/user/$username'
+    | '/admin/instance'
+    | '/admin/legal'
+    | '/admin/log'
+    | '/admin/users'
     | '/collections/$collectionId'
     | '/learn/$packId'
     | '/topics/$packId'
@@ -240,13 +295,18 @@ export interface FileRouteTypes {
     | '/_app/me'
     | '/_app/settings'
     | '/_app/stats'
+    | '/user/$username'
+    | '/_app/admin/instance'
+    | '/_app/admin/legal'
+    | '/_app/admin/log'
+    | '/_app/admin/users'
     | '/_app/collections/$collectionId'
     | '/_app/learn/$packId'
     | '/_app/topics/$packId'
     | '/_app/admin/'
     | '/_app/learn/'
     | '/_app/topics/'
-    | '/_app/admin/users/$userId'
+    | '/_app/admin/users_/$userId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -257,6 +317,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   RecoverRoute: typeof RecoverRoute
   WelcomeRoute: typeof WelcomeRoute
+  UserUsernameRoute: typeof UserUsernameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -345,11 +406,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStatsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/user/$username': {
+      id: '/user/$username'
+      path: '/user/$username'
+      fullPath: '/user/$username'
+      preLoaderRoute: typeof UserUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/admin/': {
       id: '/_app/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AppAdminIndexRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/instance': {
+      id: '/_app/admin/instance'
+      path: '/instance'
+      fullPath: '/admin/instance'
+      preLoaderRoute: typeof AppAdminInstanceRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/legal': {
+      id: '/_app/admin/legal'
+      path: '/legal'
+      fullPath: '/admin/legal'
+      preLoaderRoute: typeof AppAdminLegalRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/log': {
+      id: '/_app/admin/log'
+      path: '/log'
+      fullPath: '/admin/log'
+      preLoaderRoute: typeof AppAdminLogRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/users': {
+      id: '/_app/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AppAdminUsersRouteImport
       parentRoute: typeof AppAdminRoute
     }
     '/_app/collections/$collectionId': {
@@ -387,8 +483,8 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTopicsPackIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/admin/users/$userId': {
-      id: '/_app/admin/users/$userId'
+    '/_app/admin/users_/$userId': {
+      id: '/_app/admin/users_/$userId'
       path: '/users/$userId'
       fullPath: '/admin/users/$userId'
       preLoaderRoute: typeof AppAdminUsersUserIdRouteImport
@@ -398,11 +494,19 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppAdminRouteChildren {
+  AppAdminInstanceRoute: typeof AppAdminInstanceRoute
+  AppAdminLegalRoute: typeof AppAdminLegalRoute
+  AppAdminLogRoute: typeof AppAdminLogRoute
+  AppAdminUsersRoute: typeof AppAdminUsersRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
   AppAdminUsersUserIdRoute: typeof AppAdminUsersUserIdRoute
 }
 
 const AppAdminRouteChildren: AppAdminRouteChildren = {
+  AppAdminInstanceRoute: AppAdminInstanceRoute,
+  AppAdminLegalRoute: AppAdminLegalRoute,
+  AppAdminLogRoute: AppAdminLogRoute,
+  AppAdminUsersRoute: AppAdminUsersRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
   AppAdminUsersUserIdRoute: AppAdminUsersUserIdRoute,
 }
@@ -447,6 +551,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   RecoverRoute: RecoverRoute,
   WelcomeRoute: WelcomeRoute,
+  UserUsernameRoute: UserUsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

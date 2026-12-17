@@ -1,15 +1,14 @@
-# Keeps a draft release of the next version up to date: version, release notes from the pull
-# requests merged since the last tag, the date once published. Publishing the draft in GitHub
-# creates the tag on main. See scripts/release/README.md.
+# Keeps a draft release of the next version up to date: version and release notes from the pull
+# requests merged since the last tag. Publishing the draft in GitHub creates the tag on main; then
+# release-published.yml stamps the date and writes docs/changelog.md, and release.yml pushes the
+# Docker image. See scripts/release/README.md.
 name: Release draft
 
 on:
   push:
     branches: [main]
-  # After relabelling a merged pull request: Actions > Release draft > Run workflow.
+  # Actions > Release draft > Run workflow: rewrites the draft after relabelling a merged pull request.
   workflow_dispatch:
-  release:
-    types: [published]
 
 permissions:
   contents: write
@@ -21,7 +20,6 @@ concurrency:
 
 jobs:
   draft:
-    if: github.event_name != 'release'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -35,19 +33,5 @@ jobs:
           # Only node runs here: no pnpm, so no package manager cache either.
           package-manager-cache: false
       - run: node scripts/release/cli.ts draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-  published:
-    if: github.event_name == 'release'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          # Only node runs here: no pnpm, so no package manager cache either.
-          package-manager-cache: false
-      - run: node scripts/release/cli.ts publish
         env:
           GH_TOKEN: ${{ github.token }}

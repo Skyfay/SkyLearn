@@ -19,8 +19,9 @@ import { OrderBoard } from "@/components/learn/order-board"
 import { TableBoard, type TableItem } from "@/components/learn/table-board"
 import { clock, difficultyTitle, exerciseQuestion, exerciseTitle, relativeTime } from "@/components/learn/labels"
 import { Gem, gemName } from "@/components/awards/gem"
-import { itemNumber, itemText, localized, pictureProperty, type ContentExercise, type LoadedPack } from "@/lib/content"
-import { flushOutbox, keepGuestResult, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
+import { itemAspect, itemNumber, itemText, localized, pictureProperty, type ContentExercise, type LoadedPack } from "@/lib/content"
+import { keepGuestSession } from "@/lib/learning/guest-sessions"
+import { flushOutbox, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
 import { useBests, type Best } from "@/lib/learning/bests"
 import { candidate, useLearningSession, type Feedback, type MapState, type Task } from "@/lib/learning/use-learning-session"
 import { useMap } from "@/lib/map/use-map"
@@ -61,7 +62,7 @@ export function LearningSession(props: SessionProps) {
     (upload: SessionUpload, open: boolean) => {
       if (!userId) {
         if (!open) {
-          keepGuestResult(upload)
+          keepGuestSession(upload)
           setSaveStatus("guest")
           void queryClient.invalidateQueries({ queryKey: ["progress"] })
         }
@@ -308,7 +309,8 @@ function MapTask(props: {
         <MapBoard
           map={map}
           items={pack.keys}
-          target={props.target}
+          target={props.map.ending ? null : props.target}
+          last={props.map.ending ? props.target : null}
           results={props.map.results}
           difficulty={props.difficulty}
           wrong={props.map.wrong}
@@ -360,6 +362,7 @@ function TableTask(props: { pack: LoadedPack; exercise: ContentExercise; target:
         elements={elements}
         items={pack.keys}
         target={props.target}
+        last={props.map.ending ? props.target : null}
         results={props.map.results}
         difficulty={props.difficulty}
         wrong={props.map.wrong}
@@ -692,10 +695,13 @@ function FeedbackPanel(props: { pack: LoadedPack; exercise: ContentExercise; fee
         : m.feedback_wrong_flag({ given })
       : m.feedback_wrong_name({ name })
 
+  // Asked or answered with a picture: its official proportions (flags only; the picture stays 4:3).
+  const picture = [exercise.prompt, exercise.answer].find((property) => pack.dataset.properties[property]?.type === "image")
+  const aspect = picture ? itemAspect(pack.dataset, item) : ""
+
   const notes: string[] = []
   if (!feedback.correct) {
     // Look-alikes of the picture asked or answered with (flags, coats of arms).
-    const picture = [exercise.prompt, exercise.answer].find((property) => pack.dataset.properties[property]?.type === "image")
     const similar = (picture && pack.dataset.similar[picture]) || []
     const lookAlike = feedback.givenKey && similar.some((group) => group.includes(feedback.key) && group.includes(feedback.givenKey!))
     if (lookAlike) notes.push(m.feedback_similar({ given }))
@@ -724,6 +730,11 @@ function FeedbackPanel(props: { pack: LoadedPack; exercise: ContentExercise; fee
         <div className="flex flex-col gap-1 md:min-w-[260px] md:flex-1 md:gap-[3px]">
           <strong className={cn("text-[17px] md:text-[15px]", feedback.correct ? "text-success" : "text-destructive")}>{title}</strong>
           {notes.length > 0 && <span className="text-sm leading-[1.45] text-muted-foreground md:text-[13px]">{notes.join(" ")}</span>}
+          {aspect && (
+            <span data-testid="feedback-aspect" className="text-sm leading-[1.45] text-muted-foreground md:text-[13px]">
+              {m.feedback_aspect({ name: itemText(item, "name"), ratio: aspect })}
+            </span>
+          )}
         </div>
         <Button ref={button} onClick={props.onNext} className="h-[54px] rounded-[14px] text-base font-semibold md:h-[42px] md:rounded-[10px] md:px-[18px] md:text-sm">
           {m.session_next()} <span className="hidden font-mono text-[11px] opacity-75 md:inline">↵</span>

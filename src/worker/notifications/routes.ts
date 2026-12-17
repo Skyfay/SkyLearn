@@ -13,9 +13,10 @@ import {
 } from "@shared/notifications"
 import type { AppEnv } from "../app"
 import { currentUser, readJson } from "../current-user"
-import { findAuthEpoch } from "../db/accounts"
 import {
   countSubscriptions,
+  deleteAllNotices,
+  deleteNotice,
   deleteSubscription,
   findSettings,
   hasSubscription,
@@ -34,6 +35,8 @@ import { notify } from "./service"
 //
 //   GET  /api/notifications                       inbox: the last 50 notices and the unread count
 //   POST /api/notifications/read                  mark every notice read
+//   POST /api/notifications/delete                { id }  delete one of the user's notices (404 for any other id)
+//   POST /api/notifications/clear                 delete every notice of the user
 //   GET  /api/notifications/settings              settings (defaults until saved), push availability
 //   POST /api/notifications/settings              { timezone, reminderMinute, quietStart, quietEnd, preferences }
 //   POST /api/notifications/context               { timezone }  first report sets the time zone; the request's locale always
@@ -65,6 +68,7 @@ const settingsBody = z.strictObject({
 })
 const subscribeBody = z.object({ endpoint, keys: z.object({ p256dh: base64url(128), auth: base64url(64) }) })
 const endpointBody = z.object({ endpoint })
+const deleteBody = z.strictObject({ id: z.string().min(1).max(64) })
 
 notifications.get("/", async (c) => {
   const user = await currentUser(c)
@@ -77,6 +81,25 @@ notifications.post("/read", async (c) => {
   const user = await currentUser(c)
   if (!user) return unauthorized(c)
   await markAllRead(c.var.prisma, user.id, new Date())
+  return c.json({ ok: true })
+})
+
+notifications.post("/delete", async (c) => {
+  const user = await currentUser(c)
+  if (!user) return unauthorized(c)
+  const read = await readJson(c, MAX_BODY_BYTES)
+  if ("response" in read) return read.response
+  const parsed = deleteBody.safeParse(read.body)
+  if (!parsed.success) return invalid(c)
+  // Only the user's own notices: someone else's id answers like one that does not exist.
+  if (!(await deleteNotice(c.var.prisma, user.id, parsed.data.id))) return c.json({ code: "NOT_FOUND" }, 404)
+  return c.json({ ok: true })
+})
+
+notifications.post("/clear", async (c) => {
+  const user = await currentUser(c)
+  if (!user) return unauthorized(c)
+  await deleteAllNotices(c.var.prisma, user.id)
   return c.json({ ok: true })
 })
 
@@ -136,9 +159,9 @@ notifications.post("/push/subscribe", async (c) => {
   const parsed = subscribeBody.safeParse(read.body)
   if (!parsed.success) return invalid(c)
   if (!isPushEndpoint(parsed.data.endpoint, c.env)) return c.json({ code: "INVALID_ENDPOINT" }, 422)
-  const epoch = await findAuthEpoch(c.var.prisma, user.id)
-  if (epoch === null) return unauthorized(c)
-  await saveSubscription(c.var.prisma, user.id, epoch, {
+  // The epoch the session was checked under, not a fresh read: a recovery that lands while the body
+  // is still arriving raises the epoch, and the subscription of the locked-out holder then stays stale.
+  await saveSubscription(c.var.prisma, user.id, user.authEpoch, {
     endpoint: parsed.data.endpoint,
     p256dh: parsed.data.keys.p256dh,
     auth: parsed.data.keys.auth,

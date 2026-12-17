@@ -14,6 +14,7 @@ export default defineConfig([
     "src/client/paraglide/**",
     "src/client/routeTree.gen.ts",
     "src/worker/db/generated/**",
+    "src/worker/db/generated-node/**",
     "src/worker/worker-configuration.d.ts",
     "e2e/.output/**",
     "test-results/**",

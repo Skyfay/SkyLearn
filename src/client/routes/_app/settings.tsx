@@ -3,9 +3,9 @@ import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-ro
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   BellIcon,
-  CheckIcon,
   ChevronLeftIcon,
   FingerprintIcon,
+  GlobeIcon,
   LaptopIcon,
   LogOutIcon,
   MonitorSmartphoneIcon,
@@ -21,6 +21,8 @@ import { RecoveryCodes } from "@/components/account/recovery-codes"
 import { UsernameField } from "@/components/account/username-field"
 import { buttonClass, Field, FormError, inputClass } from "@/components/auth/auth-shell"
 import { NotificationsSection } from "@/components/settings/notifications"
+import { PublicProfileSettings } from "@/components/settings/public-profile"
+import { AccentPicker } from "@/components/settings/accent-picker"
 import { languageOptions } from "@/components/layout/language-switch"
 import { localeChoice, type LocaleChoice } from "@/lib/locale"
 import { Category, QrCode, Section, StatusPill } from "@/components/settings/section"
@@ -51,14 +53,14 @@ import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 import { PASSKEY_NAME_MAX_LENGTH } from "@shared/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
-import { brand, instance } from "@/lib/instance"
-import { ACCENTS, isAccentId, type AccentId } from "@shared/instance"
+import { brand } from "@/lib/instance"
 
-const CATEGORIES = ["account", "security", "notifications", "appearance", "devices", "leave"] as const
+const CATEGORIES = ["account", "profile", "security", "notifications", "appearance", "devices", "leave"] as const
 type CategoryId = (typeof CATEGORIES)[number]
 
 const categoryTitle: Record<CategoryId, () => string> = {
   account: m.settings_account,
+  profile: m.profile_settings_title,
   security: m.settings_security,
   notifications: m.settings_notifications,
   appearance: m.settings_appearance,
@@ -67,6 +69,7 @@ const categoryTitle: Record<CategoryId, () => string> = {
 }
 const categoryIcon: Record<CategoryId, LucideIcon> = {
   account: UserIcon,
+  profile: GlobeIcon,
   security: ShieldIcon,
   notifications: BellIcon,
   appearance: SunMoonIcon,
@@ -170,6 +173,12 @@ function CategoryContent({ category, overview, report, onChange }: { category: C
           <AccountSection overview={overview} report={report} onChange={onChange} />
         </Category>
       )
+    case "profile":
+      return (
+        <Category title={m.profile_settings_title()} lead={m.profile_settings_lead()}>
+          <PublicProfileSettings username={overview.username ?? null} report={report} />
+        </Category>
+      )
     case "security":
       return (
         <Category title={m.settings_security()} lead={m.settings_security_lead()}>
@@ -234,58 +243,6 @@ function AppearanceSection() {
       />
       <AccentPicker value={accent} onChange={setAccent} />
     </Section>
-  )
-}
-
-const accentTitle: Record<AccentId, () => string> = {
-  ultramarine: m.accent_ultramarine,
-  indigo: m.accent_indigo,
-  cobalt: m.accent_cobalt,
-  violet: m.accent_violet,
-  purple: m.accent_purple,
-  coral: m.accent_coral,
-  teal: m.accent_teal,
-  green: m.accent_green,
-}
-
-/** The accent presets as swatches; "Default" follows the instance's accent. */
-function AccentPicker({ value, onChange }: { value: AccentId | null; onChange: (accent: AccentId | null) => void }) {
-  const id = useId()
-  const instanceAccent = isAccentId(instance.accent) ? instance.accent : "custom"
-  const options: { id: AccentId | null; swatch: string; title: string }[] = [
-    { id: null, swatch: instanceAccent, title: m.settings_accent_instance() },
-    ...ACCENTS.filter((accent) => accent !== instance.accent).map((accent) => ({ id: accent, swatch: accent, title: accentTitle[accent]() })),
-  ]
-  return (
-    <div className="flex flex-col gap-2">
-      <span id={id} className="text-[13px] font-medium">
-        {m.settings_accent()}
-      </span>
-      <div role="radiogroup" aria-labelledby={id} className="flex flex-wrap gap-2">
-        {options.map((option) => {
-          const checked = option.id === value
-          return (
-            <button
-              key={option.id ?? "instance"}
-              type="button"
-              role="radio"
-              aria-checked={checked}
-              onClick={() => onChange(option.id)}
-              className={cn(
-                "flex h-10 cursor-pointer items-center gap-2 rounded-full border bg-card py-1 pr-3.5 pl-1 text-sm max-md:h-11",
-                checked ? "border-foreground font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <span data-accent={option.swatch} className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
-                {checked && <CheckIcon className="size-4" />}
-              </span>
-              {option.title}
-            </button>
-          )
-        })}
-      </div>
-      <p className="text-xs text-muted-foreground">{m.settings_accent_hint()}</p>
-    </div>
   )
 }
 
@@ -395,7 +352,7 @@ function AccountSection({ overview, report, onChange }: { overview: AccountOverv
         <div>
           <dt className="text-[12px] text-muted-foreground">{m.setup_step_username()}</dt>
           <dd className="flex items-center justify-between gap-3">
-            <span className="font-mono font-medium">@{overview.username}</span>
+            <span className="font-mono font-medium">{overview.username}</span>
             {!editing && !nextChange && (
               <Button variant="outline" size="sm" className="h-9 px-3" onClick={() => setEditing(true)}>
                 {m.settings_username_change()}

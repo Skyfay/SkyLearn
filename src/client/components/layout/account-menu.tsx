@@ -26,6 +26,7 @@ import { LANGUAGE_NAMES, LanguageFlag } from "@/components/layout/language-switc
 import { useAppearance } from "@/lib/appearance"
 import { localeChoice } from "@/lib/locale"
 import { notificationSettingsQuery } from "@/lib/notifications"
+import { ownProfileQuery } from "@/lib/profile"
 import { isRestricted, overviewQuery, sessionListQuery, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
 import type { ThemePreference } from "@/lib/theme"
 import { cn } from "@/lib/utils"
@@ -39,7 +40,7 @@ import { brand } from "@/lib/instance"
 // The account card at the bottom of the sidebar opens a popover with the settings pages, theme and
 // language, the admin dashboard for admins and sign-out. Phones show the same as the "Me" page.
 
-type SettingsSection = "account" | "security" | "notifications" | "devices"
+type SettingsSection = "account" | "profile" | "security" | "notifications" | "devices"
 
 interface Account {
   overview: AccountOverview | undefined
@@ -58,7 +59,7 @@ function useAccount(): Account | null {
   const username = overview?.username ?? session.user.username ?? null
   return {
     overview,
-    username: username ? `@${username}` : session.user.email,
+    username: username ?? session.user.email,
     email: overview?.email ?? session.user.email,
     isAdmin: !!overview?.isAdmin,
     warnSecurity: !!overview && overview.methods.hasPassword && !overview.twoFactorEnabled,
@@ -168,6 +169,7 @@ export function LanguageSegment({ large }: { large?: boolean }) {
 
 const settingsLinks: { section: SettingsSection; icon: LucideIcon; label: () => string }[] = [
   { section: "account", icon: UserIcon, label: m.account_profile },
+  { section: "profile", icon: GlobeIcon, label: m.profile_settings_title },
   { section: "security", icon: ShieldCheckIcon, label: m.settings_security },
   { section: "notifications", icon: BellIcon, label: m.settings_notifications },
   { section: "devices", icon: MonitorSmartphoneIcon, label: m.settings_sessions },
@@ -310,11 +312,13 @@ function useSettingsSummary(overview: AccountOverview | undefined): Record<Setti
   const signedIn = !!overview
   const notifications = useQuery({ ...notificationSettingsQuery, enabled: signedIn })
   const sessions = useQuery({ ...sessionListQuery, enabled: signedIn })
-  if (!overview) return { account: "", security: "", notifications: "", devices: "" }
+  const profile = useQuery({ ...ownProfileQuery, enabled: signedIn })
+  if (!overview) return { account: "", profile: "", security: "", notifications: "", devices: "" }
   const reminder = notifications.data?.settings
   return {
     // The card above the rows already shows name and email.
     account: "",
+    profile: profile.data ? (profile.data.settings.enabled ? m.profile_public() : m.profile_private()) : "",
     security: [
       overview.methods.passkeyCount > 0 && m.settings_passkeys(),
       overview.methods.hasPassword && m.settings_password(),

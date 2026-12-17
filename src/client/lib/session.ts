@@ -52,19 +52,25 @@ export interface PublicConfig {
   turnstileSiteKey: string | null
   /** False once REGISTRATION_ENABLED is "false" and the instance has its owner. */
   registrationOpen: boolean
+  /** New accounts confirm their address with a code by email; false on instances without mail. */
+  emailCodes: boolean
 }
 
 export const configQuery = queryOptions({
   queryKey: ["config"],
   queryFn: async () => {
     const { data } = await apiFetch<PublicConfig>("/api/config")
-    return data ?? { turnstileSiteKey: null, registrationOpen: true }
+    return data ?? { turnstileSiteKey: null, registrationOpen: true, emailCodes: true }
   },
   staleTime: Infinity,
 })
 
+export function sessionRestriction(session: SessionData | null | undefined): string | null {
+  return (session?.session as { restriction?: string | null } | undefined)?.restriction ?? null
+}
+
 export function isRestricted(session: SessionData | null | undefined): boolean {
-  const restriction = (session?.session as { restriction?: string | null } | undefined)?.restriction
+  const restriction = sessionRestriction(session)
   return restriction === "setup" || restriction === "recovery"
 }
 

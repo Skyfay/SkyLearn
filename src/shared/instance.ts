@@ -9,9 +9,20 @@ import type { OidcProviderInfo } from "./oidc"
 export const DEFAULT_APP_NAME = "SkyLearn"
 
 /** Accent colours with light and dark values in src/client/styles.css (`[data-accent="<id>"]`). */
-export const ACCENTS = ["ultramarine", "indigo", "cobalt", "violet", "purple", "coral", "teal", "green"] as const
+export const ACCENTS = ["indigo", "ultramarine", "cobalt", "violet", "purple", "coral", "teal", "green"] as const
 export type AccentId = (typeof ACCENTS)[number]
-export const DEFAULT_ACCENT: AccentId = "ultramarine"
+export const DEFAULT_ACCENT: AccentId = "indigo"
+/** The dark-theme value of each preset as in styles.css (a test keeps them equal), for pictures drawn outside the page (link previews). */
+export const ACCENT_DARK: Record<AccentId, string> = {
+  indigo: "#5b5ef0",
+  ultramarine: "#4d5eff",
+  cobalt: "#4565ee",
+  violet: "#7f4ff5",
+  purple: "#c050e0",
+  coral: "#f2605a",
+  teal: "#14b3a2",
+  green: "#34c66f",
+}
 
 /** A text the operator gives either once for every language or per locale ({ "en": …, "de": … }). */
 export type LocalizedText = string | Record<string, string>
@@ -31,11 +42,11 @@ export interface Instance {
   accentForeground: string | null
   /** The public start page at "/"; without it "/" leads to the app (sign-in for guests). */
   landingPage: boolean
-  /** Name of the family of services the instance belongs to ("Sky Services"), for texts that mention it. */
+  /** Heading of the start page footer column with SERVICES_LINKS, such as the name of a family of services. */
   servicesName: LocalizedText | null
   /** Links in the start page's footer, under servicesName. */
   servicesLinks: InstanceLink[]
-  /** One line under the sign-in panel and in the footer ("Made in Switzerland"). */
+  /** One line in the start page footer ("Made in Switzerland"). */
   footerNote: LocalizedText | null
   /** Address users can write to; taken from MAIL_REPLY_TO. */
   supportEmail: string | null
@@ -153,6 +164,34 @@ export function localize(value: LocalizedText | null, locale: string): string | 
 export function foregroundFor(hex: string): "#ffffff" | "#0b0b0d" {
   const lum = relativeLuminance(hex)
   return contrastRatio(lum, 1) >= contrastRatio(lum, relativeLuminance("#0b0b0d")) ? "#ffffff" : "#0b0b0d"
+}
+
+/** An accent a user may pick: a preset or their own hex colour (#rrggbb, lower case). */
+export type UserAccent = AccentId | `#${string}`
+
+export function isHexColour(value: unknown): value is `#${string}` {
+  return typeof value === "string" && HEX.test(value)
+}
+
+export function isUserAccent(value: unknown): value is UserAccent {
+  return isAccentId(value) || (isHexColour(value) && value === value.toLowerCase())
+}
+
+/** Card colours of the light and dark theme (src/client/styles.css), which an accent sits on. */
+const CARD_LIGHT = "#ffffff"
+const CARD_DARK = "#141417"
+
+/**
+ * Whether one hex colour works as the accent in both themes: its text (white or near-black) stays
+ * readable (4.5:1), and buttons and highlights stand out from the light and the dark cards (2:1).
+ * "light": too light for the light theme; "dark": too dark for the dark theme.
+ */
+export function accentProblem(hex: string): "light" | "dark" | "text" | null {
+  const lum = relativeLuminance(hex)
+  if (contrastRatio(lum, relativeLuminance(CARD_LIGHT)) < 2) return "light"
+  if (contrastRatio(lum, relativeLuminance(CARD_DARK)) < 2) return "dark"
+  if (contrastRatio(lum, relativeLuminance(foregroundFor(hex))) < 4.5) return "text"
+  return null
 }
 
 export function relativeLuminance(hex: string): number {

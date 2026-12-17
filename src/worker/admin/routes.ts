@@ -1,26 +1,39 @@
 import type { Context } from "hono"
 import { Hono } from "hono"
 import { z } from "zod"
-import { isLegalKind, LEGAL_MAX_CHARS } from "@shared/legal"
+import { ALL_LOCALES, isLegalKind, LEGAL_MAX_CHARS, LEGAL_URL_MAX_CHARS, legalUrl } from "@shared/legal"
 import { isLocale } from "../../client/paraglide/runtime.js"
 import type { AppEnv } from "../app"
 import { FRESH_SESSION_SECONDS } from "../auth/policy"
 import { currentUser, readJson, type CurrentUser } from "../current-user"
 import {
   banUser,
+  countActions,
+  csv,
   deleteUser,
   findActionTarget,
   listUsers,
+  loadAuditLog,
   loadInstanceOverview,
   loadUserDetail,
+  LOG_GROUP_IDS,
+  logInstanceAction,
   passwordWithoutSecondFactor,
   revokeSessions,
   setRole,
   unbanUser,
   USER_FILTERS,
+  usersCsvRows,
+  type LogGroup,
   type UserFilter,
 } from "../db/admin"
-import { allLegalPages, saveLegalPage } from "../db/legal"
+import { allLegalPages, legalLinks, saveLegalLink, saveLegalPage } from "../db/legal"
+import { instanceFromEnv } from "../html"
+import { requestLocale } from "../i18n"
+import { mailProviderId, type MailEnv } from "../mail/config"
+import { sendMail } from "../mail/send-mail"
+import { testMail } from "../mail/templates"
+import { instanceStatus } from "./instance"
 
 // The admin API. Every request checks on the server that the caller is an admin (role "admin",
 // or listed in the optional ADMIN_USER_IDS fallback) with an unrestricted session of the current auth epoch; an admin who signs in
@@ -31,18 +44,28 @@ import { allLegalPages, saveLegalPage } from "../db/legal"
 //
 //   GET  /api/admin/overview                     figures of the instance
 //   GET  /api/admin/users?q=&filter=&page=       user list
+//   GET  /api/admin/users.csv                    every account's sign-in data as CSV (logged)
+//   GET  /api/admin/log?group=&q=&page=          the admin log of the whole instance
+//   GET  /api/admin/instance                     configuration of the instance (read only; never secrets)
+//   POST /api/admin/test-mail                    a test mail to the admin's own address (logged, 5 per hour)
 //   GET  /api/admin/users/:id                    one account (sign-in data, sessions, totals, audit log)
 //   POST /api/admin/users/:id/ban                { reason?, days? }
 //   POST /api/admin/users/:id/unban
 //   POST /api/admin/users/:id/revoke-sessions    { sessionId? }  one session or all
 //   POST /api/admin/users/:id/role               { role }        fresh sign-in, never from the last admin
 //   POST /api/admin/users/:id/delete             { email }       fresh sign-in, the account's email as confirmation
-//   GET  /api/admin/legal                        the instance's legal pages in every language
-//   POST /api/admin/legal/:kind/:locale          { body }        Markdown; empty removes the page
+//   GET  /api/admin/legal                        the instance's legal pages in every language, and links
+//   POST /api/admin/legal/:kind/link             { url }         link the page elsewhere; empty removes the link
+//   POST /api/admin/legal/:kind/:locale          { body }        Markdown ("*": every language); empty removes it
 
 export const admin = new Hono<AppEnv>()
 
 const MAX_BODY_BYTES = 4 * 1024
+const TEST_MAILS_PER_HOUR = 5
+
+function pageParam(value: string | undefined): number {
+  return Math.min(10_000, Math.max(1, Math.floor(Number(value) || 1)))
+}
 
 type Guarded = { actor: CurrentUser; adminUserIds: string[] }
 
@@ -91,9 +114,64 @@ admin.get("/users", async (c) => {
   const guarded = await guard(c)
   if (guarded instanceof Response) return guarded
   const filter = (USER_FILTERS as readonly string[]).includes(c.req.query("filter") ?? "") ? (c.req.query("filter") as UserFilter) : "all"
-  const page = Math.min(10_000, Math.max(1, Math.floor(Number(c.req.query("page")) || 1)))
   const query = (c.req.query("q") ?? "").slice(0, 100)
-  return c.json(await listUsers(c.var.prisma, guarded.adminUserIds, { query, filter, page }))
+  return c.json(await listUsers(c.var.prisma, guarded.adminUserIds, { query, filter, page: pageParam(c.req.query("page")), now: Date.now() }))
+})
+
+admin.get("/users.csv", async (c) => {
+  const guarded = await guard(c)
+  if (guarded instanceof Response) return guarded
+  const rows = await usersCsvRows(c.var.prisma, guarded.adminUserIds, Date.now())
+  await logInstanceAction(c.env.DB, guarded.actor.id, "export_users", { rows: rows.length - 1 })
+  const date = new Date().toISOString().slice(0, 10)
+  return c.body(csv(rows), 200, {
+    "content-type": "text/csv; charset=utf-8",
+    "content-disposition": `attachment; filename="users-${date}.csv"`,
+    "cache-control": "no-store",
+  })
+})
+
+admin.get("/log", async (c) => {
+  const guarded = await guard(c)
+  if (guarded instanceof Response) return guarded
+  const group = (LOG_GROUP_IDS as string[]).includes(c.req.query("group") ?? "") ? (c.req.query("group") as LogGroup) : null
+  const query = (c.req.query("q") ?? "").slice(0, 100)
+  return c.json(await loadAuditLog(c.var.prisma, { group, query, page: pageParam(c.req.query("page")) }))
+})
+
+admin.get("/instance", async (c) => {
+  const guarded = await guard(c)
+  if (guarded instanceof Response) return guarded
+  return c.json(await instanceStatus(c.env, c.var.prisma))
+})
+
+admin.post("/test-mail", async (c) => {
+  const guarded = await guard(c)
+  if (guarded instanceof Response) return guarded
+  const body = await parseBody(c, z.strictObject({}))
+  if (body instanceof Response) return body
+  let provider: string
+  try {
+    provider = mailProviderId(c.env as unknown as MailEnv)
+  } catch {
+    return c.json({ code: "MAIL_CONFIG" }, 400)
+  }
+  if (provider === "none") return c.json({ code: "MAIL_OFF" }, 400)
+  const user = await c.var.prisma.user.findUnique({ where: { id: guarded.actor.id }, select: { email: true } })
+  if (!user) return c.json({ code: "UNAUTHORIZED" }, 401)
+  if ((await countActions(c.var.prisma, guarded.actor.id, "test_mail", new Date(Date.now() - 3_600_000))) >= TEST_MAILS_PER_HOUR) {
+    return c.json({ code: "RATE_LIMITED" }, 429)
+  }
+  const ctx = { locale: requestLocale(c.req.raw), appUrl: new URL(c.env.APP_URL).origin, support: c.env.MAIL_REPLY_TO, app: instanceFromEnv(c.env).name }
+  let failure: string | null = null
+  try {
+    await sendMail(c.env, testMail(user.email, ctx))
+  } catch (error) {
+    // Admins see why, so they can fix the setup; the text names no secret (the providers' errors carry status and reply).
+    failure = (error instanceof Error ? error.message : String(error)).slice(0, 300)
+  }
+  await logInstanceAction(c.env.DB, guarded.actor.id, "test_mail", { provider, ok: !failure })
+  return failure ? c.json({ code: "MAIL_FAILED", message: failure }, 502) : c.json({ ok: true, to: user.email })
 })
 
 admin.get("/users/:id", async (c) => {
@@ -160,7 +238,22 @@ admin.post("/users/:id/delete", async (c) => {
 admin.get("/legal", async (c) => {
   const guarded = await guard(c)
   if (guarded instanceof Response) return guarded
-  return c.json({ pages: await allLegalPages(c.var.prisma) })
+  const [pages, links] = await Promise.all([allLegalPages(c.var.prisma), legalLinks(c.var.prisma)])
+  return c.json({ pages, links })
+})
+
+admin.post("/legal/:kind/link", async (c) => {
+  const guarded = await guard(c)
+  if (guarded instanceof Response) return guarded
+  const kind = c.req.param("kind")
+  if (!isLegalKind(kind)) return c.json({ code: "NOT_FOUND" }, 404)
+  const body = await parseBody(c, z.strictObject({ url: z.string().max(LEGAL_URL_MAX_CHARS) }), LEGAL_URL_MAX_CHARS * 4 + 256)
+  if (body instanceof Response) return body
+  const raw = body.url.trim()
+  const url = raw ? legalUrl(raw) : null
+  if (raw && !url) return c.json({ code: "INVALID_URL" }, 400)
+  await saveLegalLink(c.env.DB, guarded.actor.id, kind, url)
+  return c.json({ ok: true })
 })
 
 admin.post("/legal/:kind/:locale", async (c) => {
@@ -168,7 +261,7 @@ admin.post("/legal/:kind/:locale", async (c) => {
   if (guarded instanceof Response) return guarded
   const kind = c.req.param("kind")
   const locale = c.req.param("locale")
-  if (!isLegalKind(kind) || !isLocale(locale)) return c.json({ code: "NOT_FOUND" }, 404)
+  if (!isLegalKind(kind) || (locale !== ALL_LOCALES && !isLocale(locale))) return c.json({ code: "NOT_FOUND" }, 404)
   // Up to four bytes per character in UTF-8, plus the JSON around it.
   const body = await parseBody(c, z.strictObject({ body: z.string().max(LEGAL_MAX_CHARS) }), LEGAL_MAX_CHARS * 4 + 1024)
   if (body instanceof Response) return body

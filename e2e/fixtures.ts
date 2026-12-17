@@ -2,8 +2,9 @@ import { spawnSync } from "node:child_process"
 import { createHash, createHmac, randomBytes } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
+import { DatabaseSync } from "node:sqlite"
 import { test as base, expect, type APIRequestContext, type BrowserContext, type CDPSession, type Page } from "@playwright/test"
-import { OUTPUT_DIR } from "./env.mjs"
+import { MOCK_MAIL_PORT, OUTPUT_DIR, TARGET } from "./env.mjs"
 
 // Shared helpers for the account tests. Every test gets its own client IP (so per-IP limits of one
 // test never hit another), a virtual passkey authenticator and fresh, unique email addresses.
@@ -124,11 +125,26 @@ export const test = base.extend<Fixtures>({
 
 export { expect }
 
-/** Runs one SQL statement against the test database (for states the tests cannot reach otherwise). */
-function sqlOnTestDatabase(sql: string): void {
+/**
+ * Runs one SQL statement against the test database (for states the tests cannot reach otherwise):
+ * the main instance's, or that of one of the MAIL_INSTANCES.
+ */
+function sqlOnTestDatabase(sql: string, instance?: string): void {
+  const state = path.join(OUTPUT, instance ? `state-${instance}` : "state")
+  if (TARGET !== "worker") {
+    // The Node server's SQLite file (e2e/server-node.mjs).
+    const db = new DatabaseSync(path.join(state, "skylearn.db"))
+    try {
+      db.exec("PRAGMA busy_timeout = 5000")
+      db.exec(sql)
+    } finally {
+      db.close()
+    }
+    return
+  }
   const run = spawnSync(
     "pnpm",
-    ["exec", "wrangler", "d1", "execute", "DB", "--local", "--config", path.join(OUTPUT, "wrangler.jsonc"), "--persist-to", path.join(OUTPUT, "state"), "--command", sql],
+    ["exec", "wrangler", "d1", "execute", "DB", "--local", "--config", path.join(OUTPUT, "wrangler.jsonc"), "--persist-to", state, "--command", sql],
     { encoding: "utf8" },
   )
   if (run.status !== 0) throw new Error(`wrangler d1 execute failed: ${run.stderr}`)
@@ -154,9 +170,31 @@ export function ageSessions(email: string): void {
  * Ends the one-code-per-minute cooldown of an address, so a test need not wait it out. Only the
  * cooldown: the hourly limit of codes keeps counting.
  */
-export function endCodeCooldown(email: string): void {
+export function endCodeCooldown(email: string, instance?: "smtp" | "resend"): void {
   const subject = createHash("sha256").update(email.trim().toLowerCase()).digest("hex")
-  sqlOnTestDatabase(`DELETE FROM "throttle" WHERE "key" = ${quoted(`otp-cooldown:${subject}`)}`)
+  sqlOnTestDatabase(`DELETE FROM "throttle" WHERE "key" = ${quoted(`otp-cooldown:${subject}`)}`, instance)
+}
+
+/**
+ * Counts `count` answers against an account's daily limit, as if it had stored them in the last
+ * hours, so a test need not upload twenty thousand answers.
+ */
+export function countDailyAnswers(email: string, count: number): void {
+  sqlOnTestDatabase(
+    `INSERT INTO "throttle" ("key", "count", "window_start") SELECT 'answers:' || "id", ${count}, ${Date.now()} FROM "user" WHERE "email" = ${quoted(email)} ` +
+      `ON CONFLICT ("key") DO UPDATE SET "count" = excluded."count", "window_start" = excluded."window_start"`,
+  )
+}
+
+/**
+ * Stores a diamond (a complete time trial at 100 %) for an account, earned at `achievedAt`, as a
+ * time trial of every flag would; for the share hint of the public profile.
+ */
+export function giveDiamond(email: string, achievedAt: Date, exerciseId = "flag-to-name"): void {
+  sqlOnTestDatabase(
+    `INSERT INTO "personal_best" ("user_id", "pack_id", "exercise_id", "format", "difficulty", "filter_hash", "score_percent", "time_ms", "session_id", "achieved_at") ` +
+      `SELECT "id", 'flags-europe', ${quoted(exerciseId)}, 'time-trial', '', '', 100, 90000, 'e2e-diamond', ${quoted(achievedAt.toISOString())} FROM "user" WHERE "email" = ${quoted(email)}`,
+  )
 }
 
 /** Gives an account the admin role. */
@@ -166,20 +204,47 @@ export function makeAdmin(email: string): void {
 
 // ── Mails ───────────────────────────────────────────────────────────
 
-/** All mails to an address so far: the local send_email binding logs the recipient and the text file. */
-export function mailsTo(email: string): string[] {
+/** A mail as the SMTP or HTTP API stand-in received it (e2e/server.mjs), decoded. */
+export interface ReceivedMail {
+  via: "smtp" | "resend"
+  to: string
+  from: string
+  replyTo: string | null
+  subject: string
+  text: string
+  html: string | null
+  /** SMTP only: the To and Message-ID headers and the envelope (MAIL FROM, RCPT TO). */
+  toHeader?: string
+  mailFrom?: string
+  rcptTo?: string[]
+  messageId?: string
+}
+
+/** What the mail stand-ins received for an address (instances with SMTP or an HTTP API). */
+export async function receivedMails(email: string): Promise<ReceivedMail[]> {
+  const response = await fetch(`http://127.0.0.1:${MOCK_MAIL_PORT}/mailbox/${encodeURIComponent(email)}`)
+  return (await response.json()) as ReceivedMail[]
+}
+
+/**
+ * The texts of all mails to an address so far, whichever instance sent them: the main instance's
+ * send_email binding logs the recipient and a text file; the others reach the mail stand-ins.
+ * Addresses are unique per test, so the sources never mix.
+ */
+export async function mailsTo(email: string): Promise<string[]> {
   const log = existsSync(DEV_LOG) ? readFileSync(DEV_LOG, "utf8") : ""
-  return [...log.matchAll(/To: (\S+)[\s\S]*?Text: (\S+\.txt)/g)]
+  const logged = [...log.matchAll(/To: (\S+)[\s\S]*?Text: (\S+\.txt)/g)]
     .filter((m) => m[1] === email && existsSync(m[2]))
     .map((m) => readFileSync(m[2], "utf8"))
+  return [...logged, ...(await receivedMails(email)).map((mail) => mail.text)]
 }
 
 /** Waits for the next mail to an address after `known` earlier ones. */
 export async function nextMail(email: string, known = 0): Promise<string> {
   let mail: string | undefined
   await expect
-    .poll(() => {
-      mail = mailsTo(email)[known]
+    .poll(async () => {
+      mail = (await mailsTo(email))[known]
       return !!mail
     }, { timeout: 15_000, message: `mail to ${email}` })
     .toBe(true)
@@ -222,7 +287,7 @@ export async function registerUntilUsername(page: Page, email: string): Promise<
   await page.goto("/login?tab=register")
   await page.getByLabel("Email").fill(email)
   await waitForTurnstile(page)
-  const known = mailsTo(email).length
+  const known = (await mailsTo(email)).length
   await page.getByRole("button", { name: "Send code" }).click()
   await expect(page.getByText("Check your email")).toBeVisible()
   const code = codeIn(await nextMail(email, known))

@@ -5,6 +5,7 @@ import type { GemTier } from "@shared/awards"
 import { daysBefore, streak } from "@shared/learning/streak"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
+import { ShareHint } from "@/components/profile/share-hint"
 import { collectionIcon, collectionIds, collectionSummary, collectionTitle } from "@/components/learn/labels"
 import { localized, type DatasetFile } from "@/lib/content"
 import { datasetText, distinctDue, knownPercent, packGem, today, useLearnerStats, usePackSummaries, type LearnerStats, type PackSummary } from "@/lib/learning/stats"
@@ -54,6 +55,7 @@ function Dashboard() {
         </span>
       </div>
       {!userId && <p className="text-[13px] text-muted-foreground">{m.stats_signin()}</p>}
+      <ShareHint username={userId ? (name ?? undefined) : undefined} />
       {summaries.progressError && <p className="text-[13px] text-warning">{m.progress_error()}</p>}
 
       <div className="flex flex-wrap gap-4">
@@ -206,26 +208,37 @@ function WeakSpots({ packs, datasets }: { packs: PackSummary[]; datasets: Map<st
     .slice(0, 6)
   const first = weak[0]
   return (
-    <section className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card px-5 py-[18px] shadow-card" data-testid="weak-spots">
-      <strong className="mr-1.5 text-sm font-semibold">{m.dashboard_weak()}</strong>
-      {weak.length === 0 && <span className="text-[13px] text-muted-foreground">{m.dashboard_weak_none()}</span>}
-      {weak.map((card, i) => (
-        <span
-          key={`${card.pack.pack.id}:${card.exerciseId}:${card.itemKey}`}
-          className={cn("rounded-full border px-[11px] py-[5px] text-[13px]", i < 2 ? "border-destructive-line bg-destructive-soft text-destructive" : "bg-secondary")}
-        >
-          {datasetText(datasets, card.pack.pack.dataset, card.itemKey)}
-        </span>
-      ))}
+    <section className="flex flex-col gap-3.5 rounded-2xl border bg-card p-[18px] shadow-card" data-testid="weak-spots">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-[3px]">
+          <h2 className="text-[15px] font-semibold">{m.dashboard_weak()}</h2>
+          <span className="text-[13px] text-muted-foreground">{first ? m.dashboard_weak_hint() : m.dashboard_weak_none()}</span>
+        </div>
+        {first && (
+          <Button
+            nativeButton={false}
+            variant="outline"
+            render={<Link to="/learn/$packId" params={{ packId: first.pack.pack.id }} search={{ exercise: first.exerciseId }} />}
+            className="h-9 shrink-0 rounded-[9px] border-border-strong bg-transparent px-3.5 font-medium"
+          >
+            {m.dashboard_weak_practice()}
+            <ArrowRightIcon aria-hidden="true" />
+          </Button>
+        )}
+      </div>
       {first && (
-        <Button
-          nativeButton={false}
-          variant="outline"
-          render={<Link to="/learn/$packId" params={{ packId: first.pack.pack.id }} search={{ exercise: first.exerciseId }} />}
-          className="ml-auto h-9 rounded-[9px] border-border-strong bg-transparent px-3.5 font-medium"
-        >
-          {m.dashboard_weak_practice()}
-        </Button>
+        <ul className="flex flex-wrap gap-2">
+          {weak.map((card, i) => (
+            <li
+              key={`${card.pack.pack.id}:${card.exerciseId}:${card.itemKey}`}
+              className="inline-flex items-center gap-2 rounded-full border bg-secondary py-[5px] pr-3 pl-2.5 text-[13px]"
+              data-weak={i < 2 ? "most" : "some"}
+            >
+              <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", i < 2 ? "bg-destructive" : "bg-muted-foreground-2")} />
+              {datasetText(datasets, card.pack.pack.dataset, card.itemKey)}
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   )

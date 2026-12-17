@@ -1,0 +1,42 @@
+name: Question / Support
+description: Ask a question about using SkyLearn or running your own instance
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have a question about SkyLearn? Check the [documentation](https://docs.skylearn.app) first, your answer might already be there.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your Question
+      description: What would you like to know?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: instance_type
+    attributes:
+      label: Instance
+      description: Where do you use SkyLearn?
+      options:
+        - skylearn.app (official instance)
+        - Another public instance
+        - Self-hosted on Cloudflare Workers
+        - Self-hosted with Docker
+        - Not applicable
+
+  - type: input
+    id: version
+    attributes:
+      label: SkyLearn Version
+      description: For your own instance (optional).
+      placeholder: e.g. v1.2.0
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Any relevant details, screenshots or configuration snippets. Remove secrets first.

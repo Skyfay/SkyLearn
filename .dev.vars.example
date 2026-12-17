@@ -10,6 +10,19 @@ TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 # No provider button shows while OIDC_PROVIDERS is empty.
 # OIDC_PROVIDERS=[{"id":"pocket-id","name":"Pocket ID","issuer":"https://id.example.com","clientId":"skylearn"}]
 # OIDC_CLIENT_SECRET_POCKET_ID=
+# Outgoing mail (wrangler.jsonc, MAIL_PROVIDER). The default "cloudflare" only logs mails in `pnpm dev`.
+# To try another provider, override it here, e.g. SMTP:
+# MAIL_PROVIDER=smtp
+# SMTP_HOST=smtp.example.com
+# SMTP_PORT=587
+# SMTP_SECURITY=starttls
+# SMTP_USER=skylearn@example.com
+# SMTP_PASSWORD=
+# or an HTTP API (resend, postmark, brevo):
+# MAIL_PROVIDER=resend
+# MAIL_API_KEY=
+# or no mail at all (registration then asks for no code):
+# MAIL_PROVIDER=none
 # Web Push stays off while this is empty; `pnpm vapid:generate` prints a pair (public key goes in VAPID_PUBLIC_KEY).
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
@@ -17,4 +30,6 @@ VAPID_PRIVATE_KEY=
 # APP_NAME=MyLearn
 # ACCENT_COLOR=teal
 # LANDING_PAGE=false
+# SEARCH_INDEXING=false   (keeps the instance out of search engines)
+# OG_IMAGE_URL=
 # REGISTRATION_ENABLED=false   (only the first account can still register; it becomes admin)

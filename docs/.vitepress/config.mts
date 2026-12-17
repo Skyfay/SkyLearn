@@ -14,7 +14,7 @@ export default defineConfig({
   sitemap: { hostname: "https://docs.skylearn.app" },
   ignoreDeadLinks: [/localhost/],
   head: [
-    ["link", { rel: "icon", type: "image/svg+xml", href: "/logo.svg" }],
+    ["link", { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
     ["meta", { name: "robots", content: "index, follow" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:title", content: "SkyLearn Docs" }],
@@ -32,6 +32,7 @@ export default defineConfig({
         text: "Links",
         items: [
           { text: "skylearn.app", link: "https://skylearn.app" },
+          { text: "Changelog", link: "/changelog" },
           { text: "GitHub", link: "https://github.com/Skyfay/SkyLearn" },
         ],
       },
@@ -50,6 +51,7 @@ export default defineConfig({
           items: [
             { text: "Overview", link: "/self-hosting/" },
             { text: "Deploy on Cloudflare", link: "/self-hosting/cloudflare" },
+            { text: "Run with Docker", link: "/self-hosting/docker" },
             { text: "Updates", link: "/self-hosting/updates" },
           ],
         },
@@ -88,6 +90,10 @@ export default defineConfig({
     lastUpdated: {
       text: "Last updated",
       formatOptions: { dateStyle: "medium" },
+    },
+
+    footer: {
+      message: 'Released under the <a href="https://github.com/Skyfay/SkyLearn/blob/main/LICENSE">GNU Affero General Public License v3.0</a>.',
     },
   },
 })

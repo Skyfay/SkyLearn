@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowLeftIcon } from "lucide-react"
-import type { LegalKind } from "@shared/legal"
+import { ALL_LOCALES, type LegalKind } from "@shared/legal"
 import { InstanceLinks } from "@/components/layout/instance-links"
 import { LanguageSwitch } from "@/components/layout/language-switch"
 import { LogoMark } from "@/components/layout/logo"
@@ -53,7 +53,7 @@ export function LegalPageView({ kind }: { kind: LegalKind }) {
           </div>
         ) : page ? (
           <article data-testid="legal-page">
-            {page.locale !== locale && <p className="mb-6 rounded-lg border bg-card px-3 py-2 text-[13px] text-muted-foreground">{m.legal_other_language()}</p>}
+            {page.locale !== locale && page.locale !== ALL_LOCALES && <p className="mb-6 rounded-lg border bg-card px-3 py-2 text-[13px] text-muted-foreground">{m.legal_other_language()}</p>}
             <LegalMarkdown>{page.body}</LegalMarkdown>
             {date && <p className="mt-10 text-[13px] text-muted-foreground">{m.legal_updated({ date })}</p>}
           </article>

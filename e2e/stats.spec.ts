@@ -57,7 +57,7 @@ test("the overview and statistics follow a learner's sessions and gems", async (
 
   await page.goto("/dashboard")
   await expect(page.getByTestId("streak")).toHaveText("1 day")
-  await expect(page.getByTestId("weak-spots").locator("span.rounded-full")).toHaveCount(2)
+  await expect(page.getByTestId("weak-spots").locator("[data-weak]")).toHaveCount(2)
   await expect(page.getByTestId("due-count")).not.toHaveText("–")
 
   // Statistics show only the topic the learner learns; the rest is one link.

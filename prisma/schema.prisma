@@ -7,6 +7,13 @@ generator client {
   runtime  = "cloudflare"
 }
 
+// The same client for the Node server of the Docker image (src/node); the Node build swaps it in.
+generator node {
+  provider = "prisma-client"
+  output   = "../src/worker/db/generated-node"
+  runtime  = "nodejs"
+}
+
 datasource db {
   provider = "sqlite"
 }
@@ -58,6 +65,7 @@ model User {
   personalBests       PersonalBest[]
   learnChoices        LearnChoice[]
   notificationSetting NotificationSetting?
+  publicProfile       PublicProfile?
   pushSubscriptions   PushSubscription[]
   notifications       Notification[]
 
@@ -267,6 +275,7 @@ model Review {
 
   @@index([userId, datasetId, itemKey, exerciseId, answeredAt])
   @@index([userId, datasetId, itemKey, givenKey])
+  @@index([userId, answeredAt])
   @@index([sessionId])
   @@map("review")
 }
@@ -321,7 +330,7 @@ model LearnChoice {
 model AdminAuditLog {
   id           String   @id
   actorUserId  String   @map("actor_user_id")
-  action       String // ban | unban | revoke_session | revoke_sessions | set_role | delete_user | edit_page
+  action       String // ban | unban | revoke_session | revoke_sessions | set_role | delete_user | edit_page | test_mail | export_users
   targetUserId String?  @map("target_user_id")
   detail       String? // JSON
   createdAt    DateTime @default(now()) @map("created_at")
@@ -332,7 +341,8 @@ model AdminAuditLog {
 }
 
 /// The instance's own pages (privacy policy, imprint), written by admins in Markdown, one row per
-/// language. An instance can link to pages elsewhere instead (PRIVACY_URL, IMPRINT_URL).
+/// language; locale "*" is one text for every language without its own. An instance can link to
+/// pages elsewhere instead (PRIVACY_URL, IMPRINT_URL, InstanceLegalLink).
 model InstancePage {
   kind      String // privacy | imprint (src/shared/legal.ts)
   locale    String
@@ -342,6 +352,17 @@ model InstancePage {
 
   @@id([kind, locale])
   @@map("instance_page")
+}
+
+/// A legal page that links elsewhere instead of showing its own text (set by admins). The
+/// PRIVACY_URL and IMPRINT_URL vars go first.
+model InstanceLegalLink {
+  kind      String   @id // privacy | imprint (src/shared/legal.ts)
+  url       String
+  updatedAt DateTime @default(now()) @map("updated_at")
+  updatedBy String?  @map("updated_by")
+
+  @@map("instance_legal_link")
 }
 
 // ── Notifications ───────────────────────────────────────────────────
@@ -407,4 +428,27 @@ model Notification {
   @@index([userId, createdAt])
   @@index([createdAt])
   @@map("notification")
+}
+
+// ── Public profile ──────────────────────────────────────────────────
+// Opt-in: without a row, or with enabled false, /user/<username> answers exactly like an unknown
+// name. What a profile may show is decided in src/worker/profile/data.ts; nothing else reads it.
+
+/// The learner's public profile settings and the state of the "share your profile?" hint.
+model PublicProfile {
+  userId        String    @id @map("user_id")
+  enabled       Boolean   @default(false)
+  /// Search engines may index the page (else noindex and not in the sitemap).
+  indexable     Boolean   @default(false)
+  /// JSON: { [section]: boolean }; missing sections take the defaults in src/shared/profile.ts.
+  sections      String    @default("{}")
+  /// "Later" on the hint: it comes back with the next diamond earned after this time.
+  hintSnoozedAt DateTime? @map("hint_snoozed_at")
+  /// "Don't ask again" on the hint.
+  hintDismissed Boolean   @default(false) @map("hint_dismissed")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([enabled, indexable])
+  @@map("public_profile")
 }

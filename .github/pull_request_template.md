@@ -1,11 +1,13 @@
 <!--
 Changelog: give this pull request one label, `changelog: feature`, `changelog: fix`, ... or
 `changelog: internal` to keep it out of the release notes. Its title becomes the line in the notes
-(rules in CONTRIBUTING.md). For a different line or several, add a section:
+and starts with a scope, like `learning: Show the due forecast` (scopes and rules in CONTRIBUTING.md). For a different line or several, add a section:
 
 ## Changelog
 
 - One line per change, in the words of a user.
 
-Someone reported it? Add `Reported-by: @login` below to thank them in the notes.
+Closes an issue? Write `Fixes #123`, the notes link it. Someone reported it? Add
+`Reported-by: @login` to thank them. Something operators must do before updating (required with
+`changelog: breaking`)? Add a `## Before updating` section; it goes above the notes.
 -->

@@ -11,11 +11,16 @@ export type Category = {
   description: string
 }
 
+export type Scope = { id: string; description: string }
+
 export type ChangelogConfig = {
   categories: Category[]
   hidden: { label: string; color: string; description: string }[]
   unlabeled: { title: string; bump: Bump }
-  areaPrefix: string
+  /** The scopes a title starts with, in the order the notes group them. */
+  scopes: Scope[]
+  /** Scopes only for pull requests labelled `changelog: internal`. */
+  internalScopes: Scope[]
   /** GitHub logins that are never thanked, besides the repository owner. */
   maintainers: string[]
   /** The time zone of the release date. */
@@ -30,6 +35,8 @@ export type PullRequest = {
   author: string
   /** Logins of everyone who wrote a commit of the pull request, co-authors included. */
   contributors: string[]
+  /** The issues the pull request closes (GitHub's closing references). */
+  issues: { number: number; url: string }[]
   headRef: string
   baseRef: string
 }
@@ -65,11 +72,19 @@ export function sectionOf(labels: string[], config: ChangelogConfig): Category |
   return "unlabeled"
 }
 
+/** The label that marks a change users or operators must act on; it needs a "Before updating" section. */
+export const BREAKING_LABEL = "changelog: breaking"
+
 /** The message of the label check, or null when the labels are fine. */
-export function labelProblem(labels: string[], config: ChangelogConfig): string | null {
-  if (sectionOf(labels, config) !== "unlabeled") return null
-  const names = [...config.categories.map((c) => c.label), ...config.hidden.map((h) => h.label)]
-  return `Add one changelog label to this pull request: ${names.join(", ")}. See scripts/release/README.md.`
+export function labelProblem(labels: string[], config: ChangelogConfig, body: string | null = null): string | null {
+  if (sectionOf(labels, config) === "unlabeled") {
+    const names = [...config.categories.map((c) => c.label), ...config.hidden.map((h) => h.label)]
+    return `Add one changelog label to this pull request: ${names.join(", ")}. See scripts/release/README.md.`
+  }
+  if (labels.includes(BREAKING_LABEL) && body !== null && !beforeUpdating(body)) {
+    return "A breaking change needs a `## Before updating` section in the description: what breaks and what to do before or after updating."
+  }
+  return null
 }
 
 /**
@@ -88,6 +103,41 @@ export function changelogSection(body: string | null): string[] {
     if (bullet) entries.push(bullet[1].trim())
   }
   return entries
+}
+
+/** The lines under a heading of the description (`## <name>`), up to the next heading, without comments. */
+function sectionLines(body: string | null, heading: RegExp): string[] | null {
+  if (!body) return null
+  const lines = body.replace(/<!--[\s\S]*?-->/g, "").split(/\r?\n/)
+  const start = lines.findIndex((line) => {
+    const m = /^#{2,6}\s+(.+?)\s*$/.exec(line.trim())
+    return m !== null && heading.test(m[1])
+  })
+  if (start < 0) return null
+  const end = lines.findIndex((line, i) => i > start && /^#{1,6}\s/.test(line.trim()))
+  return lines.slice(start + 1, end < 0 ? undefined : end)
+}
+
+/**
+ * The text of a `## Before updating` (or `## Upgrade notes`) section: what someone running an
+ * instance must know or do for this release, as one paragraph. Null when there is none.
+ */
+export function beforeUpdating(body: string | null): string | null {
+  const lines = sectionLines(body, /^(before updating|upgrade notes)$/i)
+  const text = lines?.map((l) => l.trim()).filter(Boolean).join(" ").trim()
+  return text ? text : null
+}
+
+/** The notices at the top of a release, as in DBackup and SkySend: breaking changes first. */
+export function notices(prs: PullRequest[]): string[] {
+  const out: { breaking: boolean; text: string }[] = []
+  for (const pr of prs.filter(isChange)) {
+    const text = beforeUpdating(pr.body)
+    if (text) out.push({ breaking: pr.labels.includes(BREAKING_LABEL), text })
+  }
+  return [...out.filter((n) => n.breaking), ...out.filter((n) => !n.breaking)].map(
+    (n) => `> ⚠️ **${n.breaking ? "Breaking" : "Before updating"}:** ${n.text}`,
+  )
 }
 
 /** `Reported-by: @a, @b` lines in the pull request body (for example a security report), as logins. */
@@ -121,15 +171,32 @@ export function thanksOf(pr: PullRequest, config: ChangelogConfig, owner: string
   return out
 }
 
-/** The changelog lines of one pull request, with its area, link and thanks. */
+const TITLE_SCOPE = /^([a-z][a-z0-9-]*):\s+(.*)$/
+
+/** The scope and the text of a title like `learning: Show the forecast`; scope null without a known one. */
+export function splitTitle(title: string, config: ChangelogConfig): { scope: string | null; text: string } {
+  const t = title.trim()
+  const m = TITLE_SCOPE.exec(t)
+  const known = [...config.scopes, ...config.internalScopes].some((s) => s.id === m?.[1])
+  return m && known ? { scope: m[1], text: m[2].trim() } : { scope: null, text: t }
+}
+
+/** The changelog lines of one pull request, with its scope, the issues it closes and the thanks. */
 export function entriesOf(pr: PullRequest, config: ChangelogConfig, repo: string, owner: string): string[] {
-  const areas = pr.labels.filter((l) => l.startsWith(config.areaPrefix)).map((l) => l.slice(config.areaPrefix.length))
-  const prefix = areas.length ? `**${areas.join(", ")}**: ` : ""
+  const { scope, text: title } = splitTitle(pr.title, config)
   const link = `([#${pr.number}](https://github.com/${repo}/pull/${pr.number}))`
+  // As in DBackup and SkySend: the issue it closes, then the thanks with the pull request. A line
+  // with neither links the pull request, so every line leads somewhere.
+  const issues = pr.issues.map((i) => ` ([#${i.number}](${i.url}))`).join("")
   const people = thanksOf(pr, config, owner)
-  const thanks = people.length ? ` Thanks ${people.map((p) => `@${p}`).join(", ")}` : ""
-  const texts = changelogSection(pr.body)
-  return (texts.length ? texts : [pr.title.trim()]).map((text) => `- ${prefix}${text} ${link}${thanks}`)
+  const thanks = people.length ? ` Thanks ${people.map((p) => `@${p}`).join(", ")} ${link}` : ""
+  const tail = issues || thanks ? `${issues}${thanks}` : ` ${link}`
+  const lines = changelogSection(pr.body).map((line) => splitTitle(line, config))
+  // A line of the `## Changelog` section may name its own scope; otherwise it takes the title's.
+  return (lines.length ? lines : [{ scope: null, text: title }]).map((line) => {
+    const s = line.scope ?? scope
+    return `- ${s ? `**${s}**: ` : ""}${line.text}${tail}`
+  })
 }
 
 type Section = { title: string; bump: Bump; entries: string[] }
@@ -144,14 +211,18 @@ export function sections(prs: PullRequest[], config: ChangelogConfig, repo: stri
     if (section === "hidden") continue
     byTitle.get(section === "unlabeled" ? config.unlabeled.title : section.title)!.prs.push(pr)
   }
-  const area = (pr: PullRequest) => pr.labels.find((l) => l.startsWith(config.areaPrefix)) ?? ""
+  // Grouped by scope in the order of the config, unknown scopes last.
+  const scopeRank = (pr: PullRequest) => {
+    const i = config.scopes.findIndex((s) => s.id === splitTitle(pr.title, config).scope)
+    return i < 0 ? config.scopes.length : i
+  }
   return [...byTitle.values()]
     .filter((s) => s.prs.length)
     .map((s) => ({
       title: s.title,
       bump: s.bump,
       entries: [...s.prs]
-        .sort((a, b) => area(a).localeCompare(area(b)) || a.number - b.number)
+        .sort((a, b) => scopeRank(a) - scopeRank(b) || a.number - b.number)
         .flatMap((pr) => entriesOf(pr, config, repo, owner)),
     }))
 }
@@ -173,27 +244,56 @@ export function nextVersion(current: string, bump: Bump): string {
   return `${major}.${minor}.${patch + 1}`
 }
 
-/** The body of a release: the date line and the sections. The title of the release is its version. */
-export function renderBody(list: Section[], date: string | null = null): string {
+/** The Docker image of a release on Docker Hub (.github/workflows/release.yml); also on ghcr.io/skyfay/skylearn. */
+export const DOCKER_IMAGE = "skyfay/skylearn"
+
+/**
+ * The Docker section at the end of every release body, as in DBackup and SkySend: the image of the
+ * version, its other tags (`latest`, and `vN` from v1 on) and the platforms.
+ */
+export function dockerSection(version: string): string {
+  const tag = version.startsWith("v") ? version : `v${version}`
+  const major = /^v(\d+)\./.exec(tag)?.[1]
+  const others = ["latest", ...(major && major !== "0" ? [`v${major}`] : [])].map((t) => `\`${t}\``).join(", ")
+  return ["### 🐳 Docker", "", `- **Image**: \`${DOCKER_IMAGE}:${tag}\``, `- **Also tagged as**: ${others}`, "- **Platforms**: linux/amd64, linux/arm64"].join("\n")
+}
+
+/** The body of a release: the date line, the sections and the Docker section. The title of the release is its version. */
+export function renderBody(list: Section[], version: string, notes: string[] = [], date: string | null = null): string {
   const out = [date ? releasedLine(date) : UNRELEASED_LINE, ""]
+  for (const n of notes) out.push(n, "")
   for (const s of list) out.push(`### ${s.title}`, "", ...s.entries, "")
+  out.push(dockerSection(version))
   return out.join("\n").trimEnd() + "\n"
 }
 
-/** The body of the first release: the date line and a hand-written overview. */
-export function renderInitialBody(overview: string): string {
-  return `${UNRELEASED_LINE}\n\n${overview.trim()}\n`
+/** The body of the first release: the date line, a hand-written overview and the Docker section. */
+export function renderInitialBody(overview: string, version: string): string {
+  return `${UNRELEASED_LINE}\n\n${overview.trim()}\n\n${dockerSection(version)}\n`
 }
 
 /**
- * The message of the title check, or null when the title can be a line in the release notes.
- * Only what a machine can tell: no type prefix like `feat:`, no full stop, no ticket in brackets.
+ * The message of the title check, or null when the title can be a line in the release notes:
+ * `<scope>: <Text>` with a scope of the config (an internal one only with `changelog: internal`),
+ * the text starting with a capital letter, no tag in brackets, no full stop, at most 90 characters.
  */
-export function titleProblem(title: string): string | null {
+export function titleProblem(title: string, labels: string[], config: ChangelogConfig): string | null {
   const t = title.trim()
-  if (/^[\w-]+(\([^)]*\))?!?:\s/.test(t)) return "Write the title without a type prefix like `feat:` or `fix(web):`; the label says the kind of change."
-  if (/^\[[^\]]*\]/.test(t)) return "Write the title without a tag in brackets at the start."
-  if (/[.]$/.test(t)) return "Write the title without a full stop at the end."
+  const internal = sectionOf(labels, config) === "hidden"
+  const allowed = internal ? [...config.scopes, ...config.internalScopes] : config.scopes
+  const list = allowed.map((s) => s.id).join(", ")
+  const m = TITLE_SCOPE.exec(t)
+  if (!m) return `Start the title with a scope, like \`learning: Show the due forecast\`. Scopes: ${list}. See CONTRIBUTING.md.`
+  if (!allowed.some((s) => s.id === m[1])) {
+    const onlyInternal = config.internalScopes.some((s) => s.id === m[1])
+    return onlyInternal
+      ? `The scope \`${m[1]}\` is only for pull requests labelled changelog: internal. Scopes: ${list}.`
+      : `Unknown scope \`${m[1]}\`. Scopes: ${list}. See CONTRIBUTING.md.`
+  }
+  const text = m[2].trim()
+  if (/^\[[^\]]*\]/.test(text)) return "Write the title without a tag in brackets."
+  if (!/^[A-Z0-9`]/.test(text)) return "Start the text after the scope with a capital letter, like `learning: Show ...`."
+  if (/[.]$/.test(text)) return "Write the title without a full stop at the end."
   if (t.length > 90) return "Keep the title under 90 characters; longer explanations go in a `## Changelog` section of the description."
   return null
 }
@@ -210,4 +310,43 @@ export function stampBody(body: string, date: string): string {
 /** The calendar date of `now` in the time zone, as YYYY-MM-DD. */
 export function dateIn(timeZone: string, now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now)
+}
+
+/**
+ * `<` outside code spans as `&lt;`: VitePress compiles a page as a Vue template, so a raw tag in a
+ * release text (`<details>` without its end) would break the documentation build.
+ */
+export function escapeHtml(markdown: string): string {
+  return markdown
+    .split("\n")
+    .map((line) => line.split("`").map((part, i) => (i % 2 ? part : part.replace(/</g, "&lt;"))).join("`"))
+    .join("\n")
+}
+
+export type PublishedRelease = { tag: string; name: string | null; body: string | null }
+
+/**
+ * docs/changelog.md: every published release, newest first, as in DBackup and SkySend. The heading
+ * is the tag, followed by the release title when someone gave it one. `v-pre` keeps VitePress from
+ * reading `{{ }}` in release text as Vue.
+ */
+export function renderChangelogPage(releases: PublishedRelease[]): string {
+  const out = [
+    "---",
+    "outline: [2, 2]",
+    "---",
+    "",
+    "# Changelog",
+    "",
+    "All notable changes to SkyLearn, newest first. Every release is also on [GitHub](https://github.com/Skyfay/SkyLearn/releases).",
+    "",
+  ]
+  if (!releases.length) return [...out, "No release yet.", ""].join("\n")
+  out.push("::: v-pre", "")
+  for (const r of releases) {
+    const title = r.name && r.name !== r.tag ? `${r.tag} - ${r.name.replace(new RegExp(`^${r.tag}\\s*[-–:]?\\s*`), "")}` : r.tag
+    out.push(`## ${title}`, "", escapeHtml((r.body ?? "").trim()), "")
+  }
+  out.push(":::", "")
+  return out.join("\n")
 }

@@ -1,5 +1,6 @@
 import type { SessionUpload } from "@shared/learning/upload"
 import { apiFetch } from "@/lib/api"
+import { clearGuestSessions } from "./guest-sessions"
 
 // Answers are kept on the device until the server has them: each answer updates the running
 // session's entry in the outbox, and finished sessions are sent from there. The outbox is sent
@@ -7,8 +8,8 @@ import { apiFetch } from "@/lib/api"
 // has no background sync). A failed sign-in (401) keeps everything for after the next sign-in.
 //
 // The outbox lives in localStorage per account, so another account on the same browser never
-// sends someone else's answers. A guest's last result lives in sessionStorage only: it is gone
-// with the tab, unless the guest creates an account first (then it moves into the outbox).
+// sends someone else's answers. A guest's sessions wait in guest-sessions.ts until the guest has
+// an account (then they move into the outbox).
 
 export interface OutboxEntry {
   upload: SessionUpload
@@ -17,7 +18,6 @@ export interface OutboxEntry {
 }
 
 const outboxKey = (userId: string) => `skylearn.outbox.${userId}`
-const GUEST_KEY = "skylearn.guest-result"
 
 function read(userId: string): OutboxEntry[] {
   try {
@@ -84,29 +84,8 @@ async function send(userId: string): Promise<FlushResult> {
   return "done"
 }
 
-/** A guest's finished session, kept for this tab in case they create an account. */
-export function keepGuestResult(upload: SessionUpload) {
-  try {
-    sessionStorage.setItem(GUEST_KEY, JSON.stringify(upload))
-  } catch {
-    // Nothing to keep then.
-  }
-}
-
-export function guestResult(): SessionUpload | null {
-  try {
-    const raw = sessionStorage.getItem(GUEST_KEY)
-    return raw ? (JSON.parse(raw) as SessionUpload) : null
-  } catch {
-    return null
-  }
-}
-
-/** After sign-in: the guest's result joins the account's outbox. */
-export function adoptGuestResult(userId: string): boolean {
-  const upload = guestResult()
-  if (!upload) return false
-  putInOutbox(userId, upload, false)
-  sessionStorage.removeItem(GUEST_KEY)
-  return true
+/** The guest's sessions on this device join the account's outbox. */
+export function adoptGuestSessions(userId: string, sessions: SessionUpload[]) {
+  for (const upload of sessions) putInOutbox(userId, upload, false)
+  clearGuestSessions()
 }

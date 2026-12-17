@@ -1,7 +1,8 @@
 import { createDecipheriv, createECDH, hkdfSync, randomBytes, randomUUID } from "node:crypto"
+import { request as httpRequest } from "node:http"
 import type { APIRequestContext, Page } from "@playwright/test"
 import { MOCK_PUSH_PORT } from "./env.mjs"
-import { expect, raiseAuthEpoch, registerWithPasskey, settingsSection, test } from "./fixtures"
+import { expect, raiseAuthEpoch, registerWithPasskey, settingsSection, signInWithPasskey, test } from "./fixtures"
 
 // The notification service: the in-app inbox behind the bell, the settings, Web Push to a
 // stand-in push service (VAPID and the encrypted payload checked here), the daily reminder run by
@@ -121,6 +122,31 @@ test("a test notice reaches the inbox and an encrypted push with VAPID", async (
     url: "/settings?section=notifications",
     tag: "test",
   })
+})
+
+test("notices can be deleted one by one or all at once", async ({ page, ip, uid }) => {
+  await registerWithPasskey(page, uid())
+  await page.goto("/dashboard")
+  for (let i = 0; i < 3; i++) expect((await post(page, ip, "/api/notifications/test", {})).status()).toBe(200)
+  await page.reload()
+  await expect(page.getByTestId("notification-count")).toHaveText("3")
+
+  // The × deletes one notice and leaves the menu open.
+  await page.getByTestId("notification-bell").click()
+  await expect(page.getByTestId("notification-item")).toHaveCount(3)
+  await page.getByTestId("notification-delete").first().click()
+  await expect(page.getByTestId("notification-item")).toHaveCount(2)
+  await expect.poll(async () => (await inbox(page, ip)).items.length).toBe(2)
+
+  // The Delete key removes the focused one.
+  await page.getByTestId("notification-item").first().focus()
+  await page.keyboard.press("Delete")
+  await expect(page.getByTestId("notification-item")).toHaveCount(1)
+
+  // "Clear all" empties the inbox.
+  await page.getByTestId("notifications-clear").click()
+  await expect(page.getByTestId("notification-inbox")).toContainText("Nothing new.")
+  await expect.poll(async () => (await inbox(page, ip)).items.length).toBe(0)
 })
 
 test("notification settings are kept, and only push services are accepted", async ({ page, ip, uid }) => {
@@ -257,4 +283,37 @@ test("a better gem from a time trial shows up in the inbox", async ({ page, ip, 
   // The same gem again is no news.
   expect((await post(page, ip, "/api/sessions", { ...trial, id: randomUUID() })).status()).toBe(200)
   expect((await inbox(page, ip)).items).toHaveLength(1)
+})
+
+test("a subscription still on its way when the sign-in methods are reset gets no pushes", async ({ page, ip, uid, baseURL }) => {
+  await registerWithPasskey(page, uid())
+  const account = await (await page.request.get("/api/auth/get-session", { headers: { "cf-connecting-ip": ip } })).json()
+  const cookie = (await page.context().cookies(baseURL)).map((c) => `${c.name}=${c.value}`).join("; ")
+  const browser = subscriber()
+  const body = Buffer.from(JSON.stringify({ endpoint: browser.endpoint, keys: browser.keys }))
+
+  // The old holder's request sends its body slowly; a recovery lands in between (auth epoch + 1).
+  const answer = new Promise<number>((resolve, reject) => {
+    const request = httpRequest(`${baseURL}/api/notifications/push/subscribe`, {
+      method: "POST",
+      headers: { cookie, "cf-connecting-ip": ip, "content-type": "application/json", "content-length": body.length },
+    }, (response) => {
+      response.resume()
+      resolve(response.statusCode ?? 0)
+    })
+    request.on("error", reject)
+    request.write(body.subarray(0, 10))
+    setTimeout(() => {
+      raiseAuthEpoch(account.user.email)
+      request.end(body.subarray(10))
+    }, 1_500)
+  })
+  await answer
+
+  // The holder after the reset signs in again and sends a test notice: the old device gets nothing.
+  await page.context().clearCookies()
+  await signInWithPasskey(page)
+  expect((await post(page, ip, "/api/notifications/test", {})).status()).toBe(200)
+  await expect.poll(async () => (await inbox(page, ip)).items.length).toBe(1)
+  expect(await received(page.request, browser.id)).toHaveLength(0)
 })

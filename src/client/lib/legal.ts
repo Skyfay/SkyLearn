@@ -1,9 +1,9 @@
 import { queryOptions } from "@tanstack/react-query"
-import type { LegalKind, LegalLinks, LegalPage } from "@shared/legal"
+import type { LegalKind, LegalLink, LegalLinks, LegalPage } from "@shared/legal"
 import { apiFetch, type ApiError } from "./api"
 
-// The instance's privacy policy and imprint: an external link (PRIVACY_URL, IMPRINT_URL) or the
-// page admins wrote (/privacy, /imprint).
+// The instance's privacy policy and imprint: an external link (PRIVACY_URL, IMPRINT_URL, or one admins
+// set) or the page admins wrote (/privacy, /imprint).
 
 export const legalLinksQuery = queryOptions({
   queryKey: ["legal"],
@@ -34,14 +34,20 @@ export function legalHref(links: LegalLinks | null | undefined, kind: LegalKind)
 export const adminLegalQuery = queryOptions({
   queryKey: ["admin", "legal"],
   queryFn: async () => {
-    const { data, error } = await apiFetch<{ pages: LegalPage[] }>("/api/admin/legal")
+    const { data, error } = await apiFetch<{ pages: LegalPage[]; links: LegalLink[] }>("/api/admin/legal")
     if (error) throw error
-    return data.pages
+    return data
   },
   retry: false,
 })
 
 export async function saveLegalPage(kind: LegalKind, locale: string, body: string): Promise<ApiError | null> {
   const { error } = await apiFetch<{ ok: true }>(`/api/admin/legal/${kind}/${locale}`, { body: { body } })
+  return error
+}
+
+/** Links a page elsewhere; an empty URL removes the link. */
+export async function saveLegalLink(kind: LegalKind, url: string): Promise<ApiError | null> {
+  const { error } = await apiFetch<{ ok: true }>(`/api/admin/legal/${kind}/link`, { body: { url } })
   return error
 }

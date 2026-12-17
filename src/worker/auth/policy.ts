@@ -34,6 +34,8 @@ interface EndpointRule {
   bodyKeys?: readonly string[]
   /** Further checks on the request body; returns an error code or null. */
   checkBody?: (body: Record<string, unknown>, context: PolicyContext) => string | null
+  /** Exists only while this holds for the instance (404 otherwise). */
+  enabled?: (context: PolicyContext) => boolean
 }
 
 const passkeyName = (body: Record<string, unknown>) => (isValidPasskeyName(body.name) ? null : "invalid_passkey_name")
@@ -42,7 +44,12 @@ const passkeyName = (body: Record<string, unknown>) => (isValidPasskeyName(body.
 export interface PolicyContext {
   /** Ids of the configured OpenID Connect providers (auth/oidc.ts). */
   oidcProviders: readonly string[]
+  /** New accounts confirm their address with a code by email (MAIL_PROVIDER is not none). */
+  emailCodes: boolean
 }
+
+const withEmailCodes = (context: PolicyContext) => context.emailCodes
+const withoutEmailCodes = (context: PolicyContext) => !context.emailCodes
 
 const configuredProvider = (field: string) => (body: Record<string, unknown>, context: PolicyContext) =>
   typeof body[field] === "string" && context.oidcProviders.includes(body[field]) ? null : "unsupported_provider"
@@ -55,13 +62,16 @@ const rules: Record<string, EndpointRule> = {
   "/error": { access: "public", duringSetup: true },
 
   // Registration: code by email, then a session in setup state. Never a login for finished accounts
-  // (enforced with a database lookup in auth.ts).
+  // (enforced with a database lookup in auth.ts). Without mail (MAIL_PROVIDER none) the address
+  // goes to /account/register instead, which starts the setup without a code.
   "/email-otp/send-verification-otp": {
     access: "public",
     bodyKeys: ["email", "type"],
     checkBody: (body) => (body.type === "sign-in" ? null : "unsupported_type"),
+    enabled: withEmailCodes,
   },
-  "/sign-in/email-otp": { access: "public", bodyKeys: ["email", "otp"] },
+  "/sign-in/email-otp": { access: "public", bodyKeys: ["email", "otp"], enabled: withEmailCodes },
+  "/account/register": { access: "public", bodyKeys: ["email"], enabled: withoutEmailCodes },
 
   // Password sign-in (Turnstile, per-address limit), then TOTP if enabled.
   "/sign-in/email": { access: "public", bodyKeys: ["email", "password", "rememberMe"] },
@@ -150,7 +160,7 @@ export function checkEndpoint(
   now = new Date(),
 ): PolicyDecision {
   const rule = path ? rules[path] : undefined
-  if (!rule) return { allow: false, status: 404, code: "NOT_FOUND" }
+  if (!rule || (rule.enabled && !rule.enabled(context))) return { allow: false, status: 404, code: "NOT_FOUND" }
 
   if (rule.access === "session" && !session) return { allow: false, status: 401, code: "UNAUTHORIZED" }
   if (isRestricted(session) && !rule.duringSetup && !rule.setupOnly) {

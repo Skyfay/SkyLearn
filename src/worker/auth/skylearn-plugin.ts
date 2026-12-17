@@ -3,7 +3,7 @@ import { APIError, createAuthEndpoint, sessionMiddleware } from "better-auth/api
 import { setSessionCookie } from "better-auth/cookies"
 import * as z from "zod"
 import { readAppearance, THEME_PREFERENCES } from "@shared/appearance"
-import { ACCENTS } from "@shared/instance"
+import { ACCENTS, accentProblem } from "@shared/instance"
 import { locales } from "@shared/i18n"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 import { checkUsername, nextUsernameChange, normalizeUsername } from "@shared/username"
@@ -18,6 +18,7 @@ import {
   isUsernameTaken,
   evictStaleWrites,
   replaceRecoveryCodes,
+  resetUnfinishedAccount,
   saveAppearance,
   saveUsername,
   startRecovery,
@@ -25,6 +26,7 @@ import {
 } from "../db/accounts"
 import type { PrismaClient } from "../db/client"
 import { hitThrottle } from "../db/throttle"
+import { isMailAddress } from "../mail/config"
 import { isRestricted } from "./policy"
 import { isPwnedPassword } from "./pwned"
 import { generateRecoveryCodes, hashRecoveryCode, normalizeRecoveryCode, sha256Hex } from "./recovery-codes"
@@ -40,6 +42,7 @@ import { generateRecoveryCodes, hashRecoveryCode, normalizeRecoveryCode, sha256H
 //   POST /account/recovery-codes       replace the recovery codes
 //   POST /account/appearance           keep language, theme and/or accent with the account
 //   POST /account/recover              sign in with email + recovery code (session in recovery state)
+//   POST /account/register             without mail only: start or resume a registration (session in setup state)
 
 interface Deps {
   prisma: PrismaClient
@@ -49,9 +52,13 @@ interface Deps {
   oidcProviders: string[]
   /** ADMIN_USER_IDS: admins regardless of their role column. */
   adminUserIds: string[]
+  /** New accounts confirm their address by email; false: /account/register starts them instead. */
+  emailCodes: boolean
 }
 
 const RECOVER_LIMIT = { attempts: 5, windowSeconds: 3600 }
+/** Registrations without mail per address (a resume removes what the last one added, so few are enough). */
+const REGISTER_LIMIT = { attempts: 5, windowSeconds: 3600 }
 
 export function skylearnAccount(deps: Deps) {
   const { prisma, db, secret } = deps
@@ -105,7 +112,10 @@ export function skylearnAccount(deps: Deps) {
           body: z.object({
             locale: z.enum(["auto", ...locales] as [string, ...string[]]).optional(),
             theme: z.enum(THEME_PREFERENCES).optional(),
-            accent: z.enum(["instance", ...ACCENTS]).optional(),
+            // A preset, or the user's own colour if it works in both themes (accentProblem()).
+            accent: z
+              .union([z.enum(["instance", ...ACCENTS]), z.string().regex(/^#[0-9a-f]{6}$/).refine((hex) => accentProblem(hex) === null)])
+              .optional(),
           }),
         },
         async (ctx) => {
@@ -226,6 +236,56 @@ export function skylearnAccount(deps: Deps) {
           const profile = await findUserProfile(prisma, ctx.context.session.user.id)
           if (!profile?.onboardingCompleted) throw APIError.from("FORBIDDEN", { message: "Finish setup first", code: "SETUP_REQUIRED" })
           return ctx.json({ recoveryCodes: await newRecoveryCodes(profile.id, ctx.context.session.session.token) })
+        },
+      ),
+
+      register: createAuthEndpoint(
+        "/account/register",
+        { method: "POST", body: z.object({ email: z.string().max(254) }) },
+        async (ctx) => {
+          // Only on instances without mail (MAIL_PROVIDER none); the policy refuses it as well.
+          if (deps.emailCodes) throw APIError.from("NOT_FOUND", { message: "Not found", code: "NOT_FOUND" })
+          const email = ctx.body.email.trim().toLowerCase()
+          if (!z.email().safeParse(email).success || !isMailAddress(email)) {
+            throw APIError.from("BAD_REQUEST", { message: "Invalid email", code: "INVALID_EMAIL" })
+          }
+          const limit = await hitThrottle(prisma, `register:${await sha256Hex(email)}`, REGISTER_LIMIT.attempts, REGISTER_LIMIT.windowSeconds)
+          if (!limit.allowed) {
+            throw new APIError(
+              "TOO_MANY_REQUESTS",
+              { message: "Too many requests", code: "TOO_MANY_ATTEMPTS", retryAfter: limit.retryAfter },
+              { "Retry-After": String(limit.retryAfter) },
+            )
+          }
+          // Without a code nothing proves the address, so a finished account is never touched: the
+          // answer says that it exists (there is no mail that could say so privately instead).
+          const taken = () => APIError.from("CONFLICT", { message: "An account with this email exists", code: "EMAIL_IN_USE" })
+          let found = await findUserByEmail(prisma, email)
+          if (found?.onboardingCompleted) throw taken()
+          let created: { id: string } | null = null
+          if (!found) {
+            // The address is the account's sign-in name here; "verified" only means that this
+            // instance asks for no confirmation (password sign-in requires the flag).
+            created = await ctx.context.internalAdapter.createUser({ email, emailVerified: true, name: "" }, { method: "skylearn-register" }).catch(() => null)
+            if (!created) {
+              // Someone registered the same address at the same moment: continue as a resume.
+              found = await findUserByEmail(prisma, email)
+              if (!found) throw APIError.from("INTERNAL_SERVER_ERROR", { message: "Could not create the account", code: "REGISTER_FAILED" })
+              if (found.onboardingCompleted) throw taken()
+            }
+          }
+          const user = await ctx.context.internalAdapter.findUserById(created?.id ?? found!.id)
+          if (!user) throw APIError.from("INTERNAL_SERVER_ERROR", { message: "Could not create the account", code: "REGISTER_FAILED" })
+          // The session hook in auth.ts gives it the setup restriction and refuses it if the account
+          // was finished meanwhile.
+          const session = await ctx.context.internalAdapter.createSession(user.id, false)
+          if (!session) throw APIError.from("INTERNAL_SERVER_ERROR", { message: "Could not sign in", code: "SESSION_FAILED" })
+          // Resuming an unfinished setup, as with the email code: whatever was added before (by this
+          // person or by someone else who started with this address) is removed, and the auth epoch
+          // rises, so requests of the earlier holder that still run cannot keep anything.
+          if (!created) await resetUnfinishedAccount(db, user.id, session.token)
+          await setSessionCookie(ctx, { session, user })
+          return ctx.json({ ok: true })
         },
       ),
 

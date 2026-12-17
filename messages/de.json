@@ -24,8 +24,8 @@
   "page_statistics_title": "Statistik",
   "page_settings_title": "Einstellungen",
   "page_admin_title": "Admin",
-  "admin_title": "Instanz-Übersicht",
-  "admin_lead": "Nur für Admins sichtbar. Lerninhalte und Antworten der Nutzer sind hier nicht einsehbar.",
+  "admin_title": "Übersicht",
+  "admin_lead": "Nur für Admins sichtbar. Antworten und Lernstände einzelner Nutzer sind hier nie zu sehen.",
   "admin_kpi_users": "Nutzer",
   "admin_kpi_new": "+{count} diese Woche",
   "admin_kpi_active": "Aktiv (7 Tage)",
@@ -73,8 +73,7 @@
   "admin_2fa_required_text": "Du meldest dich mit Passwort an. Für den Admin-Bereich brauchst du einen zweiten Faktor: Schalte in den Einstellungen die Authenticator-App ein oder wechsle zu einem Passkey.",
   "admin_to_settings": "Zu den Einstellungen",
   "admin_error": "Die Admin-Daten konnten nicht geladen werden.",
-  "admin_back": "Alle Nutzer",
-  "admin_user_meta": "{email} · ID {id} · registriert {date}",
+  "admin_user_meta": "{email} · registriert {date}",
   "admin_ban": "Sperren",
   "admin_unban": "Entsperren",
   "admin_delete": "Konto löschen",
@@ -115,7 +114,6 @@
   "admin_usage_streak": "Serie",
   "admin_usage_note": "Nur Zahlen, keine einzelnen Antworten.",
   "admin_log": "Admin-Protokoll",
-  "admin_log_empty": "Noch keine Admin-Aktionen zu diesem Konto.",
   "admin_log_ban": "Gesperrt",
   "admin_log_unban": "Entsperrt",
   "admin_log_revoke_session": "Sitzung beendet",
@@ -165,6 +163,7 @@
   "auth_sign_in_lead": "Mach da weiter, wo du aufgehört hast.",
   "auth_register_title": "Konto erstellen",
   "auth_register_lead": "Kostenlos. Bestätige deine E-Mail-Adresse und wähle danach Passkey oder Passwort.",
+  "auth_register_lead_no_mail": "Kostenlos. Gib deine E-Mail-Adresse ein und wähle danach Passkey oder Passwort.",
   "auth_continue_provider": "Mit {provider} fortfahren",
   "auth_sign_in_passkey": "Mit Passkey anmelden",
   "auth_or_email": "oder mit E-Mail",
@@ -184,6 +183,7 @@
   "auth_code_sent": "Ein neuer Code ist unterwegs.",
   "auth_fine_sign_in": "Konten mit Passwort können eine Authenticator-App als zweiten Schritt hinzufügen.",
   "auth_fine_register": "Mit einem Passkey brauchst du kein Passwort. Deine E-Mail-Adresse nutzen wir nur für diesen Code.",
+  "auth_fine_register_no_mail": "Mit einem Passkey brauchst du kein Passwort. Deine E-Mail-Adresse ist hier nur dein Anmeldename: {app} verschickt keine E-Mails.",
   "auth_two_factor_title": "Anmeldung in zwei Schritten",
   "auth_two_factor_lead": "Gib den 6-stelligen Code aus deiner Authenticator-App ein.",
   "auth_two_factor_backup_lead": "Gib einen deiner Backup-Codes für die Authenticator-App ein.",
@@ -220,7 +220,7 @@
   "username_taken": "Schon vergeben",
   "username_too_short": "Mindestens 3 Zeichen",
   "username_too_long": "Höchstens 20 Zeichen",
-  "username_invalid_characters": "Nur a–z, 0–9 und dazwischen _ oder -",
+  "username_invalid_characters": "Nur a–z, 0–9 und dazwischen _ oder -, keine Leerzeichen",
   "username_reserved": "Dieser Name ist für {app} selbst reserviert. Bitte wähle einen anderen.",
   "setup_method_lead": "Wie möchtest du dich anmelden?",
   "setup_passkey_title": "Passkey",
@@ -308,6 +308,7 @@
   "error_code_expired": "Der Code ist abgelaufen. Fordere einen neuen an.",
   "error_code_attempts": "Zu viele Fehlversuche. Fordere einen neuen Code an.",
   "error_invalid_email": "Bitte gib eine gültige E-Mail-Adresse ein.",
+  "error_email_in_use": "Zu dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich an oder nutze einen Wiederherstellungscode, wenn du nicht mehr hineinkommst.",
   "error_invalid_recovery": "E-Mail-Adresse oder Wiederherstellungscode ist falsch.",
   "error_password_short": "Mindestens 12 Zeichen.",
   "error_password_long": "Höchstens 128 Zeichen.",
@@ -347,7 +348,8 @@
   "collection_soon": "bald",
   "collection_mode_missing": "In diesem Spielmodus noch nicht verfügbar",
   "collection_legend": "Edelsteine pro Region, Kategorie und Spielmodus",
-  "collection_dots": "Ein Punkt pro Eintrag, farbig = sicher",
+  "collection_bar": "Balken: sicher, dann fällig",
+  "collection_known_of": "{known} von {count} sicher",
   "exercise_flag_to_name_title": "Flagge erkennen",
   "exercise_flag_to_name_text": "Eine Flagge wird gezeigt, du wählst oder tippst das Land.",
   "exercise_flag_to_name_question": "Welches Land ist das?",
@@ -386,6 +388,8 @@
   "feedback_next_review": "Nächste Wiederholung {when}.",
   "feedback_again": "Die Karte kommt heute nochmal.",
   "feedback_similar": "Tipp: {given} sieht sehr ähnlich aus.",
+  "feedback_aspect": "Flagge von {name}: Seitenverhältnis {ratio}",
+  "aspect_ratio_label": "Seitenverhältnis",
   "feedback_practice": "Üben: Diese Karte ist noch nicht fällig, darum bleibt ihr Lernplan gleich.",
   "typein_label": "Deine Antwort",
   "typein_placeholder": "Antwort eintippen",
@@ -414,9 +418,13 @@
   "summary_signin": "Deine Anmeldung ist abgelaufen. Melde dich wieder an, dann wird dein Ergebnis gespeichert.",
   "summary_nothing": "Keine Antworten, nichts zu speichern.",
   "guest_save_title": "Möchtest du dein Ergebnis speichern?",
-  "guest_save_text": "Erstelle ein Konto, dann merkt sich {app}, was du kannst, und plant deine Wiederholungen. Schliesst du diesen Tab, ist das Ergebnis weg.",
+  "guest_save_text": "Erstelle ein Konto, dann merkt sich {app}, was du kannst, und plant deine Wiederholungen. Bis dahin bleiben deine Ergebnisse nur auf diesem Gerät.",
   "guest_create_account": "Konto erstellen",
-  "guest_note": "Du lernst als Gast: Es wird nichts gespeichert.",
+  "guest_note": "Du lernst als Gast: Dein Fortschritt bleibt nur auf diesem Gerät.",
+  "guest_adopt_title": "Antworten als Gast übernehmen?",
+  "guest_adopt_text": "Auf diesem Gerät sind {count} Antworten, die du als Gast gegeben hast. Sollen sie in dein Konto? Übernimm sie nur, wenn sie von dir sind.",
+  "guest_adopt_confirm": "In mein Konto übernehmen",
+  "guest_adopt_discard": "Verwerfen",
   "empty_title": "Alles erledigt",
   "empty_text": "Keine Karte ist fällig und alle neuen sind gestartet. Übe alle Karten oder komm später wieder.",
   "pack_items": "{count} Einträge",
@@ -478,7 +486,7 @@
   "map_zoom_reset": "Ganze Karte zeigen",
   "map_confirm": "Bestätigen",
   "map_that_is": "Das ist {name}.",
-  "map_was_here": "{name} liegt hier.",
+  "map_was_here": "{name} liegt hier. Wähl es aus, um weiterzumachen.",
   "map_tries_left": "Noch {count} Versuche",
   "difficulty_heading": "Schwierigkeit",
   "difficulty_easy": "Leicht",
@@ -567,6 +575,7 @@
   "dashboard_topics": "Deine Themen",
   "dashboard_topic_done": "fertig",
   "dashboard_weak": "Schwachstellen",
+  "dashboard_weak_hint": "Was dir zuletzt am schwersten fiel",
   "dashboard_weak_practice": "Gezielt üben",
   "dashboard_weak_none": "Noch keine Schwachstellen. Fehler tauchen hier auf.",
   "stats_lead": "Wie viel du lernst und wie gut es sitzt.",
@@ -724,6 +733,8 @@
     }
   ],
   "notifications_empty": "Nichts Neues. Erinnerungen und neue Edelsteine erscheinen hier.",
+  "notifications_delete": "Mitteilung löschen",
+  "notifications_clear": "Alle löschen",
   "settings_notifications": "Mitteilungen",
   "settings_notifications_lead": "Was dir {app} mitteilt und wo. Hinweise in der App sind still; Push-Mitteilungen erscheinen auf diesem Gerät auch dann, wenn {app} geschlossen ist.",
   "notify_type_review_due": "Fällige Karten",
@@ -926,7 +937,7 @@
   "table_cell": "Periode {period}, Gruppe {group}",
   "table_cell_lanthanides": "Periode 6, Lanthanoide",
   "table_cell_actinides": "Periode 7, Actinoide",
-  "table_was_here": "{name} steht hier.",
+  "table_was_here": "{name} steht hier. Wähl es aus, um weiterzumachen.",
   "exercise_symbol_to_element_title": "Symbol zum Namen",
   "exercise_symbol_to_element_text": "Ein Elementsymbol wird gezeigt, du wählst oder tippst den Namen des Elements.",
   "exercise_symbol_to_element_question": "Welches Element hat dieses Symbol?",
@@ -950,10 +961,8 @@
   "landing_nav_faq": "FAQ",
   "landing_start_free": "Kostenlos starten",
   "landing_open_app": "{app} öffnen",
-  "landing_badge": "Neu in den {services}",
   "landing_title_1": "Merk dir",
   "landing_title_2": "die Welt.",
-  "landing_see_topics": "Themen ansehen",
   "landing_fact_minutes": "5 Min",
   "landing_fact_minutes_label": "pro Tag reichen",
   "landing_fact_modes": "7",
@@ -1056,7 +1065,6 @@
   "landing_mobile_install_text": "Direkt aus dem Browser auf den Homescreen.",
   "landing_mobile_push": "Erinnerung, wenn es Zeit ist",
   "landing_mobile_push_text": "Eine Push-Nachricht, wenn Karten fällig sind oder deine Serie wackelt, mit Ruhezeiten.",
-  "landing_mobile_account": "Ein Konto für alle {services}",
   "landing_mobile_account_text": "Anmelden mit {provider}, Passkey oder E-Mail.",
   "landing_mobile_account_text_plain": "Anmelden mit Passkey oder E-Mail.",
   "landing_phone_label": "{app} auf dem Handy",
@@ -1139,8 +1147,6 @@
   "landing_oss_docs_ready": "Installation, Konfiguration und das Format der Lernpakete stehen in der Dokumentation.",
   "language_auto": "Auto",
   "language_auto_hint": "Folgt der Sprache deines Browsers",
-  "instance_part_of": "Teil der {services}",
-  "landing_badge_plain": "Kostenlos und ohne Werbung",
   "landing_mobile_account_plain": "Ein Konto auf allen Geräten",
   "landing_faq_lead_plain": "Noch etwas unklar?",
   "landing_footer_links": "Links",
@@ -1163,7 +1169,7 @@
   "legal_other_language": "Diese Seite gibt es noch nicht in deiner Sprache.",
   "legal_back": "Zurück",
   "admin_legal_title": "Rechtliches",
-  "admin_legal_lead": "Datenschutzerklärung und Impressum dieser Instanz, in Markdown geschrieben. Sie erscheinen unter /privacy und /imprint und sind auf der Startseite, bei der Anmeldung und im Kontomenü verlinkt.",
+  "admin_legal_lead": "Datenschutzerklärung und Impressum dieser Instanz: ein Link auf eine andere Seite oder ein eigener Text in Markdown unter /privacy und /imprint. Sie sind auf der Startseite, bei der Anmeldung und im Kontomenü verlinkt; eine Seite ohne Link und Text bleibt ausgeblendet.",
   "admin_legal_external": "Diese Instanz verlinkt stattdessen auf {url} (in den Einstellungen des Workers gesetzt), dieser Text wird also nicht angezeigt.",
   "admin_legal_language": "Sprache",
   "admin_legal_preview": "Vorschau",
@@ -1173,5 +1179,394 @@
   "admin_legal_hint": "Überschriften mit #, Listen mit -, Links als [Text](https://…). Speichere einen leeren Text, um die Seite in dieser Sprache zu entfernen.",
   "admin_legal_error": "Speichern hat nicht geklappt. Bitte versuch es nochmals.",
   "auth_registration_closed": "Die Registrierung bei {app} ist geschlossen. Wenn du ein Konto brauchst, frag die Person, die {app} betreibt.",
-  "error_registration_closed": "Die Registrierung ist auf dieser Instanz geschlossen."
+  "error_registration_closed": "Die Registrierung ist auf dieser Instanz geschlossen.",
+  "landing_badge_open_source": "Open Source",
+  "landing_try_guest": "Ohne Konto ausprobieren",
+  "auth_guest_lead": "Erst mal reinschauen?",
+  "auth_guest_link": "Ohne Konto ausprobieren",
+  "admin_nav": "Admin",
+  "admin_nav_overview": "Übersicht",
+  "admin_nav_users": "Nutzer",
+  "admin_nav_log": "Protokoll",
+  "admin_nav_instance": "Instanz",
+  "admin_nav_legal": "Rechtliche Seiten",
+  "admin_back_to_app": "Zurück zur App",
+  "admin_instance_status": "Einrichtung der Instanz",
+  "admin_status_registration": "Registrierung",
+  "admin_registration_open": "Offen",
+  "admin_registration_closed": "Geschlossen",
+  "admin_registration_open_text": "Alle können ein Konto erstellen.",
+  "admin_registration_closed_text": "Keine neuen Konten. Bestehende Konten melden sich normal an.",
+  "admin_registration_first_text": "Geschlossen, aber die Instanz hat noch keinen Besitzer. Das erste Konto kann sich darum noch registrieren.",
+  "admin_status_mail": "E-Mail",
+  "admin_mail_none": "Aus",
+  "admin_mail_none_text": "Es werden keine Mails verschickt. Neue Konten bestätigen ihre Adresse nicht.",
+  "admin_mail_from": "Absender {address}",
+  "admin_mail_sender": "Absender",
+  "admin_mail_reply_to": "Antwort an",
+  "admin_mail_provider_label": "Mail-Anbieter",
+  "admin_status_broken": "Fehlerhaft",
+  "admin_status_check": "Prüfen",
+  "admin_status_signin": "Anmeldung",
+  "admin_signin_ways": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Weg",
+        "countPlural=*": "{count} Wege"
+      }
+    }
+  ],
+  "admin_method_email_code": "E-Mail-Code",
+  "admin_status_turnstile": "Bot-Schutz",
+  "admin_turnstile_on_text": "Turnstile prüft Registrierung und Code-Anfragen.",
+  "admin_turnstile_off_text": "Turnstile ist aus.",
+  "admin_status_push": "Push-Mitteilungen",
+  "admin_push_ready": "Bereit",
+  "admin_push_off": "Aus",
+  "admin_push_devices": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Gerät angemeldet",
+        "countPlural=*": "{count} Geräte angemeldet"
+      }
+    }
+  ],
+  "admin_push_off_text": "Kein VAPID-Schlüsselpaar gesetzt, Geräte können sich nicht anmelden.",
+  "admin_attention": "Braucht Aufmerksamkeit",
+  "admin_attention_none": "Gerade braucht nichts deine Aufmerksamkeit.",
+  "admin_attention_open": "Öffnen",
+  "admin_attention_show": "Anzeigen",
+  "admin_attention_write": "Schreiben",
+  "admin_attention_mail": "Die Mail-Einrichtung ist fehlerhaft",
+  "admin_attention_oidc": "Anmeldung mit {provider} funktioniert nicht",
+  "admin_attention_no2fa": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Konto ohne zweiten Faktor",
+        "countPlural=*": "{count} Konten ohne zweiten Faktor"
+      }
+    }
+  ],
+  "admin_attention_no2fa_text": "Sie melden sich nur mit Passwort an.",
+  "admin_attention_ban_ends": "Sperre von {name} endet am {date}",
+  "admin_attention_ban_forever": "{name} ist gesperrt, bis die Sperre aufgehoben wird",
+  "admin_attention_ban_no_reason": "Kein Grund angegeben",
+  "admin_attention_legal_missing": "{page} fehlt",
+  "admin_attention_legal_language": "{page} fehlt auf {languages}",
+  "admin_attention_legal_text": "Besucher sehen in dieser Sprache keinen Link dazu.",
+  "admin_recent": "Letzte Admin-Aktionen",
+  "admin_log_whole": "Ganzes Protokoll",
+  "admin_log_none": "Noch keine Admin-Aktionen.",
+  "admin_log_lead": "Jede Admin-Aktion mit Zeit, Admin und betroffenem Konto. Einträge lassen sich nicht ändern oder löschen.",
+  "admin_log_search": "Admin oder Konto suchen",
+  "admin_log_col_time": "Zeit",
+  "admin_log_col_action": "Aktion",
+  "admin_log_col_admin": "Admin",
+  "admin_log_col_target": "Betrifft",
+  "admin_log_col_detail": "Details",
+  "admin_log_group_all": "Alle",
+  "admin_log_group_bans": "Sperren",
+  "admin_log_group_roles": "Rollen",
+  "admin_log_group_deletions": "Löschungen",
+  "admin_log_group_sessions": "Sitzungen",
+  "admin_log_group_instance": "Instanz",
+  "admin_log_instance": "Instanz",
+  "admin_log_deleted_account": "gelöschtes Konto",
+  "admin_log_delete_user": "Konto gelöscht",
+  "admin_log_edit_page": "Rechtliche Seite geändert",
+  "admin_log_removed": "entfernt",
+  "admin_log_test_mail": "Testmail verschickt",
+  "admin_log_test_mail_failed": "Testmail fehlgeschlagen",
+  "admin_log_export_users": "Nutzerliste exportiert",
+  "admin_log_rows": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Konto",
+        "countPlural=*": "{count} Konten"
+      }
+    }
+  ],
+  "admin_log_by_name": "von {name}",
+  "admin_log_all": "Alle Einträge",
+  "admin_filter": "Filter",
+  "admin_filter_inactive": "Inaktiv {count}",
+  "admin_filter_setup": "Einrichtung offen {count}",
+  "admin_users_lead": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Konto",
+        "countPlural=*": "{count} Konten"
+      }
+    }
+  ],
+  "admin_csv": "CSV",
+  "admin_user_panel": "Konto",
+  "admin_close_panel": "Schliessen",
+  "admin_danger": "Gefahrenzone",
+  "admin_delete_hint": "Fragt nach der E-Mail-Adresse und einer Anmeldung aus den letzten 15 Minuten.",
+  "admin_ban_ends": "Endet am {date}",
+  "admin_instance_lead": "Diese Einrichtung kommt aus den Variablen und Secrets des Workers. Zum Ändern die Variable setzen und neu deployen. Secrets erscheinen nur als gesetzt oder fehlend.",
+  "admin_test_mail": "Testmail an mich senden",
+  "admin_test_mail_sent": "An {address} verschickt.",
+  "admin_test_mail_failed": "Senden fehlgeschlagen: {reason}",
+  "admin_test_mail_limit": "Höchstens fünf Testmails pro Stunde. Versuch es später nochmals.",
+  "admin_oidc_none": "Kein OpenID-Connect-Anbieter eingerichtet (OIDC_PROVIDERS).",
+  "admin_oidc_col_provider": "Anbieter",
+  "admin_oidc_col_id": "ID",
+  "admin_oidc_col_linked": "Verknüpfte Konten",
+  "admin_oidc_col_state": "Zustand",
+  "admin_oidc_ok": "Funktioniert",
+  "admin_oidc_secret_missing": "Client-Secret fehlt",
+  "admin_oidc_invalid": "Eintrag unvollständig",
+  "admin_version": "Version",
+  "admin_version_app": "App",
+  "admin_version_migration": "Datenbank",
+  "admin_version_url": "Adresse",
+  "mail_test_subject": "{app}: Testmail",
+  "mail_test_body": "Diese Mail bestätigt, dass {app} E-Mails verschicken kann. Ein Admin hat sie im Admin-Bereich angefordert.",
+  "settings_accent_own": "Eigene Farbe",
+  "settings_accent_own_title": "Deine eigene Farbe",
+  "settings_accent_own_text": "Wähle eine Farbe oder gib ihren Hex-Wert ein. Sie muss im hellen und im dunklen Design funktionieren.",
+  "settings_accent_hex": "Hex-Wert",
+  "settings_accent_sample": "Aa",
+  "settings_accent_readable": "In beiden Designs gut lesbar.",
+  "settings_accent_too_light": "Zu hell: Knöpfe würden sich im hellen Design kaum abheben.",
+  "settings_accent_too_dark": "Zu dunkel: Knöpfe würden sich im dunklen Design kaum abheben.",
+  "settings_accent_low_contrast": "Text auf dieser Farbe wäre schwer lesbar. Wähle einen helleren oder dunkleren Ton.",
+  "settings_accent_invalid": "Gib eine Farbe als #RRGGBB ein.",
+  "settings_accent_apply": "Farbe übernehmen",
+  "seo_landing_title": "{app}: Länder, Flaggen, Hauptstädte und mehr lernen",
+  "seo_topics_description": "Alle Themen auf {app}: Länder auf der Karte, Flaggen, Hauptstädte, Wappen, griechische Götter, Planeten und das Periodensystem. Kostenlose Quiz mit verteilter Wiederholung.",
+  "seo_collection_description": "{collection} auf {app}: {packs} Themen mit Quiz und verteilter Wiederholung. Kostenlos, und du kannst ohne Konto loslegen.",
+  "seo_pack_description": "Lerne {title} mit {app}: {count} Karten mit Quiz und verteilter Wiederholung, die dich kurz vor dem Vergessen wieder abfragt. Kostenlos, ohne Konto.",
+  "admin_legal_mode": "Seite",
+  "admin_legal_mode_text": "Eigener Text",
+  "admin_legal_mode_link": "Link",
+  "admin_legal_all_languages": "Alle Sprachen",
+  "admin_legal_all_hint": "Dieser Text gilt für jede Sprache ohne eigenen Text. Überschriften mit #, Listen mit -, Links als [Text](https://…). Speichere einen leeren Text, um ihn zu entfernen.",
+  "admin_legal_link_label": "Adresse der Seite «{page}»",
+  "admin_legal_link_hint": "Der Link führt direkt auf diese Adresse, zum Beispiel auf das Impressum deiner eigenen Website. Eigene Texte bleiben gespeichert, werden aber nicht angezeigt, solange der Link gesetzt ist.",
+  "admin_legal_link_remove": "Link entfernen",
+  "admin_legal_link_removed": "Link entfernt. Die Seite zeigt wieder ihren eigenen Text, falls sie einen hat.",
+  "admin_legal_link_invalid": "Gib eine vollständige Adresse mit https:// ein.",
+  "admin_legal_link_active": "Diese Seite verlinkt auf {url}, deshalb werden diese Texte nicht angezeigt. Entferne den Link unter «Link», um sie zu zeigen.",
+  "profile_settings_title": "Öffentliches Profil",
+  "profile_settings_lead": "Privat, bis du es einschaltest. Dann wählst du, was andere sehen.",
+  "profile_settings_error": "Die Profil-Einstellungen konnten nicht geladen werden.",
+  "profile_public": "Öffentlich",
+  "profile_private": "Privat",
+  "profile_public_note": "Jeder mit dem Link sieht die Bereiche unten.",
+  "profile_private_note": "Nur du siehst dein Profil. Standard für alle neuen Konten.",
+  "profile_link": "Dein Link",
+  "profile_link_note": "Der Nutzername ist auch dein Anzeigename. Ändern geht, der alte Link hört dann auf zu funktionieren.",
+  "profile_copy_link": "Link kopieren",
+  "profile_copied": "Kopiert",
+  "profile_view_as_visitor": "Als Besucher ansehen",
+  "profile_visible": "Was andere sehen",
+  "profile_visible_off": "Schalte das Profil ein, um die Bereiche zu wählen.",
+  "profile_section_streak": "Serie und Lerntage",
+  "profile_section_streak_text": "Aktuelle Serie, Rekord, Anzahl Lerntage",
+  "profile_section_calendar": "Lerntage-Kalender",
+  "profile_section_calendar_text": "Kästchen pro Tag, ohne Uhrzeit",
+  "profile_section_gems": "Edelsteine",
+  "profile_section_gems_text": "Bestes Ergebnis pro Übung",
+  "profile_section_topics": "Themen mit Fortschritt",
+  "profile_section_topics_text": "Nur Themen, die du angefangen hast",
+  "profile_section_map": "Wissenskarte",
+  "profile_section_map_text": "Karte nach Lernstand eingefärbt, zu öffnen beim Thema",
+  "profile_section_map_needs_topics": "Öffnet sich bei den Themen: schalte diese zuerst ein",
+  "profile_indexable": "In Suchmaschinen anzeigen",
+  "profile_indexable_text": "Aus: Nur wer den Link hat, findet dich. Google und Co. sehen „noindex“.",
+  "profile_never_title": "Nie öffentlich, egal was du einstellst",
+  "profile_never_email": "E-Mail-Adresse und Login-Methode",
+  "profile_never_answers": "Einzelne Antworten, Fehler und Verwechslungen",
+  "profile_never_due": "Was gerade fällig ist",
+  "profile_never_times": "Uhrzeiten, Geräte, Sitzungen",
+  "profile_never_role": "Rolle (z. B. Admin)",
+  "profile_share": "Profil teilen",
+  "profile_share_title": "Profil teilen",
+  "profile_share_preview_note": "So sieht der Link in WhatsApp, Discord oder einer E-Mail aus.",
+  "profile_share_visible": "Öffentlich · {count} von {total} Bereichen sichtbar",
+  "profile_share_choose": "Bereiche wählen",
+  "profile_hint_title": "Profil teilen?",
+  "profile_hint_first": "Dein erster Diamant ist da.",
+  "profile_hint_text": "Dein Profil ist privat. Mit einem öffentlichen Profil bekommst du einen Link wie {link}. Du wählst, was man sieht. E-Mail und Antworten bleiben immer privat.",
+  "profile_hint_banner": "Dein erster Diamant. Profil teilen?",
+  "profile_hint_banner_text": "Dein Profil ist privat. Wenn du willst, machst du es öffentlich und bestimmst selbst, was man sieht.",
+  "profile_hint_set_up": "Ja, einrichten",
+  "profile_hint_set_up_short": "Einrichten",
+  "profile_hint_later": "Später",
+  "profile_hint_never": "Nicht mehr fragen",
+  "profile_to_app": "Zur Übersicht",
+  "profile_start": "Starten",
+  "profile_learn_free": "Kostenlos lernen",
+  "profile_since": "lernt seit {date}",
+  "profile_own_note": "So sehen Besucher dein öffentliches Profil.",
+  "profile_own_edit": "Bereiche wählen",
+  "profile_streak": "Serie",
+  "profile_streak_record": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Rekord 1 Tag",
+        "countPlural=*": "Rekord {count} Tage"
+      }
+    }
+  ],
+  "profile_days_since": "seit {date}",
+  "profile_days_none": "noch keine",
+  "profile_known_topics": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "in 1 Thema",
+        "countPlural=*": "über {count} Themen"
+      }
+    }
+  ],
+  "profile_gems": "Edelsteine",
+  "profile_gems_diamonds": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "davon 1 Diamant",
+        "countPlural=*": "davon {count} Diamanten"
+      }
+    }
+  ],
+  "profile_gems_note": "bestes Ergebnis pro Übung",
+  "profile_gems_empty": "Noch keine Edelsteine.",
+  "profile_weeks": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "letzte Woche",
+        "countPlural=*": "letzte {count} Wochen"
+      }
+    }
+  ],
+  "profile_days_label": "Lerntage der letzten {count} Wochen",
+  "profile_topics": "Themen",
+  "profile_topics_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Thema",
+        "countPlural=*": "{count} Themen"
+      }
+    }
+  ],
+  "profile_topics_empty": "Noch keine Themen begonnen.",
+  "profile_map": "Karte",
+  "profile_open_map": "Karte von {title} öffnen",
+  "profile_map_known": "{known} von {count} sicher · {percent} %",
+  "profile_map_label": "Karte des Themas, nach Lernstand eingefärbt",
+  "profile_map_hint": "Tippe auf die Karte, um Name und Stand zu sehen.",
+  "profile_map_note": "Nur der Stand pro Eintrag. Welche Antworten falsch waren, sieht niemand.",
+  "profile_invite_title": "Selber lernen?",
+  "profile_invite_text": "Länder, Flaggen, Götter und mehr. Kostenlos und Open Source.",
+  "profile_invite_button": "{app} ausprobieren",
+  "profile_missing_title": "Profil nicht gefunden",
+  "profile_missing_text": "Es gibt kein öffentliches Profil mit dem Namen „{name}“. Vielleicht ist es privat, oder der Name hat sich geändert.",
+  "profile_missing_home": "Zu {app}",
+  "profile_og_tagline": "lernt mit {app}",
+  "profile_og_streak": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Tag Serie",
+        "countPlural=*": "Tage Serie"
+      }
+    }
+  ],
+  "profile_og_gems": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Edelstein",
+        "countPlural=*": "Edelsteine"
+      }
+    }
+  ],
+  "seo_profile_description": "{name} lernt mit {app}: Themen, Lerntage und Edelsteine im öffentlichen Profil.",
+  "profile_hint_next": "Noch ein Diamant ist da.",
+  "profile_hint_banner_next": "Noch ein Diamant. Profil teilen?",
+  "profile_stat_known": "Sicher gewusst"
 }
