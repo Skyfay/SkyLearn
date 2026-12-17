@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Skyfay/SkyLearn/actions/workflows/validate.yml"><img src="https://github.com/Skyfay/SkyLearn/actions/workflows/validate.yml/badge.svg?branch=dev" alt="Validate"></a>
+  <a href="https://github.com/Skyfay/SkyLearn/actions/workflows/release.yml"><img src="https://github.com/Skyfay/SkyLearn/actions/workflows/release.yml/badge.svg" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="License"></a>
   <a href="https://discord.com/invite/YvgPyky"><img src="https://img.shields.io/discord/580801656707350529?label=Discord&color=%235865f2" alt="Discord"></a>
 </p>

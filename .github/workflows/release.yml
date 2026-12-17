@@ -1,21 +1,15 @@
-# The Docker image (Dockerfile), built like the images of DBackup and SkySend: on a native runner
-# per platform (linux/amd64, linux/arm64), started once as a smoke test, then combined into
-# multi-platform manifests on Docker Hub (skyfay/skylearn, the main registry) and on
-# ghcr.io/skyfay/skylearn.
-#   pull request         build only (amd64), nothing is pushed
-#   push to dev          :dev
-#   published release    :vX.Y.Z, :latest and, from v1 on, :vX
+# The Docker image (Dockerfile) of a published release, built like the images of DBackup and
+# SkySend: on a native runner per platform (linux/amd64, linux/arm64), started once as a smoke test,
+# then combined into multi-platform manifests on Docker Hub (skyfay/skylearn, the main registry)
+# and on ghcr.io/skyfay/skylearn: :vX.Y.Z, :latest and, from v1 on, :vX. Pull requests into main
+# build and test the image without pushing it (docker-build.yml); dev builds no image.
 # Docker Hub needs the repository variable DOCKERHUB_USERNAME and the secret DOCKERHUB_TOKEN;
 # without them only GHCR gets the image. The release notes name the tags (scripts/release/notes.ts).
-name: Docker image
+name: Release
 
 on:
-  pull_request:
-  push:
-    branches: [dev]
   release:
     types: [published]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,34 +17,17 @@ permissions:
 
 concurrency:
   group: docker-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 env:
   GHCR_IMAGE: ghcr.io/skyfay/skylearn
   DOCKERHUB_IMAGE: skyfay/skylearn
-  # The release's tag, or dev for the dev branch (and a run by hand).
-  TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || 'dev' }}
+  TAG: ${{ github.event.release.tag_name }}
 
 jobs:
-  # ── Pull requests: build only ───────────────────────────────
-  check:
-    name: Build (amd64)
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/build-push-action@v7
-        with:
-          context: .
-          platforms: linux/amd64
-          push: false
-          cache-from: type=gha,scope=build-amd64
-
   # ── Build per-arch images ───────────────────────────────────
   build:
     name: Build (${{ matrix.suffix }})
-    if: github.event_name != 'pull_request'
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: true
@@ -153,15 +130,11 @@ jobs:
       - name: Determine tags
         id: tags
         run: |
-          # dev: only :dev. A release: :vX.Y.Z, :latest and :vX (not v0), as the release notes say.
-          if [ "$TAG" = "dev" ]; then
-            echo "list=dev" >> "$GITHUB_OUTPUT"
-          else
-            LIST="$TAG latest"
-            MAJOR=$(echo "$TAG" | sed -nE 's/^(v[0-9]+)\..*$/\1/p')
-            if [ -n "$MAJOR" ] && [ "$MAJOR" != "v0" ]; then LIST="$LIST $MAJOR"; fi
-            echo "list=$LIST" >> "$GITHUB_OUTPUT"
-          fi
+          # :vX.Y.Z, :latest and :vX (not v0), as the release notes say.
+          LIST="$TAG latest"
+          MAJOR=$(echo "$TAG" | sed -nE 's/^(v[0-9]+)\..*$/\1/p')
+          if [ -n "$MAJOR" ] && [ "$MAJOR" != "v0" ]; then LIST="$LIST $MAJOR"; fi
+          echo "list=$LIST" >> "$GITHUB_OUTPUT"
       - name: Create Docker Hub manifests
         if: vars.DOCKERHUB_USERNAME != ''
         run: |
@@ -179,7 +152,7 @@ jobs:
     name: Push README to Docker Hub
     runs-on: ubuntu-latest
     needs: manifest
-    if: github.event_name == 'release' && vars.DOCKERHUB_USERNAME != ''
+    if: vars.DOCKERHUB_USERNAME != ''
     steps:
       - uses: actions/checkout@v5
       - name: Push README to Docker Hub
