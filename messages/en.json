@@ -1089,5 +1089,7 @@
   "landing_footer_services": "Sky Services",
   "landing_footer_made": "Made in Switzerland",
   "landing_float_next_prefix": "Next round in",
-  "landing_float_next_value": "4 days"
+  "landing_float_next_value": "4 days",
+  "language_auto": "Auto",
+  "language_auto_hint": "Follows the language of your browser"
 }

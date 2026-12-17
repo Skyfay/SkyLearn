@@ -20,7 +20,8 @@ import { RecoveryCodes } from "@/components/account/recovery-codes"
 import { UsernameField } from "@/components/account/username-field"
 import { buttonClass, Field, FormError, inputClass } from "@/components/auth/auth-shell"
 import { NotificationsSection } from "@/components/settings/notifications"
-import { LANGUAGE_NAMES } from "@/components/layout/language-switch"
+import { languageOptions } from "@/components/layout/language-switch"
+import { localeChoice, type LocaleChoice } from "@/lib/locale"
 import { Category, QrCode, Section, StatusPill } from "@/components/settings/section"
 import {
   AlertDialog,
@@ -46,7 +47,7 @@ import { useAppearance } from "@/lib/appearance"
 import { THEME_PREFERENCES, type ThemePreference } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
-import { getLocale, locales, type Locale } from "@/paraglide/runtime.js"
+import { getLocale } from "@/paraglide/runtime.js"
 import { PASSKEY_NAME_MAX_LENGTH } from "@shared/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 
@@ -218,9 +219,9 @@ function AppearanceSection() {
     <Section>
       <Segmented
         label={m.settings_language()}
-        value={getLocale()}
-        options={locales.map((locale) => ({ id: locale, title: LANGUAGE_NAMES[locale] ?? locale }))}
-        onChange={(locale) => void changeLocale(locale as Locale)}
+        value={localeChoice()}
+        options={languageOptions()}
+        onChange={(choice) => void changeLocale(choice as LocaleChoice)}
       />
       <Segmented
         label={m.settings_theme()}

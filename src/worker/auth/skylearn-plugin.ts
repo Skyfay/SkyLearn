@@ -101,10 +101,12 @@ export function skylearnAccount(deps: Deps) {
         {
           method: "POST",
           use: [sessionMiddleware],
-          body: z.object({ locale: z.enum(locales as [string, ...string[]]).optional(), theme: z.enum(THEME_PREFERENCES).optional() }),
+          body: z.object({ locale: z.enum(["auto", ...locales] as [string, ...string[]]).optional(), theme: z.enum(THEME_PREFERENCES).optional() }),
         },
         async (ctx) => {
-          await saveAppearance(prisma, ctx.context.session.user.id, ctx.body)
+          // "auto" clears the language: each device then follows its browser.
+          const { locale, theme } = ctx.body
+          await saveAppearance(prisma, ctx.context.session.user.id, { theme, locale: locale === "auto" ? null : locale })
           return ctx.json({ ok: true })
         },
       ),
