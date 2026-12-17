@@ -17,3 +17,4 @@ VAPID_PRIVATE_KEY=
 # APP_NAME=MyLearn
 # ACCENT_COLOR=teal
 # LANDING_PAGE=false
+# REGISTRATION_ENABLED=false   (only the first account can still register; it becomes admin)

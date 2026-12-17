@@ -4,6 +4,7 @@ import { admin } from "./admin/routes"
 import { createAuth, turnstileEnabled, type Auth } from "./auth"
 import { readOidcProviders } from "./auth/oidc"
 import { proxyImage } from "./html"
+import { registrationOpen } from "./db/accounts"
 import { createPrisma, type PrismaClient } from "./db/client"
 import { legal } from "./legal"
 import { learning } from "./learning/routes"
@@ -93,9 +94,9 @@ function hideAccountExistence(response: Response): Response {
 }
 
 // Public settings the SPA needs before sign-in.
-app.get("/config", (c) =>
-  c.json({ turnstileSiteKey: (turnstileEnabled(c.env) && c.env.TURNSTILE_SITE_KEY) || null }, 200, {
-    "Cache-Control": "public, max-age=300",
+app.get("/config", async (c) =>
+  c.json({ turnstileSiteKey: (turnstileEnabled(c.env) && c.env.TURNSTILE_SITE_KEY) || null, registrationOpen: await registrationOpen(c.env) }, 200, {
+    "Cache-Control": "public, max-age=60",
   }),
 )
 

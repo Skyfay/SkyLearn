@@ -8,6 +8,8 @@ export function errorMessage(error: ApiError | null | undefined): string | null 
   switch (error.code) {
     case "NETWORK_ERROR":
       return m.error_network(brand)
+    case "REGISTRATION_CLOSED":
+      return m.error_registration_closed()
     case "TOO_MANY_ATTEMPTS":
       // The email-code plugin uses this code (403) for a code that took three wrong entries.
       if (error.status === 403) return m.error_code_attempts()
