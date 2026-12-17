@@ -4,6 +4,7 @@ import path from "node:path"
 import {
   UNRELEASED_LINE,
   bumpOf,
+  coAuthors,
   dateIn,
   isChange,
   labelProblem,
@@ -50,6 +51,7 @@ function event<T>(): T {
 }
 
 type ApiRelease = { id: number; draft: boolean; body: string | null; tag_name: string; name: string | null }
+type ApiCommit = { author: { login: string } | null; commit: { message: string } }
 type ApiPull = {
   number: number
   title: string
@@ -99,8 +101,11 @@ function draft(dryRun: boolean): void {
       title: pr.title,
       body: pr.body,
       labels: pr.labels.map((l) => l.name),
-      author: pr.user.login,
-      authorIsBot: pr.user.type === "Bot",
+      author: pr.user.type === "Bot" && !pr.user.login.endsWith("[bot]") ? `${pr.user.login}[bot]` : pr.user.login,
+      contributors: gh<ApiCommit[]>([`repos/${repo}/pulls/${n}/commits?per_page=100`]).flatMap((c) => [
+        ...(c.author?.login ? [c.author.login] : []),
+        ...coAuthors(c.commit.message),
+      ]),
       headRef: pr.head.ref,
       baseRef: pr.base.ref,
     }
