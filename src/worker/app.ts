@@ -5,6 +5,7 @@ import { createAuth, turnstileEnabled, type Auth } from "./auth"
 import { readOidcProviders } from "./auth/oidc"
 import { proxyImage } from "./html"
 import { createPrisma, type PrismaClient } from "./db/client"
+import { legal } from "./legal"
 import { learning } from "./learning/routes"
 import { limiterKey } from "./limiter-key"
 import { notifications } from "./notifications/routes"
@@ -108,6 +109,7 @@ app.get("/oidc/:id/icon", (c) => {
 app.route("/", learning)
 app.route("/admin", admin)
 app.route("/notifications", notifications)
+app.route("/legal", legal)
 
 app.get("/health", (c) => c.json({ ok: true }))
 

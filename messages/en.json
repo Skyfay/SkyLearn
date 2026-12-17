@@ -1155,5 +1155,21 @@
   "accent_purple": "Purple",
   "accent_coral": "Coral",
   "accent_teal": "Teal",
-  "accent_green": "Green"
+  "accent_green": "Green",
+  "legal_privacy": "Privacy policy",
+  "legal_imprint": "Imprint",
+  "legal_updated": "Last updated {date}",
+  "legal_missing": "This page does not exist yet.",
+  "legal_other_language": "This page is not available in your language yet.",
+  "legal_back": "Back",
+  "admin_legal_title": "Legal pages",
+  "admin_legal_lead": "Privacy policy and imprint of this instance, written in Markdown. They appear at /privacy and /imprint and are linked on the start page, at sign-in and in the account menu.",
+  "admin_legal_external": "This instance links to {url} instead (set in the Worker settings), so this text is not shown.",
+  "admin_legal_language": "Language",
+  "admin_legal_preview": "Preview",
+  "admin_legal_edit": "Edit",
+  "admin_legal_save": "Save",
+  "admin_legal_saved": "Saved.",
+  "admin_legal_hint": "Headings with #, lists with -, links as [text](https://…). Save an empty text to remove the page in this language.",
+  "admin_legal_error": "Saving failed. Please try again."
 }
