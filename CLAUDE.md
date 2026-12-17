@@ -57,14 +57,14 @@ src/shared/               code for both sides: i18n, content schemas and checks,
 messages/                 UI translations (Paraglide)
 content/                  learning content (datasets and packs); scripts/content/ builds it into public/content/, public/flags/ and public/images/ (not committed)
 prisma/schema.prisma      database schema; migrations/ holds the SQL Wrangler applies
-brand/                    logo sources (glyph, app icon, wordmarks); favicons and PWA icons are in public/
+brand/                    logo sources (logo, the reduced mark for small sizes, wordmarks); favicons and PWA icons are in public/
 docs/                     documentation site (VitePress, own package: cd docs && pnpm install && pnpm dev)
 e2e/                      Playwright tests; server.mjs starts the app, one more instance per other mail provider and the stand-ins (OpenID Connect, push, SMTP, mail API), fixtures.ts holds the helpers
 ```
 
 ## Design
 
-Graphite surfaces with a single accent, ultramarine (`#4d5eff` dark, `#3d4bff` light). Font Geist, numbers and small labels in Geist Mono (self-hosted via Fontsource, no Google Fonts). Cards have a 16 px radius, a 1 px border and the `shadow-card` highlight; dotted backgrounds (`--dots`) mark hero cards and empty states.
+Graphite surfaces with a single accent, indigo: `#6366f1` in the logo, `#5b5ef0` (dark) and `#4f46e5` (light) behind white text. Font Geist, numbers and small labels in Geist Mono (self-hosted via Fontsource, no Google Fonts). Cards have a 16 px radius, a 1 px border and the `shadow-card` highlight; dotted backgrounds (`--dots`) mark hero cards and empty states.
 
 - **Desktop:** sidebar 264 px, collapsible to a 68 px icon rail (button top left, Ctrl/⌘+B). Order: main menu (Overview, Learn today, Statistics), "Topics" with the packs, the account card at the bottom. Settings are no sidebar entry: the account card opens a popover with the settings pages, theme, language, the admin dashboard (admins) and sign-out. Top bar 60 px with breadcrumb, language, theme toggle and "Start session". Content column at most 1180 px.
 - **Phone:** header with logo, theme and language; bottom tab bar (Overview, Topics, raised Learn button, Statistics, Me). "Topics" is its own page (`/topics`: search, filter chips, collections; a collection shows a kind selector and a list with progress rings), "Me" (`/me`) holds what the account popover holds. Touch targets at least 44 px.

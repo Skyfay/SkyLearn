@@ -14,7 +14,7 @@ export default defineConfig({
   sitemap: { hostname: "https://docs.skylearn.app" },
   ignoreDeadLinks: [/localhost/],
   head: [
-    ["link", { rel: "icon", type: "image/svg+xml", href: "/logo.svg" }],
+    ["link", { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
     ["meta", { name: "robots", content: "index, follow" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:title", content: "SkyLearn Docs" }],

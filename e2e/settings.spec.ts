@@ -148,7 +148,7 @@ test("the accent colour is kept with the account and applied before React starts
   const account = await registerWithPassword(page, uid())
   const html = page.locator("html")
   await page.goto("/settings?section=appearance")
-  await expect(html).toHaveAttribute("data-accent", "ultramarine")
+  await expect(html).toHaveAttribute("data-accent", "indigo")
   const accent = page.getByRole("radiogroup", { name: "Accent colour" })
   await expect(accent.getByRole("radio", { name: "Default" })).toHaveAttribute("aria-checked", "true")
   const saved = page.waitForResponse((response) => response.url().endsWith("/api/auth/account/appearance"))
@@ -164,5 +164,5 @@ test("the accent colour is kept with the account and applied before React starts
   await expect(other.locator("html")).toHaveAttribute("data-accent", "coral")
 
   await accent.getByRole("radio", { name: "Default" }).click()
-  await expect(html).toHaveAttribute("data-accent", "ultramarine")
+  await expect(html).toHaveAttribute("data-accent", "indigo")
 })
