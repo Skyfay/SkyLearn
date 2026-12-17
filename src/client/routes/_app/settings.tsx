@@ -44,10 +44,11 @@ import { registerPasskey } from "@/lib/passkey"
 import { overviewQuery, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
 import { notificationSettingsQuery } from "@/lib/notifications"
 import { linkSkyAuth, skyAuthErrorMessage } from "@/lib/skyauth"
+import { useAppearance } from "@/lib/appearance"
 import { THEME_PREFERENCES, useTheme, type ThemePreference } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
-import { getLocale, locales, setLocale, type Locale } from "@/paraglide/runtime.js"
+import { getLocale, locales, type Locale } from "@/paraglide/runtime.js"
 import { formatMinute } from "@shared/notifications"
 import { PASSKEY_NAME_MAX_LENGTH } from "@shared/passkey"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
@@ -292,20 +293,20 @@ const themeTitle: Record<ThemePreference, () => string> = {
 }
 
 function AppearanceSection() {
-  const { preference, setPreference } = useTheme()
+  const { preference, setTheme, changeLocale } = useAppearance()
   return (
     <Section>
       <Segmented
         label={m.settings_language()}
         value={getLocale()}
         options={locales.map((locale) => ({ id: locale, title: LANGUAGE_NAMES[locale] ?? locale }))}
-        onChange={(locale) => void setLocale(locale as Locale)}
+        onChange={(locale) => void changeLocale(locale as Locale)}
       />
       <Segmented
         label={m.settings_theme()}
         value={preference}
         options={THEME_PREFERENCES.map((id) => ({ id, title: themeTitle[id]() }))}
-        onChange={(id) => setPreference(id as ThemePreference)}
+        onChange={(id) => setTheme(id as ThemePreference)}
       />
     </Section>
   )

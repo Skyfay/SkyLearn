@@ -121,3 +121,25 @@ test("appearance switches the theme and the language", async ({ page, uid }) => 
   await expect(page.getByRole("heading", { name: "Darstellung" })).toBeVisible()
   await expect(page).toHaveURL(/\/de\/settings/)
 })
+
+test("language and theme follow the account to a new device", async ({ page, newDevice, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await page.goto("/settings?section=appearance")
+  await page.getByRole("radiogroup", { name: "Theme" }).getByRole("radio", { name: "Light" }).click()
+  await page.getByRole("radiogroup", { name: "Language" }).getByRole("radio", { name: "Deutsch" }).click()
+  await expect(page).toHaveURL(/\/de\/settings/)
+
+  // A new device starts in dark English until the account's choice arrives after sign-in.
+  const other = await newDevice()
+  await signInWithPassword(other, account.email, account.password!)
+  await other.waitForURL(/\/de\/dashboard/)
+  await expect(other.locator("html")).not.toHaveClass(/dark/)
+
+  // The theme button in the top bar is stored too: the first device takes it on its next load.
+  const saved = other.waitForResponse((response) => response.url().endsWith("/api/auth/account/appearance"))
+  await other.getByRole("button", { name: "Hell- oder Dunkelmodus umschalten" }).click()
+  await expect(other.locator("html")).toHaveClass(/dark/)
+  expect((await saved).status()).toBe(200)
+  await page.reload()
+  await expect(page.locator("html")).toHaveClass(/dark/)
+})

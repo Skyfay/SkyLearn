@@ -5,6 +5,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { AppTopbar } from "@/components/layout/app-topbar"
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar"
+import { useAccountAppearance } from "@/lib/appearance"
 import { adoptGuestResult, closeLeftoverSessions, flushOutbox } from "@/lib/learning/outbox"
 import { isRestricted, sessionQuery } from "@/lib/session"
 
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/_app")({
 function AppLayout() {
   const immersive = useMatches({ select: (matches) => matches.some((match) => match.staticData.immersive) })
   useOutboxSync()
+  useAccountAppearance()
   return (
     <SidebarProvider>
       <AppSidebar />

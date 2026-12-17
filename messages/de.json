@@ -759,7 +759,7 @@
   "settings_security_lead": "Wie du dich anmeldest. Mindestens zwei Wege sind empfohlen, damit du nie ausgesperrt bist.",
   "settings_security_no_2fa": "Authenticator-App aus",
   "settings_appearance": "Darstellung",
-  "settings_appearance_lead": "Sprache und Hell/Dunkel auf diesem Gerät.",
+  "settings_appearance_lead": "Sprache und Hell/Dunkel. Gilt auf allen deinen Geräten.",
   "settings_language": "Sprache",
   "settings_theme": "Erscheinungsbild",
   "settings_theme_light": "Hell",

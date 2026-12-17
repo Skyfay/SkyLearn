@@ -2,6 +2,8 @@ import type { BetterAuthPlugin } from "better-auth"
 import { APIError, createAuthEndpoint, sessionMiddleware } from "better-auth/api"
 import { setSessionCookie } from "better-auth/cookies"
 import * as z from "zod"
+import { readAppearance, THEME_PREFERENCES } from "@shared/appearance"
+import { locales } from "@shared/i18n"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@shared/password"
 import { checkUsername, nextUsernameChange, normalizeUsername } from "@shared/username"
 import {
@@ -15,6 +17,7 @@ import {
   isUsernameTaken,
   evictStaleWrites,
   replaceRecoveryCodes,
+  saveAppearance,
   saveUsername,
   startRecovery,
   storePasswordHash,
@@ -34,6 +37,7 @@ import { generateRecoveryCodes, hashRecoveryCode, normalizeRecoveryCode, sha256H
 //   POST /account/password             set the password during setup or recovery
 //   POST /account/finish-setup         end setup or recovery; returns new recovery codes
 //   POST /account/recovery-codes       replace the recovery codes
+//   POST /account/appearance           keep language and/or theme with the account
 //   POST /account/recover              sign in with email + recovery code (session in recovery state)
 
 interface Deps {
@@ -87,7 +91,21 @@ export function skylearnAccount(deps: Deps) {
             recoveryCodesLeft,
             skyAuthAvailable: deps.skyAuthEnabled,
             isAdmin: isAdmin(user),
+            appearance: readAppearance(profile),
           })
+        },
+      ),
+
+      setAppearance: createAuthEndpoint(
+        "/account/appearance",
+        {
+          method: "POST",
+          use: [sessionMiddleware],
+          body: z.object({ locale: z.enum(locales as [string, ...string[]]).optional(), theme: z.enum(THEME_PREFERENCES).optional() }),
+        },
+        async (ctx) => {
+          await saveAppearance(prisma, ctx.context.session.user.id, ctx.body)
+          return ctx.json({ ok: true })
         },
       ),
 
