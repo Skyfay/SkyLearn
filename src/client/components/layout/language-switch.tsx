@@ -8,12 +8,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { m } from "@/paraglide/messages.js"
-import { getLocale, locales, setLocale, type Locale } from "@/paraglide/runtime.js"
+import { useAppearance } from "@/lib/appearance"
+import { getLocale, locales, type Locale } from "@/paraglide/runtime.js"
 
 // Language names in their own language, so they read right whatever the UI language is.
 export const LANGUAGE_NAMES: Record<string, string> = { en: "English", de: "Deutsch" }
 
 export function LanguageSwitch() {
+  const { changeLocale } = useAppearance()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -22,7 +24,7 @@ export function LanguageSwitch() {
         <LanguagesIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuRadioGroup value={getLocale()} onValueChange={(value) => setLocale(value as Locale)}>
+        <DropdownMenuRadioGroup value={getLocale()} onValueChange={(value) => void changeLocale(value as Locale)}>
           {locales.map((locale) => (
             <DropdownMenuRadioItem key={locale} value={locale}>
               {LANGUAGE_NAMES[locale] ?? locale}

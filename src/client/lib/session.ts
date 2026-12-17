@@ -1,4 +1,5 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query"
+import type { Appearance } from "@shared/appearance"
 import { apiFetch } from "./api"
 import { authClient, type SessionData } from "./auth-client"
 import { disablePush } from "./push"
@@ -26,6 +27,7 @@ export interface AccountOverview {
   recoveryCodesLeft: number
   skyAuthAvailable: boolean
   isAdmin: boolean
+  appearance: Appearance
 }
 
 export const overviewQuery = queryOptions({

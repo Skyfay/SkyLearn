@@ -759,7 +759,7 @@
   "settings_security_lead": "How you sign in. Two ways or more are best, so you are never locked out.",
   "settings_security_no_2fa": "Authenticator app off",
   "settings_appearance": "Appearance",
-  "settings_appearance_lead": "Language and light or dark mode on this device.",
+  "settings_appearance_lead": "Language and light or dark mode. Kept with your account, so every device you sign in on uses them.",
   "settings_language": "Language",
   "settings_theme": "Theme",
   "settings_theme_light": "Light",

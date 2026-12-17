@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from "react"
+import type { ThemePreference } from "@shared/appearance"
 
 const STORAGE_KEY = "skylearn-theme"
 export type Theme = "dark" | "light"
-/** What the person picked; "system" follows the device's light or dark setting. */
-export type ThemePreference = Theme | "system"
-export const THEME_PREFERENCES: readonly ThemePreference[] = ["light", "dark", "system"]
+export { THEME_PREFERENCES, type ThemePreference } from "@shared/appearance"
 
 // Dark is the default; public/theme-init.js applies the saved choice before the first paint.
-// The choice is kept on this device (localStorage), shared by every component through this store.
+// The choice is kept on this device (localStorage), shared by every component through this store;
+// lib/appearance.ts also keeps it with the account.
 
 const darkQuery = () => window.matchMedia("(prefers-color-scheme: dark)")
 const listeners = new Set<() => void>()
@@ -37,6 +37,8 @@ function apply() {
 darkQuery().addEventListener("change", () => {
   if (preference === "system") apply()
 })
+
+export const getThemePreference = () => preference
 
 export function setThemePreference(next: ThemePreference) {
   preference = next

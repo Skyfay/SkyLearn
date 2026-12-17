@@ -1,12 +1,12 @@
 import { MoonIcon, SunIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useTheme } from "@/lib/theme"
+import { useAppearance } from "@/lib/appearance"
 import { m } from "@/paraglide/messages.js"
 
 export function ThemeToggle() {
-  const { theme, toggle } = useTheme()
+  const { theme, toggleTheme } = useAppearance()
   return (
-    <Button variant="outline" size="icon" className="size-9 rounded-[9px] bg-card" onClick={toggle} aria-label={m.theme_toggle()}>
+    <Button variant="outline" size="icon" className="size-9 rounded-[9px] bg-card" onClick={toggleTheme} aria-label={m.theme_toggle()}>
       {theme === "dark" ? <SunIcon /> : <MoonIcon />}
     </Button>
   )
