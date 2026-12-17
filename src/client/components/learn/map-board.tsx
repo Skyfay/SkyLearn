@@ -30,6 +30,8 @@ export interface MapBoardProps {
   wrong: string | null
   /** The country missed three times, marked until it is picked. */
   revealed: string | null
+  /** The last country of the session, shown with its result (also on hard) until the summary. */
+  last?: string | null
   pickId: number
   /** Names for labels and the "that is ..." hint. */
   nameOf: (key: string) => string
@@ -87,7 +89,7 @@ export function MapBoard(props: MapBoardProps) {
   // Flash the last wrong pick once per pick; the hint names it, or the country to pick now.
   useEffect(() => {
     if (!props.wrong && !props.revealed) {
-      setHint(null)
+      setHint(props.last ? m.map_that_is({ name: props.nameOf(props.last) }) : null)
       return
     }
     setFlash(props.revealed ? null : props.wrong)
@@ -240,7 +242,7 @@ export function MapBoard(props: MapBoardProps) {
     if (flash === key) return "wrong"
     if (selected === key) return "selected"
     const attempt = done.get(key)
-    if (attempt === undefined || difficulty === "hard") return "open"
+    if (attempt === undefined || (difficulty === "hard" && key !== props.last)) return "open"
     return attempt === 1 ? "found" : attempt === 0 ? "failed" : "late"
   }
 

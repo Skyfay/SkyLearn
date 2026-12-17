@@ -73,6 +73,8 @@ export function TableBoard(props: {
   wrong: string | null
   /** The element missed three times, marked until it is picked. */
   revealed: string | null
+  /** The last element of the session, shown with its result (also on hard) until the summary. */
+  last?: string | null
   pickId: number
   nameOf: (key: string) => string
   onPick: (key: string) => void
@@ -87,7 +89,7 @@ export function TableBoard(props: {
   // is picked; every other cell does nothing until then.
   useEffect(() => {
     if (!props.wrong && !props.revealed) {
-      setHint(null)
+      setHint(props.last ? m.map_that_is({ name: props.nameOf(props.last) }) : null)
       return
     }
     setFlash(props.revealed ? null : props.wrong)
@@ -108,7 +110,7 @@ export function TableBoard(props: {
     if (props.revealed === key) return "revealed"
     if (flash === key) return "wrong"
     const attempt = props.results[key]
-    if (attempt === undefined || difficulty === "hard") return "open"
+    if (attempt === undefined || (difficulty === "hard" && key !== props.last)) return "open"
     return attempt === 1 ? "found" : attempt === 0 ? "failed" : "late"
   }
 
@@ -129,7 +131,7 @@ export function TableBoard(props: {
                 key={cell.key}
                 type="button"
                 style={position}
-                disabled={props.revealed ? props.revealed !== cell.key : difficulty === "easy" && done}
+                disabled={props.last ? true : props.revealed ? props.revealed !== cell.key : difficulty === "easy" && done}
                 aria-label={cellLabel(cell)}
                 onClick={() => props.onPick(cell.key)}
                 data-key={cell.key}
