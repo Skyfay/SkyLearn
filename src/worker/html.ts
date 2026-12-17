@@ -58,40 +58,53 @@ export async function servePage(request: Request, env: Env): Promise<Response> {
   // public/_headers, and a request made while a deploy spreads would keep that HTML for a year.
   if (response.status === 404) response = await env.ASSETS.fetch(new Request(new URL("/", request.url), request))
   if (!response.headers.get("Content-Type")?.includes("text/html")) return response
-  const instance = instanceFromEnv(env)
-  const accent = isAccentId(instance.accent) ? instance.accent : "custom"
-  let rewriter = new HTMLRewriter()
-    .on("html", {
-      element(el) {
-        el.setAttribute("data-accent", accent)
-      },
-    })
-    .on("head", {
-      element(el) {
-        // First in <head>: public/theme-init.js reads it right after.
-        el.prepend(`<meta name="${INSTANCE_META}" content="${escapeAttribute(JSON.stringify(instance))}">`, { html: true })
-      },
-    })
-    .on("title", {
-      element(el) {
-        el.setInnerContent(instance.name)
-      },
-    })
-  if (instance.logoUrl) {
-    const logo = instance.logoUrl
-    rewriter = rewriter.on('link[rel="icon"], link[rel="apple-touch-icon"]', {
-      element(el) {
-        el.setAttribute("href", logo)
-        el.removeAttribute("sizes")
-        el.removeAttribute("type")
-      },
-    })
-  }
-  const page = rewriter.transform(response)
-  const headers = new Headers(page.headers)
+  const page = renderPage(await response.text(), instanceFromEnv(env))
+  const headers = new Headers(response.headers)
+  headers.delete("Content-Length")
+  headers.delete("ETag")
   // The settings can change with a deploy; the page itself is small.
   headers.set("Cache-Control", "no-cache")
-  return new Response(page.body, { status: page.status, statusText: page.statusText, headers })
+  return new Response(page, { status: response.status, statusText: response.statusText, headers })
+}
+
+/**
+ * Writes the instance into the built index.html: the accent on <html>, the settings as the first
+ * tag in <head> (public/theme-init.js reads it right after), the name as title and the logo as
+ * icon. Plain string edits on the one page this repository builds, so the Worker and the Node
+ * server (Docker image) render it the same way.
+ */
+export function renderPage(html: string, instance: Instance): string {
+  const accent = isAccentId(instance.accent) ? instance.accent : "custom"
+  let page = html
+    .replace(/<html\b([^>]*)>/i, (_tag, attributes: string) => `<html${withAttribute(attributes, "data-accent", accent)}>`)
+    .replace(/<head\b([^>]*)>/i, (tag) => `${tag}<meta name="${INSTANCE_META}" content="${escapeAttribute(JSON.stringify(instance))}">`)
+    .replace(/<title\b([^>]*)>[\s\S]*?<\/title>/i, (_tag, attributes: string) => `<title${attributes}>${escapeText(instance.name)}</title>`)
+  if (instance.logoUrl) {
+    const logo = instance.logoUrl
+    page = page.replace(/<link\b([^>]*)>/gi, (tag, attributes: string) => {
+      if (!/\brel\s*=\s*["']?(icon|apple-touch-icon)["'\s>]/i.test(attributes + ">")) return tag
+      let rest = withoutAttribute(withoutAttribute(attributes, "sizes"), "type")
+      rest = withAttribute(rest, "href", logo)
+      return `<link${rest}>`
+    })
+  }
+  return page
+}
+
+const attributePattern = (name: string) => new RegExp(`\\s${name}\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]*)`, "i")
+
+function withoutAttribute(attributes: string, name: string): string {
+  return attributes.replace(attributePattern(name), "")
+}
+
+function withAttribute(attributes: string, name: string, value: string): string {
+  const selfClosing = /\s*\/$/.exec(attributes)?.[0] ?? ""
+  const rest = withoutAttribute(selfClosing ? attributes.slice(0, -selfClosing.length) : attributes, name)
+  return `${rest} ${name}="${escapeAttribute(value)}"${selfClosing}`
+}
+
+function escapeText(value: string): string {
+  return value.replace(/[&<>]/g, (ch) => `&#${ch.charCodeAt(0)};`)
 }
 
 /** The web app manifest with the instance's name and, if it has one, its logo. */

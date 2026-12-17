@@ -2,8 +2,9 @@ import { spawnSync } from "node:child_process"
 import { createHash, createHmac, randomBytes } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
+import { DatabaseSync } from "node:sqlite"
 import { test as base, expect, type APIRequestContext, type BrowserContext, type CDPSession, type Page } from "@playwright/test"
-import { MOCK_MAIL_PORT, OUTPUT_DIR } from "./env.mjs"
+import { MOCK_MAIL_PORT, OUTPUT_DIR, TARGET } from "./env.mjs"
 
 // Shared helpers for the account tests. Every test gets its own client IP (so per-IP limits of one
 // test never hit another), a virtual passkey authenticator and fresh, unique email addresses.
@@ -130,6 +131,17 @@ export { expect }
  */
 function sqlOnTestDatabase(sql: string, instance?: string): void {
   const state = path.join(OUTPUT, instance ? `state-${instance}` : "state")
+  if (TARGET !== "worker") {
+    // The Node server's SQLite file (e2e/server-node.mjs).
+    const db = new DatabaseSync(path.join(state, "skylearn.db"))
+    try {
+      db.exec("PRAGMA busy_timeout = 5000")
+      db.exec(sql)
+    } finally {
+      db.close()
+    }
+    return
+  }
   const run = spawnSync(
     "pnpm",
     ["exec", "wrangler", "d1", "execute", "DB", "--local", "--config", path.join(OUTPUT, "wrangler.jsonc"), "--persist-to", state, "--command", sql],

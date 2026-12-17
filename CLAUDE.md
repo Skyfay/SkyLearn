@@ -13,7 +13,7 @@ The code and this file describe what is built. Design tokens live in `src/client
 3. **Every UI string is a Paraglide message** in `messages/en.json` (source, required) and `messages/de.json` with the same keys (a test checks it). Import them as `m` from `@/paraglide/messages.js`. Routes are canonical English paths (`/learn`); Paraglide adds the locale prefix (`/de/learn`), so never build localized URLs by hand. The list of locales lives only in `project.inlang/settings.json` (`src/shared/i18n.ts` reads it).
 4. **Colours only as tokens.** Use the Tailwind classes of the tokens in `src/client/styles.css` (`bg-card`, `text-muted-foreground`, `text-brand-text`, `bg-brand-soft`, `border-brand-line`, `shadow-card`, ...), never hex values in components. Dark is the default theme, light must work too.
 5. **shadcn/ui on Base UI** lives in `src/client/components/ui/` and is generated (`pnpm dlx shadcn add <name>`); keep edits there small. After adding a component, fix its `cn` import to `@/lib/utils` if the CLI wrote `from "cn"`, and do not keep a `cn` package in `package.json`. Base UI buttons that render a link need `nativeButton={false}`. Icons come from `lucide-react`.
-6. **Database access only under `src/worker/db/`**, and SQLite-specific SQL only in the session upload (`saveSession()`, planned), so a later PostgreSQL/Docker build stays possible. Create a Prisma client per request (`createPrisma(env)`); D1 has no transactions, use `env.DB.batch()` where atomicity matters.
+6. **Database access only under `src/worker/db/`**, through `env.DB` (the D1 API) or Prisma. SQL must run on SQLite in D1 and in `node:sqlite` (the Docker image gives the Worker the D1 API on a SQLite file, `src/node/d1.ts`). Create a Prisma client per request (`createPrisma(env)`); D1 has no transactions, use `env.DB.batch()` where atomicity matters (a real transaction in the image).
 7. **Migrations are new files.** Change `prisma/schema.prisma`, run `pnpm db:diff <name>` (writes `migrations/000N_<name>.sql`), review it, apply with `pnpm db:migrate:local`. Never edit an applied migration. Keep changes backward compatible: add a column first, remove the old one in a later release.
 8. **Content is code**: datasets and packs are JSON files under `content/` (format in `content/README.md`), checked by the Zod schemas in `src/shared/content/` on every build and in CI. Item keys and exercise IDs are stable forever; progress hangs on `dataset_id + item_key + exercise_id`. A key or ID that disappears must be listed in `content/renames.json` (renamed or removed); the check compares against `content/content-lock.json`. After any content change run `pnpm content:update` and commit the lock and `content/schemas/` with it. Exercise modules exist only through `src/shared/exercises/registry.ts`.
 9. **Mail goes through `sendMail()`** in `src/worker/mail/send-mail.ts` only. The provider comes from `MAIL_PROVIDER` (`src/worker/mail/config.ts`): `cloudflare` (Email Service binding `EMAIL`, the default), `smtp`, `resend`, `postmark`, `brevo` or `none`; a new provider is a `MailProviderFactory` in `src/worker/mail/providers/` plus its id in `MAIL_PROVIDERS`. With `none` nothing is sent and registration skips the email code (`/account/register`), so code paths that need mail must check `emailCodesEnabled()`. Sender `MAIL_FROM`, Reply-To `MAIL_REPLY_TO`. `pnpm dev` only logs mails.
@@ -32,6 +32,7 @@ pnpm validate            # content check, lint, typecheck, tests (CI runs the sa
 pnpm content:update      # after changing content/: raise dataset versions in content-lock.json, regenerate content/schemas/
 pnpm e2e                 # Playwright tests against a production build (own server on :5174, SKYLEARN_E2E_PORT moves it; own D1, OpenID Connect stand-in)
 pnpm build               # production build into dist/ (CLOUDFLARE_ENV=dev for the test instance)
+pnpm build:server        # after pnpm build: the Node server of the Docker image into dist/server/index.mjs (pnpm start runs it)
 pnpm db:diff <name>      # next migration from prisma/schema.prisma
 pnpm cf-typegen          # regenerate src/worker/worker-configuration.d.ts after changing wrangler.jsonc
 pnpm maps:build          # cut content/maps/ from Natural Earth and geoBoundaries again (only when a map changes; commit the result)
@@ -50,6 +51,7 @@ src/client/styles.css     Tailwind 4 setup and the design tokens
 src/worker/app.ts         Hono app under /api: per-request Prisma + Better Auth, /api/auth/*, /api/health
 src/worker/auth.ts        Better Auth config (plugins are added feature by feature)
 src/worker/db/            Prisma client factory; all database access goes here
+src/node/                 Node server of the Docker image: runs the Worker with D1 on SQLite, static files, rate limits and the cron (Dockerfile, compose.yaml)
 src/worker/mail/          sendMail() and the translated mail templates
 src/worker/notifications/ notify(), channels (in-app, push), the daily reminder of the cron, /api/notifications
 public/sw.js              service worker: shows push messages (no offline cache yet)
@@ -76,6 +78,7 @@ Graphite surfaces with a single accent, indigo: `#6366f1` in the logo, `#5b5ef0`
 - `@cloudflare/vite-plugin` stays on 1.x with `wrangler.jsonc`: 2.0 (December 2026) replaces it with `cloudflare.config.ts` and the new `cf` CLI. Move with `cf migrate` once that settles.
 - `prisma`, `@prisma/client` and `@prisma/adapter-d1` are pinned to exactly 7.10.1 (npm `latest` points to 8.0 RC). `prisma.config.ts` names a scratch SQLite file only because the CLI needs a datasource; the Worker uses the D1 binding.
 - TypeScript stays on 6.0 until `typescript-eslint` supports 7.
+- The Docker image runs the Worker unchanged on Node (`src/node/server.ts`, bundled by `vite.server.config.ts` into one file without node_modules). Only Worker APIs that `src/node/platform.ts` provides work there: `env.DB`, `env.ASSETS`, the rate limiters, `cloudflare:sockets` (`src/node/sockets.ts`), `waitUntil` and the cron. No `HTMLRewriter`, KV, R2 or other bindings without adding them there first. Its settings are environment variables with the names of `wrangler.jsonc`'s vars and secrets; unset ones are empty. `SKYLEARN_E2E_TARGET=node` or `docker` runs `pnpm e2e` against it.
 - Production and the test instance are separate Workers (the default environment and `env.dev` in `wrangler.jsonc`) with their own D1 and secrets, because preview versions of one Worker would share the production database.
 
 ## Auth

@@ -50,6 +50,7 @@ export default defineConfig({
           items: [
             { text: "Overview", link: "/self-hosting/" },
             { text: "Deploy on Cloudflare", link: "/self-hosting/cloudflare" },
+            { text: "Run with Docker", link: "/self-hosting/docker" },
             { text: "Updates", link: "/self-hosting/updates" },
           ],
         },
