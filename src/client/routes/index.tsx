@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { HeroQuiz } from "@/components/landing/hero-quiz"
+import { OpenSource } from "@/components/landing/open-source"
 import { ExampleStrip, Faq, Features, FinalCta, Footer, Mobile, StartButton, Topics } from "@/components/landing/sections"
 import { LanguageSwitch } from "@/components/layout/language-switch"
 import { LogoMark } from "@/components/layout/logo"
@@ -18,6 +19,7 @@ const NAV = [
   ["#features", m.landing_nav_features],
   ["#topics", m.landing_nav_topics],
   ["#mobile", m.landing_nav_mobile],
+  ["#open-source", m.landing_nav_open_source],
   ["#faq", m.landing_nav_faq],
 ] as const
 
@@ -31,6 +33,7 @@ function Landing() {
         <Features />
         <Topics />
         <Mobile />
+        <OpenSource />
         <Faq />
         <FinalCta />
       </main>
