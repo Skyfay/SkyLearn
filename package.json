@@ -17,6 +17,8 @@
     "content:build": "node scripts/content/cli.ts build",
     "maps:build": "node scripts/maps/build.ts",
     "vapid:generate": "node scripts/vapid.mjs",
+    "release:preview": "node scripts/release/cli.ts draft --dry-run",
+    "release:labels": "node scripts/release/cli.ts labels",
     "generate": "prisma generate && paraglide-js compile --project ./project.inlang --outdir ./src/client/paraglide --strategy url cookie preferredLanguage baseLocale --silent",
     "postinstall": "pnpm generate",
     "db:diff": "node scripts/db-diff.mjs",

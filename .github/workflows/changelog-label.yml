@@ -1,0 +1,22 @@
+# Every pull request needs one changelog label (.github/changelog.json), which decides its section
+# in the release notes, or `internal` to stay out of them. Releases (dev → main) need none.
+name: Changelog label
+
+on:
+  pull_request:
+    types: [opened, reopened, labeled, unlabeled, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          # Only node runs here: no pnpm, so no package manager cache either.
+          package-manager-cache: false
+      - run: node scripts/release/cli.ts check-pr
