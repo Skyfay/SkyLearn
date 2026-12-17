@@ -15,9 +15,10 @@ export const RATING_THRESHOLDS = {
   order: { slowMs: 8_000 },
   "type-in": { slowMs: 8_000, fastMs: 2_000 },
   "map-tap": { fastMs: 2_000 },
+  "table-tap": { fastMs: 2_000 },
 } as const
 
-/** map-tap: tries per item; the item is shown after the last miss. */
+/** map-tap and table-tap: tries per item; the item is shown after the last miss. */
 export const MAP_ATTEMPTS = 3
 
 export interface RatedAnswer {
@@ -52,9 +53,10 @@ function rateRaw(module: ExerciseModuleType, answer: RatedAnswer, flashcardRatin
       return answer.durationMs < t.fastMs && !answer.assisted ? 4 : 3
     }
     case "map-tap":
+    case "table-tap":
       // Only a hit on the first try counts as correct (see answer.attempt); the time runs from the
       // end of the last zoom, so tiny countries are not always slow.
-      return answer.durationMs < RATING_THRESHOLDS["map-tap"].fastMs ? 4 : 3
+      return answer.durationMs < RATING_THRESHOLDS[module].fastMs ? 4 : 3
   }
 }
 
@@ -62,7 +64,7 @@ function rateRaw(module: ExerciseModuleType, answer: RatedAnswer, flashcardRatin
 export function isRatingAllowed(module: ExerciseModuleType, correct: boolean, rating: number, difficulty?: Difficulty): boolean {
   if (!correct) return rating === 1
   if (module === "multiple-choice" || module === "match" || module === "order") return rating === 2 || rating === 3
-  if (module === "map-tap") return rating === 3 || (rating === 4 && difficulty !== "easy")
+  if (module === "map-tap" || module === "table-tap") return rating === 3 || (rating === 4 && difficulty !== "easy")
   return rating >= 2 && rating <= (difficulty === "easy" ? 3 : 4)
 }
 

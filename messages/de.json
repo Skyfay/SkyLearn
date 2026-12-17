@@ -877,5 +877,29 @@
         "packsPlural=*": "{packs} Pakete"
       }
     }
-  ]
+  ],
+  "mode_table": "Periodensystem",
+  "collection_chemistry": "Chemie",
+  "group_periodic_table": "Periodensystem",
+  "table_label": "Periodensystem. Tippe das gesuchte Element an.",
+  "table_cell": "Periode {period}, Gruppe {group}",
+  "table_cell_lanthanides": "Periode 6, Lanthanoide",
+  "table_cell_actinides": "Periode 7, Actinoide",
+  "table_was_here": "{name} steht hier.",
+  "exercise_symbol_to_element_title": "Symbol zum Namen",
+  "exercise_symbol_to_element_text": "Ein Elementsymbol wird gezeigt, du wählst oder tippst den Namen des Elements.",
+  "exercise_symbol_to_element_question": "Welches Element hat dieses Symbol?",
+  "exercise_element_to_symbol_title": "Name zum Symbol",
+  "exercise_element_to_symbol_text": "Ein Element wird genannt, du wählst oder tippst sein Symbol.",
+  "exercise_element_to_symbol_question": "Wie lautet das Symbol dieses Elements?",
+  "exercise_locate_in_table_title": "Im Periodensystem finden",
+  "exercise_locate_in_table_text": "Ein Element wird genannt, du tippst seinen Platz im Periodensystem an.",
+  "exercise_locate_in_table_question": "Finde im Periodensystem",
+  "exercise_element_to_number_title": "Ordnungszahl",
+  "exercise_element_to_number_text": "Ein Element wird genannt, du tippst seine Ordnungszahl.",
+  "exercise_element_to_number_question": "Welche Ordnungszahl hat dieses Element?",
+  "exercise_element_to_category_title": "Elementgruppe",
+  "exercise_element_to_category_text": "Ein Element wird genannt, du wählst seine Gruppe: Alkalimetall, Halogen, Edelgas und so weiter.",
+  "exercise_element_to_category_question": "Zu welcher Gruppe gehört dieses Element?",
+  "stats_table_label": "Periodensystem, gefärbt nach deinem Wissensstand"
 }

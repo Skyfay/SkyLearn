@@ -1,0 +1,528 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "hydrogen": {
+      "name": "Wasserstoff",
+      "category": "Nichtmetall"
+    },
+    "helium": {
+      "name": "Helium",
+      "category": "Edelgas"
+    },
+    "lithium": {
+      "name": "Lithium",
+      "category": "Alkalimetall"
+    },
+    "beryllium": {
+      "name": "Beryllium",
+      "category": "Erdalkalimetall"
+    },
+    "boron": {
+      "name": "Bor",
+      "category": "Halbmetall"
+    },
+    "carbon": {
+      "name": "Kohlenstoff",
+      "category": "Nichtmetall"
+    },
+    "nitrogen": {
+      "name": "Stickstoff",
+      "category": "Nichtmetall"
+    },
+    "oxygen": {
+      "name": "Sauerstoff",
+      "category": "Nichtmetall"
+    },
+    "fluorine": {
+      "name": "Fluor",
+      "category": "Halogen"
+    },
+    "neon": {
+      "name": "Neon",
+      "category": "Edelgas"
+    },
+    "sodium": {
+      "name": "Natrium",
+      "category": "Alkalimetall"
+    },
+    "magnesium": {
+      "name": "Magnesium",
+      "category": "Erdalkalimetall"
+    },
+    "aluminium": {
+      "name": "Aluminium",
+      "category": "Metall"
+    },
+    "silicon": {
+      "name": "Silicium",
+      "category": "Halbmetall",
+      "aliases": {
+        "name": [
+          "Silizium"
+        ]
+      }
+    },
+    "phosphorus": {
+      "name": "Phosphor",
+      "category": "Nichtmetall"
+    },
+    "sulfur": {
+      "name": "Schwefel",
+      "category": "Nichtmetall"
+    },
+    "chlorine": {
+      "name": "Chlor",
+      "category": "Halogen"
+    },
+    "argon": {
+      "name": "Argon",
+      "category": "Edelgas"
+    },
+    "potassium": {
+      "name": "Kalium",
+      "category": "Alkalimetall"
+    },
+    "calcium": {
+      "name": "Calcium",
+      "category": "Erdalkalimetall",
+      "aliases": {
+        "name": [
+          "Kalzium"
+        ]
+      }
+    },
+    "scandium": {
+      "name": "Scandium",
+      "category": "Übergangsmetall"
+    },
+    "titanium": {
+      "name": "Titan",
+      "category": "Übergangsmetall"
+    },
+    "vanadium": {
+      "name": "Vanadium",
+      "category": "Übergangsmetall"
+    },
+    "chromium": {
+      "name": "Chrom",
+      "category": "Übergangsmetall"
+    },
+    "manganese": {
+      "name": "Mangan",
+      "category": "Übergangsmetall"
+    },
+    "iron": {
+      "name": "Eisen",
+      "category": "Übergangsmetall"
+    },
+    "cobalt": {
+      "name": "Cobalt",
+      "category": "Übergangsmetall",
+      "aliases": {
+        "name": [
+          "Kobalt"
+        ]
+      }
+    },
+    "nickel": {
+      "name": "Nickel",
+      "category": "Übergangsmetall"
+    },
+    "copper": {
+      "name": "Kupfer",
+      "category": "Übergangsmetall"
+    },
+    "zinc": {
+      "name": "Zink",
+      "category": "Übergangsmetall"
+    },
+    "gallium": {
+      "name": "Gallium",
+      "category": "Metall"
+    },
+    "germanium": {
+      "name": "Germanium",
+      "category": "Halbmetall"
+    },
+    "arsenic": {
+      "name": "Arsen",
+      "category": "Halbmetall"
+    },
+    "selenium": {
+      "name": "Selen",
+      "category": "Nichtmetall"
+    },
+    "bromine": {
+      "name": "Brom",
+      "category": "Halogen"
+    },
+    "krypton": {
+      "name": "Krypton",
+      "category": "Edelgas"
+    },
+    "rubidium": {
+      "name": "Rubidium",
+      "category": "Alkalimetall"
+    },
+    "strontium": {
+      "name": "Strontium",
+      "category": "Erdalkalimetall"
+    },
+    "yttrium": {
+      "name": "Yttrium",
+      "category": "Übergangsmetall"
+    },
+    "zirconium": {
+      "name": "Zirconium",
+      "category": "Übergangsmetall",
+      "aliases": {
+        "name": [
+          "Zirkonium"
+        ]
+      }
+    },
+    "niobium": {
+      "name": "Niob",
+      "category": "Übergangsmetall"
+    },
+    "molybdenum": {
+      "name": "Molybdän",
+      "category": "Übergangsmetall"
+    },
+    "technetium": {
+      "name": "Technetium",
+      "category": "Übergangsmetall"
+    },
+    "ruthenium": {
+      "name": "Ruthenium",
+      "category": "Übergangsmetall"
+    },
+    "rhodium": {
+      "name": "Rhodium",
+      "category": "Übergangsmetall"
+    },
+    "palladium": {
+      "name": "Palladium",
+      "category": "Übergangsmetall"
+    },
+    "silver": {
+      "name": "Silber",
+      "category": "Übergangsmetall"
+    },
+    "cadmium": {
+      "name": "Cadmium",
+      "category": "Übergangsmetall",
+      "aliases": {
+        "name": [
+          "Kadmium"
+        ]
+      }
+    },
+    "indium": {
+      "name": "Indium",
+      "category": "Metall"
+    },
+    "tin": {
+      "name": "Zinn",
+      "category": "Metall"
+    },
+    "antimony": {
+      "name": "Antimon",
+      "category": "Halbmetall"
+    },
+    "tellurium": {
+      "name": "Tellur",
+      "category": "Halbmetall"
+    },
+    "iodine": {
+      "name": "Iod",
+      "category": "Halogen",
+      "aliases": {
+        "name": [
+          "Jod"
+        ]
+      }
+    },
+    "xenon": {
+      "name": "Xenon",
+      "category": "Edelgas"
+    },
+    "caesium": {
+      "name": "Caesium",
+      "category": "Alkalimetall",
+      "aliases": {
+        "name": [
+          "Cäsium",
+          "Zäsium"
+        ]
+      }
+    },
+    "barium": {
+      "name": "Barium",
+      "category": "Erdalkalimetall"
+    },
+    "lanthanum": {
+      "name": "Lanthan",
+      "category": "Lanthanoid"
+    },
+    "cerium": {
+      "name": "Cer",
+      "category": "Lanthanoid"
+    },
+    "praseodymium": {
+      "name": "Praseodym",
+      "category": "Lanthanoid"
+    },
+    "neodymium": {
+      "name": "Neodym",
+      "category": "Lanthanoid"
+    },
+    "promethium": {
+      "name": "Promethium",
+      "category": "Lanthanoid"
+    },
+    "samarium": {
+      "name": "Samarium",
+      "category": "Lanthanoid"
+    },
+    "europium": {
+      "name": "Europium",
+      "category": "Lanthanoid"
+    },
+    "gadolinium": {
+      "name": "Gadolinium",
+      "category": "Lanthanoid"
+    },
+    "terbium": {
+      "name": "Terbium",
+      "category": "Lanthanoid"
+    },
+    "dysprosium": {
+      "name": "Dysprosium",
+      "category": "Lanthanoid"
+    },
+    "holmium": {
+      "name": "Holmium",
+      "category": "Lanthanoid"
+    },
+    "erbium": {
+      "name": "Erbium",
+      "category": "Lanthanoid"
+    },
+    "thulium": {
+      "name": "Thulium",
+      "category": "Lanthanoid"
+    },
+    "ytterbium": {
+      "name": "Ytterbium",
+      "category": "Lanthanoid"
+    },
+    "lutetium": {
+      "name": "Lutetium",
+      "category": "Lanthanoid"
+    },
+    "hafnium": {
+      "name": "Hafnium",
+      "category": "Übergangsmetall"
+    },
+    "tantalum": {
+      "name": "Tantal",
+      "category": "Übergangsmetall"
+    },
+    "tungsten": {
+      "name": "Wolfram",
+      "category": "Übergangsmetall"
+    },
+    "rhenium": {
+      "name": "Rhenium",
+      "category": "Übergangsmetall"
+    },
+    "osmium": {
+      "name": "Osmium",
+      "category": "Übergangsmetall"
+    },
+    "iridium": {
+      "name": "Iridium",
+      "category": "Übergangsmetall"
+    },
+    "platinum": {
+      "name": "Platin",
+      "category": "Übergangsmetall"
+    },
+    "gold": {
+      "name": "Gold",
+      "category": "Übergangsmetall"
+    },
+    "mercury": {
+      "name": "Quecksilber",
+      "category": "Übergangsmetall"
+    },
+    "thallium": {
+      "name": "Thallium",
+      "category": "Metall"
+    },
+    "lead": {
+      "name": "Blei",
+      "category": "Metall"
+    },
+    "bismuth": {
+      "name": "Bismut",
+      "category": "Metall",
+      "aliases": {
+        "name": [
+          "Wismut"
+        ]
+      }
+    },
+    "polonium": {
+      "name": "Polonium",
+      "category": "Metall"
+    },
+    "astatine": {
+      "name": "Astat",
+      "category": "Halogen"
+    },
+    "radon": {
+      "name": "Radon",
+      "category": "Edelgas"
+    },
+    "francium": {
+      "name": "Francium",
+      "category": "Alkalimetall"
+    },
+    "radium": {
+      "name": "Radium",
+      "category": "Erdalkalimetall"
+    },
+    "actinium": {
+      "name": "Actinium",
+      "category": "Actinoid"
+    },
+    "thorium": {
+      "name": "Thorium",
+      "category": "Actinoid"
+    },
+    "protactinium": {
+      "name": "Protactinium",
+      "category": "Actinoid"
+    },
+    "uranium": {
+      "name": "Uran",
+      "category": "Actinoid"
+    },
+    "neptunium": {
+      "name": "Neptunium",
+      "category": "Actinoid"
+    },
+    "plutonium": {
+      "name": "Plutonium",
+      "category": "Actinoid"
+    },
+    "americium": {
+      "name": "Americium",
+      "category": "Actinoid"
+    },
+    "curium": {
+      "name": "Curium",
+      "category": "Actinoid"
+    },
+    "berkelium": {
+      "name": "Berkelium",
+      "category": "Actinoid"
+    },
+    "californium": {
+      "name": "Californium",
+      "category": "Actinoid"
+    },
+    "einsteinium": {
+      "name": "Einsteinium",
+      "category": "Actinoid"
+    },
+    "fermium": {
+      "name": "Fermium",
+      "category": "Actinoid"
+    },
+    "mendelevium": {
+      "name": "Mendelevium",
+      "category": "Actinoid"
+    },
+    "nobelium": {
+      "name": "Nobelium",
+      "category": "Actinoid"
+    },
+    "lawrencium": {
+      "name": "Lawrencium",
+      "category": "Actinoid"
+    },
+    "rutherfordium": {
+      "name": "Rutherfordium",
+      "category": "Übergangsmetall"
+    },
+    "dubnium": {
+      "name": "Dubnium",
+      "category": "Übergangsmetall"
+    },
+    "seaborgium": {
+      "name": "Seaborgium",
+      "category": "Übergangsmetall"
+    },
+    "bohrium": {
+      "name": "Bohrium",
+      "category": "Übergangsmetall"
+    },
+    "hassium": {
+      "name": "Hassium",
+      "category": "Übergangsmetall"
+    },
+    "meitnerium": {
+      "name": "Meitnerium",
+      "category": "Übergangsmetall"
+    },
+    "darmstadtium": {
+      "name": "Darmstadtium",
+      "category": "Übergangsmetall"
+    },
+    "roentgenium": {
+      "name": "Roentgenium",
+      "category": "Übergangsmetall"
+    },
+    "copernicium": {
+      "name": "Copernicium",
+      "category": "Übergangsmetall",
+      "aliases": {
+        "name": [
+          "Kopernikium"
+        ]
+      }
+    },
+    "nihonium": {
+      "name": "Nihonium",
+      "category": "Metall"
+    },
+    "flerovium": {
+      "name": "Flerovium",
+      "category": "Metall"
+    },
+    "moscovium": {
+      "name": "Moscovium",
+      "category": "Metall"
+    },
+    "livermorium": {
+      "name": "Livermorium",
+      "category": "Metall"
+    },
+    "tennessine": {
+      "name": "Tenness",
+      "category": "Halogen",
+      "aliases": {
+        "name": [
+          "Tennessin"
+        ]
+      }
+    },
+    "oganesson": {
+      "name": "Oganesson",
+      "category": "Edelgas"
+    }
+  }
+}

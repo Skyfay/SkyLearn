@@ -1,0 +1,720 @@
+[
+  {
+    "key": "hydrogen",
+    "number": 1,
+    "symbol": "H",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "helium",
+    "number": 2,
+    "symbol": "He",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "lithium",
+    "number": 3,
+    "symbol": "Li",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "beryllium",
+    "number": 4,
+    "symbol": "Be",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "boron",
+    "number": 5,
+    "symbol": "B",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "carbon",
+    "number": 6,
+    "symbol": "C",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "nitrogen",
+    "number": 7,
+    "symbol": "N",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "oxygen",
+    "number": 8,
+    "symbol": "O",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "fluorine",
+    "number": 9,
+    "symbol": "F",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "neon",
+    "number": 10,
+    "symbol": "Ne",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "sodium",
+    "number": 11,
+    "symbol": "Na",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "magnesium",
+    "number": 12,
+    "symbol": "Mg",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "aluminium",
+    "number": 13,
+    "symbol": "Al",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "silicon",
+    "number": 14,
+    "symbol": "Si",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "phosphorus",
+    "number": 15,
+    "symbol": "P",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "sulfur",
+    "number": 16,
+    "symbol": "S",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "chlorine",
+    "number": 17,
+    "symbol": "Cl",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "argon",
+    "number": 18,
+    "symbol": "Ar",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "potassium",
+    "number": 19,
+    "symbol": "K",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "calcium",
+    "number": 20,
+    "symbol": "Ca",
+    "tags": [
+      "first-20",
+      "first-36"
+    ]
+  },
+  {
+    "key": "scandium",
+    "number": 21,
+    "symbol": "Sc",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "titanium",
+    "number": 22,
+    "symbol": "Ti",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "vanadium",
+    "number": 23,
+    "symbol": "V",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "chromium",
+    "number": 24,
+    "symbol": "Cr",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "manganese",
+    "number": 25,
+    "symbol": "Mn",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "iron",
+    "number": 26,
+    "symbol": "Fe",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "cobalt",
+    "number": 27,
+    "symbol": "Co",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "nickel",
+    "number": 28,
+    "symbol": "Ni",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "copper",
+    "number": 29,
+    "symbol": "Cu",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "zinc",
+    "number": 30,
+    "symbol": "Zn",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "gallium",
+    "number": 31,
+    "symbol": "Ga",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "germanium",
+    "number": 32,
+    "symbol": "Ge",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "arsenic",
+    "number": 33,
+    "symbol": "As",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "selenium",
+    "number": 34,
+    "symbol": "Se",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "bromine",
+    "number": 35,
+    "symbol": "Br",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "krypton",
+    "number": 36,
+    "symbol": "Kr",
+    "tags": [
+      "first-36"
+    ]
+  },
+  {
+    "key": "rubidium",
+    "number": 37,
+    "symbol": "Rb"
+  },
+  {
+    "key": "strontium",
+    "number": 38,
+    "symbol": "Sr"
+  },
+  {
+    "key": "yttrium",
+    "number": 39,
+    "symbol": "Y"
+  },
+  {
+    "key": "zirconium",
+    "number": 40,
+    "symbol": "Zr"
+  },
+  {
+    "key": "niobium",
+    "number": 41,
+    "symbol": "Nb"
+  },
+  {
+    "key": "molybdenum",
+    "number": 42,
+    "symbol": "Mo"
+  },
+  {
+    "key": "technetium",
+    "number": 43,
+    "symbol": "Tc"
+  },
+  {
+    "key": "ruthenium",
+    "number": 44,
+    "symbol": "Ru"
+  },
+  {
+    "key": "rhodium",
+    "number": 45,
+    "symbol": "Rh"
+  },
+  {
+    "key": "palladium",
+    "number": 46,
+    "symbol": "Pd"
+  },
+  {
+    "key": "silver",
+    "number": 47,
+    "symbol": "Ag"
+  },
+  {
+    "key": "cadmium",
+    "number": 48,
+    "symbol": "Cd"
+  },
+  {
+    "key": "indium",
+    "number": 49,
+    "symbol": "In"
+  },
+  {
+    "key": "tin",
+    "number": 50,
+    "symbol": "Sn"
+  },
+  {
+    "key": "antimony",
+    "number": 51,
+    "symbol": "Sb"
+  },
+  {
+    "key": "tellurium",
+    "number": 52,
+    "symbol": "Te"
+  },
+  {
+    "key": "iodine",
+    "number": 53,
+    "symbol": "I"
+  },
+  {
+    "key": "xenon",
+    "number": 54,
+    "symbol": "Xe"
+  },
+  {
+    "key": "caesium",
+    "number": 55,
+    "symbol": "Cs"
+  },
+  {
+    "key": "barium",
+    "number": 56,
+    "symbol": "Ba"
+  },
+  {
+    "key": "lanthanum",
+    "number": 57,
+    "symbol": "La"
+  },
+  {
+    "key": "cerium",
+    "number": 58,
+    "symbol": "Ce"
+  },
+  {
+    "key": "praseodymium",
+    "number": 59,
+    "symbol": "Pr"
+  },
+  {
+    "key": "neodymium",
+    "number": 60,
+    "symbol": "Nd"
+  },
+  {
+    "key": "promethium",
+    "number": 61,
+    "symbol": "Pm"
+  },
+  {
+    "key": "samarium",
+    "number": 62,
+    "symbol": "Sm"
+  },
+  {
+    "key": "europium",
+    "number": 63,
+    "symbol": "Eu"
+  },
+  {
+    "key": "gadolinium",
+    "number": 64,
+    "symbol": "Gd"
+  },
+  {
+    "key": "terbium",
+    "number": 65,
+    "symbol": "Tb"
+  },
+  {
+    "key": "dysprosium",
+    "number": 66,
+    "symbol": "Dy"
+  },
+  {
+    "key": "holmium",
+    "number": 67,
+    "symbol": "Ho"
+  },
+  {
+    "key": "erbium",
+    "number": 68,
+    "symbol": "Er"
+  },
+  {
+    "key": "thulium",
+    "number": 69,
+    "symbol": "Tm"
+  },
+  {
+    "key": "ytterbium",
+    "number": 70,
+    "symbol": "Yb"
+  },
+  {
+    "key": "lutetium",
+    "number": 71,
+    "symbol": "Lu"
+  },
+  {
+    "key": "hafnium",
+    "number": 72,
+    "symbol": "Hf"
+  },
+  {
+    "key": "tantalum",
+    "number": 73,
+    "symbol": "Ta"
+  },
+  {
+    "key": "tungsten",
+    "number": 74,
+    "symbol": "W"
+  },
+  {
+    "key": "rhenium",
+    "number": 75,
+    "symbol": "Re"
+  },
+  {
+    "key": "osmium",
+    "number": 76,
+    "symbol": "Os"
+  },
+  {
+    "key": "iridium",
+    "number": 77,
+    "symbol": "Ir"
+  },
+  {
+    "key": "platinum",
+    "number": 78,
+    "symbol": "Pt"
+  },
+  {
+    "key": "gold",
+    "number": 79,
+    "symbol": "Au"
+  },
+  {
+    "key": "mercury",
+    "number": 80,
+    "symbol": "Hg"
+  },
+  {
+    "key": "thallium",
+    "number": 81,
+    "symbol": "Tl"
+  },
+  {
+    "key": "lead",
+    "number": 82,
+    "symbol": "Pb"
+  },
+  {
+    "key": "bismuth",
+    "number": 83,
+    "symbol": "Bi"
+  },
+  {
+    "key": "polonium",
+    "number": 84,
+    "symbol": "Po"
+  },
+  {
+    "key": "astatine",
+    "number": 85,
+    "symbol": "At"
+  },
+  {
+    "key": "radon",
+    "number": 86,
+    "symbol": "Rn"
+  },
+  {
+    "key": "francium",
+    "number": 87,
+    "symbol": "Fr"
+  },
+  {
+    "key": "radium",
+    "number": 88,
+    "symbol": "Ra"
+  },
+  {
+    "key": "actinium",
+    "number": 89,
+    "symbol": "Ac"
+  },
+  {
+    "key": "thorium",
+    "number": 90,
+    "symbol": "Th"
+  },
+  {
+    "key": "protactinium",
+    "number": 91,
+    "symbol": "Pa"
+  },
+  {
+    "key": "uranium",
+    "number": 92,
+    "symbol": "U"
+  },
+  {
+    "key": "neptunium",
+    "number": 93,
+    "symbol": "Np"
+  },
+  {
+    "key": "plutonium",
+    "number": 94,
+    "symbol": "Pu"
+  },
+  {
+    "key": "americium",
+    "number": 95,
+    "symbol": "Am"
+  },
+  {
+    "key": "curium",
+    "number": 96,
+    "symbol": "Cm"
+  },
+  {
+    "key": "berkelium",
+    "number": 97,
+    "symbol": "Bk"
+  },
+  {
+    "key": "californium",
+    "number": 98,
+    "symbol": "Cf"
+  },
+  {
+    "key": "einsteinium",
+    "number": 99,
+    "symbol": "Es"
+  },
+  {
+    "key": "fermium",
+    "number": 100,
+    "symbol": "Fm"
+  },
+  {
+    "key": "mendelevium",
+    "number": 101,
+    "symbol": "Md"
+  },
+  {
+    "key": "nobelium",
+    "number": 102,
+    "symbol": "No"
+  },
+  {
+    "key": "lawrencium",
+    "number": 103,
+    "symbol": "Lr"
+  },
+  {
+    "key": "rutherfordium",
+    "number": 104,
+    "symbol": "Rf"
+  },
+  {
+    "key": "dubnium",
+    "number": 105,
+    "symbol": "Db"
+  },
+  {
+    "key": "seaborgium",
+    "number": 106,
+    "symbol": "Sg"
+  },
+  {
+    "key": "bohrium",
+    "number": 107,
+    "symbol": "Bh"
+  },
+  {
+    "key": "hassium",
+    "number": 108,
+    "symbol": "Hs"
+  },
+  {
+    "key": "meitnerium",
+    "number": 109,
+    "symbol": "Mt"
+  },
+  {
+    "key": "darmstadtium",
+    "number": 110,
+    "symbol": "Ds"
+  },
+  {
+    "key": "roentgenium",
+    "number": 111,
+    "symbol": "Rg"
+  },
+  {
+    "key": "copernicium",
+    "number": 112,
+    "symbol": "Cn"
+  },
+  {
+    "key": "nihonium",
+    "number": 113,
+    "symbol": "Nh"
+  },
+  {
+    "key": "flerovium",
+    "number": 114,
+    "symbol": "Fl"
+  },
+  {
+    "key": "moscovium",
+    "number": 115,
+    "symbol": "Mc"
+  },
+  {
+    "key": "livermorium",
+    "number": 116,
+    "symbol": "Lv"
+  },
+  {
+    "key": "tennessine",
+    "number": 117,
+    "symbol": "Ts"
+  },
+  {
+    "key": "oganesson",
+    "number": 118,
+    "symbol": "Og"
+  }
+]

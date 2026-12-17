@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { TABLES } from "../periodic-table.ts"
 
 // The exercise modules the app knows. A pack may only declare modules listed here, and the
 // content build checks each module's `config` against its schema. Task builders, difficulties
@@ -55,6 +56,13 @@ export const EXERCISE_MODULES = {
     promptTypes: shown,
     answerTypes: shown,
   },
+  "table-tap": {
+    type: "table-tap",
+    // Tap the item in a table laid out by a number (the periodic table by atomic number).
+    configSchema: z.strictObject({ table: z.enum(TABLES) }),
+    promptTypes: ["text"],
+    answerTypes: ["number"],
+  },
   order: {
     type: "order",
     // Puts several items in order by a number, smallest first (planets by distance from the Sun).
@@ -71,13 +79,13 @@ export type ExerciseModuleType = keyof typeof EXERCISE_MODULES
  * Difficulty of a session, chosen before it starts. It belongs to the session (and to its best
  * result), not to the exercise: progress is shared across difficulties. So far only map-tap has
  * levels: easy labels found countries and takes them off the map, normal only colours them,
- * hard marks nothing.
+ * hard marks nothing. table-tap works the same, and easy also shows the symbols of the cells.
  */
 export const DIFFICULTIES = ["easy", "normal", "hard"] as const
 export type Difficulty = (typeof DIFFICULTIES)[number]
 
 /** Modules that offer a difficulty choice. */
-export const MODULES_WITH_DIFFICULTY: readonly ExerciseModuleType[] = ["map-tap"]
+export const MODULES_WITH_DIFFICULTY: readonly ExerciseModuleType[] = ["map-tap", "table-tap"]
 
 /** Timed formats of a session. A time trial asks every item of the pack once, as fast as possible. */
 export const SESSION_FORMATS = ["time-trial"] as const
