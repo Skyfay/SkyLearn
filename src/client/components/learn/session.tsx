@@ -308,7 +308,8 @@ function MapTask(props: {
         <MapBoard
           map={map}
           items={pack.keys}
-          target={props.target}
+          target={props.map.ending ? null : props.target}
+          last={props.map.ending ? props.target : null}
           results={props.map.results}
           difficulty={props.difficulty}
           wrong={props.map.wrong}
@@ -360,6 +361,7 @@ function TableTask(props: { pack: LoadedPack; exercise: ContentExercise; target:
         elements={elements}
         items={pack.keys}
         target={props.target}
+        last={props.map.ending ? props.target : null}
         results={props.map.results}
         difficulty={props.difficulty}
         wrong={props.map.wrong}

@@ -152,6 +152,12 @@ test("hard marks nothing, and a time trial keeps the best run", async ({ page, i
     if (i === 0) await expect(shape(page, key)).toHaveAttribute("data-state", "open")
     if (i < 45) await expect(target(page)).not.toHaveAttribute("data-key", key)
   }
+  // The last answer stays on the map for a moment (marked even on hard) before the summary.
+  const last = asked[45]
+  await expect(shape(page, last)).toHaveAttribute("data-state", "found")
+  await expect(page.getByTestId("map-hint")).toContainText("That is")
+  await expect(page.getByTestId("session-count")).toHaveText("46 / 46")
+  await expect(summary(page)).toBeHidden()
   expect(new Set(asked).size).toBe(46)
   expect(asked).toEqual(expect.arrayContaining(["va", "sm", "mc", "li", "ad", "mt", "xk"]))
   await expect(summary(page)).toContainText("100 %")
