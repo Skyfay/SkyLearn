@@ -10,6 +10,8 @@
 // "fresh" endpoints change how someone signs in; they need a sign-in from the last 15 minutes,
 // so a stolen older session cookie cannot take over the account.
 
+import { isValidPasskeyName } from "@shared/passkey"
+
 export const FRESH_SESSION_SECONDS = 15 * 60
 export const SKYAUTH_PROVIDER_ID = "skyauth"
 
@@ -34,6 +36,8 @@ interface EndpointRule {
   /** Further checks on the request body; returns an error code or null. */
   checkBody?: (body: Record<string, unknown>) => string | null
 }
+
+const passkeyName = (body: Record<string, unknown>) => (isValidPasskeyName(body.name) ? null : "invalid_passkey_name")
 
 const onlySkyAuth = (field: string) => (body: Record<string, unknown>) =>
   body[field] === SKYAUTH_PROVIDER_ID ? null : "unsupported_provider"
@@ -78,9 +82,14 @@ const rules: Record<string, EndpointRule> = {
     duringSetup: true,
     fresh: true,
     bodyKeys: ["response", "name", "replacePassword"],
+    checkBody: passkeyName,
   },
   "/passkey/list-user-passkeys": { access: "session" },
-  "/passkey/update-passkey": { access: "session", bodyKeys: ["id", "name"] },
+  "/passkey/update-passkey": {
+    access: "session",
+    bodyKeys: ["id", "name"],
+    checkBody: (body) => (typeof body.name === "string" ? passkeyName(body) : "invalid_passkey_name"),
+  },
   "/passkey/delete-passkey": { access: "session", fresh: true, bodyKeys: ["id"] },
 
   // TOTP for password accounts (these endpoints also ask for the password).

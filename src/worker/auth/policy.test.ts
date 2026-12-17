@@ -118,4 +118,14 @@ describe("endpoint policy", () => {
     expect(allowed("/delete-user", { password: "x" }, stale)).toMatchObject({ code: "SESSION_NOT_FRESH" })
     expect(allowed("/delete-user", { token: "x" }, fresh)).toMatchObject({ code: "UNEXPECTED_FIELD" })
   })
+
+  it("accepts only short, non-empty passkey names", () => {
+    expect(allowed("/passkey/verify-registration", { response: {}, name: "Windows PC · Chrome" }, fresh).allow).toBe(true)
+    expect(allowed("/passkey/verify-registration", { response: {} }, fresh).allow).toBe(true)
+    expect(allowed("/passkey/verify-registration", { response: {}, name: "x".repeat(65) }, fresh)).toMatchObject({ code: "INVALID_PASSKEY_NAME" })
+    expect(allowed("/passkey/update-passkey", { id: "x", name: "MacBook" }, stale).allow).toBe(true)
+    expect(allowed("/passkey/update-passkey", { id: "x", name: "   " }, fresh)).toMatchObject({ code: "INVALID_PASSKEY_NAME" })
+    expect(allowed("/passkey/update-passkey", { id: "x" }, fresh)).toMatchObject({ code: "INVALID_PASSKEY_NAME" })
+    expect(allowed("/passkey/update-passkey", { id: "x", name: 3 }, fresh)).toMatchObject({ code: "INVALID_PASSKEY_NAME" })
+  })
 })

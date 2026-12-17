@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { apiFetch } from "@/lib/api"
 import { errorMessage, passkeyErrorMessage } from "@/lib/errors"
+import { suggestPasskeyName } from "@/lib/device"
 import { registerPasskey } from "@/lib/passkey"
 import { isRestricted, overviewQuery, refreshSession, sessionQuery, signOut, type AccountOverview } from "@/lib/session"
 import { cn } from "@/lib/utils"
@@ -160,7 +161,7 @@ function MethodStep({
   const createPasskey = async () => {
     setError(null)
     setBusy(true)
-    const result = await registerPasskey({ name: m.settings_passkey_unnamed() })
+    const result = await registerPasskey({ name: suggestPasskeyName() })
     setBusy(false)
     if (result.error) return setError(passkeyErrorMessage(result.error))
     setDone("passkey")

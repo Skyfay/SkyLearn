@@ -727,5 +727,13 @@
   "pack_learn_today": "In Heute lernen",
   "pack_learn_today_started": "In Heute lernen, weil du es angefangen hast. Schalte es aus, um es wegzulassen.",
   "pack_learn_today_on": "Du hast dieses Thema zu Heute lernen hinzugefügt.",
-  "pack_learn_today_off": "Nicht in Heute lernen. Schalte es ein, damit seine Karten dort erscheinen."
+  "pack_learn_today_off": "Nicht in Heute lernen. Schalte es ein, damit seine Karten dort erscheinen.",
+  "device_android": "Android-Handy",
+  "device_windows": "Windows-PC",
+  "device_linux": "Linux-PC",
+  "settings_passkey_name_label": "Wie soll dieser Passkey heissen?",
+  "settings_passkey_name_hint": "Vorschlag aus deinem Gerät. So erkennst du später, welcher welcher ist. Danach fragt dein Gerät nach Windows Hello, Face ID oder Fingerabdruck.",
+  "settings_passkey_rename": "Umbenennen",
+  "settings_passkey_rename_label": "Name des Passkeys",
+  "error_passkey_name": "Gib dem Passkey einen Namen mit höchstens 64 Zeichen."
 }
