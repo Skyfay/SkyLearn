@@ -29,3 +29,33 @@ test("the topic tabs switch and the page is translated", async ({ page }) => {
   await page.getByRole("navigation", { name: "Hauptnavigation" }).getByRole("link", { name: "Open Source" }).click()
   await expect(page.getByRole("heading", { name: "Selbst hosten" })).toBeInViewport()
 })
+
+test("a chosen language sticks to the device, auto follows the browser", async ({ page }) => {
+  await page.goto("/")
+  const menu = page.getByRole("button", { name: /^Language/ })
+  await menu.click()
+  await page.getByRole("menuitemradio", { name: "Deutsch" }).click()
+  await expect(page).toHaveURL(/\/de\/?$/)
+  // An address without the language goes to the chosen one.
+  await page.goto("/")
+  await expect(page).toHaveURL(/\/de\/?$/)
+  await page.getByRole("button", { name: /^Sprache/ }).click()
+  await page.getByRole("menuitemradio", { name: "Auto" }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Remember")
+})
+
+test.describe("in a German browser", () => {
+  test.use({ locale: "de-CH" })
+
+  test("auto opens the German page, an English choice stays English", async ({ page }) => {
+    await page.goto("/")
+    await expect(page).toHaveURL(/\/de\/?$/)
+    await page.getByRole("button", { name: /^Sprache/ }).click()
+    await page.getByRole("menuitemradio", { name: "English" }).click()
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Remember")
+    await page.goto("/")
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Remember")
+    await expect(page).not.toHaveURL(/\/de/)
+  })
+})

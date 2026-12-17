@@ -1140,5 +1140,7 @@
   "landing_oss_license_pending": "Die Lizenz wird zusammen mit dem Code veröffentlicht.",
   "landing_oss_license_link": "Lizenz lesen",
   "landing_oss_docs_soon": "Die Dokumentation mit der Anleitung zum Selbsthosten entsteht gerade und geht mit dem öffentlichen Repository online.",
-  "landing_oss_docs_ready": "Installation, Konfiguration und das Format der Lernpakete stehen in der Dokumentation."
+  "landing_oss_docs_ready": "Installation, Konfiguration und das Format der Lernpakete stehen in der Dokumentation.",
+  "language_auto": "Auto",
+  "language_auto_hint": "Folgt der Sprache deines Browsers"
 }
