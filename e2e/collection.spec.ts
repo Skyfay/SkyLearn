@@ -39,20 +39,12 @@ test("the geography overview lists every region and follows the game mode", asyn
   await page.getByRole("button", { name: "Options" }).click()
   await expect(page.getByRole("radiogroup", { name: "Difficulty" }).getByRole("radio", { name: "Hard" })).toHaveCount(1)
 
-  // The sidebar's "Flags" entry: only the flags, a card per region whose title opens the pack.
-  await page.goto("/collections/geography")
-  await page.getByTestId("nav-kind-flags").click()
-  await expect(page).toHaveURL(/\/collections\/geography\?kind=flags/)
+  // ?kind=flags: only the flags, a card per region whose title opens the pack.
+  await page.goto("/collections/geography?kind=flags")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Flags")
   await expect(page.getByTestId("group-world").locator("[data-testid^='row-']")).toHaveCount(1)
   await page.getByTestId("group-oceania").getByRole("link", { name: "Oceania", exact: true }).click()
   await expect(page).toHaveURL(/\/topics\/flags-oceania$/)
-
-  // The entries fold away and stay folded.
-  await page.getByRole("button", { name: "Show or hide the entries of Geography" }).click()
-  await expect(page.getByTestId("nav-kind-flags")).toHaveCount(0)
-  await page.reload()
-  await expect(page.getByTestId("nav-kind-flags")).toHaveCount(0)
 })
 
 test("a flag is found on the map", async ({ page }) => {

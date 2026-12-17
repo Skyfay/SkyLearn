@@ -11,6 +11,8 @@ import { outboxEntries } from "./outbox"
 
 interface LearnTodayResponse {
   started: string[]
+  /** When the last session of each started pack finished (ms). */
+  last?: Record<string, number>
   choices: Record<string, boolean>
 }
 
@@ -41,7 +43,7 @@ export function learnTodayQuery(userId: string | undefined) {
     // Under "progress", so it is fetched again once a session has been stored.
     queryKey: ["progress", "learn-today", userId ?? "guest"],
     queryFn: async (): Promise<LearnTodayResponse> => {
-      if (!userId) return { started: [], choices: readGuestChoices() }
+      if (!userId) return { started: [], last: {}, choices: readGuestChoices() }
       await adoptGuestChoices()
       const { data, error } = await apiFetch<LearnTodayResponse>("/api/learn-today")
       if (error) throw error
@@ -59,6 +61,8 @@ export interface LearnToday {
   byStart: (packId: string) => boolean
   /** Whether the learner has started the pack (any session), whether or not it is in "Learn today". */
   started: (packId: string) => boolean
+  /** When the learner last finished a session of the pack (ms), 0 if never. */
+  lastLearned: (packId: string) => number
   choices: LearnChoices
   setIncluded: (packId: string, included: boolean) => void
   saving: boolean
@@ -80,7 +84,9 @@ export function useLearnToday(): LearnToday {
       const { error } = await apiFetch(`/api/learn-today/${encodeURIComponent(packId)}`, { body: { included } })
       if (error) throw error
     },
-    onMutate: ({ packId, included }) => {
+    onMutate: async ({ packId, included }) => {
+      // A read still on its way would overwrite the change with the state before it.
+      await queryClient.cancelQueries({ queryKey: options.queryKey })
       const before = queryClient.getQueryData(options.queryKey)
       queryClient.setQueryData(options.queryKey, (data) => (data ? { ...data, choices: { ...data.choices, [packId]: included } } : data))
       return { before }
@@ -88,11 +94,14 @@ export function useLearnToday(): LearnToday {
     onError: (_error, _vars, context) => {
       if (context?.before) queryClient.setQueryData(options.queryKey, context.before)
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: options.queryKey }),
   })
 
   // Sessions the server does not have yet count as started too.
-  const pending = userId ? outboxEntries(userId).map((entry) => entry.upload.packId) : guestSessions().map((upload) => upload.packId)
-  const started = new Set([...(query.data?.started ?? []), ...pending])
+  const pending = userId ? outboxEntries(userId).map((entry) => entry.upload) : guestSessions()
+  const started = new Set([...(query.data?.started ?? []), ...pending.map((upload) => upload.packId)])
+  const last: Record<string, number> = { ...query.data?.last }
+  for (const upload of pending) last[upload.packId] = Math.max(last[upload.packId] ?? 0, upload.finishedAt)
   const choices = query.data?.choices ?? {}
   return {
     // Offline the choices are unknown; every started pack is shown then.
@@ -100,6 +109,7 @@ export function useLearnToday(): LearnToday {
     has: (packId) => isSelected(packId, started, choices),
     byStart: (packId) => !Object.hasOwn(choices, packId) && started.has(packId),
     started: (packId) => started.has(packId),
+    lastLearned: (packId) => last[packId] ?? 0,
     choices,
     setIncluded: (packId, included) => mutation.mutate({ packId, included }),
     saving: mutation.isPending,

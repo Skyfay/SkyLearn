@@ -64,6 +64,7 @@ model User {
   dailyStats          DailyStat[]
   personalBests       PersonalBest[]
   learnChoices        LearnChoice[]
+  pinnedPacks         PinnedPack[]
   notificationSetting NotificationSetting?
   publicProfile       PublicProfile?
   pushSubscriptions   PushSubscription[]
@@ -339,6 +340,17 @@ model LearnChoice {
 
   @@id([userId, packId])
   @@map("learn_choice")
+}
+
+/// A pack the learner pinned to the sidebar, in the order they pinned them.
+model PinnedPack {
+  userId   String   @map("user_id")
+  packId   String   @map("pack_id")
+  pinnedAt DateTime @default(now()) @map("pinned_at")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, packId])
+  @@map("pinned_pack")
 }
 
 /// Every admin action (who, what, when, on whom). No foreign keys, so the log outlives deleted
