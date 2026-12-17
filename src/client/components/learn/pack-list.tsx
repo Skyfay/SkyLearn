@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router"
+import { useQuery } from "@tanstack/react-query"
+import { fadeLeft, RegionOutline } from "@/components/learn/motifs"
 import { ProgressRing } from "@/components/learn/progress-ring"
 import { collectionTitle, kindIcon, packKind } from "@/components/learn/labels"
-import { localized } from "@/lib/content"
+import { contentIndexQuery, localized } from "@/lib/content"
 import type { PackSummary } from "@/lib/learning/stats"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
@@ -9,8 +11,9 @@ import { m } from "@/paraglide/messages.js"
 /** A pack counts as started once one of its cards is no longer new. */
 export const isStarted = (pack: PackSummary) => pack.levels.new < pack.cards
 
-/** A card with one row per pack: icon, title, items and due cards, and the progress ring. */
+/** A card with one row per pack: icon (or the region outline), title, items and due cards, and the progress ring. */
 export function PackList({ title, packs, empty, subtitle }: { title: string; packs: PackSummary[]; empty: string; subtitle?: (pack: PackSummary) => string }) {
+  const { data: index } = useQuery(contentIndexQuery)
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between px-1">
@@ -22,27 +25,33 @@ export function PackList({ title, packs, empty, subtitle }: { title: string; pac
           {packs.map((pack) => {
             const Icon = kindIcon(packKind(pack.pack), pack.pack.collection)
             const started = isStarted(pack)
+            // A region with a map shows its outline behind the row instead of the icon.
+            const outline = !!index?.maps?.[pack.pack.group]
             return (
               <Link
                 key={pack.pack.id}
                 to="/topics/$packId"
                 params={{ packId: pack.pack.id }}
-                className="flex items-center gap-3 border-b px-3.5 py-3 last:border-b-0 hover:bg-secondary/60"
+                className={cn("relative flex items-center gap-3 overflow-hidden border-b px-3.5 last:border-b-0 hover:bg-secondary/60", outline ? "min-h-[72px] py-2" : "py-3")}
                 data-testid={`pack-row-${pack.pack.id}`}
               >
-                <span
-                  className={cn(
-                    "inline-flex size-9 flex-none items-center justify-center rounded-[10px] border",
-                    started ? "border-brand-line bg-brand-soft text-brand-text" : "bg-secondary text-muted-foreground",
-                  )}
-                >
-                  <Icon aria-hidden="true" className="size-[17px]" />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                {outline ? (
+                  <RegionOutline id={pack.pack.group} strokeWidth={1.4} className="absolute top-1 right-[50px] h-[64px] w-[150px]" style={fadeLeft(50)} />
+                ) : (
+                  <span
+                    className={cn(
+                      "inline-flex size-9 flex-none items-center justify-center rounded-[10px] border",
+                      started ? "border-brand-line bg-brand-soft text-brand-text" : "bg-secondary text-muted-foreground",
+                    )}
+                  >
+                    <Icon aria-hidden="true" className="size-[17px]" />
+                  </span>
+                )}
+                <span className="relative flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="truncate text-[15px] font-medium">{localized(pack.pack.title)}</span>
                   <span className="truncate text-xs text-muted-foreground">{subtitle ? subtitle(pack) : packSubtitle(pack)}</span>
                 </span>
-                <ProgressRing percent={pack.percent} />
+                <ProgressRing percent={pack.percent} className="relative" />
               </Link>
             )
           })}
