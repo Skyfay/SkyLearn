@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { parseHeaders, StaticAssets } from "./assets"
+import { parseHeaders, StaticAssets, withoutHttpsOnly } from "./assets"
 import { clientIp, compress, cronIntervalMinutes, readServerConfig } from "./platform"
 import { MemoryRateLimiter } from "./rate-limit"
 
@@ -60,6 +60,17 @@ describe("MemoryRateLimiter", () => {
     expect((await limiter.limit({ key: "b" })).success).toBe(true)
     now = 60_000
     expect((await limiter.limit({ key: "a" })).success).toBe(true)
+  })
+})
+
+describe("withoutHttpsOnly", () => {
+  it("drops HSTS and upgrade-insecure-requests for plain http instances", () => {
+    const rules = parseHeaders(
+      "/*\n  Content-Security-Policy: default-src 'self'; upgrade-insecure-requests\n  Strict-Transport-Security: max-age=1\n  X-Frame-Options: DENY\n",
+    )
+    expect(withoutHttpsOnly(rules)).toEqual([
+      { pattern: "/*", headers: [["Content-Security-Policy", "default-src 'self'"], ["X-Frame-Options", "DENY"]] },
+    ])
   })
 })
 

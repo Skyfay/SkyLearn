@@ -57,6 +57,24 @@ export function parseHeaders(text: string): HeaderRule[] {
   return rules
 }
 
+/**
+ * The headers of a `_headers` file for an instance served over plain http (APP_URL http://, e.g.
+ * a test instance on a private network): browsers would fetch every file over https because of
+ * the CSP's upgrade-insecure-requests, so the page stays blank. HSTS means nothing there either.
+ */
+export function withoutHttpsOnly(rules: HeaderRule[]): HeaderRule[] {
+  return rules.map((rule) => ({
+    pattern: rule.pattern,
+    headers: rule.headers
+      .filter(([name]) => name.toLowerCase() !== "strict-transport-security")
+      .map(([name, value]): [string, string] =>
+        name.toLowerCase() === "content-security-policy"
+          ? [name, value.split(";").map((part) => part.trim()).filter((part) => part && part.toLowerCase() !== "upgrade-insecure-requests").join("; ")]
+          : [name, value],
+      ),
+  }))
+}
+
 export function matches(pattern: string, pathname: string): boolean {
   return pattern.endsWith("*") ? pathname.startsWith(pattern.slice(0, -1)) : pathname === pattern
 }
@@ -72,14 +90,18 @@ export class StaticAssets {
   private readonly rules: HeaderRule[]
   private readonly cache = new Map<string, CachedFile>()
 
-  constructor(private readonly root: string) {
+  constructor(
+    private readonly root: string,
+    options: { plainHttp?: boolean } = {},
+  ) {
     let headersFile = ""
     try {
       headersFile = readFileSync(path.join(root, "_headers"), "utf8")
     } catch {
       // no _headers file: no extra headers
     }
-    this.rules = parseHeaders(headersFile)
+    const rules = parseHeaders(headersFile)
+    this.rules = options.plainHttp ? withoutHttpsOnly(rules) : rules
   }
 
   /** The file for a URL path, or null (outside the root, missing, a directory, a dot file). */

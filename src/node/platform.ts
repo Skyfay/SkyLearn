@@ -143,7 +143,7 @@ interface PlatformDeps {
 
 export function createPlatform({ config, db, worker }: PlatformDeps) {
   const facts = wranglerFacts()
-  const assets = new StaticAssets(config.staticDir)
+  const assets = new StaticAssets(config.staticDir, { plainHttp: config.env.APP_URL?.trim().toLowerCase().startsWith("http:") })
   const limiters = Object.fromEntries(
     facts.ratelimits.map(({ name, simple }) => [name, asRateLimit(new MemoryRateLimiter({ limit: simple.limit, period: simple.period }))]),
   )

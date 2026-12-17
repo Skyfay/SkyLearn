@@ -18,7 +18,7 @@ browser ──HTTPS──▶ reverse proxy ──HTTP──▶ skylearn containe
 
 1. Get [`compose.yaml`](https://github.com/Skyfay/SkyLearn/blob/main/compose.yaml) and [`.env.example`](https://github.com/Skyfay/SkyLearn/blob/main/.env.example) from the repository into a new folder, and copy `.env.example` to `.env`.
 2. Fill in `.env`:
-   - `APP_URL`: the address your reverse proxy serves, such as `https://learn.example.com`.
+   - `APP_URL`: the address your reverse proxy serves, such as `https://learn.example.com`. An `http://` address works for a test on a private network: the container then leaves out HSTS and the policy that loads every file over HTTPS, but passkeys stay unavailable.
    - `BETTER_AUTH_SECRET`: a random string of at least 32 characters, from `openssl rand -base64 32`.
    - `CLIENT_IP_HEADER`: the header your proxy puts the client's address in (see [Behind a reverse proxy](#behind-a-reverse-proxy)).
    - The mail settings for your provider.
