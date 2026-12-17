@@ -12,24 +12,26 @@ Nothing runs on the owner's machine. If a label of a merged pull request changes
 
 ## Labels
 
+GitHub shares one set of labels between issues and pull requests. The changelog labels all start with `changelog: `, and only those count, so labels for issues (like `bug` or `more votes needed`) never change the notes.
+
 The sections, their order, the version step each asks for and the label colours are in [`.github/changelog.json`](../../.github/changelog.json):
 
 | Label | Section | Version |
 | :--- | :--- | :--- |
-| `breaking` | ⚠️ Breaking Changes | major |
-| `security` | 🔒 Security | patch |
-| `feature` | ✨ Features | minor |
-| `content` | 📚 Content | minor |
-| `design` | 🎨 Design | minor |
-| `fix` | 🐛 Bug Fixes | patch |
-| `performance` | ⚡ Performance | patch |
-| `translations` | 🌐 Translations | patch |
-| `docs` | 📝 Documentation | patch |
-| `internal` | not listed | none |
+| `changelog: breaking` | ⚠️ Breaking Changes | major |
+| `changelog: security` | 🔒 Security | patch |
+| `changelog: feature` | ✨ Features | minor |
+| `changelog: content` | 📚 Content | minor |
+| `changelog: design` | 🎨 Design | minor |
+| `changelog: fix` | 🐛 Bug Fixes | patch |
+| `changelog: performance` | ⚡ Performance | patch |
+| `changelog: translations` | 🌐 Translations | patch |
+| `changelog: docs` | 📝 Documentation | patch |
+| `changelog: internal` | not listed | none |
 
 - One change per pull request. With two labels the first one in this table wins.
-- `internal` is for CI, tests, refactoring and follow-up fixes to work that was not released yet, so nothing appears twice.
-- The largest step of the listed pull requests sets the next version. With only `internal` work there is no draft.
+- `changelog: internal` is for CI, tests, refactoring and follow-up fixes to work that was not released yet, so nothing appears twice.
+- The largest step of the listed pull requests sets the next version. With only internal work there is no draft.
 - An optional `area:<name>` label puts `**<name>**:` in front of the line and groups the lines of a section by it.
 - A pull request merged without a label lands under *Other Changes* and counts as a patch.
 
@@ -50,7 +52,7 @@ When the title does not fit, or one pull request has several changes, a section 
 - Group the lines of a section by area.
 ```
 
-Every line gets a link to its pull request. Pull requests by someone other than the repository owner get `Thanks @author`. The maintainer fixes the title or adds the section before merging a pull request from someone else.
+Every line gets a link to its pull request and thanks everyone outside `maintainers` in the config (and the repository owner) who helped: the author, the authors and `Co-authored-by` co-authors of its commits (when the address is a GitHub noreply address), and the people named in a `Reported-by: @login` line of the description, for example whoever reported a security issue. Bots are never thanked. The maintainer fixes the title or adds the section before merging a pull request from someone else.
 
 ## Commands
 

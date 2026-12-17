@@ -7,7 +7,8 @@ Thanks for helping with SkyLearn. The conventions for code, content and tests ar
 - Branch from `dev` and open the pull request into `dev`. `main` only receives releases.
 - One change per pull request: one feature, one fix, one new pack. Unrelated changes go in separate pull requests, so each gets its own line in the release notes.
 - Run `pnpm validate` and `pnpm build` before opening it.
-- Give it one changelog label (see [scripts/release/README.md](scripts/release/README.md)). Maintainers set it if you cannot.
+- Give it one changelog label, like `changelog: feature` or `changelog: fix` (see [scripts/release/README.md](scripts/release/README.md)). Maintainers set it if you cannot.
+- If someone reported the problem, add a line `Reported-by: @login` to the description; the release notes thank them together with you.
 
 ## Pull request titles
 
@@ -18,7 +19,7 @@ The title is copied into the release notes as it is, so it describes the change 
 - No type prefix (`feat:`), no tag in brackets, no full stop, at most 90 characters. The `Changelog label` check refuses these.
 - For a fix, name what was wrong from the user's side.
 - If one line cannot say it, keep the title short and add a `## Changelog` section with one bullet per change to the description; its bullets replace the title in the notes.
-- Pull requests labelled `internal` do not appear in the notes. Their titles only need to be clear to the people reading the history.
+- Pull requests labelled `changelog: internal` do not appear in the notes. Their titles only need to be clear to the people reading the history.
 
 | Instead of | Write |
 | :--- | :--- |
