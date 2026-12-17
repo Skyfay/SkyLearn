@@ -85,3 +85,47 @@ jobs:
             test-results/
             e2e/.output/*.log
           retention-days: 7
+
+  e2e-docker:
+    # The same tests against the Docker image (Dockerfile): the Node server with SQLite, one
+    # container per instance (e2e/server-node.mjs). Runs when e2e does.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: playwright
+        run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-shell
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --only-shell chromium
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: skylearn:e2e
+          cache-from: type=gha
+      - run: pnpm e2e
+        env:
+          SKYLEARN_E2E_TARGET: docker
+          SKYLEARN_E2E_IMAGE: skylearn:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-docker
+          path: |
+            playwright-report/
+            test-results/
+            e2e/.output/*.log
+          retention-days: 7
