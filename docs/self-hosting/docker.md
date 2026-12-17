@@ -165,7 +165,10 @@ Everything lives in the `/data` volume: `skylearn.db` and, while the container r
 ```bash
 docker compose exec skylearn node -e "const {DatabaseSync}=require('node:sqlite');new DatabaseSync('/data/skylearn.db').exec(\"VACUUM INTO '/data/backup.db'\")"
 docker compose cp skylearn:/data/backup.db ./skylearn-$(date +%F).db
+docker compose exec skylearn rm /data/backup.db
 ```
+
+The copy holds every account's sign-in data (password hashes, sessions), so keep it as private as the volume.
 
 Or stop the container and copy the volume's files. To restore, stop the container, put the copy in place as `skylearn.db` (without old `-wal` and `-shm` files) and start it again.
 
