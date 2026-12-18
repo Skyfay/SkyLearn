@@ -33,10 +33,10 @@ Add `--jurisdiction eu` to keep the data inside the EU (see [data location](http
 | `d1_databases[0].database_name`, `database_id` | The database from step 2. |
 | `send_email` | With Cloudflare Email Service: the address mail is sent from, the same as `MAIL_FROM`. With another mail provider: remove it. See [Mail](/self-hosting/mail). |
 | `ratelimits[].namespace_id` | Any two numbers that no other Worker in your account uses. |
-| `vars` | Your instance: at least `APP_URL`, `MAIL_FROM`, `MAIL_REPLY_TO`, and `OIDC_PROVIDERS` (an empty list `[]` until you set up a provider). The [configuration reference](/self-hosting/configuration) lists every variable. |
+| `vars` | Your instance. The values in the file are skylearn.app's, so replace at least `APP_URL`, `MAIL_FROM`, `MAIL_REPLY_TO`, `OIDC_PROVIDERS` (an empty list `[]` until you set up a provider), `VAPID_PUBLIC_KEY` (below) and the start page footer: `SERVICES_NAME`, `SERVICES_LINKS` and `FOOTER_NOTE` (empty or your own). Also decide on `LANDING_PAGE` and `GUEST_MODE`, both on in the file. The [configuration reference](/self-hosting/configuration) lists every variable. |
 | `env.dev` | Delete the block. It describes the test instance of skylearn.app; you can add your own later. |
 
-Choose a mail provider with `MAIL_PROVIDER` ([Mail](/self-hosting/mail)). To keep registration for yourself, set `REGISTRATION_ENABLED` to `"false"`: you can still create the first account ([Registration](/self-hosting/registration)). Set `TURNSTILE_ENABLED` to `"false"` for now, or follow [Turnstile](/self-hosting/configuration#turnstile) to set it up right away.
+Choose a mail provider with `MAIL_PROVIDER` ([Mail](/self-hosting/mail)). To keep registration for yourself, set `REGISTRATION_ENABLED` to `"false"`: you can still create the first account ([Registration](/self-hosting/registration)). Turnstile is on in the file with skylearn.app's site key, which does not work on your domain: set `TURNSTILE_ENABLED` to `"false"` for now, or follow [Turnstile](/self-hosting/configuration#turnstile) to set it up right away.
 
 Create a key pair for Web Push and put the public key in `VAPID_PUBLIC_KEY`. Keep the private key for step 5.
 

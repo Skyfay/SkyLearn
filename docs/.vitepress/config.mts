@@ -1,7 +1,7 @@
 import { defineConfig } from "vitepress"
 
 const description =
-  "A mobile-first learning app with spaced repetition. Learn countries, flags, numbers and more, on skylearn.app or on your own instance."
+  "A mobile-first learning app with spaced repetition. Learn countries, flags, the periodic table, general knowledge and more, on skylearn.app or on your own instance."
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({

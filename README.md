@@ -40,7 +40,7 @@
 
 ### What is SkyLearn?
 
-SkyLearn is for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
+SkyLearn is for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets, general knowledge and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
 
 Use it on [skylearn.app](https://skylearn.app), the official instance, or run your own for a school, a family, a club or a company. It runs as one Cloudflare Worker with one D1 database, or as one Docker container with a SQLite file, under your name, your colours and your sign-in. The [documentation](https://docs.skylearn.app) covers both.
 
@@ -49,7 +49,9 @@ Use it on [skylearn.app](https://skylearn.app), the official instance, or run yo
 ## ✨ Highlights
 
 - **Learn by heart, not by chance** - every answer updates a schedule based on [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm), and "Learn today" collects what is due
-- **Several ways to practise** - find a country on the map, name it or pick its flag
+- **Several ways to practise** - find a country on the map, type its name, pick its flag, match pairs, tap an element in the periodic table, put planets in order or estimate a number
+- **Time trial and survival** - a time trial asks every item of a pack once against the clock; survival goes on with three or five lives until the last one is gone
+- **Try it without an account** - guests learn right away with their progress kept in the browser, and take it along when they register (operators can turn this off)
 - **See your progress** - items move from new to learning, consolidated and mastered, and packs earn gem badges from Topaz (50 %) to Diamond (100 %)
 - **Made for the phone** - a web app with a tab bar, large touch targets, push reminders and a light and a dark theme
 - **Secure sign-in** - passkeys, password with an authenticator app, email codes and recovery codes, or your own OpenID Connect providers
@@ -60,10 +62,12 @@ Use it on [skylearn.app](https://skylearn.app), the official instance, or run yo
 
 | Topic | Packs |
 | :--- | :--- |
-| Geography | Countries and flags of the world and of every continent, capitals, Swiss cantons and German states, German cities, coats of arms |
-| Chemistry | The periodic table: the first 20 elements, up to krypton, common metals, all elements |
+| Geography | Countries, flags and capitals of the world and of every continent |
+| Regions | Switzerland: cantons, cantonal capitals, coats of arms. Germany: states, state capitals, big cities, coats of arms |
+| Chemistry | The periodic table: the first 20 elements, up to krypton, everyday metals, all 118 elements |
 | Space | The order of the planets, planet profiles, the major moons |
 | Mythology | The major Greek gods |
+| General knowledge | About 2,800 quiz questions in 20 categories, alone or all mixed, with multiple choice and estimates |
 
 ## 🚀 Quick Start
 

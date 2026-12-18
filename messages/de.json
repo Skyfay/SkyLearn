@@ -1184,7 +1184,7 @@
   "landing_oss_source_text": "Die ganze App in einem Repository: React-Oberfläche, Worker-API, Lernlogik und Inhalte.",
   "landing_oss_source_link": "Auf GitHub ansehen",
   "landing_oss_host_title": "Selbst hosten",
-  "landing_oss_host_text": "Ein Cloudflare Worker mit einer D1-Datenbank betreibt die ganze App: Anmeldung, Lernen, Erinnerungen. Ein Docker-Image mit eigener Datenbank ist geplant.",
+  "landing_oss_host_text": "Ein Cloudflare Worker mit einer D1-Datenbank betreibt die ganze App: Anmeldung, Lernen, Erinnerungen. Ein Docker-Image betreibt dieselbe App mit einer SQLite-Datei.",
   "landing_oss_host_link": "Anleitung zum Selbsthosten",
   "landing_oss_host_tag_workers": "Cloudflare Workers",
   "landing_oss_host_tag_d1": "D1 (SQLite)",
