@@ -25,6 +25,7 @@ import {
 } from "./db/accounts"
 import { isLastAdmin } from "./db/admin"
 import type { PrismaClient } from "./db/client"
+import { isKnownDevice } from "./db/devices"
 import { clearThrottle, hitThrottle } from "./db/throttle"
 import { requestLocale } from "./i18n"
 import { limiterKey } from "./limiter-key"
@@ -38,7 +39,7 @@ import { checkEndpoint, isRestricted, type PolicySession } from "./auth/policy"
 import { isPwnedPassword } from "./auth/pwned"
 import { sha256Hex } from "./auth/recovery-codes"
 import { skylearnAccount } from "./auth/skylearn-plugin"
-import { signInAlerts } from "./auth/sign-in-alerts"
+import { deviceCookieName, readDeviceToken, signInAlerts } from "./auth/sign-in-alerts"
 import { instanceFromEnv } from "./html"
 
 // Better Auth, built per request because D1 is only reachable through the request's env.
@@ -54,8 +55,9 @@ const LIMITS = {
   codeCooldown: { attempts: 1, windowSeconds: 60 },
   codesPerHour: { attempts: 3, windowSeconds: 3600 },
   // Password guesses: few per address from one client, more per address from all clients
-  // together. The second limit can lock a password out for an hour; passkeys, linked providers
-  // and the recovery codes still work then.
+  // together. The second limit can lock a password out for an hour, but not for a browser the
+  // account signed in from before (its device cookie); passkeys, linked providers and the
+  // recovery codes still work then.
   passwordPerClient: { attempts: 5, windowSeconds: 900 },
   passwordPerAddress: { attempts: 30, windowSeconds: 3600 },
   // Second-factor codes per account, across all challenges (Better Auth's own lock counts per
@@ -97,6 +99,7 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"])
 export function createAuth({ env, prisma, background, request }: AuthDeps) {
   const adminUserIds = env.ADMIN_USER_IDS.split(",").map((id) => id.trim()).filter(Boolean)
   const appUrl = new URL(env.APP_URL)
+  const secureCookies = appUrl.protocol === "https:"
   const instance = instanceFromEnv(env)
   const isLocal = LOCAL_HOSTS.has(appUrl.hostname)
   // Session cookies, recovery-code HMACs and trusted-device tokens all hang on this secret.
@@ -368,9 +371,16 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
             const keys = await passwordThrottleKeys(email, ctx.request)
             const client = await hitThrottle(prisma, keys.client, LIMITS.passwordPerClient.attempts, LIMITS.passwordPerClient.windowSeconds)
             if (!client.allowed) throw tooMany("TOO_MANY_ATTEMPTS", client.retryAfter)
-            const address = await hitThrottle(prisma, keys.address, LIMITS.passwordPerAddress.attempts, LIMITS.passwordPerAddress.windowSeconds)
-            if (!address.allowed) throw tooMany("TOO_MANY_ATTEMPTS", address.retryAfter)
             pinned = await findAuthEpochByEmail(prisma, email)
+            // Other clients can spend the address limit, so it does not hold back a browser this
+            // account signed in from before. Looked up only when the request has a device cookie,
+            // so requests without one take the same path for every address.
+            const device = readDeviceToken(ctx.getCookie(deviceCookieName(secureCookies)))
+            const known = !!device && !!pinned && (await isKnownDevice(env.DB, pinned.userId, await sha256Hex(device)))
+            if (!known) {
+              const address = await hitThrottle(prisma, keys.address, LIMITS.passwordPerAddress.attempts, LIMITS.passwordPerAddress.windowSeconds)
+              if (!address.allowed) throw tooMany("TOO_MANY_ATTEMPTS", address.retryAfter)
+            }
             return
           }
           case "/passkey/verify-authentication": {
@@ -557,7 +567,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         background,
         oidcProviders: oidcProviders.map((provider) => ({ id: provider.id, name: provider.name })),
         mailEnabled: emailCodes,
-        secure: appUrl.protocol === "https:",
+        secure: secureCookies,
       }),
     ],
   } satisfies BetterAuthOptions

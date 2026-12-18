@@ -40,6 +40,11 @@ export function deviceCookieName(secure: boolean): string {
   return secure ? "__Host-skylearn-device" : "skylearn-device"
 }
 
+/** The browser's device token from its cookie value, or null if it has none or a malformed one. */
+export function readDeviceToken(value: string | null | undefined): string | null {
+  return value && /^[A-Za-z0-9_-]{32,64}$/.test(value) ? value : null
+}
+
 export interface SignInAlertsDeps {
   env: Env
   prisma: PrismaClient
@@ -80,8 +85,7 @@ export function signInAlerts(deps: SignInAlertsDeps) {
             }
 
             const userAgent = ctx.request.headers.get("user-agent")
-            const existing = ctx.getCookie(cookie)
-            const token = existing && /^[A-Za-z0-9_-]{32,64}$/.test(existing) ? existing : randomToken()
+            const token = readDeviceToken(ctx.getCookie(cookie)) ?? randomToken()
             const tokenHash = await sha256Hex(token)
             // The cookie is set again on every sign-in, so it lives 400 days from the last one.
             ctx.setCookie(cookie, token, { httpOnly: true, secure: deps.secure, sameSite: "lax", path: "/", maxAge: DEVICE_COOKIE_MAX_AGE })
