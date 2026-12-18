@@ -1696,5 +1696,9 @@
   "exercise_number_to_numeral_question": "How is this written in Roman numerals?",
   "exercise_order_numerals_title": "Order Roman numerals",
   "exercise_order_numerals_text": "Put Roman numerals in order, smallest first.",
-  "exercise_order_numerals_question": "Order by value, smallest first"
+  "exercise_order_numerals_question": "Order by value, smallest first",
+  "group_times_tables": "Times tables",
+  "exercise_product_title": "Multiply",
+  "exercise_product_text": "A multiplication is shown, you type or pick the result.",
+  "exercise_product_question": "What is the result?"
 }

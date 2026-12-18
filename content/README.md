@@ -62,6 +62,7 @@ A dataset holds each item and its text exactly once; packs only select from it. 
 - General knowledge questions: questions as they come up in German TV quiz shows, collected, reworded, translated and checked by hand against common reference works; the wrong answers and the tolerances of the estimates were written for SkyLearn.
 - Elements: IUPAC names, symbols and atomic numbers; German names after the German IUPAC usage with common spellings as aliases; families as in the usual school table (polonium a metal, astatine a halogen; the superheavy elements by their predicted family).
 - Roman numerals: standard subtractive notation (IV, not IIII), 1 to 3999; the look-alikes in `similar.json` are neighbours, ten apart or with a subtractive pair read the other way round (XIV and XVI).
+- Times tables: every product from 1 × 1 to 20 × 20, each pair once (3 × 7, not also 7 × 3); the look-alikes are the neighbours in the table (2 × 7 and 3 × 8 for 3 × 7).
 - Maps: [Natural Earth](https://www.naturalearthdata.com/) Admin 0 countries and lakes, 1:10m, v5.1.2 (public domain).
 - Cantons: swisstopo swissBOUNDARIES3D (2022) through [geoBoundaries](https://www.geoboundaries.org/) (gbOpen CHE ADM1); swisstopo's open data may be used freely with the credit "© swisstopo", which the map shows.
 - German states: BKG NUTS250 (2021) through geoBoundaries (gbOpen DEU ADM1), [Data licence Germany, attribution, 2.0](https://www.govdata.de/dl-de/by-2-0); the map shows "© GeoBasis-DE / BKG (2021), dl-de/by-2-0".

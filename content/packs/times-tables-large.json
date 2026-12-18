@@ -1,0 +1,43 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "times-tables-large",
+  "dataset": "times-tables",
+  "title": {
+    "en": "Times tables up to 20 × 20",
+    "de": "Grosses Einmaleins"
+  },
+  "shortTitle": {
+    "en": "Up to 20 × 20",
+    "de": "Bis 20 × 20"
+  },
+  "description": {
+    "en": "The products beyond the small tables, from 1 × 11 to 20 × 20. Tip: 14 × 16 = 15² − 1 = 224.",
+    "de": "Die Rechnungen über das kleine Einmaleins hinaus, von 1 × 11 bis 20 × 20. Tipp: 14 × 16 = 15² − 1 = 224."
+  },
+  "collection": "numbers",
+  "group": "times-tables",
+  "filter": {
+    "tags": [
+      "large"
+    ]
+  },
+  "timeTrialSize": 50,
+  "exercises": [
+    {
+      "id": "product",
+      "prompt": "name",
+      "answer": "value",
+      "modules": [
+        {
+          "type": "type-in",
+          "config": {
+            "keyboard": "numeric"
+          }
+        },
+        {
+          "type": "multiple-choice"
+        }
+      ]
+    }
+  ]
+}

@@ -1696,5 +1696,9 @@
   "exercise_number_to_numeral_question": "Wie schreibt man das in römischen Zahlen?",
   "exercise_order_numerals_title": "Römische Zahlen ordnen",
   "exercise_order_numerals_text": "Du ordnest römische Zahlen nach ihrem Wert, die kleinste zuerst.",
-  "exercise_order_numerals_question": "Ordne nach Wert, die kleinste zuerst"
+  "exercise_order_numerals_question": "Ordne nach Wert, die kleinste zuerst",
+  "group_times_tables": "Einmaleins",
+  "exercise_product_title": "Rechnen",
+  "exercise_product_text": "Eine Malrechnung wird gezeigt, du tippst oder wählst das Ergebnis.",
+  "exercise_product_question": "Was gibt das?"
 }

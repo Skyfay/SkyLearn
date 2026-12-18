@@ -1,0 +1,1682 @@
+[
+  {
+    "key": "1x1",
+    "tags": [
+      "small"
+    ],
+    "name": "1 × 1",
+    "value": 1
+  },
+  {
+    "key": "1x2",
+    "tags": [
+      "small"
+    ],
+    "name": "1 × 2",
+    "value": 2
+  },
+  {
+    "key": "2x2",
+    "tags": [
+      "small"
+    ],
+    "name": "2 × 2",
+    "value": 4
+  },
+  {
+    "key": "1x3",
+    "tags": [
+      "small"
+    ],
+    "name": "1 × 3",
+    "value": 3
+  },
+  {
+    "key": "2x3",
+    "tags": [
+      "small"
+    ],
+    "name": "2 × 3",
+    "value": 6
+  },
+  {
+    "key": "3x3",
+    "tags": [
+      "small"
+    ],
+    "name": "3 × 3",
+    "value": 9
+  },
+  {
+    "key": "1x4",
+    "tags": [
+      "small"
+    ],
+    "name": "1 × 4",
+    "value": 4
+  },
+  {
+    "key": "2x4",
+    "tags": [
+      "small"
+    ],
+    "name": "2 × 4",
+    "value": 8
+  },
+  {
+    "key": "3x4",
+    "tags": [
+      "small"
+    ],
+    "name": "3 × 4",
+    "value": 12
+  },
+  {
+    "key": "4x4",
+    "tags": [
+      "small"
+    ],
+    "name": "4 × 4",
+    "value": 16
+  },
+  {
+    "key": "1x5",
+    "tags": [
+      "small"
+    ],
+    "name": "1 × 5",
+    "value": 5
+  },
+  {
+    "key": "2x5",
+    "tags": [
+      "small"
+    ],
+    "name": "2 × 5",
+    "value": 10
+  },
+  {
+    "key": "3x5",
+    "tags": [
+      "small"
+    ],
+    "name": "3 × 5",
+    "value": 15
+  },
+  {
+    "key": "4x5",
+    "tags": [
+      "small"
+    ],
+    "name": "4 × 5",
+    "value": 20
+  },
+  {
+    "key": "5x5",
+    "tags": [
+      "small"
+    ],
+    "name": "5 × 5",
+    "value": 25
+  },
+  {
+    "key": "1x6",
+    "tags": [
+      "small"
+    ],
+    "name": "1 × 6",
+    "value": 6
+  },
+  {
+    "key": "2x6",
+    "tags": [
+      "small"
+    ],
+    "name": "2 × 6",
+    "value": 12
+  },
+  {
+    "key": "3x6",
+    "tags": [
+      "small"
+    ],
+    "name": "3 × 6",
+    "value": 18
+  },
+  {
+    "key": "4x6",
+    "tags": [
+      "small"
+    ],
+    "name": "4 × 6",
+    "value": 24
+  },
+  {
+    "key": "5x6",
+    "tags": [
+      "small"
+    ],
+    "name": "5 × 6",
+    "value": 30
+  },
+  {
+    "key": "6x6",
+    "tags": [
+      "small"
+    ],
+    "name": "6 × 6",
+    "value": 36
+  },
+  {
+    "key": "1x7",
+    "tags": [
+      "small"
+    ],
+    "name": "1 × 7",
+    "value": 7
+  },
+  {
+    "key": "2x7",
+    "tags": [
+      "small"
+    ],
+    "name": "2 × 7",
+    "value": 14
+  },
+  {
+    "key": "3x7",
+    "tags": [
+      "small"
+    ],
+    "name": "3 × 7",
+    "value": 21
+  },
+  {
+    "key": "4x7",
+    "tags": [
+      "small"
+    ],
+    "name": "4 × 7",
+    "value": 28
+  },
+  {
+    "key": "5x7",
+    "tags": [
+      "small"
+    ],
+    "name": "5 × 7",
+    "value": 35
+  },
+  {
+    "key": "6x7",
+    "tags": [
+      "small"
+    ],
+    "name": "6 × 7",
+    "value": 42
+  },
+  {
+    "key": "7x7",
+    "tags": [
+      "small"
+    ],
+    "name": "7 × 7",
+    "value": 49
+  },
+  {
+    "key": "1x8",
+    "tags": [
+      "small"
+    ],
+    "name": "1 × 8",
+    "value": 8
+  },
+  {
+    "key": "2x8",
+    "tags": [
+      "small"
+    ],
+    "name": "2 × 8",
+    "value": 16
+  },
+  {
+    "key": "3x8",
+    "tags": [
+      "small"
+    ],
+    "name": "3 × 8",
+    "value": 24
+  },
+  {
+    "key": "4x8",
+    "tags": [
+      "small"
+    ],
+    "name": "4 × 8",
+    "value": 32
+  },
+  {
+    "key": "5x8",
+    "tags": [
+      "small"
+    ],
+    "name": "5 × 8",
+    "value": 40
+  },
+  {
+    "key": "6x8",
+    "tags": [
+      "small"
+    ],
+    "name": "6 × 8",
+    "value": 48
+  },
+  {
+    "key": "7x8",
+    "tags": [
+      "small"
+    ],
+    "name": "7 × 8",
+    "value": 56
+  },
+  {
+    "key": "8x8",
+    "tags": [
+      "small"
+    ],
+    "name": "8 × 8",
+    "value": 64
+  },
+  {
+    "key": "1x9",
+    "tags": [
+      "small"
+    ],
+    "name": "1 × 9",
+    "value": 9
+  },
+  {
+    "key": "2x9",
+    "tags": [
+      "small"
+    ],
+    "name": "2 × 9",
+    "value": 18
+  },
+  {
+    "key": "3x9",
+    "tags": [
+      "small"
+    ],
+    "name": "3 × 9",
+    "value": 27
+  },
+  {
+    "key": "4x9",
+    "tags": [
+      "small"
+    ],
+    "name": "4 × 9",
+    "value": 36
+  },
+  {
+    "key": "5x9",
+    "tags": [
+      "small"
+    ],
+    "name": "5 × 9",
+    "value": 45
+  },
+  {
+    "key": "6x9",
+    "tags": [
+      "small"
+    ],
+    "name": "6 × 9",
+    "value": 54
+  },
+  {
+    "key": "7x9",
+    "tags": [
+      "small"
+    ],
+    "name": "7 × 9",
+    "value": 63
+  },
+  {
+    "key": "8x9",
+    "tags": [
+      "small"
+    ],
+    "name": "8 × 9",
+    "value": 72
+  },
+  {
+    "key": "9x9",
+    "tags": [
+      "small"
+    ],
+    "name": "9 × 9",
+    "value": 81
+  },
+  {
+    "key": "1x10",
+    "tags": [
+      "small"
+    ],
+    "name": "1 × 10",
+    "value": 10
+  },
+  {
+    "key": "2x10",
+    "tags": [
+      "small"
+    ],
+    "name": "2 × 10",
+    "value": 20
+  },
+  {
+    "key": "3x10",
+    "tags": [
+      "small"
+    ],
+    "name": "3 × 10",
+    "value": 30
+  },
+  {
+    "key": "4x10",
+    "tags": [
+      "small"
+    ],
+    "name": "4 × 10",
+    "value": 40
+  },
+  {
+    "key": "5x10",
+    "tags": [
+      "small"
+    ],
+    "name": "5 × 10",
+    "value": 50
+  },
+  {
+    "key": "6x10",
+    "tags": [
+      "small"
+    ],
+    "name": "6 × 10",
+    "value": 60
+  },
+  {
+    "key": "7x10",
+    "tags": [
+      "small"
+    ],
+    "name": "7 × 10",
+    "value": 70
+  },
+  {
+    "key": "8x10",
+    "tags": [
+      "small"
+    ],
+    "name": "8 × 10",
+    "value": 80
+  },
+  {
+    "key": "9x10",
+    "tags": [
+      "small"
+    ],
+    "name": "9 × 10",
+    "value": 90
+  },
+  {
+    "key": "10x10",
+    "tags": [
+      "small"
+    ],
+    "name": "10 × 10",
+    "value": 100
+  },
+  {
+    "key": "1x11",
+    "tags": [
+      "large"
+    ],
+    "name": "1 × 11",
+    "value": 11
+  },
+  {
+    "key": "2x11",
+    "tags": [
+      "large"
+    ],
+    "name": "2 × 11",
+    "value": 22
+  },
+  {
+    "key": "3x11",
+    "tags": [
+      "large"
+    ],
+    "name": "3 × 11",
+    "value": 33
+  },
+  {
+    "key": "4x11",
+    "tags": [
+      "large"
+    ],
+    "name": "4 × 11",
+    "value": 44
+  },
+  {
+    "key": "5x11",
+    "tags": [
+      "large"
+    ],
+    "name": "5 × 11",
+    "value": 55
+  },
+  {
+    "key": "6x11",
+    "tags": [
+      "large"
+    ],
+    "name": "6 × 11",
+    "value": 66
+  },
+  {
+    "key": "7x11",
+    "tags": [
+      "large"
+    ],
+    "name": "7 × 11",
+    "value": 77
+  },
+  {
+    "key": "8x11",
+    "tags": [
+      "large"
+    ],
+    "name": "8 × 11",
+    "value": 88
+  },
+  {
+    "key": "9x11",
+    "tags": [
+      "large"
+    ],
+    "name": "9 × 11",
+    "value": 99
+  },
+  {
+    "key": "10x11",
+    "tags": [
+      "large"
+    ],
+    "name": "10 × 11",
+    "value": 110
+  },
+  {
+    "key": "11x11",
+    "tags": [
+      "large"
+    ],
+    "name": "11 × 11",
+    "value": 121
+  },
+  {
+    "key": "1x12",
+    "tags": [
+      "large"
+    ],
+    "name": "1 × 12",
+    "value": 12
+  },
+  {
+    "key": "2x12",
+    "tags": [
+      "large"
+    ],
+    "name": "2 × 12",
+    "value": 24
+  },
+  {
+    "key": "3x12",
+    "tags": [
+      "large"
+    ],
+    "name": "3 × 12",
+    "value": 36
+  },
+  {
+    "key": "4x12",
+    "tags": [
+      "large"
+    ],
+    "name": "4 × 12",
+    "value": 48
+  },
+  {
+    "key": "5x12",
+    "tags": [
+      "large"
+    ],
+    "name": "5 × 12",
+    "value": 60
+  },
+  {
+    "key": "6x12",
+    "tags": [
+      "large"
+    ],
+    "name": "6 × 12",
+    "value": 72
+  },
+  {
+    "key": "7x12",
+    "tags": [
+      "large"
+    ],
+    "name": "7 × 12",
+    "value": 84
+  },
+  {
+    "key": "8x12",
+    "tags": [
+      "large"
+    ],
+    "name": "8 × 12",
+    "value": 96
+  },
+  {
+    "key": "9x12",
+    "tags": [
+      "large"
+    ],
+    "name": "9 × 12",
+    "value": 108
+  },
+  {
+    "key": "10x12",
+    "tags": [
+      "large"
+    ],
+    "name": "10 × 12",
+    "value": 120
+  },
+  {
+    "key": "11x12",
+    "tags": [
+      "large"
+    ],
+    "name": "11 × 12",
+    "value": 132
+  },
+  {
+    "key": "12x12",
+    "tags": [
+      "large"
+    ],
+    "name": "12 × 12",
+    "value": 144
+  },
+  {
+    "key": "1x13",
+    "tags": [
+      "large"
+    ],
+    "name": "1 × 13",
+    "value": 13
+  },
+  {
+    "key": "2x13",
+    "tags": [
+      "large"
+    ],
+    "name": "2 × 13",
+    "value": 26
+  },
+  {
+    "key": "3x13",
+    "tags": [
+      "large"
+    ],
+    "name": "3 × 13",
+    "value": 39
+  },
+  {
+    "key": "4x13",
+    "tags": [
+      "large"
+    ],
+    "name": "4 × 13",
+    "value": 52
+  },
+  {
+    "key": "5x13",
+    "tags": [
+      "large"
+    ],
+    "name": "5 × 13",
+    "value": 65
+  },
+  {
+    "key": "6x13",
+    "tags": [
+      "large"
+    ],
+    "name": "6 × 13",
+    "value": 78
+  },
+  {
+    "key": "7x13",
+    "tags": [
+      "large"
+    ],
+    "name": "7 × 13",
+    "value": 91
+  },
+  {
+    "key": "8x13",
+    "tags": [
+      "large"
+    ],
+    "name": "8 × 13",
+    "value": 104
+  },
+  {
+    "key": "9x13",
+    "tags": [
+      "large"
+    ],
+    "name": "9 × 13",
+    "value": 117
+  },
+  {
+    "key": "10x13",
+    "tags": [
+      "large"
+    ],
+    "name": "10 × 13",
+    "value": 130
+  },
+  {
+    "key": "11x13",
+    "tags": [
+      "large"
+    ],
+    "name": "11 × 13",
+    "value": 143
+  },
+  {
+    "key": "12x13",
+    "tags": [
+      "large"
+    ],
+    "name": "12 × 13",
+    "value": 156
+  },
+  {
+    "key": "13x13",
+    "tags": [
+      "large"
+    ],
+    "name": "13 × 13",
+    "value": 169
+  },
+  {
+    "key": "1x14",
+    "tags": [
+      "large"
+    ],
+    "name": "1 × 14",
+    "value": 14
+  },
+  {
+    "key": "2x14",
+    "tags": [
+      "large"
+    ],
+    "name": "2 × 14",
+    "value": 28
+  },
+  {
+    "key": "3x14",
+    "tags": [
+      "large"
+    ],
+    "name": "3 × 14",
+    "value": 42
+  },
+  {
+    "key": "4x14",
+    "tags": [
+      "large"
+    ],
+    "name": "4 × 14",
+    "value": 56
+  },
+  {
+    "key": "5x14",
+    "tags": [
+      "large"
+    ],
+    "name": "5 × 14",
+    "value": 70
+  },
+  {
+    "key": "6x14",
+    "tags": [
+      "large"
+    ],
+    "name": "6 × 14",
+    "value": 84
+  },
+  {
+    "key": "7x14",
+    "tags": [
+      "large"
+    ],
+    "name": "7 × 14",
+    "value": 98
+  },
+  {
+    "key": "8x14",
+    "tags": [
+      "large"
+    ],
+    "name": "8 × 14",
+    "value": 112
+  },
+  {
+    "key": "9x14",
+    "tags": [
+      "large"
+    ],
+    "name": "9 × 14",
+    "value": 126
+  },
+  {
+    "key": "10x14",
+    "tags": [
+      "large"
+    ],
+    "name": "10 × 14",
+    "value": 140
+  },
+  {
+    "key": "11x14",
+    "tags": [
+      "large"
+    ],
+    "name": "11 × 14",
+    "value": 154
+  },
+  {
+    "key": "12x14",
+    "tags": [
+      "large"
+    ],
+    "name": "12 × 14",
+    "value": 168
+  },
+  {
+    "key": "13x14",
+    "tags": [
+      "large"
+    ],
+    "name": "13 × 14",
+    "value": 182
+  },
+  {
+    "key": "14x14",
+    "tags": [
+      "large"
+    ],
+    "name": "14 × 14",
+    "value": 196
+  },
+  {
+    "key": "1x15",
+    "tags": [
+      "large"
+    ],
+    "name": "1 × 15",
+    "value": 15
+  },
+  {
+    "key": "2x15",
+    "tags": [
+      "large"
+    ],
+    "name": "2 × 15",
+    "value": 30
+  },
+  {
+    "key": "3x15",
+    "tags": [
+      "large"
+    ],
+    "name": "3 × 15",
+    "value": 45
+  },
+  {
+    "key": "4x15",
+    "tags": [
+      "large"
+    ],
+    "name": "4 × 15",
+    "value": 60
+  },
+  {
+    "key": "5x15",
+    "tags": [
+      "large"
+    ],
+    "name": "5 × 15",
+    "value": 75
+  },
+  {
+    "key": "6x15",
+    "tags": [
+      "large"
+    ],
+    "name": "6 × 15",
+    "value": 90
+  },
+  {
+    "key": "7x15",
+    "tags": [
+      "large"
+    ],
+    "name": "7 × 15",
+    "value": 105
+  },
+  {
+    "key": "8x15",
+    "tags": [
+      "large"
+    ],
+    "name": "8 × 15",
+    "value": 120
+  },
+  {
+    "key": "9x15",
+    "tags": [
+      "large"
+    ],
+    "name": "9 × 15",
+    "value": 135
+  },
+  {
+    "key": "10x15",
+    "tags": [
+      "large"
+    ],
+    "name": "10 × 15",
+    "value": 150
+  },
+  {
+    "key": "11x15",
+    "tags": [
+      "large"
+    ],
+    "name": "11 × 15",
+    "value": 165
+  },
+  {
+    "key": "12x15",
+    "tags": [
+      "large"
+    ],
+    "name": "12 × 15",
+    "value": 180
+  },
+  {
+    "key": "13x15",
+    "tags": [
+      "large"
+    ],
+    "name": "13 × 15",
+    "value": 195
+  },
+  {
+    "key": "14x15",
+    "tags": [
+      "large"
+    ],
+    "name": "14 × 15",
+    "value": 210
+  },
+  {
+    "key": "15x15",
+    "tags": [
+      "large"
+    ],
+    "name": "15 × 15",
+    "value": 225
+  },
+  {
+    "key": "1x16",
+    "tags": [
+      "large"
+    ],
+    "name": "1 × 16",
+    "value": 16
+  },
+  {
+    "key": "2x16",
+    "tags": [
+      "large"
+    ],
+    "name": "2 × 16",
+    "value": 32
+  },
+  {
+    "key": "3x16",
+    "tags": [
+      "large"
+    ],
+    "name": "3 × 16",
+    "value": 48
+  },
+  {
+    "key": "4x16",
+    "tags": [
+      "large"
+    ],
+    "name": "4 × 16",
+    "value": 64
+  },
+  {
+    "key": "5x16",
+    "tags": [
+      "large"
+    ],
+    "name": "5 × 16",
+    "value": 80
+  },
+  {
+    "key": "6x16",
+    "tags": [
+      "large"
+    ],
+    "name": "6 × 16",
+    "value": 96
+  },
+  {
+    "key": "7x16",
+    "tags": [
+      "large"
+    ],
+    "name": "7 × 16",
+    "value": 112
+  },
+  {
+    "key": "8x16",
+    "tags": [
+      "large"
+    ],
+    "name": "8 × 16",
+    "value": 128
+  },
+  {
+    "key": "9x16",
+    "tags": [
+      "large"
+    ],
+    "name": "9 × 16",
+    "value": 144
+  },
+  {
+    "key": "10x16",
+    "tags": [
+      "large"
+    ],
+    "name": "10 × 16",
+    "value": 160
+  },
+  {
+    "key": "11x16",
+    "tags": [
+      "large"
+    ],
+    "name": "11 × 16",
+    "value": 176
+  },
+  {
+    "key": "12x16",
+    "tags": [
+      "large"
+    ],
+    "name": "12 × 16",
+    "value": 192
+  },
+  {
+    "key": "13x16",
+    "tags": [
+      "large"
+    ],
+    "name": "13 × 16",
+    "value": 208
+  },
+  {
+    "key": "14x16",
+    "tags": [
+      "large"
+    ],
+    "name": "14 × 16",
+    "value": 224
+  },
+  {
+    "key": "15x16",
+    "tags": [
+      "large"
+    ],
+    "name": "15 × 16",
+    "value": 240
+  },
+  {
+    "key": "16x16",
+    "tags": [
+      "large"
+    ],
+    "name": "16 × 16",
+    "value": 256
+  },
+  {
+    "key": "1x17",
+    "tags": [
+      "large"
+    ],
+    "name": "1 × 17",
+    "value": 17
+  },
+  {
+    "key": "2x17",
+    "tags": [
+      "large"
+    ],
+    "name": "2 × 17",
+    "value": 34
+  },
+  {
+    "key": "3x17",
+    "tags": [
+      "large"
+    ],
+    "name": "3 × 17",
+    "value": 51
+  },
+  {
+    "key": "4x17",
+    "tags": [
+      "large"
+    ],
+    "name": "4 × 17",
+    "value": 68
+  },
+  {
+    "key": "5x17",
+    "tags": [
+      "large"
+    ],
+    "name": "5 × 17",
+    "value": 85
+  },
+  {
+    "key": "6x17",
+    "tags": [
+      "large"
+    ],
+    "name": "6 × 17",
+    "value": 102
+  },
+  {
+    "key": "7x17",
+    "tags": [
+      "large"
+    ],
+    "name": "7 × 17",
+    "value": 119
+  },
+  {
+    "key": "8x17",
+    "tags": [
+      "large"
+    ],
+    "name": "8 × 17",
+    "value": 136
+  },
+  {
+    "key": "9x17",
+    "tags": [
+      "large"
+    ],
+    "name": "9 × 17",
+    "value": 153
+  },
+  {
+    "key": "10x17",
+    "tags": [
+      "large"
+    ],
+    "name": "10 × 17",
+    "value": 170
+  },
+  {
+    "key": "11x17",
+    "tags": [
+      "large"
+    ],
+    "name": "11 × 17",
+    "value": 187
+  },
+  {
+    "key": "12x17",
+    "tags": [
+      "large"
+    ],
+    "name": "12 × 17",
+    "value": 204
+  },
+  {
+    "key": "13x17",
+    "tags": [
+      "large"
+    ],
+    "name": "13 × 17",
+    "value": 221
+  },
+  {
+    "key": "14x17",
+    "tags": [
+      "large"
+    ],
+    "name": "14 × 17",
+    "value": 238
+  },
+  {
+    "key": "15x17",
+    "tags": [
+      "large"
+    ],
+    "name": "15 × 17",
+    "value": 255
+  },
+  {
+    "key": "16x17",
+    "tags": [
+      "large"
+    ],
+    "name": "16 × 17",
+    "value": 272
+  },
+  {
+    "key": "17x17",
+    "tags": [
+      "large"
+    ],
+    "name": "17 × 17",
+    "value": 289
+  },
+  {
+    "key": "1x18",
+    "tags": [
+      "large"
+    ],
+    "name": "1 × 18",
+    "value": 18
+  },
+  {
+    "key": "2x18",
+    "tags": [
+      "large"
+    ],
+    "name": "2 × 18",
+    "value": 36
+  },
+  {
+    "key": "3x18",
+    "tags": [
+      "large"
+    ],
+    "name": "3 × 18",
+    "value": 54
+  },
+  {
+    "key": "4x18",
+    "tags": [
+      "large"
+    ],
+    "name": "4 × 18",
+    "value": 72
+  },
+  {
+    "key": "5x18",
+    "tags": [
+      "large"
+    ],
+    "name": "5 × 18",
+    "value": 90
+  },
+  {
+    "key": "6x18",
+    "tags": [
+      "large"
+    ],
+    "name": "6 × 18",
+    "value": 108
+  },
+  {
+    "key": "7x18",
+    "tags": [
+      "large"
+    ],
+    "name": "7 × 18",
+    "value": 126
+  },
+  {
+    "key": "8x18",
+    "tags": [
+      "large"
+    ],
+    "name": "8 × 18",
+    "value": 144
+  },
+  {
+    "key": "9x18",
+    "tags": [
+      "large"
+    ],
+    "name": "9 × 18",
+    "value": 162
+  },
+  {
+    "key": "10x18",
+    "tags": [
+      "large"
+    ],
+    "name": "10 × 18",
+    "value": 180
+  },
+  {
+    "key": "11x18",
+    "tags": [
+      "large"
+    ],
+    "name": "11 × 18",
+    "value": 198
+  },
+  {
+    "key": "12x18",
+    "tags": [
+      "large"
+    ],
+    "name": "12 × 18",
+    "value": 216
+  },
+  {
+    "key": "13x18",
+    "tags": [
+      "large"
+    ],
+    "name": "13 × 18",
+    "value": 234
+  },
+  {
+    "key": "14x18",
+    "tags": [
+      "large"
+    ],
+    "name": "14 × 18",
+    "value": 252
+  },
+  {
+    "key": "15x18",
+    "tags": [
+      "large"
+    ],
+    "name": "15 × 18",
+    "value": 270
+  },
+  {
+    "key": "16x18",
+    "tags": [
+      "large"
+    ],
+    "name": "16 × 18",
+    "value": 288
+  },
+  {
+    "key": "17x18",
+    "tags": [
+      "large"
+    ],
+    "name": "17 × 18",
+    "value": 306
+  },
+  {
+    "key": "18x18",
+    "tags": [
+      "large"
+    ],
+    "name": "18 × 18",
+    "value": 324
+  },
+  {
+    "key": "1x19",
+    "tags": [
+      "large"
+    ],
+    "name": "1 × 19",
+    "value": 19
+  },
+  {
+    "key": "2x19",
+    "tags": [
+      "large"
+    ],
+    "name": "2 × 19",
+    "value": 38
+  },
+  {
+    "key": "3x19",
+    "tags": [
+      "large"
+    ],
+    "name": "3 × 19",
+    "value": 57
+  },
+  {
+    "key": "4x19",
+    "tags": [
+      "large"
+    ],
+    "name": "4 × 19",
+    "value": 76
+  },
+  {
+    "key": "5x19",
+    "tags": [
+      "large"
+    ],
+    "name": "5 × 19",
+    "value": 95
+  },
+  {
+    "key": "6x19",
+    "tags": [
+      "large"
+    ],
+    "name": "6 × 19",
+    "value": 114
+  },
+  {
+    "key": "7x19",
+    "tags": [
+      "large"
+    ],
+    "name": "7 × 19",
+    "value": 133
+  },
+  {
+    "key": "8x19",
+    "tags": [
+      "large"
+    ],
+    "name": "8 × 19",
+    "value": 152
+  },
+  {
+    "key": "9x19",
+    "tags": [
+      "large"
+    ],
+    "name": "9 × 19",
+    "value": 171
+  },
+  {
+    "key": "10x19",
+    "tags": [
+      "large"
+    ],
+    "name": "10 × 19",
+    "value": 190
+  },
+  {
+    "key": "11x19",
+    "tags": [
+      "large"
+    ],
+    "name": "11 × 19",
+    "value": 209
+  },
+  {
+    "key": "12x19",
+    "tags": [
+      "large"
+    ],
+    "name": "12 × 19",
+    "value": 228
+  },
+  {
+    "key": "13x19",
+    "tags": [
+      "large"
+    ],
+    "name": "13 × 19",
+    "value": 247
+  },
+  {
+    "key": "14x19",
+    "tags": [
+      "large"
+    ],
+    "name": "14 × 19",
+    "value": 266
+  },
+  {
+    "key": "15x19",
+    "tags": [
+      "large"
+    ],
+    "name": "15 × 19",
+    "value": 285
+  },
+  {
+    "key": "16x19",
+    "tags": [
+      "large"
+    ],
+    "name": "16 × 19",
+    "value": 304
+  },
+  {
+    "key": "17x19",
+    "tags": [
+      "large"
+    ],
+    "name": "17 × 19",
+    "value": 323
+  },
+  {
+    "key": "18x19",
+    "tags": [
+      "large"
+    ],
+    "name": "18 × 19",
+    "value": 342
+  },
+  {
+    "key": "19x19",
+    "tags": [
+      "large"
+    ],
+    "name": "19 × 19",
+    "value": 361
+  },
+  {
+    "key": "1x20",
+    "tags": [
+      "large"
+    ],
+    "name": "1 × 20",
+    "value": 20
+  },
+  {
+    "key": "2x20",
+    "tags": [
+      "large"
+    ],
+    "name": "2 × 20",
+    "value": 40
+  },
+  {
+    "key": "3x20",
+    "tags": [
+      "large"
+    ],
+    "name": "3 × 20",
+    "value": 60
+  },
+  {
+    "key": "4x20",
+    "tags": [
+      "large"
+    ],
+    "name": "4 × 20",
+    "value": 80
+  },
+  {
+    "key": "5x20",
+    "tags": [
+      "large"
+    ],
+    "name": "5 × 20",
+    "value": 100
+  },
+  {
+    "key": "6x20",
+    "tags": [
+      "large"
+    ],
+    "name": "6 × 20",
+    "value": 120
+  },
+  {
+    "key": "7x20",
+    "tags": [
+      "large"
+    ],
+    "name": "7 × 20",
+    "value": 140
+  },
+  {
+    "key": "8x20",
+    "tags": [
+      "large"
+    ],
+    "name": "8 × 20",
+    "value": 160
+  },
+  {
+    "key": "9x20",
+    "tags": [
+      "large"
+    ],
+    "name": "9 × 20",
+    "value": 180
+  },
+  {
+    "key": "10x20",
+    "tags": [
+      "large"
+    ],
+    "name": "10 × 20",
+    "value": 200
+  },
+  {
+    "key": "11x20",
+    "tags": [
+      "large"
+    ],
+    "name": "11 × 20",
+    "value": 220
+  },
+  {
+    "key": "12x20",
+    "tags": [
+      "large"
+    ],
+    "name": "12 × 20",
+    "value": 240
+  },
+  {
+    "key": "13x20",
+    "tags": [
+      "large"
+    ],
+    "name": "13 × 20",
+    "value": 260
+  },
+  {
+    "key": "14x20",
+    "tags": [
+      "large"
+    ],
+    "name": "14 × 20",
+    "value": 280
+  },
+  {
+    "key": "15x20",
+    "tags": [
+      "large"
+    ],
+    "name": "15 × 20",
+    "value": 300
+  },
+  {
+    "key": "16x20",
+    "tags": [
+      "large"
+    ],
+    "name": "16 × 20",
+    "value": 320
+  },
+  {
+    "key": "17x20",
+    "tags": [
+      "large"
+    ],
+    "name": "17 × 20",
+    "value": 340
+  },
+  {
+    "key": "18x20",
+    "tags": [
+      "large"
+    ],
+    "name": "18 × 20",
+    "value": 360
+  },
+  {
+    "key": "19x20",
+    "tags": [
+      "large"
+    ],
+    "name": "19 × 20",
+    "value": 380
+  },
+  {
+    "key": "20x20",
+    "tags": [
+      "large"
+    ],
+    "name": "20 × 20",
+    "value": 400
+  }
+]
