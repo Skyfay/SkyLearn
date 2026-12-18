@@ -116,16 +116,25 @@ export interface ProfileSource {
   timezone: string | null
 }
 
-export async function loadProfileSource(prisma: PrismaClient, userId: string, datasetsOf: (packs: string[]) => string[]): Promise<ProfileSource> {
+/**
+ * Loads what a public profile is built from. The work is bounded by the content (packIds, the packs
+ * of the content index), never by how many sessions the owner has stored: anyone can view a profile.
+ */
+export async function loadProfileSource(
+  prisma: PrismaClient,
+  userId: string,
+  packIds: readonly string[],
+  datasetsOf: (packs: string[]) => string[],
+): Promise<ProfileSource> {
   const [days, count, first, bests, sessions, setting] = await Promise.all([
     prisma.dailyStat.findMany({ where: { userId, reviews: { gt: 0 } }, orderBy: { date: "desc" }, take: MAX_DAYS, select: { date: true, reviews: true } }),
     prisma.dailyStat.count({ where: { userId, reviews: { gt: 0 } } }),
     prisma.dailyStat.findFirst({ where: { userId, reviews: { gt: 0 } }, orderBy: { date: "asc" }, select: { date: true } }),
     prisma.personalBest.findMany({ where: { userId, filterHash: "", format: "time-trial" }, select: { packId: true, scorePercent: true } }),
-    prisma.studySession.findMany({ where: { userId }, select: { packId: true }, distinct: ["packId"] }),
+    startedPacks(prisma, userId, packIds),
     prisma.notificationSetting.findUnique({ where: { userId }, select: { timezone: true } }),
   ])
-  const started = sessions.map((row) => row.packId)
+  const started = sessions
   const datasets = datasetsOf(started)
   const rows = datasets.length
     ? await prisma.cardState.findMany({
@@ -139,4 +148,16 @@ export async function loadProfileSource(prisma: PrismaClient, userId: string, da
     cards.set(row.datasetId, list)
   }
   return { days, dayCount: count, firstDay: first?.date ?? null, bests, started, cards, timezone: setting?.timezone ?? null }
+}
+
+/**
+ * The packs with at least one stored session: one index lookup per known pack. (Prisma's `distinct`
+ * would read every session of the owner and drop the duplicates in memory.)
+ */
+export async function startedPacks(prisma: PrismaClient, userId: string, packIds: readonly string[]): Promise<string[]> {
+  if (packIds.length === 0) return []
+  const rows = await prisma.$queryRaw<{ pack_id: string }[]>`
+    SELECT "p"."value" AS "pack_id" FROM json_each(${JSON.stringify(packIds)}) AS "p"
+    WHERE EXISTS (SELECT 1 FROM "study_session" AS "s" WHERE "s"."user_id" = ${userId} AND "s"."pack_id" = "p"."value")`
+  return rows.map((row) => row.pack_id)
 }
