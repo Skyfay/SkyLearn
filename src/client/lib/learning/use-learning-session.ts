@@ -201,7 +201,9 @@ export function useLearningSession(setup: SessionSetup) {
   const [, rerender] = useReducer((n: number) => n + 1, 0)
   if (!ref.current) {
     const now = Date.now()
-    const planned = planSession({ mode, items: pack.keys, cards: cards.current, now, random, newLimit })
+    // "Estimate" as the answer asks only the items that have a number to estimate (not in timed formats, which ask the pack).
+    const items = preference === "estimate" && !format && pack.keys.some(estimable) ? pack.keys.filter(estimable) : pack.keys
+    const planned = planSession({ mode, items, cards: cards.current, now, random, newLimit })
     // A time trial of a large pack asks a random part of it; survival stops at the upload limit.
     const plan =
       format === "time-trial" ? planned.slice(0, trialCount(pack.keys, pack.pack.timeTrialSize)) : lives !== null ? planned.slice(0, SURVIVAL_MAX_ANSWERS) : planned

@@ -108,3 +108,9 @@ test("all categories mixed: the time trial asks 50 random questions", async ({ p
   }
   await expect(page.getByTestId("summary")).toContainText("100 %")
 })
+
+test("estimate as the answer asks only the questions with a number", async ({ page }) => {
+  await page.goto("/learn/quiz-history?exercise=answer-question&mode=practice&answer=estimate")
+  await expect(page.getByTestId("session-count").first()).toHaveText("0 / 17")
+  await expect(page.locator("#estimate")).toBeVisible()
+})

@@ -1630,7 +1630,7 @@
   "search_hint_open": "zum Öffnen",
   "search_hint_close": "zum Schliessen",
   "answer_estimate": "Schätzen",
-  "answer_estimate_text": "Tippe eine Zahl; je näher, desto mehr Punkte. Fragen ohne Zahl sind Multiple Choice.",
+  "answer_estimate_text": "Nur die Fragen mit einer Zahl: Tippe sie ein; je näher, desto mehr Punkte.",
   "collection_quiz": "Allgemeinwissen",
   "group_everyday": "Alltag",
   "group_geography": "Geografie",

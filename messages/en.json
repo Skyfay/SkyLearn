@@ -1630,7 +1630,7 @@
   "search_hint_open": "to open",
   "search_hint_close": "to close",
   "answer_estimate": "Estimate",
-  "answer_estimate_text": "Type a number; the nearer it is, the more points. Questions without a number are multiple choice.",
+  "answer_estimate_text": "Only the questions with a number: type it; the nearer it is, the more points.",
   "collection_quiz": "General knowledge",
   "group_everyday": "Everyday life",
   "group_geography": "Geography",
