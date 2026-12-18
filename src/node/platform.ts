@@ -141,6 +141,39 @@ interface PlatformDeps {
   worker: ExportedHandler<Env>
 }
 
+/**
+ * The largest request body the server reads. Cloudflare caps bodies before the Worker runs and
+ * gives every request its own memory; one Node process has neither, so a body is read here, up to
+ * this size, before anything parses it. The app's own limits are far below (256 KiB at most).
+ */
+export const MAX_REQUEST_BYTES = 1024 * 1024
+
+/** The request's body if it stays within `max` bytes, else null; stops reading as soon as it is over. */
+export async function readBoundedBody(request: Request, max: number): Promise<Uint8Array | null> {
+  if (Number(request.headers.get("content-length") ?? 0) > max) return null
+  if (!request.body) return new Uint8Array()
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > max) {
+      await reader.cancel().catch(() => undefined)
+      return null
+    }
+    chunks.push(value)
+  }
+  const body = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) {
+    body.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return body
+}
+
 export function createPlatform({ config, db, worker }: PlatformDeps) {
   const facts = wranglerFacts()
   const assets = new StaticAssets(config.staticDir, { plainHttp: config.env.APP_URL?.trim().toLowerCase().startsWith("http:") })
@@ -170,7 +203,13 @@ export function createPlatform({ config, db, worker }: PlatformDeps) {
     headers.delete("cf-connecting-ip")
     const ip = clientIp(incoming, socketAddress, config.clientIpHeader)
     if (ip) headers.set("cf-connecting-ip", ip.replace(/^::ffff:(?=\d+\.)/, ""))
-    const request = new Request(incoming, { headers })
+    let body: Uint8Array | undefined
+    if (incoming.body) {
+      const bounded = await readBoundedBody(incoming, MAX_REQUEST_BYTES).catch(() => null)
+      if (!bounded) return new Response("Payload Too Large", { status: 413, headers: { connection: "close" } })
+      body = bounded
+    }
+    const request = new Request(incoming, { headers, ...(body ? { body } : {}) })
 
     const url = new URL(request.url)
     const { pathname } = url

@@ -96,8 +96,9 @@ export function buildProfile(owner: PublicOwner, source: ProfileSource, index: C
           count++
           known.add(`${pack.dataset}\u0000${key}`)
         }
+      // A topic's gem comes from the personal bests, so it stays hidden when the gems section is off.
       let gem = 0
-      for (const best of source.bests) if (best.packId === packId) gem = Math.max(gem, gemTier(best.scorePercent))
+      if (sections.gems) for (const best of source.bests) if (best.packId === packId) gem = Math.max(gem, gemTier(best.scorePercent))
       const topic: PublicTopic = { packId, known: count, count: pack.items.length, gem: gem as PublicTopic["gem"] }
       if (sections.map && pack.exercises.some((exercise) => exercise.modules.includes("map-tap"))) topic.map = Object.fromEntries(levels)
       topics.push(topic)
