@@ -1,0 +1,43 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "quiz-language",
+  "dataset": "general-knowledge",
+  "title": {
+    "en": "Quiz: Language",
+    "de": "Quiz: Sprache"
+  },
+  "shortTitle": {
+    "en": "Questions",
+    "de": "Fragen"
+  },
+  "description": {
+    "en": "General knowledge questions on language: pick the right one of four answers.",
+    "de": "Allgemeinwissen aus dem Bereich Sprache: Wähle die richtige von vier Antworten."
+  },
+  "collection": "quiz",
+  "group": "language",
+  "filter": {
+    "tags": [
+      "language"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "answer-question",
+      "prompt": "name",
+      "answer": "answer",
+      "modules": [
+        {
+          "type": "multiple-choice",
+          "config": {
+            "distractors": [
+              "wrong1",
+              "wrong2",
+              "wrong3"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -30,6 +30,25 @@ export function progressQuery(datasetId: string, userId: string | undefined) {
   })
 }
 
+interface AllProgressResponse {
+  now: number
+  datasets: Record<string, ProgressResponse["cards"]>
+}
+
+/** The card states of every dataset in one request (start page, topics, statistics). */
+export function allProgressQuery(userId: string | undefined) {
+  return queryOptions({
+    queryKey: ["progress", "all", userId ?? "guest"],
+    queryFn: async (): Promise<AllProgressResponse> => {
+      if (!userId) return { now: Date.now(), datasets: {} }
+      const { data, error } = await apiFetch<AllProgressResponse>("/api/progress")
+      if (error) throw error
+      return data
+    },
+    staleTime: 30_000,
+  })
+}
+
 /** Card states by exercise id, then item key. */
 export type CardsByExercise = Map<string, Map<string, CardState>>
 

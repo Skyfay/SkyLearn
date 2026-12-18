@@ -23,6 +23,11 @@ export type ExerciseModule = {
 
 const shown: readonly PropertyType[] = ["text", "number", "image"]
 
+/** Options of a multiple-choice task: the answer and three others. */
+export const CHOICE_COUNT = 4
+
+const propertyName = z.string().regex(/^[a-z][a-zA-Z0-9]*$/)
+
 export const EXERCISE_MODULES = {
   flashcard: {
     type: "flashcard",
@@ -32,7 +37,9 @@ export const EXERCISE_MODULES = {
   },
   "multiple-choice": {
     type: "multiple-choice",
-    configSchema: z.strictObject({}),
+    // Without config the other options are answers of other items of the pack. `distractors`
+    // names text properties of the item itself that hold its wrong answers (quiz questions).
+    configSchema: z.strictObject({ distractors: z.array(propertyName).min(1).max(CHOICE_COUNT - 1).optional() }),
     promptTypes: shown,
     answerTypes: shown,
   },
@@ -63,6 +70,15 @@ export const EXERCISE_MODULES = {
     promptTypes: ["text"],
     answerTypes: ["number"],
   },
+  estimate: {
+    type: "estimate",
+    // Type a number; points by how near it is (estimatePoints). `value` and `tolerance` name number
+    // properties, `unit` an optional text property shown after the field. Only items with a value
+    // are asked this way; the others fall back to another module of the exercise.
+    configSchema: z.strictObject({ value: propertyName, tolerance: propertyName, unit: propertyName.optional() }),
+    promptTypes: shown,
+    answerTypes: ["text", "number"],
+  },
   order: {
     type: "order",
     // Puts several items in order by a number, smallest first (planets by distance from the Sun).
@@ -87,9 +103,24 @@ export type Difficulty = (typeof DIFFICULTIES)[number]
 /** Modules that offer a difficulty choice. */
 export const MODULES_WITH_DIFFICULTY: readonly ExerciseModuleType[] = ["map-tap", "table-tap"]
 
-/** Timed formats of a session. A time trial asks every item of the pack once, as fast as possible. */
-export const SESSION_FORMATS = ["time-trial"] as const
+/**
+ * Timed formats of a session. A time trial asks every item of the pack once, as fast as possible.
+ * Survival asks one item after another with a time limit per question until the lives (3 or 5)
+ * are gone or every item was asked; its best is the points it collected.
+ */
+export const SESSION_FORMATS = ["time-trial", "survival-3", "survival-5"] as const
 export type SessionFormat = (typeof SESSION_FORMATS)[number]
+
+/** Lives of a survival format, or null for other formats. */
+export function survivalLives(format: SessionFormat | undefined): number | null {
+  return format === "survival-3" ? 3 : format === "survival-5" ? 5 : null
+}
+
+/** Modules a survival session asks with: one question at a time. */
+export const SURVIVAL_MODULES: readonly ExerciseModuleType[] = ["multiple-choice", "estimate"]
+
+/** Time per question in a survival session; a question not answered in time costs a life. */
+export const QUESTION_TIME_LIMIT_MS: Partial<Record<ExerciseModuleType, number>> = { "multiple-choice": 20_000, estimate: 30_000 }
 
 export const EXERCISE_MODULE_TYPES = Object.keys(EXERCISE_MODULES) as ExerciseModuleType[]
 

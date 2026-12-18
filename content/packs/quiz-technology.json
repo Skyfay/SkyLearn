@@ -1,0 +1,51 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "quiz-technology",
+  "dataset": "general-knowledge",
+  "title": {
+    "en": "Quiz: Technology",
+    "de": "Quiz: Technik"
+  },
+  "shortTitle": {
+    "en": "Questions",
+    "de": "Fragen"
+  },
+  "description": {
+    "en": "General knowledge questions on technology: pick the right one of four answers, or estimate a number.",
+    "de": "Allgemeinwissen aus dem Bereich Technik: Wähle die richtige von vier Antworten oder schätze eine Zahl."
+  },
+  "collection": "quiz",
+  "group": "technology",
+  "filter": {
+    "tags": [
+      "technology"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "answer-question",
+      "prompt": "name",
+      "answer": "answer",
+      "modules": [
+        {
+          "type": "multiple-choice",
+          "config": {
+            "distractors": [
+              "wrong1",
+              "wrong2",
+              "wrong3"
+            ]
+          }
+        },
+        {
+          "type": "estimate",
+          "config": {
+            "value": "value",
+            "tolerance": "tolerance",
+            "unit": "unit"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -165,7 +165,7 @@ export async function loadUserDetail(prisma: PrismaClient, adminUserIds: readonl
     prisma.dailyStat.aggregate({ where: { userId }, _sum: { reviews: true } }),
     prisma.cardState.count({ where: { userId, reps: { gt: 0 } } }),
     prisma.dailyStat.findMany({ where: { userId, reviews: { gt: 0 } }, select: { date: true }, orderBy: { date: "desc" }, take: 400 }),
-    prisma.personalBest.findMany({ where: { userId }, select: { scorePercent: true } }),
+    prisma.personalBest.findMany({ where: { userId, format: "time-trial" }, select: { scorePercent: true } }),
     prisma.adminAuditLog.findMany({ where: { targetUserId: userId }, orderBy: { createdAt: "desc" }, take: 20 }),
   ])
   const actorIds = [...new Set(audit.map((row) => row.actorUserId))]

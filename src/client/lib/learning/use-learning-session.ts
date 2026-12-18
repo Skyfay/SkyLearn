@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef } from "react"
-import type { Difficulty, ExerciseModuleType, SessionFormat } from "@shared/exercises/registry"
+import { QUESTION_TIME_LIMIT_MS, SURVIVAL_MODULES, survivalLives, type Difficulty, type ExerciseModuleType, type SessionFormat } from "@shared/exercises/registry"
 import { checkTypedAnswer, type TypedCandidate } from "@shared/learning/answer"
+import { estimatePoints, parseEstimate } from "@shared/learning/estimate"
 import { applyAnswer, schedulesCard, type CardState, type Scheduler } from "@shared/learning/fsrs"
-import { checkOrder, expectedOrder, MATCH_PAIRS, MAX_REPEATS, moduleFor, ORDER_SIZE, pickChoices, planSession, requeue, shuffle, shuffleUnsorted, typeInHelp, type AnswerPreference, type Random, type TypeInHelp } from "@shared/learning/plan"
+import { checkOrder, expectedOrder, MATCH_PAIRS, MAX_REPEATS, moduleFor, ORDER_SIZE, OWN_CHOICE_PREFIX, ownChoices, pickChoices, planSession, requeue, shuffle, shuffleUnsorted, typeInHelp, type AnswerPreference, type Random, type TypeInHelp } from "@shared/learning/plan"
 import { affectsSchedule, MAP_ATTEMPTS, rateAnswer, type SessionMode } from "@shared/learning/rating"
 import type { SessionUpload, UploadAnswer } from "@shared/learning/upload"
 import { itemNumber, itemText, type ContentExercise, type LoadedPack } from "@/lib/content"
@@ -19,6 +20,10 @@ export const MAP_END_PAUSE_MS = 1600
 export type SingleModule = Exclude<ExerciseModuleType, "match" | "flashcard" | "map-tap" | "table-tap" | "order">
 
 export type Task =
+  /**
+   * multiple-choice, type-in or estimate. `choices` are item keys, or "#<property>" for a wrong
+   * answer the item brings itself (quiz questions, see ownChoices).
+   */
   | { kind: "single"; key: string; module: SingleModule; choices: string[]; /** type-in only. */ help: TypeInHelp }
   | { kind: "match"; keys: string[]; names: string[] }
   /** map-tap on a map, table-tap on the periodic table: tap the item, three tries. */
@@ -62,6 +67,11 @@ export interface Feedback {
   nextDue: number | null
   /** The item comes back later in this session. */
   again: boolean
+  /** estimate: the number typed (NaN for "I don't know") and the points it earned. */
+  guess?: number
+  points?: number
+  /** Survival: the time ran out before an answer. */
+  timeout?: boolean
 }
 
 export interface MatchFeedback {
@@ -97,6 +107,8 @@ export interface SessionState {
   missed: string[]
   lastMatchAt: number
   map: MapState
+  /** Survival: lives left (null in other sessions). The session ends when they are gone. */
+  lives: number | null
 }
 
 export interface SessionSetup {
@@ -131,12 +143,19 @@ export function useLearningSession(setup: SessionSetup) {
   const valueOf = (key: string) => itemNumber(pack.items.get(key), exercise.answer)
   const answerText = (key: string) => itemText(pack.items.get(key), exercise.answer)
   const orderSize = Number(exercise.modules.find((m) => m.type === "order")?.config?.size ?? ORDER_SIZE)
+  const distractors = exercise.modules.find((m) => m.type === "multiple-choice")?.config?.distractors as string[] | undefined
+  const estimateConfig = exercise.modules.find((m) => m.type === "estimate")?.config as { value: string; tolerance: string; unit?: string } | undefined
+  const estimable = (key: string) => !!estimateConfig && Number.isFinite(itemNumber(pack.items.get(key), estimateConfig.value))
+  const lives = survivalLives(format)
+  // Survival asks one question at a time.
+  const survivalModules = modules.filter((module) => SURVIVAL_MODULES.includes(module))
+  const askable = lives !== null && survivalModules.length ? survivalModules : modules
 
   const makeTask = useCallback(
     (queue: string[]): { task: Task | null; queue: string[] } => {
       if (!queue.length) return { task: null, queue }
       const [key, ...rest] = queue
-      const module = moduleFor(modules, preference, cards.current.get(key))
+      const module = moduleFor(askable, lives !== null ? "auto" : preference, cards.current.get(key), estimable(key))
       if (module === "map-tap" || module === "table-tap") return { task: { kind: "map", key, module }, queue: rest }
       if (module === "order") {
         // The board takes the next items of the queue; other items of the pack fill it up.
@@ -163,8 +182,9 @@ export function useLearningSession(setup: SessionSetup) {
         }
         if (keys.length >= 2) return { task: { kind: "match", keys: shuffle(keys, random), names: shuffle(keys, random) }, queue: left }
       }
-      const single: SingleModule = module === "type-in" ? "type-in" : "multiple-choice"
-      const choices = single === "multiple-choice" ? pickChoices(key, pack.keys, similar, random, undefined, answerText) : []
+      const single: SingleModule = module === "type-in" || module === "estimate" ? module : "multiple-choice"
+      const choices =
+        single !== "multiple-choice" ? [] : distractors ? ownChoices(key, distractors, random) : pickChoices(key, pack.keys, similar, random, undefined, answerText)
       // Suggestions only make sense for names, not for numbers.
       const help = textAnswer ? typeInHelp(cards.current.get(key)) : "free"
       return { task: { kind: "single", key, module: single, choices, help }, queue: rest }
@@ -198,6 +218,7 @@ export function useLearningSession(setup: SessionSetup) {
       missed: [],
       lastMatchAt: now,
       map: { misses: [], results: {}, revealed: null, wrong: null, pickId: 0, ending: false, zoomedAt: now },
+      lives,
     }
   }
   const state = ref.current
@@ -235,10 +256,26 @@ export function useLearningSession(setup: SessionSetup) {
   )
 
   /** Stores one answer: rating, local card update, requeue after a mistake. */
-  const commit = (s: SessionState, key: string, module: ExerciseModuleType, correct: boolean, givenKey: string | null, durationMs: number, typo: boolean, at: number, attempt?: number, assisted?: boolean) => {
+  const commit = (
+    s: SessionState,
+    key: string,
+    module: ExerciseModuleType,
+    correct: boolean,
+    givenKey: string | null,
+    durationMs: number,
+    typo: boolean,
+    at: number,
+    attempt?: number,
+    assisted?: boolean,
+    points?: number,
+  ) => {
+    // Survival: an answer can never take longer than its question's time.
+    const limit = lives !== null ? QUESTION_TIME_LIMIT_MS[module] : undefined
+    durationMs = Math.min(durationMs, limit ?? 600_000)
     const rating = rateAnswer(module, { correct, durationMs, typo, difficulty, assisted })
-    const answer: UploadAnswer = { itemKey: key, exerciseId: exercise.id, module, correct, rating, givenKey, durationMs: Math.min(durationMs, 600_000), answeredAt: at }
+    const answer: UploadAnswer = { itemKey: key, exerciseId: exercise.id, module, correct, rating, givenKey, durationMs, answeredAt: at }
     if (attempt !== undefined) answer.attempt = attempt
+    if (points !== undefined) answer.points = points
     const before = cards.current.get(key)
     const affects = schedulesCard(before, { affectsSchedule: affectsSchedule(mode, correct), answeredAt: at })
     const next = applyAnswer(sched, before, { correct, rating, affectsSchedule: affects, answeredAt: at })
@@ -246,20 +283,78 @@ export function useLearningSession(setup: SessionSetup) {
     const count = repeats.current.get(key) ?? 0
     const again = !correct && mode === "learn" && count < MAX_REPEATS
     if (again) repeats.current.set(key, count + 1)
-    return { answer, again, nextDue: affects ? next.due : null, queue: again ? requeue(s.queue, key) : s.queue }
+    return { answer, again, nextDue: affects ? next.due : null, queue: again ? requeue(s.queue, key) : s.queue, lives: s.lives === null || correct ? s.lives : s.lives - 1 }
   }
 
-  /** multiple-choice: the picked key. */
-  const choose = (givenKey: string) => {
+  /** multiple-choice: the picked choice (an item key, or "#<property>" for one of the item's own wrong answers). */
+  const choose = (choice: string) => {
     setState((s) => {
-      if (s.phase !== "task" || s.task?.kind !== "single") return s
+      if (s.phase !== "task" || s.task?.kind !== "single" || s.task.module !== "multiple-choice") return s
       const at = Date.now()
       const key = s.task.key
-      const correct = givenKey === key
+      const correct = choice === key
+      // An own wrong answer is no item, so it names none (confusion statistics).
+      const givenKey = choice.startsWith(OWN_CHOICE_PREFIX) ? null : choice
       const c = commit(s, key, s.task.module, correct, givenKey, at - s.shownAt, false, at)
       const answers = [...s.answers, c.answer]
       record(answers, s.startedAt, s.id, true)
-      return { ...s, phase: "feedback", answers, queue: c.queue, done: s.done + 1, feedback: { correct, key, givenKey, typo: false, nextDue: c.nextDue, again: c.again } }
+      return {
+        ...s,
+        phase: "feedback",
+        answers,
+        queue: c.queue,
+        lives: c.lives,
+        done: s.done + 1,
+        feedback: { correct, key, givenKey: choice, typo: false, nextDue: c.nextDue, again: c.again },
+      }
+    })
+  }
+
+  /** estimate: the typed number; "" means "I don't know" (no points). */
+  const estimate = (input: string) => {
+    setState((s) => {
+      if (s.phase !== "task" || s.task?.kind !== "single" || s.task.module !== "estimate" || !estimateConfig) return s
+      const at = Date.now()
+      const key = s.task.key
+      const item = pack.items.get(key)
+      const guess = input.trim() ? parseEstimate(input, getLocale()) : Number.NaN
+      if (input.trim() && Number.isNaN(guess)) return s
+      const points = estimatePoints(guess, itemNumber(item, estimateConfig.value), itemNumber(item, estimateConfig.tolerance))
+      const correct = points === 1
+      const c = commit(s, key, "estimate", correct, null, at - s.shownAt, false, at, undefined, undefined, points)
+      const answers = [...s.answers, c.answer]
+      record(answers, s.startedAt, s.id, true)
+      return {
+        ...s,
+        phase: "feedback",
+        answers,
+        queue: c.queue,
+        lives: c.lives,
+        done: s.done + 1,
+        feedback: { correct, key, givenKey: null, typo: false, nextDue: c.nextDue, again: c.again, guess, points },
+      }
+    })
+  }
+
+  /** Survival: the time of the question ran out; it counts as wrong. */
+  const timeout = () => {
+    setState((s) => {
+      if (s.phase !== "task" || s.task?.kind !== "single" || s.lives === null) return s
+      const at = Date.now()
+      const { key, module } = s.task
+      const limit = QUESTION_TIME_LIMIT_MS[module] ?? at - s.shownAt
+      const c = commit(s, key, module, false, null, limit, false, at, undefined, undefined, module === "estimate" ? 0 : undefined)
+      const answers = [...s.answers, c.answer]
+      record(answers, s.startedAt, s.id, true)
+      return {
+        ...s,
+        phase: "feedback",
+        answers,
+        queue: c.queue,
+        lives: c.lives,
+        done: s.done + 1,
+        feedback: { correct: false, key, givenKey: null, typo: false, nextDue: c.nextDue, again: c.again, timeout: true, ...(module === "estimate" ? { guess: Number.NaN, points: 0 } : {}) },
+      }
     })
   }
 
@@ -282,6 +377,7 @@ export function useLearningSession(setup: SessionSetup) {
         phase: "feedback",
         answers,
         queue: c.queue,
+        lives: c.lives,
         done: s.done + 1,
         feedback: { correct: result.correct, key, givenKey: result.matchedKey, typo: result.typo, nextDue: c.nextDue, again: c.again },
       }
@@ -411,7 +507,8 @@ export function useLearningSession(setup: SessionSetup) {
   const next = () => {
     setState((s) => {
       if (s.phase !== "feedback") return s
-      const { task, queue } = makeTask(s.queue)
+      // Survival ends with the last life.
+      const { task, queue } = s.lives === 0 ? { task: null, queue: s.queue } : makeTask(s.queue)
       if (!task) {
         record(s.answers, s.startedAt, s.id, false)
         return { ...s, phase: "done", task: null, queue, feedback: null, matchFeedback: null, orderFeedback: null }
@@ -439,5 +536,6 @@ export function useLearningSession(setup: SessionSetup) {
   // A map item waiting for its click after the third miss is already answered.
   const open = (task: Task) => (task.kind === "match" ? task.keys.length - state.matched.length : task.kind === "order" ? task.scored.length : task.kind === "map" && (state.map.revealed || state.map.ending) ? 0 : 1)
   const remaining = state.queue.length + (state.task && state.phase === "task" ? open(state.task) : state.task?.kind === "match" ? open(state.task) : 0)
-  return { state, choose, type, pair, arrange, pick, zoomed, next, quit, close, total: state.done + remaining, cards: cards.current }
+  const timeLimit = lives !== null && state.task?.kind === "single" ? (QUESTION_TIME_LIMIT_MS[state.task.module] ?? null) : null
+  return { state, choose, estimate, timeout, type, pair, arrange, pick, zoomed, next, quit, close, total: state.done + remaining, cards: cards.current, lives, timeLimit }
 }

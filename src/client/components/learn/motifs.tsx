@@ -189,6 +189,27 @@ function Numbers({ className, style }: MotifProps) {
   )
 }
 
+/** A quiz card: a question bubble over four answer buttons, one of them marked. */
+function Quiz({ className, style }: MotifProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 200 150" preserveAspectRatio="xMaxYMid meet" className={className} style={style}>
+      <g stroke="currentColor" strokeOpacity={0.5} fill="none" strokeWidth={1.2} strokeLinejoin="round">
+        <path d="M60 12 H176 a8 8 0 0 1 8 8 V50 a8 8 0 0 1 -8 8 H96 L84 70 V58 H60 a8 8 0 0 1 -8 -8 V20 a8 8 0 0 1 8 -8 Z" className="fill-foreground" fillOpacity={0.04} />
+        <line x1="68" y1="28" x2="160" y2="28" strokeOpacity={0.3} />
+        <line x1="68" y1="42" x2="136" y2="42" strokeOpacity={0.3} />
+        {[
+          [52, 82],
+          [122, 82],
+          [52, 114],
+          [122, 114],
+        ].map(([x, y], i) => (
+          <rect key={i} x={x} y={y} width="62" height="24" rx="6" className={i === 1 ? "fill-primary" : undefined} fillOpacity={i === 1 ? 0.18 : undefined} />
+        ))}
+      </g>
+    </svg>
+  )
+}
+
 /** The countries of the regions collection as outlines: Germany, and Switzerland south of it. */
 function Regions({ className, style }: MotifProps) {
   return (
@@ -206,6 +227,7 @@ const motifs: Record<string, (props: MotifProps) => ReactNode> = {
   chemistry: PeriodicTable,
   space: Orbits,
   numbers: Numbers,
+  quiz: Quiz,
 }
 
 /**
@@ -217,6 +239,7 @@ const groupMotifs: Record<string, (props: MotifProps) => ReactNode> = {
   mythology: Temple,
   space: Orbits,
   chemistry: PeriodicTable,
+  quiz: Quiz,
 }
 
 export const hasGroupMotif = (collection: string) => collection in groupMotifs

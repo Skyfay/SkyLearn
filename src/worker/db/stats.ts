@@ -1,7 +1,7 @@
 import type { PrismaClient } from "./client"
 
 // Read-only statistics of one learner for the overview and the statistics page. Card states are
-// not part of it: the client already loads them per dataset (/api/progress) and adds the answers
+// not part of it: the client already loads them (/api/progress) and adds the answers
 // still waiting on the device.
 
 /** Days of daily totals sent at most: about three years, enough for the record streak. */
@@ -46,7 +46,8 @@ export async function loadLearnerStats(prisma: PrismaClient, userId: string): Pr
     prisma.dailyStat.findMany({ where: { userId }, orderBy: { date: "desc" }, take: MAX_DAYS }),
     prisma.dailyStat.aggregate({ where: { userId }, _sum: { reviews: true, correct: true, durationMs: true } }),
     prisma.studySession.count({ where: { userId } }),
-    prisma.personalBest.findMany({ where: { userId, filterHash: "" } }),
+    // Only time trials earn gems; survival bests are points and stay on their pack.
+    prisma.personalBest.findMany({ where: { userId, filterHash: "", format: "time-trial" } }),
     prisma.review.groupBy({
       by: ["datasetId", "itemKey", "givenKey"],
       where: { userId, correct: false, givenKey: { not: null } },

@@ -1,4 +1,4 @@
-import { AtomIcon, Building2Icon, FlagIcon, GlobeIcon, LandmarkIcon, LayersIcon, MapIcon, OrbitIcon, ShieldIcon, type LucideIcon } from "lucide-react"
+import { AtomIcon, BrainIcon, Building2Icon, FlagIcon, GlobeIcon, LandmarkIcon, LayersIcon, MapIcon, OrbitIcon, ShieldIcon, type LucideIcon } from "lucide-react"
 import type { Difficulty } from "@shared/exercises/registry"
 import type { ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
@@ -41,6 +41,7 @@ const exercises: Record<string, { title: () => string; text: () => string; quest
     text: m.exercise_region_capital_on_map_text,
     question: m.exercise_region_capital_on_map_question,
   },
+  "answer-question": { title: m.exercise_answer_question_title, text: m.exercise_answer_question_text, question: m.exercise_answer_question_question },
   "locate-city": { title: m.exercise_locate_city_title, text: m.exercise_locate_city_text, question: m.exercise_locate_city_question },
 }
 
@@ -60,6 +61,7 @@ const answers: Record<AnswerPreference, { title: () => string; text: () => strin
   auto: { title: m.answer_auto, text: m.answer_auto_text },
   "multiple-choice": { title: m.answer_multiple_choice, text: m.answer_multiple_choice_text },
   "type-in": { title: m.answer_type_in, text: m.answer_type_in_text },
+  estimate: { title: m.answer_estimate, text: m.answer_estimate_text },
   match: { title: m.answer_match, text: m.answer_match_text },
   flashcard: undefined,
   "map-tap": undefined,
@@ -81,10 +83,11 @@ const collections: Record<string, () => string> = {
   mythology: m.collection_mythology,
   space: m.collection_space,
   chemistry: m.collection_chemistry,
+  quiz: m.collection_quiz,
 }
 
 /** Collections in the order the sidebar and the start page list them; others follow by id. */
-const COLLECTION_ORDER = ["geography", "regions", "mythology", "space", "chemistry"]
+const COLLECTION_ORDER = ["geography", "regions", "mythology", "space", "chemistry", "quiz"]
 
 /** The ids of the collections of these packs, in display order. */
 export function collectionIds(packs: readonly { collection: string }[]): string[] {
@@ -96,7 +99,7 @@ export function collectionTitle(id: string): string {
   return collections[id]?.() ?? id
 }
 
-const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, regions: MapIcon, mythology: LandmarkIcon, space: OrbitIcon, chemistry: AtomIcon }
+const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, regions: MapIcon, mythology: LandmarkIcon, space: OrbitIcon, chemistry: AtomIcon, quiz: BrainIcon }
 
 const kindIcons: Record<string, LucideIcon> = { countries: GlobeIcon, flags: FlagIcon, capitals: Building2Icon, "coats-of-arms": ShieldIcon, cantons: MapIcon, states: MapIcon, "top-20-cities": Building2Icon, "big-cities": Building2Icon }
 
@@ -109,6 +112,7 @@ export function kindIcon(kind: string, collection: string): LucideIcon {
 export function collectionSummary(id: string, groups: number, packs: number): string {
   if (groups <= 1) return m.collection_summary_packs({ packs })
   if (id === "regions") return m.collection_summary_countries({ groups, packs })
+  if (id === "quiz") return m.collection_summary_categories({ groups, packs })
   return id === "geography" ? m.collection_summary({ groups, packs }) : m.collection_summary_areas({ groups, packs })
 }
 
@@ -131,6 +135,27 @@ const groups: [string, () => string][] = [
   ["planets", m.group_planets],
   ["moons", m.group_moons],
   ["periodic-table", m.group_periodic_table],
+  // General knowledge, one group per category.
+  ["everyday", m.group_everyday],
+  ["geography", m.group_geography],
+  ["history", m.group_history],
+  ["politics", m.group_politics],
+  ["economy", m.group_economy],
+  ["science", m.group_science],
+  ["biology", m.group_biology],
+  ["medicine", m.group_medicine],
+  ["maths", m.group_maths],
+  ["technology", m.group_technology],
+  ["language", m.group_language],
+  ["literature", m.group_literature],
+  ["art-music", m.group_art_music],
+  ["film", m.group_film],
+  ["games", m.group_games],
+  ["internet", m.group_internet],
+  ["sport", m.group_sport],
+  ["food", m.group_food],
+  ["religion-myths", m.group_religion_myths],
+  ["riddles", m.group_riddles],
 ]
 
 export function groupTitle(id: string): string {
