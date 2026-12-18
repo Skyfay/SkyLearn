@@ -16,8 +16,8 @@ If you only want to learn, use skylearn.app. If you want control over the data, 
 - **Exercises.** Each item can be practised in several ways, for example finding a country on the map, naming it, or picking its flag.
 - **Spaced repetition.** Every answer updates a schedule based on [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm). "Learn today" collects what is due.
 - **Progress.** Items move from new to learning, consolidated and mastered. Packs earn gem badges from Topaz (50 %) to Diamond (100 %) in the time trial, which asks every item of a pack once against the clock.
-- **Survival.** Packs with one question at a time can also be played as survival: a time limit per question and three or five lives, until the last life is gone. Its best is the points collected.
-- **General knowledge.** Quiz questions by category, each with four answers to pick from; questions with a number are estimated, and the nearer the estimate, the more points.
+- **Survival.** Almost every exercise can also be played as survival: one item at a time with a time limit, three or five lives, until the last life is gone (on the map the first tap counts). Its best is the points collected; the summary also shows the longest streak.
+- **General knowledge.** Quiz questions by category or all categories mixed, each with four answers to pick from; questions with a number are estimated, and the nearer the estimate, the more points. The mixed pack's time trial asks 50 random questions.
 
 ## What it is built with
 

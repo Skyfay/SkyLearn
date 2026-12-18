@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { estimatePoints, parseEstimate } from "./estimate"
 import { moduleFor, OWN_CHOICE_PREFIX, ownChoices, seededRandom } from "./plan"
 import { isRatingAllowed, rateAnswer } from "./rating"
-import { answerWeight, isCompleteRun, runScore, scorePercent, survivalScore } from "./score"
+import { answerWeight, isCompleteRun, longestStreak, runScore, scorePercent, SURVIVAL_MAX_ANSWERS, survivalScore, trialCount } from "./score"
 import { checkUpload, sessionUploadSchema, type ContentIndex, type SessionUpload, type UploadAnswer } from "./upload"
 
 // Quiz questions: wrong answers from the item itself, estimates with points, survival runs.
@@ -144,5 +144,31 @@ describe("quiz uploads", () => {
     expect(checkUpload(survival, index, now)).toBeNull()
     expect(checkUpload({ ...survival, answers: [{ ...mc, durationMs: 25_000, answeredAt: t0 + 19_000 }] }, index, now)).toBe("bad_duration")
     expect(checkUpload({ ...survival, mode: "learn" }, index, now)).toBe("bad_format")
+  })
+})
+
+describe("large packs", () => {
+  const items = Array.from({ length: 200 }, (_, i) => `q${String(i).padStart(4, "0")}`)
+  const run = (keys: string[]) => keys.map((itemKey) => ({ itemKey, correct: true }))
+
+  it("runs a time trial through a random part of a pack that sets a size", () => {
+    expect(trialCount(items, 50)).toBe(50)
+    expect(trialCount(items.slice(0, 20), 50)).toBe(20)
+    expect(trialCount(items)).toBe(200)
+    expect(isCompleteRun("time-trial", run(items.slice(100, 150)), items, 50)).toBe(true)
+    expect(isCompleteRun("time-trial", run(items.slice(100, 149)), items, 50)).toBe(false)
+    expect(isCompleteRun("time-trial", run([...items.slice(100, 149), "x"]), items, 50)).toBe(false)
+    expect(runScore("time-trial", run(items.slice(0, 25)), items, 50)).toBe(50)
+  })
+
+  it("ends survival at the upload limit", () => {
+    const many = Array.from({ length: SURVIVAL_MAX_ANSWERS + 10 }, (_, i) => `k${i}`)
+    expect(isCompleteRun("survival-3", run(many.slice(0, SURVIVAL_MAX_ANSWERS)), many)).toBe(true)
+    expect(isCompleteRun("survival-3", run(many.slice(0, 20)), many)).toBe(false)
+  })
+
+  it("finds the longest streak", () => {
+    expect(longestStreak([true, true, false, true, true, true, false].map((correct) => ({ correct })))).toBe(3)
+    expect(longestStreak([])).toBe(0)
   })
 })

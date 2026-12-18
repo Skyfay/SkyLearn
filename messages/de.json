@@ -1012,7 +1012,6 @@
   "landing_nav_mobile": "Mobil",
   "landing_nav_faq": "FAQ",
   "landing_start_free": "Kostenlos starten",
-  "landing_open_app": "{app} öffnen",
   "landing_title_1": "Merk dir",
   "landing_title_2": "die Welt.",
   "landing_fact_minutes": "5 Min",
@@ -1632,7 +1631,7 @@
   "search_hint_open": "zum Öffnen",
   "search_hint_close": "zum Schliessen",
   "answer_estimate": "Schätzen",
-  "answer_estimate_text": "Tippe eine Zahl; je näher, desto mehr Punkte. Fragen ohne Zahl sind Multiple Choice.",
+  "answer_estimate_text": "Nur die Fragen mit einer Zahl: Tippe sie ein; je näher, desto mehr Punkte.",
   "collection_quiz": "Allgemeinwissen",
   "group_everyday": "Alltag",
   "group_geography": "Geografie",
@@ -1654,7 +1653,6 @@
   "group_food": "Essen & Trinken",
   "group_religion_myths": "Religion & Mythologie",
   "group_riddles": "Rätsel",
-  "collection_summary_categories": "{groups} Kategorien · {packs} Pakete",
   "exercise_answer_question_title": "Fragen beantworten",
   "exercise_answer_question_text": "Eine Frage mit vier Antworten zur Auswahl; Zahlen werden geschätzt.",
   "exercise_answer_question_question": "Welche Antwort stimmt?",
@@ -1684,5 +1682,8 @@
   "survival_best_improved": "Neuer Bestwert! Vorher: {points} Punkte.",
   "survival_best_kept": "Dein Bestwert bleibt bei {points} Punkten.",
   "survival_incomplete": "Nur ein Lauf, der mit dem letzten Leben oder der letzten Frage endet, zählt als Bestwert.",
-  "feedback_answer_wrong": "Leider falsch. Richtig ist: {answer}."
+  "feedback_answer_wrong": "Leider falsch. Richtig ist: {answer}.",
+  "summary_streak": "Längste Serie",
+  "start_trial_sample": "{count} zufällige Fragen.",
+  "group_all": "Alle Kategorien"
 }

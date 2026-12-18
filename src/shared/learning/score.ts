@@ -38,19 +38,43 @@ export function scorePercent(answers: readonly ScoredAnswer[], itemCount?: numbe
 }
 
 /**
- * Whether a run counts for a best. A time trial must ask every item of the pack exactly once. A
- * survival run asks each item at most once and ends when its lives are gone or every item was asked.
+ * Items a time trial asks: every item of the pack, or a random `trialSize` of them in packs that
+ * set one (a pack of thousands of quiz questions).
  */
-export function isCompleteRun(format: SessionFormat | undefined, answers: readonly ScoredAnswer[], items: readonly string[]): boolean {
+export function trialCount(items: readonly string[], trialSize?: number): number {
+  return trialSize && trialSize < items.length ? trialSize : items.length
+}
+
+/**
+ * Whether a run counts for a best. A time trial must ask `trialCount` different items of the pack
+ * (every item unless the pack sets a trial size). A survival run asks each item at most once and
+ * ends when its lives are gone, every item was asked or the upload limit is reached.
+ */
+export function isCompleteRun(format: SessionFormat | undefined, answers: readonly ScoredAnswer[], items: readonly string[], trialSize?: number): boolean {
   const asked = new Set(answers.map((answer) => answer.itemKey))
   if (asked.size !== answers.length || !answers.length) return false
+  const inPack = new Set(items)
+  if (!answers.every((answer) => inPack.has(answer.itemKey))) return false
   const lives = survivalLives(format)
   if (lives !== null) {
     const lost = answers.filter((answer) => !answer.correct).length
-    return lost === lives || (lost < lives && asked.size === items.length && items.every((key) => asked.has(key)))
+    return lost === lives || (lost < lives && (asked.size === items.length || answers.length >= SURVIVAL_MAX_ANSWERS))
   }
-  if (format !== "time-trial" || answers.length !== items.length) return false
-  return items.every((key) => asked.has(key))
+  return format === "time-trial" && answers.length === trialCount(items, trialSize)
+}
+
+/** A survival run ends after this many answers (one upload holds at most 500). */
+export const SURVIVAL_MAX_ANSWERS = 500
+
+/** The longest run of right answers in a row. */
+export function longestStreak(answers: readonly { correct: boolean }[]): number {
+  let best = 0
+  let run = 0
+  for (const answer of answers) {
+    run = answer.correct ? run + 1 : 0
+    best = Math.max(best, run)
+  }
+  return best
 }
 
 /** Points of a survival run: the sum of its answers' weights, with one decimal. */
@@ -62,9 +86,9 @@ export function survivalScore(answers: readonly ScoredAnswer[]): number {
  * The score a run stores: the points of a survival run, else its percentage (of every item of the
  * pack in a time trial).
  */
-export function runScore(format: SessionFormat | undefined, answers: readonly ScoredAnswer[], items: readonly string[]): number {
+export function runScore(format: SessionFormat | undefined, answers: readonly ScoredAnswer[], items: readonly string[], trialSize?: number): number {
   if (survivalLives(format) !== null) return survivalScore(answers)
-  return scorePercent(answers, format === "time-trial" ? items.length : undefined)
+  return scorePercent(answers, format === "time-trial" ? trialCount(items, trialSize) : undefined)
 }
 
 /** Whether a best of this format earns gems (only time trials; survival counts points). */

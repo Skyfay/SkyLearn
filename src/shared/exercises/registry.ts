@@ -116,11 +116,21 @@ export function survivalLives(format: SessionFormat | undefined): number | null 
   return format === "survival-3" ? 3 : format === "survival-5" ? 5 : null
 }
 
-/** Modules a survival session asks with: one question at a time. */
-export const SURVIVAL_MODULES: readonly ExerciseModuleType[] = ["multiple-choice", "estimate"]
+/**
+ * Modules a survival session asks with: one item at a time. On the map and in the table the first
+ * tap counts (a miss costs the life and shows the item); boards of several items (match, order)
+ * cannot be played this way.
+ */
+export const SURVIVAL_MODULES: readonly ExerciseModuleType[] = ["multiple-choice", "estimate", "type-in", "map-tap", "table-tap"]
 
 /** Time per question in a survival session; a question not answered in time costs a life. */
-export const QUESTION_TIME_LIMIT_MS: Partial<Record<ExerciseModuleType, number>> = { "multiple-choice": 20_000, estimate: 30_000 }
+export const QUESTION_TIME_LIMIT_MS: Partial<Record<ExerciseModuleType, number>> = {
+  "multiple-choice": 20_000,
+  estimate: 30_000,
+  "type-in": 30_000,
+  "map-tap": 20_000,
+  "table-tap": 20_000,
+}
 
 export const EXERCISE_MODULE_TYPES = Object.keys(EXERCISE_MODULES) as ExerciseModuleType[]
 
