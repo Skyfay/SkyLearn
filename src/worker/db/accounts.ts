@@ -39,11 +39,11 @@ export async function findUserByEmail(prisma: PrismaClient, email: string) {
   })
 }
 
-/** What decides the restriction of a new session (setup or recovery). */
+/** What decides whether a new session may exist and its restriction (setup or recovery). */
 export async function findSessionState(prisma: PrismaClient, userId: string) {
   return prisma.user.findUnique({
     where: { id: userId },
-    select: { onboardingCompleted: true, recoveryStartedAt: true, authEpoch: true },
+    select: { onboardingCompleted: true, recoveryStartedAt: true, authEpoch: true, banned: true, banExpires: true },
   })
 }
 
