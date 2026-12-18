@@ -13,6 +13,12 @@ export async function touchKnownDevice(db: D1Database, userId: string, tokenHash
   return (result.meta.changes ?? 0) > 0
 }
 
+/** Whether the account knows this browser, without noting that it was seen. */
+export async function isKnownDevice(db: D1Database, userId: string, tokenHash: string): Promise<boolean> {
+  const row = await db.prepare('SELECT 1 AS "known" FROM "known_device" WHERE "user_id" = ? AND "token_hash" = ?').bind(userId, tokenHash).first()
+  return row !== null
+}
+
 export async function countKnownDevices(db: D1Database, userId: string): Promise<number> {
   const row = await db.prepare('SELECT COUNT(*) AS "count" FROM "known_device" WHERE "user_id" = ?').bind(userId).first<{ count: number }>()
   return Number(row?.count ?? 0)

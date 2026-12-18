@@ -1,4 +1,4 @@
-import { enableTotp, expect, registerWithPassword, signOut, TEST_CAPTCHA, test, totp, uniqueIp } from "./fixtures"
+import { enableTotp, expect, registerWithPassword, signInWithPassword, signOut, TEST_CAPTCHA, test, totp, uniqueIp } from "./fixtures"
 
 test("password guesses are limited per client, and a success resets the count", async ({ page, api, uid }) => {
   const account = await registerWithPassword(page, uid())
@@ -27,6 +27,33 @@ test("password guesses are limited per address across clients", async ({ api, ui
   }
   expect(statuses.slice(0, 30).every((s) => s === 401)).toBe(true)
   expect(statuses[30]).toBe(429)
+})
+
+test("guesses from other clients do not lock the owner's own browser out", async ({ page, api, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await signOut(page)
+  for (let i = 0; i < 30; i++) {
+    const answer = await api("POST", "/sign-in/email", { email: account.email, password: "wrong-password-123" }, { ip: uniqueIp(`${account.email}-${i}`) })
+    expect(answer.status).toBe(401)
+  }
+  // A browser the account never signed in from waits, even with the right password.
+  const stranger = await api("POST", "/sign-in/email", { email: account.email, password: account.password }, { ip: uniqueIp(`${account.email}-new`) })
+  expect(stranger.status).toBe(429)
+  // The browser that signed in before (device cookie) still gets in.
+  await signInWithPassword(page, account.email, account.password!)
+  await page.waitForURL(/\/dashboard/)
+})
+
+test("recovery-code guesses from one client do not use up the owner's attempts", async ({ page, api, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await signOut(page)
+  const attacker = uniqueIp(`${account.email}-attacker`)
+  for (let i = 0; i < 5; i++) expect((await api("POST", "/account/recover", { email: account.email, code: "aaaa-bbbb-cccc" }, { ip: attacker })).status).toBe(400)
+  const blocked = await api("POST", "/account/recover", { email: account.email, code: "aaaa-bbbb-cccc" }, { ip: attacker })
+  expect(blocked.status).toBe(429)
+  expect(blocked.body.code).toBe("TOO_MANY_ATTEMPTS")
+  const owner = await api("POST", "/account/recover", { email: account.email, code: account.recoveryCodes[0] }, { ip: uniqueIp(`${account.email}-owner`) })
+  expect(owner.status).toBe(200)
 })
 
 test("protected endpoints need Turnstile", async ({ api, uid }) => {
