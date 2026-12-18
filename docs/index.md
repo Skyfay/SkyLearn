@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "SkyLearn"
   text: "Learn it. Keep it."
-  tagline: A mobile-first learning app that shows how well you know something and plans your reviews with spaced repetition. Use it on skylearn.app or run your own instance.
+  tagline: A learning app for phone and desktop that shows how well you know something and plans your reviews with spaced repetition. Use it on skylearn.app or run your own instance.
   image:
     src: /logo.svg
     alt: SkyLearn
