@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import { XIcon } from "lucide-react"
+import { HeartIcon, XIcon } from "lucide-react"
 import { gemTier, nextGem } from "@shared/awards"
-import type { Difficulty, SessionFormat } from "@shared/exercises/registry"
+import { survivalLives, type Difficulty, type SessionFormat } from "@shared/exercises/registry"
 import { suggestAnswers, type TypedCandidate } from "@shared/learning/answer"
+import { parseEstimate } from "@shared/learning/estimate"
 import type { CardState, Scheduler } from "@shared/learning/fsrs"
-import type { AnswerPreference, Random } from "@shared/learning/plan"
+import { OWN_CHOICE_PREFIX, type AnswerPreference, type Random } from "@shared/learning/plan"
 import { MAP_ATTEMPTS, type SessionMode } from "@shared/learning/rating"
-import { beats, scorePercent } from "@shared/learning/score"
+import { beats, earnsGems, isCompleteRun, scorePercent, survivalScore } from "@shared/learning/score"
 import type { SessionUpload } from "@shared/learning/upload"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
@@ -136,7 +137,7 @@ export function LearningSession(props: SessionProps) {
           saveStatus={saveStatus}
           guest={!userId}
           weighted={isMap}
-          itemCount={props.format ? pack.keys.length : undefined}
+          items={pack.keys}
           format={props.format}
           exerciseId={exercise.id}
           difficulty={props.difficulty}
@@ -178,7 +179,15 @@ export function LearningSession(props: SessionProps) {
   const label = `${m.nav_learn_today()} · ${packTitle}`
   return (
     <div className="flex min-h-svh flex-col">
-      <SessionTopBar label={label} done={state.done} total={session.total} progress={progress} startedAt={state.startedAt} onQuit={session.quit} />
+      <SessionTopBar
+        label={label}
+        done={state.done}
+        total={session.total}
+        progress={progress}
+        startedAt={state.startedAt}
+        lives={session.lives !== null && state.lives !== null ? { left: state.lives, total: session.lives } : null}
+        onQuit={session.quit}
+      />
       <SessionFrame wide={state.task?.kind === "map"}>
         {state.task?.kind === "map" && state.task.module === "table-tap" ? (
           <TableTask
@@ -230,8 +239,12 @@ export function LearningSession(props: SessionProps) {
             task={state.task}
             feedback={state.phase === "feedback" ? state.feedback : null}
             mode={mode}
+            timeLimit={state.phase === "task" ? session.timeLimit : null}
+            shownAt={state.shownAt}
             onChoose={session.choose}
             onType={session.type}
+            onEstimate={session.estimate}
+            onTimeout={session.timeout}
             onNext={session.next}
           />
         ) : null}
@@ -384,7 +397,26 @@ function useElapsed(startedAt: number): number {
   return now - startedAt
 }
 
-function SessionTopBar(props: { label: string; done: number; total: number; progress: number; startedAt: number; onQuit: () => void }) {
+/** Survival: the lives as hearts, the lost ones hollow. */
+function Lives({ left, total }: { left: number; total: number }) {
+  return (
+    <span className="flex items-center gap-0.5" role="img" aria-label={m.survival_lives_left({ lives: left, total })} data-testid="lives" data-left={left}>
+      {Array.from({ length: total }, (_, i) => (
+        <HeartIcon key={i} aria-hidden="true" className={cn("size-4", i < left ? "fill-current text-destructive" : "text-muted-foreground-2")} />
+      ))}
+    </span>
+  )
+}
+
+function SessionTopBar(props: {
+  label: string
+  done: number
+  total: number
+  progress: number
+  startedAt: number
+  lives: { left: number; total: number } | null
+  onQuit: () => void
+}) {
   const elapsed = useElapsed(props.startedAt)
   const count = `${props.done} / ${props.total}`
   const bar = (className: string) => (
@@ -415,6 +447,7 @@ function SessionTopBar(props: { label: string; done: number; total: number; prog
           </div>
           {bar("h-1")}
         </div>
+        {props.lives && <Lives {...props.lives} />}
         <span className="font-mono text-[13px] text-muted-foreground" aria-label={m.session_elapsed()}>
           {clock(elapsed)}
         </span>
@@ -425,6 +458,7 @@ function SessionTopBar(props: { label: string; done: number; total: number; prog
           <XIcon aria-hidden="true" className="size-[22px]" />
         </button>
         {bar("h-1.5 flex-1")}
+        {props.lives && <Lives {...props.lives} />}
         <span className="pr-1 font-mono text-[13px] text-muted-foreground">{count.replaceAll(" ", "")}</span>
         <ThemeToggle />
       </header>
@@ -440,12 +474,22 @@ function SingleTask(props: {
   task: Extract<Task, { kind: "single" }>
   feedback: Feedback | null
   mode: SessionMode
+  /** Survival: the time for this question, counted from `shownAt`; null without a limit. */
+  timeLimit: number | null
+  shownAt: number
   onChoose: (key: string) => void
   onType: (input: string) => void
+  onEstimate: (input: string) => void
+  onTimeout: () => void
   onNext: () => void
 }) {
   const { pack, exercise, task, feedback } = props
   const item = pack.items.get(task.key)
+  const prompt = itemText(item, exercise.prompt)
+  // A choice is another item's answer, or one of the item's own wrong answers ("#wrong1").
+  const choiceText = (choice: string) => (choice.startsWith(OWN_CHOICE_PREFIX) ? itemText(item, choice.slice(1)) : itemText(pack.items.get(choice), exercise.answer))
+  const unitProperty = exercise.modules.find((module) => module.type === "estimate")?.config?.unit
+  const unit = typeof unitProperty === "string" ? itemText(item, unitProperty) : ""
   const imagePrompt = pack.dataset.properties[exercise.prompt]?.type === "image"
   const imageAnswer = pack.dataset.properties[exercise.answer]?.type === "image"
   const answered = !!feedback
@@ -468,16 +512,19 @@ function SingleTask(props: {
             <p
               className={cn(
                 "text-center font-semibold tracking-[-0.03em] text-balance text-brand-text",
-                // A described prompt (a god's domain) is a sentence, not a name.
-                itemText(item, exercise.prompt).length > 32 ? "text-[22px] md:text-[26px]" : "text-[30px] md:text-[34px]",
+                // A described prompt (a god's domain) is a sentence, not a name; a quiz question is longer still.
+                prompt.length > 90 ? "text-[19px] md:text-[22px]" : prompt.length > 32 ? "text-[22px] md:text-[26px]" : "text-[30px] md:text-[34px]",
               )}
             >
-              {itemText(item, exercise.prompt)}
+              {prompt}
             </p>
           )}
         </div>
-        <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] md:text-[22px]">{exerciseQuestion(exercise.id)}</h1>
-        {task.module === "type-in" ? (
+        <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] md:text-[22px]">{task.module === "estimate" ? m.estimate_question() : exerciseQuestion(exercise.id)}</h1>
+        {props.timeLimit !== null && !answered && <Countdown key={props.shownAt} limit={props.timeLimit} shownAt={props.shownAt} onTimeout={props.onTimeout} />}
+        {task.module === "estimate" ? (
+          <EstimateIn answered={answered} unit={unit} onEstimate={props.onEstimate} />
+        ) : task.module === "type-in" ? (
           <TypeIn
             answered={answered}
             onType={props.onType}
@@ -520,7 +567,7 @@ function SingleTask(props: {
                   {imageAnswer ? (
                     <Flag src={itemText(choiceItem, exercise.answer)} className="h-[72px] md:h-[84px]" />
                   ) : (
-                    itemText(choiceItem, exercise.answer)
+                    choiceText(key)
                   )}
                 </button>
               )
@@ -534,6 +581,105 @@ function SingleTask(props: {
         <p className="fixed inset-x-0 bottom-0 px-[18px] pt-[18px] pb-[30px] text-center text-[13px] text-muted-foreground-2 md:hidden">{m.session_tap_answer()}</p>
       )}
     </>
+  )
+}
+
+/**
+ * Survival: a bar that runs down over the question's time; when it is empty the question counts
+ * as wrong. It starts from when the question was shown, so a re-render does not reset it.
+ */
+function Countdown({ limit, shownAt, onTimeout }: { limit: number; shownAt: number; onTimeout: () => void }) {
+  const [left, setLeft] = useState(() => Math.max(0, shownAt + limit - Date.now()))
+  const timeout = useRef(onTimeout)
+  timeout.current = onTimeout
+  useEffect(() => {
+    const tick = () => {
+      const rest = Math.max(0, shownAt + limit - Date.now())
+      setLeft(rest)
+      if (rest === 0) timeout.current()
+    }
+    const timer = setInterval(tick, 200)
+    const end = setTimeout(tick, Math.max(0, shownAt + limit - Date.now()))
+    return () => {
+      clearInterval(timer)
+      clearTimeout(end)
+    }
+  }, [limit, shownAt])
+  const seconds = Math.ceil(left / 1000)
+  return (
+    <div className="flex items-center gap-2.5" data-testid="countdown">
+      <div
+        role="progressbar"
+        aria-label={m.survival_time_left()}
+        aria-valuemin={0}
+        aria-valuemax={Math.round(limit / 1000)}
+        aria-valuenow={seconds}
+        className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"
+      >
+        <div className={cn("h-full rounded-full transition-[width] duration-200 ease-linear", seconds <= 5 ? "bg-destructive" : "bg-primary")} style={{ width: `${(left / limit) * 100}%` }} />
+      </div>
+      <span className={cn("w-8 text-right font-mono text-[13px]", seconds <= 5 ? "text-destructive" : "text-muted-foreground")}>{seconds}s</span>
+    </div>
+  )
+}
+
+/** estimate: a number field (the phone's number pad), the item's unit after it. */
+function EstimateIn({ answered, unit, onEstimate }: { answered: boolean; unit: string; onEstimate: (input: string) => void }) {
+  const [value, setValue] = useState("")
+  const [invalid, setInvalid] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const hintId = useId()
+  useEffect(() => {
+    if (!answered) input.current?.focus()
+  }, [answered])
+  return (
+    <form
+      className="flex flex-col gap-2.5"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (answered || !value.trim()) return
+        if (Number.isNaN(parseEstimate(value, getLocale()))) {
+          setInvalid(true)
+          return
+        }
+        onEstimate(value)
+      }}
+    >
+      <label htmlFor="estimate" className="sr-only">
+        {m.estimate_label()}
+      </label>
+      <div className="flex items-center gap-3">
+        <input
+          id="estimate"
+          ref={input}
+          value={value}
+          onChange={(event) => {
+            setValue(event.target.value)
+            setInvalid(false)
+          }}
+          disabled={answered}
+          placeholder={m.estimate_placeholder()}
+          autoComplete="off"
+          enterKeyHint="done"
+          inputMode="decimal"
+          aria-invalid={invalid || undefined}
+          aria-describedby={hintId}
+          className="h-14 w-full min-w-0 flex-1 rounded-[14px] border border-border-strong bg-background px-4 font-mono text-lg outline-none focus-visible:border-brand-line focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-70 aria-invalid:border-destructive-line md:h-[54px] md:rounded-xl"
+        />
+        {unit && <span className="flex-none text-base font-medium text-muted-foreground">{unit}</span>}
+      </div>
+      <p id={hintId} className={cn("text-[13px]", invalid ? "text-destructive" : "text-muted-foreground")}>
+        {invalid ? m.estimate_invalid() : m.estimate_hint()}
+      </p>
+      <div className="flex gap-2.5">
+        <Button type="submit" disabled={answered || !value.trim()} className="h-12 flex-1 rounded-xl font-semibold">
+          {m.typein_check()}
+        </Button>
+        <Button type="button" variant="outline" disabled={answered} className="h-12 rounded-xl bg-card px-4" onClick={() => onEstimate("")}>
+          {m.typein_skip()}
+        </Button>
+      </div>
+    </form>
   )
 }
 
@@ -681,25 +827,44 @@ function FeedbackPanel(props: { pack: LoadedPack; exercise: ContentExercise; fee
   const name = (!imageAnswer && itemText(item, exercise.answer)) || itemText(item, "name")
   const given = feedback.givenKey ? itemText(pack.items.get(feedback.givenKey), "name") : ""
 
-  const title = feedback.correct
-    ? feedback.typo
-      ? m.feedback_typo({ name })
-      : imageAnswer
-        ? exercise.answer === "arms"
-          ? m.feedback_correct_arms({ name })
-          : m.feedback_correct_flag({ name })
-        : m.feedback_correct_name({ name })
-    : imageAnswer && given
-      ? exercise.answer === "arms"
-        ? m.feedback_wrong_arms({ given })
-        : m.feedback_wrong_flag({ given })
-      : m.feedback_wrong_name({ name })
+  const estimated = feedback.points !== undefined
+  const answerText = () => (estimated ? estimateAnswer(pack, exercise, feedback.key) : name)
+  const estimateTitle = () =>
+    feedback.points === 1 ? m.feedback_answer_right : feedback.points! > 0 ? m.feedback_estimate_near : m.feedback_estimate_far
+  // Quiz questions bring their own wrong answers: the answer is a phrase, not a name.
+  const ownChoices = exercise.modules.some((module) => module.type === "multiple-choice" && module.config?.distractors)
+  const title = feedback.timeout
+    ? m.feedback_timeout({ name: answerText() })
+    : estimated
+      ? estimateTitle()({ answer: answerText() })
+      : ownChoices
+        ? (feedback.correct ? m.feedback_answer_right : m.feedback_answer_wrong)({ answer: name })
+        : feedback.correct
+        ? feedback.typo
+          ? m.feedback_typo({ name })
+          : imageAnswer
+            ? exercise.answer === "arms"
+              ? m.feedback_correct_arms({ name })
+              : m.feedback_correct_flag({ name })
+            : m.feedback_correct_name({ name })
+        : imageAnswer && given
+          ? exercise.answer === "arms"
+            ? m.feedback_wrong_arms({ given })
+            : m.feedback_wrong_flag({ given })
+          : m.feedback_wrong_name({ name })
 
   // Asked or answered with a picture: its official proportions (flags only; the picture stays 4:3).
   const picture = [exercise.prompt, exercise.answer].find((property) => pack.dataset.properties[property]?.type === "image")
   const aspect = picture ? itemAspect(pack.dataset, item) : ""
 
   const notes: string[] = []
+  if (estimated && !feedback.timeout) {
+    notes.push(
+      Number.isNaN(feedback.guess)
+        ? m.feedback_estimate_none()
+        : m.feedback_estimate_points({ guess: formatEstimate(feedback.guess!), points: String(Math.round(feedback.points! * 100)) }),
+    )
+  }
   if (!feedback.correct) {
     // Look-alikes of the picture asked or answered with (flags, coats of arms).
     const similar = (picture && pack.dataset.similar[picture]) || []
@@ -744,16 +909,31 @@ function FeedbackPanel(props: { pack: LoadedPack; exercise: ContentExercise; fee
   )
 }
 
+/** The number an estimate asked for, with its unit ("384,400 km"). */
+function estimateAnswer(pack: LoadedPack, exercise: ContentExercise, key: string): string {
+  const config = exercise.modules.find((module) => module.type === "estimate")?.config as { value: string; unit?: string } | undefined
+  const item = pack.items.get(key)
+  if (!config) return itemText(item, exercise.answer)
+  const unit = config.unit ? itemText(item, config.unit) : ""
+  const value = formatEstimate(itemNumber(item, config.value))
+  return unit ? `${value} ${unit}` : value
+}
+
+/** A number of an estimate: years stay "1939", large numbers are grouped ("384 400"). */
+function formatEstimate(value: number): string {
+  return new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2, useGrouping: Math.abs(value) >= 10_000 }).format(value)
+}
+
 function Summary(props: {
-  answers: { correct: boolean; itemKey: string; durationMs: number; answeredAt: number; attempt?: number }[]
+  answers: { correct: boolean; itemKey: string; durationMs: number; answeredAt: number; attempt?: number; points?: number }[]
   startedAt: number
   packTitle: string
   saveStatus: SaveStatus
   guest: boolean
   /** map-tap: the result weighs the tries (100 / 50 / 25 %). */
   weighted: boolean
-  /** Items a time trial should have asked. */
-  itemCount: number | undefined
+  /** Items of the pack (a time trial asks each once). */
+  items: readonly string[]
   format: SessionFormat | undefined
   exerciseId: string
   difficulty: Difficulty | undefined
@@ -765,9 +945,13 @@ function Summary(props: {
   const right = props.answers.filter((a) => a.correct).length
   const last = props.answers[total - 1]?.answeredAt ?? props.startedAt
   const elapsed = last - props.startedAt
-  const percent = props.weighted || props.format ? scorePercent(props.answers, props.itemCount) : total ? Math.round((right / total) * 100) : null
-  const complete = props.format === "time-trial" && props.itemCount !== undefined && new Set(props.answers.map((a) => a.itemKey)).size === props.itemCount
-  const run = { scorePercent: percent ?? 0, timeMs: elapsed }
+  const lives = survivalLives(props.format)
+  const weighted = props.weighted || props.answers.some((a) => a.points !== undefined)
+  const percent = weighted || props.format ? scorePercent(props.answers, props.format === "time-trial" ? props.items.length : undefined) : total ? Math.round((right / total) * 100) : null
+  const complete = isCompleteRun(props.format, props.answers, props.items)
+  // A survival run is measured in points, everything else in percent.
+  const points = lives !== null ? survivalScore(props.answers) : null
+  const run = { scorePercent: points ?? percent ?? 0, timeMs: elapsed }
   const record = complete && !props.guest ? (beats(run, props.bestBefore) ? (props.bestBefore ? "improved" : "first") : "kept") : null
   const status =
     total === 0
@@ -776,19 +960,31 @@ function Summary(props: {
         ? null
         : { idle: m.summary_saving(), saving: m.summary_saving(), done: m.summary_saved(), nothing: m.summary_saved(), offline: m.summary_offline(), unauthorized: m.summary_signin(), guest: null }[props.saveStatus]
 
-  const stats = [
-    { label: m.summary_answers(), value: String(total) },
-    { label: props.weighted || props.format ? m.summary_score() : m.summary_accuracy(), value: total && percent !== null ? `${formatPercent(percent)} %` : "–" },
-    { label: m.summary_time(), value: clock(elapsed) },
-    { label: m.summary_cards(), value: String(new Set(props.answers.map((a) => a.itemKey)).size) },
-  ]
+  const stats =
+    points !== null
+      ? [
+          { label: m.summary_points(), value: formatPercent(points) },
+          { label: m.summary_correct(), value: `${right} / ${total}` },
+          { label: m.summary_time(), value: clock(elapsed) },
+          { label: m.survival_lives_heading(), value: `${Math.max(0, lives! - (total - right))} / ${lives}` },
+        ]
+      : [
+          { label: m.summary_answers(), value: String(total) },
+          { label: weighted || props.format ? m.summary_score() : m.summary_accuracy(), value: total && percent !== null ? `${formatPercent(percent)} %` : "–" },
+          { label: m.summary_time(), value: clock(elapsed) },
+          { label: m.summary_cards(), value: String(new Set(props.answers.map((a) => a.itemKey)).size) },
+        ]
+  const before = props.bestBefore ? formatPercent(props.bestBefore.scorePercent) : ""
 
   return (
     <>
       <section className="flex w-full max-w-[620px] flex-col gap-5 rounded-[20px] border bg-card p-6 shadow-card md:p-7" data-testid="summary">
         <div className="flex flex-col gap-1">
           <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{m.summary_title()}</h1>
-          <p className="text-sm text-muted-foreground">{m.summary_lead({ pack: props.packTitle })}</p>
+          <p className="text-sm text-muted-foreground">
+            {m.summary_lead({ pack: props.packTitle })}
+            {lives !== null && complete && ` ${total - right >= lives ? m.summary_survival_over() : m.summary_survival_all()}`}
+          </p>
         </div>
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {stats.map((stat) => (
@@ -800,14 +996,20 @@ function Summary(props: {
         </dl>
         {record && (
           <p className="rounded-[14px] border border-brand-line bg-brand-soft px-4 py-3 text-sm" data-testid="best" data-record={record}>
-            {record === "first"
-              ? m.best_first()
-              : record === "improved"
-                ? m.best_improved({ percent: formatPercent(props.bestBefore!.scorePercent), time: clock(props.bestBefore!.timeMs) })
-                : m.best_kept({ percent: formatPercent(props.bestBefore!.scorePercent), time: clock(props.bestBefore!.timeMs) })}
+            {lives !== null
+              ? record === "first"
+                ? m.survival_best_first({ lives })
+                : record === "improved"
+                  ? m.survival_best_improved({ points: before })
+                  : m.survival_best_kept({ points: before })
+              : record === "first"
+                ? m.best_first()
+                : record === "improved"
+                  ? m.best_improved({ percent: before, time: clock(props.bestBefore!.timeMs) })
+                  : m.best_kept({ percent: before, time: clock(props.bestBefore!.timeMs) })}
           </p>
         )}
-        {complete && !props.guest && percent !== null && (
+        {complete && !props.guest && percent !== null && props.format && earnsGems(props.format) && (
           <GemResult
             percent={percent}
             before={props.bestBefore?.scorePercent ?? null}
@@ -815,7 +1017,7 @@ function Summary(props: {
             packTitle={props.packTitle}
           />
         )}
-        {props.format === "time-trial" && !complete && total > 0 && <p className="text-[13px] text-muted-foreground">{m.best_incomplete()}</p>}
+        {props.format && !complete && total > 0 && <p className="text-[13px] text-muted-foreground">{lives !== null ? m.survival_incomplete() : m.best_incomplete()}</p>}
         {status && (
           <p className="text-[13px] text-muted-foreground" role="status" data-testid="save-status" data-status={props.saveStatus}>
             {status}

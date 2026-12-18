@@ -5,13 +5,14 @@ import {
   ChevronDownIcon,
   DumbbellIcon,
   GraduationCapIcon,
+  HeartIcon,
   PinIcon,
   SlidersHorizontalIcon,
   TimerIcon,
   ZapIcon,
   type LucideIcon,
 } from "lucide-react"
-import { DIFFICULTIES, isExerciseModuleType, MODULES_WITH_DIFFICULTY, type Difficulty } from "@shared/exercises/registry"
+import { DIFFICULTIES, isExerciseModuleType, MODULES_WITH_DIFFICULTY, QUESTION_TIME_LIMIT_MS, SURVIVAL_MODULES, type Difficulty } from "@shared/exercises/registry"
 import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel } from "@shared/learning/fsrs"
 import { NEW_CARD_CHOICES, newCardLimit, type AnswerPreference, type NewCardChoice } from "@shared/learning/plan"
 import { gemTier } from "@shared/awards"
@@ -265,6 +266,8 @@ function TopicPage() {
         learnPlan={plan}
         somethingToLearn={dueCount + learnNew > 0}
         best={bestOf(leveled ? difficulty : "")}
+        survival={modules.some((module) => SURVIVAL_MODULES.includes(module))}
+        survivalBest={(lives) => bests.data?.find((b) => b.exerciseId === exercise.id && b.format === `survival-${lives}`)}
         exercises={info.exercises.map((e) => e.id)}
         exercise={exercise.id}
         onExercise={setExerciseId}
@@ -458,7 +461,11 @@ function BestCard({ leveled, bestOf }: { leveled: boolean; bestOf: (level: strin
   )
 }
 
-type Mode = "learn" | "practice" | "time-trial"
+type Mode = "learn" | "practice" | "time-trial" | "survival"
+
+/** Lives a survival run can start with. */
+const SURVIVAL_LIVES = [3, 5] as const
+type Lives = (typeof SURVIVAL_LIVES)[number]
 
 /** "How do you want to start?": the mode, and behind "Options" the exercise, answer or difficulty and new cards. */
 function StartDialog(props: {
@@ -470,6 +477,9 @@ function StartDialog(props: {
   learnPlan: string
   somethingToLearn: boolean
   best: Best | undefined
+  /** Whether the exercise can be played as survival (one question at a time). */
+  survival: boolean
+  survivalBest: (lives: Lives) => Best | undefined
   exercises: string[]
   exercise: string
   onExercise: (id: string) => void
@@ -484,6 +494,7 @@ function StartDialog(props: {
   const recommended: Mode = props.somethingToLearn ? "learn" : "practice"
   const [mode, setMode] = useState<Mode | null>(null)
   const [optionsOpen, setOptionsOpen] = useState(false)
+  const [lives, setLives] = useState<Lives>(3)
   const current = mode ?? recommended
   const base = { exercise: props.exercise, answer: props.answer, ...(props.difficulty ? { difficulty: props.difficulty } : {}) }
   const search =
@@ -491,7 +502,9 @@ function StartDialog(props: {
       ? { ...base, newCards: props.newCards }
       : current === "practice"
         ? { ...base, mode: "practice" as const }
-        : { ...base, format: "time-trial" as const }
+        : current === "survival"
+          ? { ...base, format: `survival-${lives}` as const }
+          : { ...base, format: "time-trial" as const }
   const modes: { id: Mode; icon: LucideIcon; title: string; text: string; go: string; testId: string }[] = [
     { id: "learn", icon: GraduationCapIcon, title: m.mode_learn_title(), text: `${props.learnPlan.replace(/\.?$/, ".")} ${m.start_learn_text()}`, go: props.learnLabel, testId: "start-learn" },
     {
@@ -511,6 +524,17 @@ function StartDialog(props: {
       testId: "start-time-trial",
     },
   ]
+  if (props.survival) {
+    const best = props.survivalBest(lives)
+    modes.push({
+      id: "survival",
+      icon: HeartIcon,
+      title: m.mode_survival_title(),
+      text: `${m.start_survival_text({ seconds: String(QUESTION_TIME_LIMIT_MS["multiple-choice"]! / 1000) })}${best ? ` ${m.start_survival_best({ lives, points: new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(best.scorePercent) })}` : ""}`,
+      go: m.mode_survival_start(),
+      testId: "start-survival",
+    })
+  }
   const chosen = modes.find((item) => item.id === current)!
   const summary = [
     props.exercises.length > 1 && exerciseTitle(props.exercise),
@@ -574,6 +598,15 @@ function StartDialog(props: {
             )
           })}
         </div>
+
+        {current === "survival" && (
+          <Chips
+            label={m.survival_lives_heading()}
+            value={String(lives)}
+            options={SURVIVAL_LIVES.map((count) => ({ id: String(count), title: String(count), testId: `lives-${count}` }))}
+            onChange={(id) => setLives(Number(id) as Lives)}
+          />
+        )}
 
         {summary && (
           <div className="rounded-xl border">

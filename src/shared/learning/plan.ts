@@ -1,4 +1,4 @@
-import type { ExerciseModuleType } from "../exercises/registry.ts"
+import { CHOICE_COUNT, type ExerciseModuleType } from "../exercises/registry.ts"
 import { CONSOLIDATED_MIN_STABILITY_DAYS, isDue, type CardState } from "./fsrs.ts"
 import type { SessionMode } from "./rating.ts"
 
@@ -95,10 +95,16 @@ export type AnswerPreference = "auto" | ExerciseModuleType
 /**
  * "auto" moves a card from recognising to recalling: new cards are asked by multiple choice, cards
  * already seen by typing with suggestions, and consolidated ones (the progress level, see
- * progressLevel) by typing without help.
+ * progressLevel) by typing without help. Items with a number to estimate (`estimable`) are always
+ * estimated when the exercise can, unless the learner chose another module; "estimate" falls back
+ * to the other modules for items without one.
  */
-export function moduleFor(available: readonly ExerciseModuleType[], preference: AnswerPreference, card: CardState | undefined): ExerciseModuleType {
-  if (preference !== "auto" && available.includes(preference)) return preference
+export function moduleFor(available: readonly ExerciseModuleType[], preference: AnswerPreference, card: CardState | undefined, estimable = false): ExerciseModuleType {
+  const canEstimate = estimable && available.includes("estimate")
+  if (preference === "estimate" || preference === "auto") {
+    if (canEstimate) return "estimate"
+  } else if (available.includes(preference)) return preference
+  available = available.filter((module) => module !== "estimate")
   const seen = !!card && card.state !== 0
   if (seen && available.includes("type-in")) return "type-in"
   if (available.includes("multiple-choice")) return "multiple-choice"
@@ -113,7 +119,18 @@ export function typeInHelp(card: CardState | undefined): TypeInHelp {
 }
 
 export const MATCH_PAIRS = 6
-export const CHOICE_COUNT = 4
+export { CHOICE_COUNT }
+
+/** Choices of a multiple-choice task that come from the item itself ("#wrong1"), not from another item. */
+export const OWN_CHOICE_PREFIX = "#"
+
+/**
+ * The options of a multiple-choice task whose wrong answers are properties of the item itself
+ * (quiz questions): the item key for the right answer and "#<property>" for each wrong one, shuffled.
+ */
+export function ownChoices(key: string, distractors: readonly string[], random: Random): string[] {
+  return shuffle([key, ...distractors.slice(0, CHOICE_COUNT - 1).map((property) => OWN_CHOICE_PREFIX + property)], random)
+}
 
 /**
  * The options of a multiple-choice task: the answer plus distractors, look-alikes first

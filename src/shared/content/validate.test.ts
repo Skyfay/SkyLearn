@@ -315,4 +315,37 @@ describe("validateContent", () => {
     })
     expect(messages(raw)).toEqual(['packs/flags-europe.json: exercise "name-to-capital": sm has no "capital"'])
   })
+  it("checks the wrong answers an item brings for multiple choice", () => {
+    const raw = changed((raw) => {
+      raw.packs["flags-europe"].exercises.push({
+        id: "name-to-capital",
+        prompt: "name",
+        answer: "capital",
+        modules: [{ type: "multiple-choice", config: { distractors: ["capital", "flag", "nope"] } }],
+      })
+    })
+    expect(messages(raw)).toEqual([
+      'packs/flags-europe.json: exercise "name-to-capital": distractor "capital" is the answer',
+      'packs/flags-europe.json: exercise "name-to-capital": distractor "flag" is not a text property of the dataset',
+      'packs/flags-europe.json: exercise "name-to-capital": distractor "nope" is not a text property of the dataset',
+    ])
+  })
+
+  it("checks the number and tolerance of estimates", () => {
+    const raw = changed((raw) => {
+      raw.datasets.countries.dataset.properties.area = { type: "number", required: false }
+      raw.datasets.countries.dataset.properties.areaTolerance = { type: "number", required: false }
+      raw.datasets.countries.items[0].area = 41285
+      raw.packs["flags-europe"].exercises.push({
+        id: "name-to-capital",
+        prompt: "name",
+        answer: "capital",
+        modules: [{ type: "estimate", config: { value: "area", tolerance: "areaTolerance" } }],
+      })
+    })
+    expect(messages(raw)).toEqual([
+      'packs/flags-europe.json: exercise "name-to-capital": item "ch" has a value for area but no positive areaTolerance',
+      'packs/flags-europe.json: exercise "name-to-capital": items without "area" need another module than estimate',
+    ])
+  })
 })

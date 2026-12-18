@@ -1,7 +1,7 @@
 import { gemTier, type GemTier } from "@shared/awards"
 import { affectsSchedule } from "@shared/learning/rating"
 import { applyAnswer, schedulesCard, type AnswerEvent, type CardState, type RatingValue, type Scheduler } from "@shared/learning/fsrs"
-import { isCompleteRun, scorePercent } from "@shared/learning/score"
+import { earnsGems, isCompleteRun, runScore } from "@shared/learning/score"
 import type { SessionUpload } from "@shared/learning/upload"
 import type { PrismaClient } from "./client"
 
@@ -41,6 +41,13 @@ export function toState(row: CardRow): StoredCard {
 export async function loadCardStates(prisma: PrismaClient, userId: string, datasetId: string): Promise<StoredCard[]> {
   const rows = await prisma.cardState.findMany({ where: { userId, datasetId } })
   return rows.map(toState)
+}
+
+/** Every card state of a user, by dataset (the start page and statistics need them all at once). */
+export async function loadAllCardStates(prisma: PrismaClient, userId: string, datasetIds: readonly string[]): Promise<Record<string, StoredCard[]>> {
+  const out: Record<string, StoredCard[]> = Object.fromEntries(datasetIds.map((id) => [id, []]))
+  for (const row of await prisma.cardState.findMany({ where: { userId } })) out[row.datasetId]?.push(toState(row))
+  return out
 }
 
 const cardId = (itemKey: string, exerciseId: string) => `${itemKey}\u0000${exerciseId}`
@@ -108,8 +115,9 @@ interface NewAnswer extends AnswerEvent {
  * history in time order. Two uploads for the same card at the same moment may lose one update of
  * card_state (the newer answer wins); review keeps every answer, so the cache can be rebuilt.
  *
- * A complete time trial (every item of the pack once, `packItems`) also updates the personal best
- * in the same batch, only if it beats the stored one.
+ * A complete time trial (every item of the pack once, `packItems`) or survival run (see
+ * isCompleteRun) also updates the personal best in the same batch, only if it beats the stored
+ * one. A survival best holds its points in score_percent and earns no gem.
  */
 export async function saveSession(
   db: D1Database,
@@ -181,7 +189,8 @@ export async function saveSession(
   const correctCount = answers.filter((answer) => answer.correct).length
   const exerciseIds = new Set(answers.map((answer) => answer.exerciseId))
   const complete = exerciseIds.size === 1 && isCompleteRun(upload.format, answers, packItems)
-  const score = scorePercent(answers, upload.format === "time-trial" ? packItems.length : undefined)
+  // The points of a survival run, else the percentage.
+  const score = runScore(upload.format, answers, packItems)
   const durationMs = upload.finishedAt - upload.startedAt
   statements.push(
     db
@@ -319,7 +328,7 @@ export async function saveSession(
       where: { userId_packId_exerciseId_format_difficulty_filterHash: { userId, packId: upload.packId, exerciseId, format: upload.format, difficulty, filterHash: "" } },
       select: { scorePercent: true },
     })
-    const tier = gemTier(score)
+    const tier = earnsGems(upload.format) ? gemTier(score) : 0
     if (tier > gemTier(before?.scorePercent ?? 0)) gem = { packId: upload.packId, exerciseId, difficulty, tier, percent: Math.round(score) }
     statements.push(
       db

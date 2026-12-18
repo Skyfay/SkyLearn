@@ -9,7 +9,7 @@ import { contentIndexQuery, datasetFileQuery, packFileQuery, type ContentIndexFi
 import { sessionQuery } from "@/lib/session"
 import { guestSessions } from "./guest-sessions"
 import { outboxEntries } from "./outbox"
-import { progressQuery, useScheduler, withPending, type CardsByExercise } from "./progress"
+import { allProgressQuery, useScheduler, withPending, type CardsByExercise } from "./progress"
 import type { Best } from "./bests"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -104,7 +104,7 @@ export function usePackSummaries(): Summaries {
   const packs = index.data?.packs ?? []
   const datasetIds = [...new Set(packs.map((pack) => pack.dataset))]
   const packFiles = useQueries({ queries: packs.map((pack) => packFileQuery(pack.file)) })
-  const progress = useQueries({ queries: datasetIds.map((id) => ({ ...progressQuery(id, userId), enabled: !sessionPending })) })
+  const progress = useQuery({ ...allProgressQuery(userId), enabled: !sessionPending })
   const datasetFiles = useQueries({
     queries: datasetIds.map((id) => {
       const files = index.data!.datasets[id].files
@@ -114,15 +114,14 @@ export function usePackSummaries(): Summaries {
 
   const datasets = new Map<string, DatasetFile>()
   datasetFiles.forEach((query, i) => query.data && datasets.set(datasetIds[i], query.data))
-  const progressError = progress.some((query) => query.isError)
-  const ready =
-    !!index.data && !!sched && packFiles.every((query) => query.data) && progress.every((query) => query.data || query.isError)
+  const progressError = progress.isError
+  const ready = !!index.data && !!sched && packFiles.every((query) => query.data) && (!!progress.data || progress.isError)
   if (!ready || !sched) return { ready: false, index: index.data, packs: [], datasets, userId, progressError, sched: null, now: Date.now() }
 
   const packDataset = (id: string) => packs.find((pack) => pack.id === id)?.dataset
   const pending: SessionUpload[] = userId ? outboxEntries(userId).map((entry) => entry.upload) : guestSessions()
   const cardsByDataset = new Map<string, CardsByExercise>()
-  datasetIds.forEach((id, i) => cardsByDataset.set(id, withPending(sched, progress[i].data?.cards ?? [], pending, packDataset, id)))
+  for (const id of datasetIds) cardsByDataset.set(id, withPending(sched, progress.data?.datasets[id] ?? [], pending, packDataset, id))
 
   const now = Date.now()
   const summaries = packs.map((pack, i): PackSummary => {
