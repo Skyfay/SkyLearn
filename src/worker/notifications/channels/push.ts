@@ -62,30 +62,40 @@ async function send(
   const target = new URL(sub.endpoint)
   const local = target.protocol === "http:"
   if (local) target.protocol = "https:"
+  let request: Awaited<ReturnType<typeof buildPushPayload>>
   try {
-    const request = await buildPushPayload(
+    request = await buildPushPayload(
       { data: payload, options: { ttl, urgency: "normal", topic: payload.tag } },
       { endpoint: target.toString(), expirationTime: null, keys: { p256dh: sub.p256dh, auth: sub.auth } },
       { subject: `mailto:${ctx.env.MAIL_REPLY_TO}`, publicKey: ctx.env.VAPID_PUBLIC_KEY, privateKey: ctx.env.VAPID_PRIVATE_KEY },
     )
-    const response = await fetch(sub.endpoint, {
+  } catch (error) {
+    // The subscription's keys are unusable: that never passes.
+    console.error("Push payload failed", { host: target.hostname, error: String(error) })
+    await recordPushFailure(ctx.prisma, sub.id, false)
+    return false
+  }
+  let response: Response
+  try {
+    response = await fetch(sub.endpoint, {
       method: "POST",
       headers: request.headers,
       body: request.body,
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     })
     await response.body?.cancel()
-    if (response.ok) {
-      await recordPushSuccess(ctx.prisma, sub.id, ctx.now)
-      return true
-    }
-    // 404 and 410: the browser dropped the subscription. Everything else may pass.
-    console.warn("Push delivery refused", { status: response.status, host: new URL(sub.endpoint).hostname })
-    await recordPushFailure(ctx.prisma, sub.id, response.status === 404 || response.status === 410)
-    return false
   } catch (error) {
+    // No answer: a timeout, the network or this invocation's own limits. None of that says the
+    // subscription is gone, so it does not count towards dropping it; refusals below do.
     console.error("Push delivery failed", { host: new URL(sub.endpoint).hostname, error: String(error) })
-    await recordPushFailure(ctx.prisma, sub.id, false)
     return false
   }
+  if (response.ok) {
+    await recordPushSuccess(ctx.prisma, sub.id, ctx.now)
+    return true
+  }
+  // 404 and 410: the browser dropped the subscription. Everything else may pass.
+  console.warn("Push delivery refused", { status: response.status, host: new URL(sub.endpoint).hostname })
+  await recordPushFailure(ctx.prisma, sub.id, response.status === 404 || response.status === 410)
+  return false
 }

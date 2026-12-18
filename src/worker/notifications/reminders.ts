@@ -19,28 +19,40 @@ import type { Outgoing } from "./types"
 const MIN_STREAK = 2
 /** Days of history read to measure the current streak. */
 const STREAK_LOOKBACK_DAYS = 400
+/**
+ * Users one cron run sends reminders to. Each costs about ten database queries and a push request
+ * per device, and a Worker invocation may make only 1,000 queries (Workers Paid). Users left over
+ * stay unclaimed and come first in the next run, 15 minutes later, within the grace period.
+ */
+export const REMINDERS_PER_RUN = 50
 
-export async function runReminders(env: Env, prisma: PrismaClient, now: Date): Promise<{ checked: number; sent: number }> {
+export async function runReminders(env: Env, prisma: PrismaClient, now: Date, limit = REMINDERS_PER_RUN): Promise<{ checked: number; sent: number; left: number }> {
   const rows = await listReminderSettings(prisma)
+  const due = rows
+    .map((settings) => ({ settings, local: localTime(now.getTime(), settings.timezone) }))
+    .filter(({ settings, local }) => reminderDue(local, settings.reminderMinute, settings.lastReminderOn))
+    // The longest-waiting first, so nobody runs out of the grace period behind newer ones.
+    .sort((a, b) => b.local.minute - b.settings.reminderMinute - (a.local.minute - a.settings.reminderMinute))
   let sent = 0
-  for (const settings of rows) {
+  let handled = 0
+  for (const { settings, local } of due) {
+    if (handled >= limit) break
     try {
-      const local = localTime(now.getTime(), settings.timezone)
-      if (!reminderDue(local, settings.reminderMinute, settings.lastReminderOn)) continue
       const preferences = readPreferences(settings.preferences)
       const wants = (type: "review_due" | "streak_risk") => CHANNELS.some((channel) => preferences[type][channel])
       if (!wants("review_due") && !wants("streak_risk")) continue
-      if (!(await claimReminder(prisma, settings.userId, local.date))) continue
-
+      handled++
+      // Claimed once the notice is ready, so a run that fails before (a query limit, say) leaves
+      // the reminder to the next run instead of dropping it for the day.
       const notification = await reminderFor(prisma, settings.userId, local.date, now, wants)
-      if (!notification) continue
+      if (!(await claimReminder(prisma, settings.userId, local.date)) || !notification) continue
       const result = await notify(env, prisma, notification, { now, settings })
       if (result.sent.length) sent++
     } catch (error) {
       console.error("Reminder failed", { userId: settings.userId, error: String(error) })
     }
   }
-  return { checked: rows.length, sent }
+  return { checked: rows.length, sent, left: due.length - handled }
 }
 
 async function reminderFor(
