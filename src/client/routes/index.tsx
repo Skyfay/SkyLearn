@@ -117,15 +117,17 @@ function Hero() {
           <p className="max-w-[480px] text-[17px] leading-[1.55] text-muted-foreground">{m.landing_lead(brand)}</p>
           <div className="flex flex-wrap gap-2.5">
             <StartButton />
-            <Button
-              nativeButton={false}
-              render={<Link to="/dashboard" />}
-              variant="outline"
-              className="h-[46px] rounded-[10px] bg-card px-5 text-[15px]"
-              data-testid="landing-try-guest"
-            >
-              {m.landing_try_guest()}
-            </Button>
+            {instance.guestMode && (
+              <Button
+                nativeButton={false}
+                render={<Link to="/dashboard" />}
+                variant="outline"
+                className="h-[46px] rounded-[10px] bg-card px-5 text-[15px]"
+                data-testid="landing-try-guest"
+              >
+                {m.landing_try_guest()}
+              </Button>
+            )}
           </div>
           <dl className="mt-2 flex w-full flex-wrap gap-7 border-t pt-2">
             {(

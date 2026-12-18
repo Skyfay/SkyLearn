@@ -13,7 +13,7 @@ import { errorMessage, passkeyErrorMessage } from "@/lib/errors"
 import { configQuery, isRestricted, refreshSession, sessionQuery } from "@/lib/session"
 import { oidcErrorMessage, oidcProviders, startOidc } from "@/lib/oidc"
 import { useCountdown } from "@/lib/use-countdown"
-import { brand } from "@/lib/instance"
+import { brand, instance } from "@/lib/instance"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 
@@ -102,6 +102,7 @@ function Login() {
 
 /** Guests can learn without an account; what they learn comes along once they sign up. */
 function GuestLink() {
+  if (!instance.guestMode) return null
   return (
     <p className="mt-6 text-center text-[13px] text-muted-foreground">
       {m.auth_guest_lead()}{" "}

@@ -1130,6 +1130,8 @@
   "landing_faq_account_q": "Do I need an account?",
   "landing_faq_account_a": "Not to try it: you can learn as a guest. To keep your progress, sign in with {provider}, a passkey or email and password. What you learned as a guest comes along.",
   "landing_faq_account_a_plain": "Not to try it: you can learn as a guest. To keep your progress, sign in with a passkey or email and password. What you learned as a guest comes along.",
+  "landing_faq_account_a_required": "Yes. Sign in with {provider}, a passkey or email and password, and your progress is saved from the first answer.",
+  "landing_faq_account_a_required_plain": "Yes. Sign in with a passkey or email and password, and your progress is saved from the first answer.",
   "landing_faq_srs_q": "How do the reviews work?",
   "landing_faq_srs_a": "{app} uses FSRS, a modern spaced repetition method. After every answer it works out when you should see the card again.",
   "landing_faq_data_q": "Where is my data stored?",

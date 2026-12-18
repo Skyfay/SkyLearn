@@ -11,12 +11,15 @@ import { GuestAdoptDialog } from "@/components/learn/guest-adopt-dialog"
 import { guestOffer } from "@/lib/learning/guest-sessions"
 import { adoptGuestSessions, closeLeftoverSessions, flushOutbox } from "@/lib/learning/outbox"
 import { isRestricted, sessionQuery } from "@/lib/session"
+import { instance } from "@/lib/instance"
 
 // Layout of the app pages: sidebar, top bar, content column of at most 1180 px, tab bar on phones.
-// Guests may look around; an account that is not set up yet goes to /welcome first.
+// Guests may look around (unless GUEST_MODE is "false", then they sign in first); an account that
+// is not set up yet goes to /welcome first.
 export const Route = createFileRoute("/_app")({
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, location }) => {
     const session = await context.queryClient.ensureQueryData(sessionQuery)
+    if (!session && !instance.guestMode) throw redirect({ to: "/login", search: { redirect: location.href }, replace: true })
     if (isRestricted(session)) throw redirect({ to: "/welcome" })
   },
   component: AppLayout,

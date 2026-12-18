@@ -3,10 +3,10 @@ import type { Instance } from "@shared/instance"
 import { headTags, previewImage } from "./head"
 import routeTree from "../../client/routeTree.gen.ts?raw"
 import { collectionTitle, describePage, type ContentIndex, type SeoSettings } from "./pages"
-import { robotsTxt, sitemapXml, type SitemapSource } from "./sitemap"
+import { robotsTxt, sitemapXml, topicPages, type SitemapSource } from "./sitemap"
 
 const instance = (overrides: Partial<Instance> = {}) =>
-  ({ name: "SkyLearn", logoUrl: null, landingPage: true, privacyUrl: null, imprintUrl: null, ...overrides }) as Instance
+  ({ name: "SkyLearn", logoUrl: null, landingPage: true, guestMode: true, privacyUrl: null, imprintUrl: null, ...overrides }) as Instance
 const settings = (overrides: Partial<SeoSettings> = {}): SeoSettings => ({ origin: "https://learn.example", indexing: true, ogImage: null, ...overrides })
 const content: ContentIndex = {
   packs: [
@@ -42,6 +42,9 @@ describe("describePage", () => {
     expect(page("/privacy").index).toBe(true)
     expect(page("/privacy", instance({ privacyUrl: "https://example.org/privacy" })).index).toBe(false)
     expect(page("/topics", instance(), settings({ indexing: false })).index).toBe(false)
+    for (const path of ["/topics", "/de/topics/flags-europe", "/collections/mythology"]) {
+      expect(page(path, instance({ guestMode: false })), path).toMatchObject({ status: 200, index: false })
+    }
   })
 
   it("knows every route of the SPA", () => {
@@ -111,6 +114,11 @@ describe("robots.txt and sitemap.xml", () => {
     expect(xml).toContain("<loc>https://learn.example/de/</loc>")
     expect(xml).toContain("<loc>https://learn.example/de/topics/flags-europe</loc>")
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://learn.example/topics/flags-europe"/>')
+  })
+
+  it("lists the topic pages only while guests may open them", () => {
+    expect(topicPages({ env, instance: instance(), content })).toHaveLength(5)
+    expect(topicPages({ env, instance: instance({ guestMode: false }), content })).toEqual([])
   })
 
   it("points robots.txt at the sitemap, or shuts everything when indexing is off", () => {

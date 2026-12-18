@@ -42,6 +42,8 @@ export interface Instance {
   accentForeground: string | null
   /** The public start page at "/"; without it "/" leads to the app (sign-in for guests). */
   landingPage: boolean
+  /** Learning without an account (GUEST_MODE, on unless "false"); without it guests are sent to sign in. */
+  guestMode: boolean
   /** Heading of the start page footer column with SERVICES_LINKS, such as the name of a family of services. */
   servicesName: LocalizedText | null
   /** Links in the start page's footer, under servicesName. */
@@ -64,6 +66,7 @@ export interface InstanceEnv {
   APP_LOGO_URL?: unknown
   ACCENT_COLOR?: unknown
   LANDING_PAGE?: unknown
+  GUEST_MODE?: unknown
   SERVICES_NAME?: unknown
   SERVICES_LINKS?: unknown
   FOOTER_NOTE?: unknown
@@ -142,6 +145,7 @@ export function readInstance(env: InstanceEnv): Instance {
     accent,
     accentForeground: isAccentId(accent) ? null : foregroundFor(accent),
     landingPage: env.LANDING_PAGE === true || env.LANDING_PAGE === "true",
+    guestMode: env.GUEST_MODE !== false && String(env.GUEST_MODE ?? "").trim().toLowerCase() !== "false",
     servicesName: localized(env.SERVICES_NAME),
     servicesLinks: links(env.SERVICES_LINKS).slice(0, 12),
     footerNote: localized(env.FOOTER_NOTE),

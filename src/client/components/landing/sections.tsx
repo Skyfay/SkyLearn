@@ -453,9 +453,15 @@ function Phone() {
 /** The first sign-in provider, which the start page names next to passkeys and email. */
 const mainProvider = instance.oidcProviders[0]?.name
 
+/** Whether learning needs an account depends on GUEST_MODE; the sign-in methods on the providers. */
+function accountAnswer(): string {
+  if (!instance.guestMode) return mainProvider ? m.landing_faq_account_a_required({ provider: mainProvider }) : m.landing_faq_account_a_required_plain()
+  return mainProvider ? m.landing_faq_account_a({ provider: mainProvider }) : m.landing_faq_account_a_plain()
+}
+
 const FAQ: [() => string, () => string][] = [
   [(() => m.landing_faq_cost_q(brand)), (() => m.landing_faq_cost_a(brand))],
-  [m.landing_faq_account_q, (() => (mainProvider ? m.landing_faq_account_a({ provider: mainProvider }) : m.landing_faq_account_a_plain()))],
+  [m.landing_faq_account_q, accountAnswer],
   [m.landing_faq_srs_q, (() => m.landing_faq_srs_a(brand))],
   [m.landing_faq_data_q, (() => m.landing_faq_data_a(brand))],
   [m.landing_faq_languages_q, m.landing_faq_languages_a],
