@@ -5,7 +5,7 @@
 <h1 align="center">SkyLearn</h1>
 
 <p align="center">
-  <strong>A mobile-first learning app that shows how well you know something and plans your reviews with spaced repetition.</strong>
+  <strong>A learning app for phone and desktop that shows how well you know something and plans your reviews with spaced repetition.</strong>
 </p>
 
 <p align="center">

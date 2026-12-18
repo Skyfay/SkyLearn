@@ -1,6 +1,6 @@
 # SkyLearn
 
-A mobile-first learning app at skylearn.app. It shows how well you know something (countries, flags, Greek gods, Roman numerals, times tables, ...) and plans reviews with spaced repetition (FSRS). One Cloudflare Worker serves the React SPA, the learning content as static files and the Hono API with Better Auth; D1 is the only database. The repository is private for now and will be opened once the app is stable, so work as if it were public already.
+A learning app for phone and desktop at skylearn.app. It shows how well you know something (countries, flags, Greek gods, Roman numerals, times tables, ...) and plans reviews with spaced repetition (FSRS). One Cloudflare Worker serves the React SPA, the learning content as static files and the Hono API with Better Auth; D1 is the only database. The repository is private for now and will be opened once the app is stable, so work as if it were public already.
 
 ## Sources of truth
 
