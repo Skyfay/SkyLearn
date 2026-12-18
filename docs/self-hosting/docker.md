@@ -53,6 +53,7 @@ And these differ from Cloudflare:
 - **Mail:** `MAIL_PROVIDER` is `smtp`, `resend`, `postmark`, `brevo` or `none`; Cloudflare Email Service only exists on Workers. Unset means `none`. SMTP uses port 587 or 465 as on Workers; port 25 is refused.
 - **Turnstile** stays optional. It works the same way if you set it up.
 - **Rate limits** are counted in the container's memory and start fresh after a restart. The finer limits per address and account are kept in the database, as on Cloudflare.
+- **Request bodies** larger than 1 MiB are refused with 413 before the app reads them, since one process serves every request. Your reverse proxy may set a lower limit; the app itself never needs more than 256 KiB.
 - **Scheduled work** (daily reminders, cleaning up unfinished registrations and old data) runs inside the container every 15 minutes.
 
 ### Web Push
