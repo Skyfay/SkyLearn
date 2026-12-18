@@ -183,6 +183,8 @@
   "common_cancel": "Cancel",
   "common_close": "Close",
   "common_continue": "Continue",
+  "common_scroll_back": "Scroll back",
+  "common_scroll_forward": "Scroll forward",
   "common_back": "Back",
   "common_save": "Save",
   "common_saved": "Saved",

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { PinIcon, SearchIcon } from "lucide-react"
+import { ScrollRow } from "@/components/layout/scroll-row"
 import { isStarted, PackList } from "@/components/learn/pack-list"
 import { ProgressRing } from "@/components/learn/progress-ring"
 import { CollectionMotif, fadeLeft, RegionOutline } from "@/components/learn/motifs"
@@ -257,7 +258,7 @@ function ContinueStrip({ packs }: { packs: PackSummary[] }) {
           {m.topics_count({ count: packs.length })}
         </span>
       </div>
-      <div className="no-scrollbar -mx-[18px] flex gap-2.5 overflow-x-auto px-[18px] pb-1 md:mx-0 md:px-0">
+      <ScrollRow className="-mx-[18px] flex gap-2.5 px-[18px] pb-1 md:mx-0 md:px-0">
         {packs.map((pack) => (
           <Link
             key={pack.pack.id}
@@ -279,7 +280,7 @@ function ContinueStrip({ packs }: { packs: PackSummary[] }) {
             </span>
           </Link>
         ))}
-      </div>
+      </ScrollRow>
     </section>
   )
 }
