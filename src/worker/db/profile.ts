@@ -40,7 +40,7 @@ export async function saveShareHint(prisma: PrismaClient, userId: string, action
 /** When the learner last earned a diamond (a best of 100 %), or null. */
 export async function lastDiamondAt(prisma: PrismaClient, userId: string): Promise<Date | null> {
   const row = await prisma.personalBest.findFirst({
-    where: { userId, filterHash: "", scorePercent: { gte: 100 } },
+    where: { userId, filterHash: "", format: "time-trial", scorePercent: { gte: 100 } },
     orderBy: { achievedAt: "desc" },
     select: { achievedAt: true },
   })
@@ -121,7 +121,7 @@ export async function loadProfileSource(prisma: PrismaClient, userId: string, da
     prisma.dailyStat.findMany({ where: { userId, reviews: { gt: 0 } }, orderBy: { date: "desc" }, take: MAX_DAYS, select: { date: true, reviews: true } }),
     prisma.dailyStat.count({ where: { userId, reviews: { gt: 0 } } }),
     prisma.dailyStat.findFirst({ where: { userId, reviews: { gt: 0 } }, orderBy: { date: "asc" }, select: { date: true } }),
-    prisma.personalBest.findMany({ where: { userId, filterHash: "" }, select: { packId: true, scorePercent: true } }),
+    prisma.personalBest.findMany({ where: { userId, filterHash: "", format: "time-trial" }, select: { packId: true, scorePercent: true } }),
     prisma.studySession.findMany({ where: { userId }, select: { packId: true }, distinct: ["packId"] }),
     prisma.notificationSetting.findUnique({ where: { userId }, select: { timezone: true } }),
   ])

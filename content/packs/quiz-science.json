@@ -1,0 +1,51 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "quiz-science",
+  "dataset": "general-knowledge",
+  "title": {
+    "en": "Quiz: Science",
+    "de": "Quiz: Naturwissenschaft"
+  },
+  "shortTitle": {
+    "en": "Questions",
+    "de": "Fragen"
+  },
+  "description": {
+    "en": "General knowledge questions on science: pick the right one of four answers, or estimate a number.",
+    "de": "Allgemeinwissen aus dem Bereich Naturwissenschaft: Wähle die richtige von vier Antworten oder schätze eine Zahl."
+  },
+  "collection": "quiz",
+  "group": "science",
+  "filter": {
+    "tags": [
+      "science"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "answer-question",
+      "prompt": "name",
+      "answer": "answer",
+      "modules": [
+        {
+          "type": "multiple-choice",
+          "config": {
+            "distractors": [
+              "wrong1",
+              "wrong2",
+              "wrong3"
+            ]
+          }
+        },
+        {
+          "type": "estimate",
+          "config": {
+            "value": "value",
+            "tolerance": "tolerance",
+            "unit": "unit"
+          }
+        }
+      ]
+    }
+  ]
+}

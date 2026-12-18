@@ -5,7 +5,7 @@ import { loadScheduler } from "@shared/learning/fsrs"
 import { checkUpload, sessionUploadSchema } from "@shared/learning/upload"
 import type { AppEnv } from "../app"
 import { currentUser } from "../current-user"
-import { loadBests, loadCardStates, saveSession } from "../db/learning"
+import { loadAllCardStates, loadBests, loadCardStates, saveSession } from "../db/learning"
 import { loadLearnSelection, loadPins, setLearnChoice, setPin } from "../db/selection"
 import { loadLearnerStats } from "../db/stats"
 import { hitThrottle } from "../db/throttle"
@@ -14,6 +14,7 @@ import { notify } from "../notifications/service"
 // The learning API. Content is static; the client asks the API only for its progress and to store
 // a finished session.
 //
+//   GET  /api/progress            card states of the signed-in user in every dataset, by dataset
 //   GET  /api/progress/:dataset   card states of the signed-in user in one dataset
 //   GET  /api/bests/:pack         personal bests of the signed-in user in one pack
 //   GET  /api/stats               daily totals, all bests (gems) and frequent mix-ups of the signed-in user
@@ -37,6 +38,15 @@ async function learner(c: Context<AppEnv>): Promise<string | null> {
 }
 
 const unauthorized = (c: Context<AppEnv>) => c.json({ code: "UNAUTHORIZED" }, 401)
+
+// One request for all datasets: the start page and the topics need every pack's progress, and a
+// request per dataset would grow with the content (and count against the rate limit).
+learning.get("/progress", async (c) => {
+  const userId = await learner(c)
+  if (!userId) return unauthorized(c)
+  const datasets = await loadAllCardStates(c.var.prisma, userId, Object.keys(contentIndex.datasets))
+  return c.json({ now: Date.now(), datasets })
+})
 
 learning.get("/progress/:dataset", async (c) => {
   const userId = await learner(c)

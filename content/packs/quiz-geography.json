@@ -1,0 +1,51 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "quiz-geography",
+  "dataset": "general-knowledge",
+  "title": {
+    "en": "Quiz: Geography",
+    "de": "Quiz: Geografie"
+  },
+  "shortTitle": {
+    "en": "Questions",
+    "de": "Fragen"
+  },
+  "description": {
+    "en": "General knowledge questions on geography: pick the right one of four answers, or estimate a number.",
+    "de": "Allgemeinwissen aus dem Bereich Geografie: Wähle die richtige von vier Antworten oder schätze eine Zahl."
+  },
+  "collection": "quiz",
+  "group": "geography",
+  "filter": {
+    "tags": [
+      "geography"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "answer-question",
+      "prompt": "name",
+      "answer": "answer",
+      "modules": [
+        {
+          "type": "multiple-choice",
+          "config": {
+            "distractors": [
+              "wrong1",
+              "wrong2",
+              "wrong3"
+            ]
+          }
+        },
+        {
+          "type": "estimate",
+          "config": {
+            "value": "value",
+            "tolerance": "tolerance",
+            "unit": "unit"
+          }
+        }
+      ]
+    }
+  ]
+}
