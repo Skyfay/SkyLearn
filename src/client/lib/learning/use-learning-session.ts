@@ -5,6 +5,7 @@ import { estimatePoints, parseEstimate } from "@shared/learning/estimate"
 import { applyAnswer, schedulesCard, type CardState, type Scheduler } from "@shared/learning/fsrs"
 import { checkOrder, expectedOrder, MATCH_PAIRS, MAX_REPEATS, moduleFor, ORDER_SIZE, OWN_CHOICE_PREFIX, ownChoices, pickChoices, planSession, requeue, shuffle, shuffleUnsorted, typeInHelp, type AnswerPreference, type Random, type TypeInHelp } from "@shared/learning/plan"
 import { affectsSchedule, MAP_ATTEMPTS, rateAnswer, type SessionMode } from "@shared/learning/rating"
+import { SURVIVAL_MAX_ANSWERS, trialCount } from "@shared/learning/score"
 import type { SessionUpload, UploadAnswer } from "@shared/learning/upload"
 import { itemNumber, itemText, type ContentExercise, type LoadedPack } from "@/lib/content"
 import { randomUuid } from "@/lib/uuid"
@@ -200,7 +201,10 @@ export function useLearningSession(setup: SessionSetup) {
   const [, rerender] = useReducer((n: number) => n + 1, 0)
   if (!ref.current) {
     const now = Date.now()
-    const plan = planSession({ mode, items: pack.keys, cards: cards.current, now, random, newLimit })
+    const planned = planSession({ mode, items: pack.keys, cards: cards.current, now, random, newLimit })
+    // A time trial of a large pack asks a random part of it; survival stops at the upload limit.
+    const plan =
+      format === "time-trial" ? planned.slice(0, trialCount(pack.keys, pack.pack.timeTrialSize)) : lives !== null ? planned.slice(0, SURVIVAL_MAX_ANSWERS) : planned
     const first = makeTask(plan)
     ref.current = {
       id: randomUuid(),
@@ -339,8 +343,19 @@ export function useLearningSession(setup: SessionSetup) {
   /** Survival: the time of the question ran out; it counts as wrong. */
   const timeout = () => {
     setState((s) => {
-      if (s.phase !== "task" || s.task?.kind !== "single" || s.lives === null) return s
+      if (s.phase !== "task" || s.lives === null) return s
       const at = Date.now()
+      if (s.task?.kind === "map") {
+        // The item is shown and has to be tapped before the next one, as after a miss.
+        if (s.map.revealed || s.map.ending) return s
+        const { key, module } = s.task
+        const c = commit(s, key, module, false, s.map.misses[0] ?? null, QUESTION_TIME_LIMIT_MS[module] ?? at - s.shownAt, false, at, 0)
+        const answers = [...s.answers, c.answer]
+        record(answers, s.startedAt, s.id, true)
+        const map: MapState = { ...s.map, pickId: s.map.pickId + 1, wrong: null, revealed: key, results: { ...s.map.results, [key]: 0 } }
+        return { ...s, answers, queue: c.queue, lives: c.lives, done: s.done + 1, map }
+      }
+      if (s.task?.kind !== "single") return s
       const { key, module } = s.task
       const limit = QUESTION_TIME_LIMIT_MS[module] ?? at - s.shownAt
       const c = commit(s, key, module, false, null, limit, false, at, undefined, undefined, module === "estimate" ? 0 : undefined)
@@ -458,7 +473,8 @@ export function useLearningSession(setup: SessionSetup) {
       if (givenKey !== key) {
         map.misses = [...s.map.misses, givenKey]
         map.wrong = givenKey
-        if (map.misses.length < MAP_ATTEMPTS) return { ...s, map }
+        // Survival: the first tap counts, a miss shows the item at once.
+        if (map.misses.length < (lives !== null ? 1 : MAP_ATTEMPTS)) return { ...s, map }
       }
       const found = givenKey === key
       const attempt = found ? map.misses.length + 1 : 0
@@ -466,7 +482,7 @@ export function useLearningSession(setup: SessionSetup) {
       const answers = [...s.answers, c.answer]
       record(answers, s.startedAt, s.id, true)
       map.results = { ...s.map.results, [key]: attempt }
-      const answered = { ...s, queue: c.queue, done: s.done + 1, map }
+      const answered = { ...s, queue: c.queue, lives: c.lives, done: s.done + 1, map }
       if (found) return advanceMap(answered, answers, at)
       // Missed three times: the tries stay used up until the learner picks the item.
       map.revealed = key
@@ -480,7 +496,8 @@ export function useLearningSession(setup: SessionSetup) {
    */
   const advanceMap = (s: SessionState, answers: UploadAnswer[], at: number): SessionState => {
     const map: MapState = { ...s.map, pickId: s.map.pickId + 1, misses: [], revealed: null, wrong: null }
-    const following = makeTask(s.queue)
+    // Survival ends with the last life.
+    const following = s.lives === 0 ? { task: null, queue: s.queue } : makeTask(s.queue)
     if (!following.task) return { ...s, queue: following.queue, answers, map: { ...map, ending: true } }
     return { ...s, task: following.task, queue: following.queue, answers, shownAt: at, map }
   }
@@ -536,6 +553,6 @@ export function useLearningSession(setup: SessionSetup) {
   // A map item waiting for its click after the third miss is already answered.
   const open = (task: Task) => (task.kind === "match" ? task.keys.length - state.matched.length : task.kind === "order" ? task.scored.length : task.kind === "map" && (state.map.revealed || state.map.ending) ? 0 : 1)
   const remaining = state.queue.length + (state.task && state.phase === "task" ? open(state.task) : state.task?.kind === "match" ? open(state.task) : 0)
-  const timeLimit = lives !== null && state.task?.kind === "single" ? (QUESTION_TIME_LIMIT_MS[state.task.module] ?? null) : null
+  const timeLimit = lives !== null && (state.task?.kind === "single" || state.task?.kind === "map") ? (QUESTION_TIME_LIMIT_MS[state.task.module] ?? null) : null
   return { state, choose, estimate, timeout, type, pair, arrange, pick, zoomed, next, quit, close, total: state.done + remaining, cards: cards.current, lives, timeLimit }
 }

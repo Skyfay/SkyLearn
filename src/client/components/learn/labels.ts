@@ -112,7 +112,8 @@ export function kindIcon(kind: string, collection: string): LucideIcon {
 export function collectionSummary(id: string, groups: number, packs: number): string {
   if (groups <= 1) return m.collection_summary_packs({ packs })
   if (id === "regions") return m.collection_summary_countries({ groups, packs })
-  if (id === "quiz") return m.collection_summary_categories({ groups, packs })
+  // Categories plus "All categories": the packs say it better than the groups.
+  if (id === "quiz") return m.collection_summary_packs({ packs })
   return id === "geography" ? m.collection_summary({ groups, packs }) : m.collection_summary_areas({ groups, packs })
 }
 
@@ -135,7 +136,8 @@ const groups: [string, () => string][] = [
   ["planets", m.group_planets],
   ["moons", m.group_moons],
   ["periodic-table", m.group_periodic_table],
-  // General knowledge, one group per category.
+  // General knowledge: every category mixed, then one group per category.
+  ["all", m.group_all],
   ["everyday", m.group_everyday],
   ["geography", m.group_geography],
   ["history", m.group_history],

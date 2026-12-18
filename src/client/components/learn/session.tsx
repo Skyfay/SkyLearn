@@ -9,7 +9,7 @@ import { parseEstimate } from "@shared/learning/estimate"
 import type { CardState, Scheduler } from "@shared/learning/fsrs"
 import { OWN_CHOICE_PREFIX, type AnswerPreference, type Random } from "@shared/learning/plan"
 import { MAP_ATTEMPTS, type SessionMode } from "@shared/learning/rating"
-import { beats, earnsGems, isCompleteRun, scorePercent, survivalScore } from "@shared/learning/score"
+import { beats, earnsGems, isCompleteRun, longestStreak, scorePercent, survivalScore, trialCount } from "@shared/learning/score"
 import type { SessionUpload } from "@shared/learning/upload"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
@@ -138,6 +138,7 @@ export function LearningSession(props: SessionProps) {
           guest={!userId}
           weighted={isMap}
           items={pack.keys}
+          trialSize={pack.pack.timeTrialSize}
           format={props.format}
           exerciseId={exercise.id}
           difficulty={props.difficulty}
@@ -189,6 +190,16 @@ export function LearningSession(props: SessionProps) {
         onQuit={session.quit}
       />
       <SessionFrame wide={state.task?.kind === "map"}>
+        {state.task?.kind === "map" && session.timeLimit !== null && (
+          // Survival on the map: the time runs until the first tap; afterwards the item is shown.
+          <div className="w-full max-w-[620px]">
+            {state.map.revealed || state.map.ending ? (
+              <div className="h-5" />
+            ) : (
+              <Countdown key={state.shownAt} limit={session.timeLimit} shownAt={state.shownAt} onTimeout={session.timeout} />
+            )}
+          </div>
+        )}
         {state.task?.kind === "map" && state.task.module === "table-tap" ? (
           <TableTask
             pack={pack}
@@ -932,8 +943,9 @@ function Summary(props: {
   guest: boolean
   /** map-tap: the result weighs the tries (100 / 50 / 25 %). */
   weighted: boolean
-  /** Items of the pack (a time trial asks each once). */
+  /** Items of the pack (a time trial asks each once, or `trialSize` of them). */
   items: readonly string[]
+  trialSize: number | undefined
   format: SessionFormat | undefined
   exerciseId: string
   difficulty: Difficulty | undefined
@@ -947,8 +959,8 @@ function Summary(props: {
   const elapsed = last - props.startedAt
   const lives = survivalLives(props.format)
   const weighted = props.weighted || props.answers.some((a) => a.points !== undefined)
-  const percent = weighted || props.format ? scorePercent(props.answers, props.format === "time-trial" ? props.items.length : undefined) : total ? Math.round((right / total) * 100) : null
-  const complete = isCompleteRun(props.format, props.answers, props.items)
+  const percent = weighted || props.format ? scorePercent(props.answers, props.format === "time-trial" ? trialCount(props.items, props.trialSize) : undefined) : total ? Math.round((right / total) * 100) : null
+  const complete = isCompleteRun(props.format, props.answers, props.items, props.trialSize)
   // A survival run is measured in points, everything else in percent.
   const points = lives !== null ? survivalScore(props.answers) : null
   const run = { scorePercent: points ?? percent ?? 0, timeMs: elapsed }
@@ -964,8 +976,8 @@ function Summary(props: {
     points !== null
       ? [
           { label: m.summary_points(), value: formatPercent(points) },
+          { label: m.summary_streak(), value: String(longestStreak(props.answers)) },
           { label: m.summary_correct(), value: `${right} / ${total}` },
-          { label: m.summary_time(), value: clock(elapsed) },
           { label: m.survival_lives_heading(), value: `${Math.max(0, lives! - (total - right))} / ${lives}` },
         ]
       : [

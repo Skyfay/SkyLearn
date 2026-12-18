@@ -1652,7 +1652,6 @@
   "group_food": "Essen & Trinken",
   "group_religion_myths": "Religion & Mythologie",
   "group_riddles": "Rätsel",
-  "collection_summary_categories": "{groups} Kategorien · {packs} Pakete",
   "exercise_answer_question_title": "Fragen beantworten",
   "exercise_answer_question_text": "Eine Frage mit vier Antworten zur Auswahl; Zahlen werden geschätzt.",
   "exercise_answer_question_question": "Welche Antwort stimmt?",
@@ -1682,5 +1681,8 @@
   "survival_best_improved": "Neuer Bestwert! Vorher: {points} Punkte.",
   "survival_best_kept": "Dein Bestwert bleibt bei {points} Punkten.",
   "survival_incomplete": "Nur ein Lauf, der mit dem letzten Leben oder der letzten Frage endet, zählt als Bestwert.",
-  "feedback_answer_wrong": "Leider falsch. Richtig ist: {answer}."
+  "feedback_answer_wrong": "Leider falsch. Richtig ist: {answer}.",
+  "summary_streak": "Längste Serie",
+  "start_trial_sample": "{count} zufällige Fragen.",
+  "group_all": "Alle Kategorien"
 }

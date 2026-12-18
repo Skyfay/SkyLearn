@@ -94,3 +94,17 @@ test("an estimate earns points by how near it is", async ({ page }) => {
   await expect(page.getByTestId("feedback")).toContainText("Close: the answer is")
   await expect(page.getByTestId("feedback")).toContainText("50 of 100 points")
 })
+
+test("all categories mixed: the time trial asks 50 random questions", async ({ page }) => {
+  await page.goto("/topics/quiz-all")
+  await page.getByTestId("pack-start").click()
+  await page.getByRole("radio", { name: /Time trial/ }).click()
+  await expect(page.getByRole("dialog")).toContainText("50 random questions.")
+  await page.getByTestId("start-time-trial").click()
+  await expect(page.getByTestId("session-count").first()).toHaveText("0 / 50")
+  for (let step = 0; step < 50; step++) {
+    await answer(page, true)
+    await page.getByRole("button", { name: "Next" }).click()
+  }
+  await expect(page.getByTestId("summary")).toContainText("100 %")
+})

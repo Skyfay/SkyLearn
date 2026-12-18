@@ -280,3 +280,27 @@ test("map answers are checked on upload", async ({ page, ip, uid }) => {
   const bests = await (await page.request.get("/api/bests/countries-europe", { headers: { "cf-connecting-ip": ip } })).json()
   expect(bests.bests).toEqual([])
 })
+
+test("survival on the map: a miss costs a life and shows the country, the last life ends the run", async ({ page }) => {
+  await page.goto("/learn/countries-europe?exercise=locate-on-map&format=survival-3")
+  const lives = page.getByTestId("lives").filter({ visible: true })
+  await expect(lives).toHaveAttribute("data-left", "3")
+  await expect(page.getByTestId("countdown")).toBeVisible()
+
+  // Right on the first tap keeps the life.
+  const first = await targetKey(page)
+  await clickCountry(page, first)
+  await expect(target(page)).not.toHaveAttribute("data-key", first)
+  await expect(lives).toHaveAttribute("data-left", "3")
+
+  for (let left = 2; left >= 0; left--) {
+    // One miss: the life is gone, the country is marked and has to be tapped to go on.
+    const asked = await targetKey(page)
+    await clickCountry(page, await wrongCountry(page))
+    await expect(lives).toHaveAttribute("data-left", String(left))
+    await expect(shape(page, asked)).toHaveAttribute("data-state", "revealed")
+    await clickCountry(page, asked)
+  }
+  await expect(summary(page)).toContainText("No lives left.")
+  await expect(summary(page)).toContainText("1 / 4")
+})

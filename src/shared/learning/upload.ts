@@ -59,7 +59,7 @@ export type SessionUpload = z.output<typeof sessionUploadSchema>
 /** What the Worker knows about the content (bundled at build time, see content-index.ts). */
 export interface ContentIndex {
   datasets: Record<string, { version: number; items: readonly string[] }>
-  packs: Record<string, { dataset: string; items: readonly string[]; exercises: readonly { id: string; modules: readonly string[] }[] }>
+  packs: Record<string, { dataset: string; items: readonly string[]; trialSize?: number; exercises: readonly { id: string; modules: readonly string[] }[] }>
 }
 
 /** Checks an upload against the content and the clock; returns the first problem or null. */

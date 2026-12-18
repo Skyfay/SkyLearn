@@ -134,6 +134,13 @@ export const packSchema = z.strictObject({
     })
     .optional()
     .describe("Without a filter the pack holds every item of the dataset"),
+  timeTrialSize: z
+    .number()
+    .int()
+    .min(5)
+    .max(500)
+    .optional()
+    .describe("A time trial asks this many random items instead of all (packs too large to run through)"),
   exercises: z.array(exerciseSchema).min(1),
 })
 export type Pack = z.output<typeof packSchema>
