@@ -183,6 +183,8 @@
   "common_cancel": "Abbrechen",
   "common_close": "Schliessen",
   "common_continue": "Weiter",
+  "common_scroll_back": "Zurückblättern",
+  "common_scroll_forward": "Weiterblättern",
   "common_back": "Zurück",
   "common_save": "Speichern",
   "common_saved": "Gespeichert",

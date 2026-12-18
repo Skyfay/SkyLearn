@@ -196,3 +196,35 @@ test("an account shows its last learned packs until it pins one, and keeps a gue
   await expect(sidebar.getByTestId("nav-pin-flags-europe")).toBeVisible()
   await expect(sidebar.locator("[data-testid^='nav-pin-']")).toHaveCount(1)
 })
+
+test("the continue row shows scroll arrows only where more packs follow", async ({ page, ip, uid }) => {
+  await registerWithPasskey(page, uid())
+  for (const [packId, keys] of [
+    ["flags-europe", ["ch", "de"]],
+    ["flags-africa", ["ng", "ke"]],
+    ["flags-asia", ["jp", "cn"]],
+    ["flags-north-america", ["us", "ca"]],
+    ["flags-south-america", ["br", "ar"]],
+    ["flags-oceania", ["au", "nz"]],
+  ] as const) {
+    const upload = await page.request.post("/api/sessions", {
+      data: session(packId, "flag-to-name", [...keys]),
+      headers: { "cf-connecting-ip": ip, "content-type": "application/json" },
+    })
+    expect(upload.status()).toBe(200)
+  }
+  await page.goto("/topics")
+  await expect(page.getByTestId("continue-flags-oceania")).toBeVisible()
+  const back = page.getByTestId("scroll-row-start")
+  const forward = page.getByTestId("scroll-row-end")
+  await expect(back).toHaveCSS("opacity", "0")
+  await expect(forward).toHaveCSS("opacity", "1")
+
+  // Seven cards (the world pack counts as started too): one step reaches the end.
+  await forward.click()
+  await expect(back).toHaveCSS("opacity", "1")
+  await expect(forward).toHaveCSS("opacity", "0")
+  await back.click()
+  await expect(back).toHaveCSS("opacity", "0")
+  await expect(forward).toHaveCSS("opacity", "1")
+})
