@@ -1685,5 +1685,16 @@
   "feedback_answer_wrong": "Leider falsch. Richtig ist: {answer}.",
   "summary_streak": "Längste Serie",
   "start_trial_sample": "{count} zufällige Fragen.",
-  "group_all": "Alle Kategorien"
+  "group_all": "Alle Kategorien",
+  "collection_numbers": "Zahlen",
+  "group_roman_numerals": "Römische Zahlen",
+  "exercise_numeral_to_number_title": "Römisch zu Zahl",
+  "exercise_numeral_to_number_text": "Eine römische Zahl wird gezeigt, du wählst oder tippst die Zahl.",
+  "exercise_numeral_to_number_question": "Welche Zahl ist das?",
+  "exercise_number_to_numeral_title": "Zahl zu römisch",
+  "exercise_number_to_numeral_text": "Eine Zahl wird gezeigt, du wählst oder tippst sie als römische Zahl.",
+  "exercise_number_to_numeral_question": "Wie schreibt man das in römischen Zahlen?",
+  "exercise_order_numerals_title": "Römische Zahlen ordnen",
+  "exercise_order_numerals_text": "Du ordnest römische Zahlen nach ihrem Wert, die kleinste zuerst.",
+  "exercise_order_numerals_question": "Ordne nach Wert, die kleinste zuerst"
 }

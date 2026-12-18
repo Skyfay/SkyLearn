@@ -1,0 +1,77 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "roman-numerals-to-100",
+  "dataset": "roman-numerals",
+  "title": {
+    "en": "Roman numerals 1 to 100",
+    "de": "Römische Zahlen 1 bis 100"
+  },
+  "shortTitle": {
+    "en": "1 to 100",
+    "de": "1 bis 100"
+  },
+  "description": {
+    "en": "Tens work like ones: XL is 40, XC is 90, so 49 is XLIX and never IL.",
+    "de": "Zehner funktionieren wie Einer: XL ist 40, XC ist 90, also ist 49 XLIX und nie IL."
+  },
+  "collection": "numbers",
+  "group": "roman-numerals",
+  "filter": {
+    "tags": [
+      "to-100"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "numeral-to-number",
+      "prompt": "name",
+      "answer": "value",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in",
+          "config": {
+            "keyboard": "numeric"
+          }
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "number-to-numeral",
+      "prompt": "value",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in",
+          "config": {
+            "exact": true
+          }
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "order-numerals",
+      "prompt": "name",
+      "answer": "value",
+      "modules": [
+        {
+          "type": "order",
+          "config": {
+            "size": 5
+          }
+        }
+      ]
+    }
+  ]
+}

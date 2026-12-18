@@ -1,4 +1,4 @@
-import { AtomIcon, BrainIcon, Building2Icon, FlagIcon, GlobeIcon, LandmarkIcon, LayersIcon, MapIcon, OrbitIcon, ShieldIcon, type LucideIcon } from "lucide-react"
+import { AtomIcon, BrainIcon, Building2Icon, FlagIcon, GlobeIcon, HashIcon, LandmarkIcon, LayersIcon, MapIcon, OrbitIcon, ShieldIcon, type LucideIcon } from "lucide-react"
 import type { Difficulty } from "@shared/exercises/registry"
 import type { ProgressLevel } from "@shared/learning/fsrs"
 import type { AnswerPreference } from "@shared/learning/plan"
@@ -42,6 +42,9 @@ const exercises: Record<string, { title: () => string; text: () => string; quest
     question: m.exercise_region_capital_on_map_question,
   },
   "answer-question": { title: m.exercise_answer_question_title, text: m.exercise_answer_question_text, question: m.exercise_answer_question_question },
+  "numeral-to-number": { title: m.exercise_numeral_to_number_title, text: m.exercise_numeral_to_number_text, question: m.exercise_numeral_to_number_question },
+  "number-to-numeral": { title: m.exercise_number_to_numeral_title, text: m.exercise_number_to_numeral_text, question: m.exercise_number_to_numeral_question },
+  "order-numerals": { title: m.exercise_order_numerals_title, text: m.exercise_order_numerals_text, question: m.exercise_order_numerals_question },
   "locate-city": { title: m.exercise_locate_city_title, text: m.exercise_locate_city_text, question: m.exercise_locate_city_question },
 }
 
@@ -83,11 +86,12 @@ const collections: Record<string, () => string> = {
   mythology: m.collection_mythology,
   space: m.collection_space,
   chemistry: m.collection_chemistry,
+  numbers: m.collection_numbers,
   quiz: m.collection_quiz,
 }
 
 /** Collections in the order the sidebar and the start page list them; others follow by id. */
-const COLLECTION_ORDER = ["geography", "regions", "mythology", "space", "chemistry", "quiz"]
+const COLLECTION_ORDER = ["geography", "regions", "mythology", "space", "chemistry", "numbers", "quiz"]
 
 /** The ids of the collections of these packs, in display order. */
 export function collectionIds(packs: readonly { collection: string }[]): string[] {
@@ -99,7 +103,7 @@ export function collectionTitle(id: string): string {
   return collections[id]?.() ?? id
 }
 
-const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, regions: MapIcon, mythology: LandmarkIcon, space: OrbitIcon, chemistry: AtomIcon, quiz: BrainIcon }
+const collectionIcons: Record<string, LucideIcon> = { geography: GlobeIcon, regions: MapIcon, mythology: LandmarkIcon, space: OrbitIcon, chemistry: AtomIcon, numbers: HashIcon, quiz: BrainIcon }
 
 const kindIcons: Record<string, LucideIcon> = { countries: GlobeIcon, flags: FlagIcon, capitals: Building2Icon, "coats-of-arms": ShieldIcon, cantons: MapIcon, states: MapIcon, "top-20-cities": Building2Icon, "big-cities": Building2Icon }
 
@@ -136,6 +140,7 @@ const groups: [string, () => string][] = [
   ["planets", m.group_planets],
   ["moons", m.group_moons],
   ["periodic-table", m.group_periodic_table],
+  ["roman-numerals", m.group_roman_numerals],
   // General knowledge: every category mixed, then one group per category.
   ["all", m.group_all],
   ["everyday", m.group_everyday],
@@ -185,6 +190,10 @@ const KIND_ORDER = [
   "up-to-krypton",
   "metals",
   "all-118",
+  "symbols",
+  "1-to-20",
+  "1-to-100",
+  "large-numbers",
 ]
 
 export function kindOrder(kind: string): number {

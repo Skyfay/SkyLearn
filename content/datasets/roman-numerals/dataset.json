@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/dataset.schema.json",
+  "id": "roman-numerals",
+  "tags": [
+    "symbols",
+    "to-20",
+    "to-100",
+    "large"
+  ],
+  "properties": {
+    "name": {
+      "type": "text"
+    },
+    "value": {
+      "type": "number"
+    }
+  }
+}

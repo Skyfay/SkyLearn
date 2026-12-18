@@ -1,0 +1,77 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "roman-numerals-to-20",
+  "dataset": "roman-numerals",
+  "title": {
+    "en": "Roman numerals 1 to 20",
+    "de": "Römische Zahlen 1 bis 20"
+  },
+  "shortTitle": {
+    "en": "1 to 20",
+    "de": "1 bis 20"
+  },
+  "description": {
+    "en": "A smaller symbol before a larger one is subtracted: IV is 4, IX is 9, XIX is 19.",
+    "de": "Steht ein kleineres Zeichen vor einem grösseren, wird es abgezogen: IV ist 4, IX ist 9, XIX ist 19."
+  },
+  "collection": "numbers",
+  "group": "roman-numerals",
+  "filter": {
+    "tags": [
+      "to-20"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "numeral-to-number",
+      "prompt": "name",
+      "answer": "value",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in",
+          "config": {
+            "keyboard": "numeric"
+          }
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "number-to-numeral",
+      "prompt": "value",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in",
+          "config": {
+            "exact": true
+          }
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "order-numerals",
+      "prompt": "name",
+      "answer": "value",
+      "modules": [
+        {
+          "type": "order",
+          "config": {
+            "size": 5
+          }
+        }
+      ]
+    }
+  ]
+}

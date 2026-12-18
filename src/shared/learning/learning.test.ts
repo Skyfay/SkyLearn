@@ -146,6 +146,13 @@ describe("typed answers", () => {
     expect(checkTypedAnswer("Austira", austria, pack).correct).toBe(true)
   })
 
+  it("accepts only exact answers when typos are off (Roman numerals)", () => {
+    const y1994 = { key: "1994", texts: ["MCMXCIV"] }
+    expect(checkTypedAnswer("mcmxciv", y1994, [y1994], true)).toEqual({ correct: true, typo: false, matchedKey: "1994" })
+    expect(checkTypedAnswer("MCMXCVI", y1994, [y1994], true)).toEqual({ correct: false, typo: false, matchedKey: null })
+    expect(checkTypedAnswer("MCMXCVI", y1994, [y1994]).typo).toBe(true)
+  })
+
   it("suggests items that start with or contain the input", () => {
     const gods = [
       { key: "hera", texts: ["Hera"] },
