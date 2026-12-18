@@ -279,6 +279,12 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
           before: async (session, ctx) => {
             const state = await findSessionState(prisma, session.userId)
             if (!state) return
+            // The admin plugin checks the ban too, but in an earlier read. Checking it in the same
+            // read as the epoch closes the gap: a ban that commits after this read raises the
+            // epoch, and the after hook removes the session again.
+            if (state.banned && (!state.banExpires || state.banExpires.getTime() > Date.now())) {
+              throw new APIError("FORBIDDEN", { message: "You have been banned from this application.", code: "BANNED_USER" })
+            }
             // The email code never signs in a finished account. Checked here, at the moment the
             // session would exist, so the answer is the same as for a wrong code and no race helps.
             if ((ctx?.path === "/sign-in/email-otp" || ctx?.path === "/account/register") && state.onboardingCompleted) {
