@@ -2,7 +2,7 @@
 
 An instance is configured with **variables** in the `vars` block of `wrangler.jsonc` and **secrets** stored in the Worker's settings in Cloudflare. Nothing about an instance is hard-coded: name, logo, colours, start page, links and sign-in all come from here.
 
-For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Values that are JSON in `wrangler.jsonc` are written as a JSON string there.
+This page uses the Worker's terms. In the [Docker image](/self-hosting/docker) the same names are environment variables, secrets included, and an unset one is empty, so its default applies; [Environment variables](/self-hosting/environment-variables) says which settings exist on one platform only. For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Values that are JSON in `wrangler.jsonc` are written as a JSON string there.
 
 ::: tip All variables at a glance
 [Environment variables](/self-hosting/environment-variables) lists every variable and secret of both deployments in one table.
@@ -16,7 +16,7 @@ For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Va
 | `APP_NAME` | `SkyLearn` | Name in the app, the browser tab and mails. At most 40 characters. |
 | `APP_LOGO_URL` | built-in mark | URL of a square SVG or PNG logo, or a path on the instance. Empty keeps the built-in mark. Mails show it only if it is a PNG, JPEG or GIF. |
 | `ACCENT_COLOR` | `indigo` | A preset (`indigo`, `ultramarine`, `cobalt`, `violet`, `purple`, `coral`, `teal`, `green`) or a hex colour `#rrggbb`. Users can still pick another preset in their settings. |
-| `LANDING_PAGE` | `false` | `"true"` shows the public start page at `/` to visitors who are not signed in. Otherwise `/` leads straight into the app. See [Start and legal pages](/self-hosting/pages). |
+| `LANDING_PAGE` | `false` | `"true"` shows the public start page at `/` to visitors who are not signed in. Otherwise `/` leads straight into the app (to sign-in while `GUEST_MODE` is `"false"`). See [Start and legal pages](/self-hosting/pages). |
 | `GUEST_MODE` | `true` | `"false"` turns off learning without an account. See [Guests](/self-hosting/pages#guests). |
 | `SERVICES_NAME` | none | Name of a family of services the instance belongs to, used as the heading above `SERVICES_LINKS` in the start page footer. Text or per-language object. |
 | `SERVICES_LINKS` | `[]` | Links in the start page's footer: `[{ "label": "Docs", "url": "https://…" }]`, at most 12. A label can be a text or per-language object. |
@@ -31,7 +31,7 @@ Texts that take a per-language object (`{ "en": …, "de": … }`) fall back to 
 
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |
-| `MAIL_PROVIDER` | `cloudflare` | How mail is sent: `cloudflare`, `smtp`, `resend`, `postmark`, `brevo` or `none`. |
+| `MAIL_PROVIDER` | `cloudflare` (Docker: `none`) | How mail is sent: `cloudflare`, `smtp`, `resend`, `postmark`, `brevo` or `none`. |
 | `MAIL_FROM` | (required) | Sender address of every mail, such as `no-reply@mail.example.com`. Not needed with `none`. |
 | `MAIL_REPLY_TO` | none | Reply-To of every mail, also shown in the app as the support address. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER` | | Settings of the `smtp` provider. |

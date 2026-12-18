@@ -20,10 +20,14 @@ The app runs on [http://localhost:5173](http://localhost:5173). Mails are not se
 | `pnpm dev` | App, Worker and local D1 with hot reload. |
 | `pnpm validate` | Content check, lint, type check and unit tests. CI runs the same plus the build. |
 | `pnpm build` | Production build into `dist/`. |
-| `pnpm e2e` | Playwright tests against a production build, with its own database and an OpenID Connect stand-in. |
+| `pnpm build:server` | After `pnpm build`: the Node server of the Docker image into `dist/server/index.mjs`; `pnpm start` runs it. |
+| `pnpm e2e` | Playwright tests against a production build on port 5174, with their own database and stand-ins for OpenID Connect, push and mail. `SKYLEARN_E2E_TARGET=node` or `docker` runs them against the Node server or the image. |
 | `pnpm db:migrate:local` | Apply new migrations to the local database. |
 | `pnpm db:diff <name>` | Write the next migration from `prisma/schema.prisma`. |
 | `pnpm content:update` | After changing `content/`: update the content lock and the JSON schemas. |
+| `pnpm cf-typegen` | After changing `wrangler.jsonc`: regenerate the Worker's types. |
+| `pnpm vapid:generate` | Print a Web Push key pair. |
+| `pnpm maps:build` | Cut the maps in `content/maps/` again from their sources (only when a map changes). |
 
 ## Local settings
 
@@ -34,10 +38,13 @@ The app runs on [http://localhost:5173](http://localhost:5173). Mails are not se
 ```
 src/client/     React app: routes, components, design tokens (styles.css)
 src/worker/     Hono API, Better Auth, database access, mail, notifications
+src/node/       Node server of the Docker image: runs the Worker with D1 on a SQLite file
 src/shared/     Code for both sides: i18n, content schemas, exercises, instance settings
 messages/       UI texts (en.json is the source, de.json the German translation)
 content/        Learning content as JSON: datasets and packs
-prisma/         Database schema; migrations/ holds the SQL
+prisma/         Database schema; the SQL migrations are in migrations/
+public/         Static files: icons, the service worker
+scripts/        Content build, maps, release tooling
 e2e/            Playwright tests
 docs/           This site
 ```

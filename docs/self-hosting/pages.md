@@ -4,7 +4,7 @@
 
 With `LANDING_PAGE` set to `"true"`, `/` is a public start page that presents the instance, its features and its topics, with a way into the app for guests. Signed-in users skip it: `/` takes them straight to their overview, in the language of the address.
 
-Without it, which is the default, `/` leads straight into the app for everyone. That suits instances for a closed group, which have nobody to present themselves to.
+Without it, which is the default, `/` leads straight into the app for everyone (to sign-in for visitors while `GUEST_MODE` is `"false"`). That suits instances for a closed group, which have nobody to present themselves to.
 
 The start page uses the instance's name, logo and accent colour, and its footer shows `SERVICES_NAME` with `SERVICES_LINKS`, `FOOTER_NOTE` and the links to the legal pages. See the [configuration reference](/self-hosting/configuration#instance).
 

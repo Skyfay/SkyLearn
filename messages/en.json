@@ -1184,7 +1184,7 @@
   "landing_oss_source_text": "The whole app in one repository: React front end, Worker API, learning engine and content.",
   "landing_oss_source_link": "View on GitHub",
   "landing_oss_host_title": "Host it yourself",
-  "landing_oss_host_text": "One Cloudflare Worker with a D1 database runs the whole app: sign-in, learning, reminders. A Docker image with its own database is planned.",
+  "landing_oss_host_text": "One Cloudflare Worker with a D1 database runs the whole app: sign-in, learning, reminders. A Docker image runs the same app with a SQLite file.",
   "landing_oss_host_link": "Self-hosting guide",
   "landing_oss_host_tag_workers": "Cloudflare Workers",
   "landing_oss_host_tag_d1": "D1 (SQLite)",
