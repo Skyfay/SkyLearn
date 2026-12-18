@@ -61,6 +61,9 @@ function chunks<T>(rows: readonly T[], size: number): T[][] {
   return out
 }
 
+/** Stored answers a card replays at most; far more than anyone gives one card by learning. */
+export const MAX_REPLAY_ANSWERS = 2000
+const storedAnswers = (card: CardState) => card.correctCount + card.wrongCount
 const iso = (ms: number) => new Date(ms).toISOString()
 
 /** The local date (YYYY-MM-DD) of a moment for a device `utcOffset` minutes east of UTC. */
@@ -152,19 +155,28 @@ export async function saveSession(
   // All states of the dataset at once: a few hundred rows at most, and a filter by card would
   // need more bound parameters than D1 allows.
   const current = new Map((await loadCardStates(prisma, userId, datasetId)).map((card) => [cardId(card.itemKey, card.exerciseId), card]))
-  const replay = [...byCard.entries()].filter(([id, entry]) => {
+  // A late answer (older than the card's last one) replays the card's whole history. That costs
+  // one read and one FSRS step per stored answer, so a card with a longer history keeps its state
+  // and only stores the late answers: the stored answers stay, and nothing an upload picks can make
+  // one request read an unbounded history.
+  const late = [...byCard.entries()].filter(([id, entry]) => {
     const before = current.get(id)
     return before && entry.answers.some((answer) => answer.answeredAt < before.lastAnsweredAt)
   })
+  const tooLong = new Set(late.filter(([id]) => storedAnswers(current.get(id)!) > MAX_REPLAY_ANSWERS).map(([id]) => id))
+  const replay = late.filter(([id]) => !tooLong.has(id))
   const replayIds = new Set(replay.map(([id]) => id))
   const history = new Map<string, NewAnswer[]>()
-  for (const keys of chunks([...new Set(replay.map(([, entry]) => entry.itemKey))], 90)) {
+  // User, dataset, the exercise ids and Prisma's limit and offset take the other parameters.
+  const replayExercises = [...new Set(replay.map(([, entry]) => entry.exerciseId))]
+  for (const keys of chunks([...new Set(replay.map(([, entry]) => entry.itemKey))], Math.max(1, MAX_PARAMS - 4 - replayExercises.length))) {
     const rows = await prisma.review.findMany({
-      where: { userId, datasetId, itemKey: { in: keys } },
+      where: { userId, datasetId, itemKey: { in: keys }, exerciseId: { in: replayExercises } },
       select: { id: true, itemKey: true, exerciseId: true, correct: true, rating: true, affectsSchedule: true, answeredAt: true },
     })
     for (const row of rows) {
       const id = cardId(row.itemKey, row.exerciseId)
+      if (!replayIds.has(id)) continue
       const list = history.get(id) ?? []
       list.push({ id: row.id, correct: row.correct, rating: row.rating as RatingValue, affectsSchedule: row.affectsSchedule, answeredAt: row.answeredAt.getTime() })
       history.set(id, list)
@@ -175,6 +187,20 @@ export async function saveSession(
   const inOrder = (a: NewAnswer, b: NewAnswer) => a.answeredAt - b.answeredAt || byId(a, b)
   const cards: StoredCard[] = []
   for (const [id, entry] of byCard) {
+    if (tooLong.has(id)) {
+      // The card goes on from its stored state; a late answer is stored as one that did not move it.
+      let state: CardState = current.get(id)!
+      for (const answer of [...entry.answers].sort(inOrder)) {
+        if (answer.answeredAt < state.lastAnsweredAt) {
+          answer.affectsSchedule = false
+          continue
+        }
+        answer.affectsSchedule = schedulesCard(state, answer)
+        state = applyAnswer(sched, state, answer)
+      }
+      cards.push({ ...state, itemKey: entry.itemKey, exerciseId: entry.exerciseId })
+      continue
+    }
     // A replay starts from nothing and runs the stored history together with the new answers.
     const replaying = replayIds.has(id)
     let state: CardState | undefined = replaying ? undefined : current.get(id)
