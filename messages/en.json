@@ -1617,5 +1617,16 @@
   "seo_profile_description": "{name} learns with {app}: topics, learning days and gems on a public profile.",
   "profile_hint_next": "Another diamond is here.",
   "profile_hint_banner_next": "Another diamond. Share your profile?",
-  "profile_stat_known": "Known for sure"
+  "profile_stat_known": "Known for sure",
+  "nav_topics_empty": "No topics yet",
+  "sidebar_fold": "Show or hide the entries of {topic}",
+  "search_open": "Search topics",
+  "search_placeholder": "Search topics and pages",
+  "search_group_pages": "Pages",
+  "search_group_areas": "Areas",
+  "search_group_topics": "Topics",
+  "search_no_match": "Nothing matches your search.",
+  "search_hint_move": "to move",
+  "search_hint_open": "to open",
+  "search_hint_close": "to close"
 }

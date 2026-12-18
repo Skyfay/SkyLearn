@@ -1617,5 +1617,16 @@
   "seo_profile_description": "{name} lernt mit {app}: Themen, Lerntage und Edelsteine im öffentlichen Profil.",
   "profile_hint_next": "Noch ein Diamant ist da.",
   "profile_hint_banner_next": "Noch ein Diamant. Profil teilen?",
-  "profile_stat_known": "Sicher gewusst"
+  "profile_stat_known": "Sicher gewusst",
+  "nav_topics_empty": "Noch keine Themen",
+  "sidebar_fold": "Einträge von {topic} ein- oder ausklappen",
+  "search_open": "Themen suchen",
+  "search_placeholder": "Themen und Seiten suchen",
+  "search_group_pages": "Seiten",
+  "search_group_areas": "Bereiche",
+  "search_group_topics": "Themen",
+  "search_no_match": "Nichts passt zu deiner Suche.",
+  "search_hint_move": "zum Wählen",
+  "search_hint_open": "zum Öffnen",
+  "search_hint_close": "zum Schliessen"
 }
