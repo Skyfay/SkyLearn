@@ -7,6 +7,7 @@ import path from "node:path"
 import { asFetcher, matches, StaticAssets } from "./assets"
 import { asD1, type NodeD1Database } from "./d1"
 import { asRateLimit, MemoryRateLimiter } from "./rate-limit"
+import { readBoundedBody } from "../worker/body"
 
 /** From wrangler.jsonc, written in by vite.server.config.ts. */
 export interface WranglerFacts {
@@ -142,37 +143,13 @@ interface PlatformDeps {
 }
 
 /**
- * The largest request body the server reads. Cloudflare caps bodies before the Worker runs and
- * gives every request its own memory; one Node process has neither, so a body is read here, up to
- * this size, before anything parses it. The app's own limits are far below (256 KiB at most).
+ * The largest request body the server reads. One Node process serves every request, so a body is
+ * read here, up to this size, before the Worker sees it; the Worker's own limits are far below
+ * (src/worker/body.ts, 256 KiB at most).
  */
 export const MAX_REQUEST_BYTES = 1024 * 1024
 
-/** The request's body if it stays within `max` bytes, else null; stops reading as soon as it is over. */
-export async function readBoundedBody(request: Request, max: number): Promise<Uint8Array | null> {
-  if (Number(request.headers.get("content-length") ?? 0) > max) return null
-  if (!request.body) return new Uint8Array()
-  const reader = request.body.getReader()
-  const chunks: Uint8Array[] = []
-  let size = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    size += value.byteLength
-    if (size > max) {
-      await reader.cancel().catch(() => undefined)
-      return null
-    }
-    chunks.push(value)
-  }
-  const body = new Uint8Array(size)
-  let offset = 0
-  for (const chunk of chunks) {
-    body.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return body
-}
+export { readBoundedBody }
 
 export function createPlatform({ config, db, worker }: PlatformDeps) {
   const facts = wranglerFacts()

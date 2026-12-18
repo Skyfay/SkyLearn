@@ -4,7 +4,7 @@ import contentIndex from "virtual:skylearn/content-index"
 import { loadScheduler } from "@shared/learning/fsrs"
 import { checkUpload, sessionUploadSchema } from "@shared/learning/upload"
 import type { AppEnv } from "../app"
-import { currentUser } from "../current-user"
+import { currentUser, readJson } from "../current-user"
 import { loadAllCardStates, loadBests, loadCardStates, saveSession } from "../db/learning"
 import { loadLearnSelection, loadPins, setLearnChoice, setPin } from "../db/selection"
 import { loadLearnerStats } from "../db/stats"
@@ -28,6 +28,8 @@ export const learning = new Hono<AppEnv>()
 
 /** Largest accepted upload body: 500 answers of about 250 bytes, with room to spare. */
 const MAX_BODY_BYTES = 256 * 1024
+/** Bodies of the small settings calls (one boolean). */
+const SMALL_BODY_BYTES = 1024
 
 /** Answers one account may store per 24 hours (POST /api/sessions). */
 const DAILY_ANSWER_LIMIT = 20_000
@@ -86,8 +88,9 @@ learning.post("/learn-today/:pack", async (c) => {
   if (!userId) return unauthorized(c)
   const pack = c.req.param("pack")
   if (!Object.hasOwn(contentIndex.packs, pack)) return c.json({ code: "NOT_FOUND" }, 404)
-  if (!c.req.header("content-type")?.toLowerCase().startsWith("application/json")) return c.json({ code: "UNSUPPORTED_MEDIA_TYPE" }, 415)
-  const body: unknown = await c.req.json().catch(() => null)
+  const read = await readJson(c, SMALL_BODY_BYTES)
+  if ("response" in read) return read.response
+  const body = read.body
   const included = body && typeof body === "object" && "included" in body ? body.included : undefined
   if (typeof included !== "boolean") return c.json({ code: "INVALID_BODY" }, 400)
   await setLearnChoice(c.var.prisma, userId, pack, included)
@@ -106,8 +109,9 @@ learning.post("/pins/:pack", async (c) => {
   if (!userId) return unauthorized(c)
   const pack = c.req.param("pack")
   if (!Object.hasOwn(contentIndex.packs, pack)) return c.json({ code: "NOT_FOUND" }, 404)
-  if (!c.req.header("content-type")?.toLowerCase().startsWith("application/json")) return c.json({ code: "UNSUPPORTED_MEDIA_TYPE" }, 415)
-  const body: unknown = await c.req.json().catch(() => null)
+  const read = await readJson(c, SMALL_BODY_BYTES)
+  if ("response" in read) return read.response
+  const body = read.body
   const pinned = body && typeof body === "object" && "pinned" in body ? body.pinned : undefined
   if (typeof pinned !== "boolean") return c.json({ code: "INVALID_BODY" }, 400)
   if (!(await setPin(c.var.prisma, userId, pack, pinned))) return c.json({ code: "TOO_MANY_PINS" }, 409)
@@ -119,18 +123,9 @@ learning.post("/sessions", async (c) => {
   if (!userId) return unauthorized(c)
 
   // JSON only: a cross-site form cannot send it without a CORS preflight, which this API never allows.
-  if (!c.req.header("content-type")?.toLowerCase().startsWith("application/json")) return c.json({ code: "UNSUPPORTED_MEDIA_TYPE" }, 415)
-  const length = Number(c.req.header("content-length") ?? 0)
-  if (length > MAX_BODY_BYTES) return c.json({ code: "TOO_LARGE" }, 413)
-  const text = await c.req.text()
-  if (text.length > MAX_BODY_BYTES) return c.json({ code: "TOO_LARGE" }, 413)
-  let body: unknown
-  try {
-    body = JSON.parse(text)
-  } catch {
-    return c.json({ code: "INVALID_BODY" }, 400)
-  }
-  const parsed = sessionUploadSchema.safeParse(body)
+  const read = await readJson(c, MAX_BODY_BYTES)
+  if ("response" in read) return read.response
+  const parsed = sessionUploadSchema.safeParse(read.body)
   if (!parsed.success) return c.json({ code: "INVALID_BODY" }, 400)
   const upload = parsed.data
   const problem = checkUpload(upload, contentIndex, Date.now())

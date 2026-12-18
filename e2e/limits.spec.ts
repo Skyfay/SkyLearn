@@ -127,3 +127,19 @@ test("second-factor codes are limited per account across challenges and clients"
   expect(locked.body.code).toBe("TOO_MANY_ATTEMPTS")
   await request.dispose()
 })
+
+test("large request bodies are refused before anything parses them", async ({ page, api, uid }) => {
+  // Before sign-in: Better Auth never sees a body over 64 KiB.
+  const padding = "x".repeat(70 * 1024)
+  const signIn = await api("POST", "/sign-in/email", { email: `big-${uid()}@example.com`, password: "wrong-password-123", padding })
+  expect(signIn.status).toBe(413)
+  expect(signIn.body.code).toBe("TOO_LARGE")
+
+  // Signed in: the one-boolean settings calls take at most 1 KiB.
+  await registerWithPassword(page, uid())
+  const pin = await page.request.post("/api/pins/capitals-europe", { data: { pinned: true, padding: "x".repeat(2048) } })
+  expect(pin.status()).toBe(413)
+  const choice = await page.request.post("/api/learn-today/capitals-europe", { data: { included: true, padding: "x".repeat(2048) } })
+  expect(choice.status()).toBe(413)
+  expect((await page.request.post("/api/pins/capitals-europe", { data: { pinned: true } })).status()).toBe(200)
+})

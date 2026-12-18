@@ -4,6 +4,7 @@ import { admin } from "./admin/routes"
 import { createAuth, turnstileEnabled, type Auth } from "./auth"
 import { readOidcProviders } from "./auth/oidc"
 import { hideAccountExistence } from "./auth/hide-account-existence"
+import { readBoundedBody } from "./body"
 import { proxyImage } from "./html"
 import { registrationOpen } from "./db/accounts"
 import { createPrisma, type PrismaClient } from "./db/client"
@@ -13,6 +14,9 @@ import { limiterKey } from "./limiter-key"
 import { emailCodesEnabled, type MailEnv } from "./mail/config"
 import { notifications } from "./notifications/routes"
 import { profile } from "./profile/routes"
+
+/** The largest body of a request to /api/auth/* (passkey responses, the biggest, are a few KiB). */
+const AUTH_MAX_BODY_BYTES = 64 * 1024
 
 export type AppEnv = {
   Bindings: Env
@@ -85,9 +89,17 @@ app.use("*", async (c, next) => {
 })
 
 app.on(["GET", "POST"], "/auth/*", async (c) => {
+  // Better Auth parses the body before any of its checks run (also before the endpoint allowlist),
+  // so it gets the body only once it is known to be small.
+  let request = c.req.raw
+  if (request.method === "POST") {
+    const body = await readBoundedBody(request, AUTH_MAX_BODY_BYTES).catch(() => null)
+    if (!body) return c.json({ code: "TOO_LARGE", message: "Request body too large" }, 413)
+    request = new Request(request, { body })
+  }
   // Runs to the end even when the client disconnects: some requests clean up after their own
   // write (auth epoch, see auth.ts), and a dropped connection must not skip that.
-  const handled = c.var.auth.handler(c.req.raw)
+  const handled = c.var.auth.handler(request)
   c.executionCtx.waitUntil(handled.catch(() => undefined))
   return hideAccountExistence(await handled)
 })

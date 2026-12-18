@@ -1,5 +1,6 @@
 import type { Context } from "hono"
 import type { AppEnv } from "./app"
+import { readBoundedBody } from "./body"
 import { findAuthEpoch } from "./db/accounts"
 
 // The signed-in user of a request to SkyLearn's own API (outside /api/auth). Sessions restricted
@@ -28,12 +29,11 @@ export async function currentUser(c: Context<AppEnv>): Promise<CurrentUser | nul
 /** JSON body of a POST, or a response that refuses it. Only JSON: a cross-site form cannot send it without a CORS preflight. */
 export async function readJson(c: Context<AppEnv>, maxBytes: number): Promise<{ body: unknown } | { response: Response }> {
   if (!c.req.header("content-type")?.toLowerCase().startsWith("application/json")) return { response: c.json({ code: "UNSUPPORTED_MEDIA_TYPE" }, 415) }
-  const length = Number(c.req.header("content-length") ?? 0)
-  if (length > maxBytes) return { response: c.json({ code: "TOO_LARGE" }, 413) }
-  const text = await c.req.text()
-  if (text.length > maxBytes) return { response: c.json({ code: "TOO_LARGE" }, 413) }
+  // Counted while it arrives: a declared or streamed body over the limit is never buffered whole.
+  const bytes = await readBoundedBody(c.req.raw, maxBytes).catch(() => null)
+  if (!bytes) return { response: c.json({ code: "TOO_LARGE" }, 413) }
   try {
-    return { body: JSON.parse(text) }
+    return { body: JSON.parse(new TextDecoder().decode(bytes)) }
   } catch {
     return { response: c.json({ code: "INVALID_BODY" }, 400) }
   }
