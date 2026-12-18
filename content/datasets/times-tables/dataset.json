@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/dataset.schema.json",
+  "id": "times-tables",
+  "tags": [
+    "small",
+    "large"
+  ],
+  "properties": {
+    "name": {
+      "type": "text"
+    },
+    "value": {
+      "type": "number"
+    }
+  }
+}

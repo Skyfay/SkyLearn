@@ -1,6 +1,6 @@
 # Introduction
 
-SkyLearn is a learning app for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets, Roman numerals, general knowledge and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
+SkyLearn is a learning app for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets, times tables, Roman numerals, general knowledge and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
 
 ## Where to use it
 
@@ -12,7 +12,7 @@ If you only want to learn, use skylearn.app. If you want control over the data, 
 
 ## How learning works
 
-- **Topics and packs.** Content is organised in topic areas (geography, regions, chemistry, space, mythology, numbers, general knowledge) and packs inside them (countries of Europe, flags of Africa, cantons of Switzerland, the first 20 elements, Roman numerals, ...). The search under the logo finds every topic and page.
+- **Topics and packs.** Content is organised in topic areas (geography, regions, chemistry, space, mythology, numbers, general knowledge) and packs inside them (countries of Europe, flags of Africa, cantons of Switzerland, the first 20 elements, times tables, Roman numerals, ...). The search under the logo finds every topic and page.
 - **Exercises.** Each item can be practised in several ways: finding a country on the map, typing or picking its name, picking its flag, matching pairs, tapping an element in the periodic table, putting items in order (the planets from the Sun outwards) or estimating a number.
 - **Spaced repetition.** Every answer updates a schedule based on [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm). "Learn today" collects what is due.
 - **Progress.** Items move from new to learning, consolidated and mastered. Packs earn gem badges from Topaz (50 %) to Diamond (100 %) in the time trial, which asks every item of a pack once against the clock.
