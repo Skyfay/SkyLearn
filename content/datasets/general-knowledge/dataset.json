@@ -1,0 +1,61 @@
+{
+  "$schema": "../../schemas/dataset.schema.json",
+  "id": "general-knowledge",
+  "tags": [
+    "everyday",
+    "geography",
+    "history",
+    "politics",
+    "economy",
+    "science",
+    "biology",
+    "medicine",
+    "maths",
+    "technology",
+    "language",
+    "literature",
+    "art-music",
+    "film",
+    "games",
+    "internet",
+    "sport",
+    "food",
+    "religion-myths",
+    "riddles"
+  ],
+  "properties": {
+    "name": {
+      "type": "text",
+      "localized": true
+    },
+    "answer": {
+      "type": "text",
+      "localized": true
+    },
+    "wrong1": {
+      "type": "text",
+      "localized": true
+    },
+    "wrong2": {
+      "type": "text",
+      "localized": true
+    },
+    "wrong3": {
+      "type": "text",
+      "localized": true
+    },
+    "value": {
+      "type": "number",
+      "required": false
+    },
+    "tolerance": {
+      "type": "number",
+      "required": false
+    },
+    "unit": {
+      "type": "text",
+      "localized": true,
+      "required": false
+    }
+  }
+}
