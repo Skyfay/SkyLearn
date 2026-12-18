@@ -145,7 +145,7 @@ learning.post("/sessions", async (c) => {
   }
 
   const pack = contentIndex.packs[upload.packId]
-  const result = await saveSession(c.env.DB, c.var.prisma, await loadScheduler(), userId, pack.dataset, upload, pack.items)
+  const result = await saveSession(c.env.DB, c.var.prisma, await loadScheduler(), userId, pack.dataset, upload, pack.items, pack.trialSize)
   if (result.status === "conflict") return c.json({ code: "CONFLICT" }, 409)
   if (result.status === "duplicate") return c.json({ status: "duplicate" })
   if (result.gem) {

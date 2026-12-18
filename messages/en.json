@@ -1629,7 +1629,7 @@
   "search_hint_open": "to open",
   "search_hint_close": "to close",
   "answer_estimate": "Estimate",
-  "answer_estimate_text": "Type a number; the nearer it is, the more points. Questions without a number are multiple choice.",
+  "answer_estimate_text": "Only the questions with a number: type it; the nearer it is, the more points.",
   "collection_quiz": "General knowledge",
   "group_everyday": "Everyday life",
   "group_geography": "Geography",
@@ -1651,7 +1651,6 @@
   "group_food": "Food & drink",
   "group_religion_myths": "Religion & mythology",
   "group_riddles": "Riddles",
-  "collection_summary_categories": "{groups} categories · {packs} packs",
   "exercise_answer_question_title": "Answer questions",
   "exercise_answer_question_text": "A question with four answers to pick from; numbers are estimated.",
   "exercise_answer_question_question": "Which answer is right?",
@@ -1681,5 +1680,8 @@
   "survival_best_improved": "New best! Before: {points} points.",
   "survival_best_kept": "Your best stays at {points} points.",
   "survival_incomplete": "Only a run that ends with your last life or the last question counts as a best.",
-  "feedback_answer_wrong": "Not quite. The right answer: {answer}."
+  "feedback_answer_wrong": "Not quite. The right answer: {answer}.",
+  "summary_streak": "Longest streak",
+  "start_trial_sample": "{count} random questions.",
+  "group_all": "All categories"
 }

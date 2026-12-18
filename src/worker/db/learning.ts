@@ -115,7 +115,7 @@ interface NewAnswer extends AnswerEvent {
  * history in time order. Two uploads for the same card at the same moment may lose one update of
  * card_state (the newer answer wins); review keeps every answer, so the cache can be rebuilt.
  *
- * A complete time trial (every item of the pack once, `packItems`) or survival run (see
+ * A complete time trial (every item of the pack once, `packItems`, or `trialSize` of them) or survival run (see
  * isCompleteRun) also updates the personal best in the same batch, only if it beats the stored
  * one. A survival best holds its points in score_percent and earns no gem.
  */
@@ -127,6 +127,8 @@ export async function saveSession(
   datasetId: string,
   upload: SessionUpload,
   packItems: readonly string[],
+  /** Items a time trial of this pack asks, if fewer than all (see trialCount). */
+  trialSize?: number,
 ): Promise<SaveResult> {
   const existing = await prisma.studySession.findUnique({ where: { id: upload.id }, select: { userId: true } })
   if (existing) return existing.userId === userId ? { status: "duplicate" } : { status: "conflict" }
@@ -188,9 +190,9 @@ export async function saveSession(
   const statements: D1PreparedStatement[] = []
   const correctCount = answers.filter((answer) => answer.correct).length
   const exerciseIds = new Set(answers.map((answer) => answer.exerciseId))
-  const complete = exerciseIds.size === 1 && isCompleteRun(upload.format, answers, packItems)
+  const complete = exerciseIds.size === 1 && isCompleteRun(upload.format, answers, packItems, trialSize)
   // The points of a survival run, else the percentage.
-  const score = runScore(upload.format, answers, packItems)
+  const score = runScore(upload.format, answers, packItems, trialSize)
   const durationMs = upload.finishedAt - upload.startedAt
   statements.push(
     db

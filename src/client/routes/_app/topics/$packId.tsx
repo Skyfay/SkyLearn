@@ -262,12 +262,13 @@ function TopicPage() {
         onOpenChange={setStartOpen}
         packId={packId}
         itemCount={rows.length}
+        trialSize={info.timeTrialSize && info.timeTrialSize < rows.length ? info.timeTrialSize : undefined}
         learnLabel={dueCount > 0 ? m.pack_learn_due({ count: dueCount }) : learnNew > 0 ? m.pack_learn_new({ count: learnNew }) : m.learn_start()}
         learnPlan={plan}
         somethingToLearn={dueCount + learnNew > 0}
         best={bestOf(leveled ? difficulty : "")}
         survival={modules.some((module) => SURVIVAL_MODULES.includes(module))}
-        survivalBest={(lives) => bests.data?.find((b) => b.exerciseId === exercise.id && b.format === `survival-${lives}`)}
+        survivalBest={(lives) => bests.data?.find((b) => b.exerciseId === exercise.id && b.format === `survival-${lives}` && b.difficulty === (leveled ? difficulty : ""))}
         exercises={info.exercises.map((e) => e.id)}
         exercise={exercise.id}
         onExercise={setExerciseId}
@@ -480,6 +481,8 @@ function StartDialog(props: {
   /** Whether the exercise can be played as survival (one question at a time). */
   survival: boolean
   survivalBest: (lives: Lives) => Best | undefined
+  /** A time trial asks this many random items instead of all. */
+  trialSize: number | undefined
   exercises: string[]
   exercise: string
   onExercise: (id: string) => void
@@ -519,7 +522,7 @@ function StartDialog(props: {
       id: "time-trial",
       icon: TimerIcon,
       title: m.pack_time_trial(),
-      text: props.best ? m.start_trial_best({ best: formatBest(props.best) }) : m.start_trial_text(),
+      text: `${props.trialSize ? `${m.start_trial_sample({ count: props.trialSize })} ` : ""}${props.best ? m.start_trial_best({ best: formatBest(props.best) }) : m.start_trial_text()}`,
       go: m.mode_trial_start(),
       testId: "start-time-trial",
     },

@@ -23,6 +23,8 @@ export interface ContentPack {
   shortTitle?: Record<string, string>
   description?: Record<string, string>
   itemCount: number
+  /** A time trial asks this many random items instead of all. */
+  timeTrialSize?: number
   exercises: ContentExercise[]
   file: string
 }
