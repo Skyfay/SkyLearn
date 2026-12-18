@@ -27,6 +27,7 @@ The **Default** column is what an empty or missing variable means. On Workers, t
 | `APP_LOGO_URL` | built-in logo | both | URL of a square SVG or PNG logo, or a path on the instance. Mails show it only if it is a PNG, JPEG or GIF. |
 | `ACCENT_COLOR` | `indigo` | both | A preset (`indigo`, `ultramarine`, `cobalt`, `violet`, `purple`, `coral`, `teal`, `green`) or a hex colour `#rrggbb`. Users can pick another preset for themselves. |
 | `LANDING_PAGE` | `false` | both | `true` shows the public start page at `/` to visitors who are not signed in; otherwise `/` leads into the app. [Start and legal pages](/self-hosting/pages) |
+| `GUEST_MODE` | `true` | both | `false` turns off learning without an account: guests are sent to sign in, and the topic pages leave search engines. [Start and legal pages](/self-hosting/pages#guests) |
 | `SEARCH_INDEXING` | `true` | both | `false` keeps the instance out of search engines (`robots.txt`, `noindex`, no sitemap). [Search engines](/self-hosting/pages#search-engines) |
 | `OG_IMAGE_URL` | automatic | both | Link preview image (1200 × 630 px), an absolute URL or a path on the instance. Empty: the SkyLearn card while name and logo are the defaults, otherwise the logo. |
 | `SERVICES_NAME` | none | both | Heading above `SERVICES_LINKS` in the start page footer. Text or per-language object. |

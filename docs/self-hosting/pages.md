@@ -8,6 +8,12 @@ Without it, which is the default, `/` leads straight into the app for everyone. 
 
 The start page uses the instance's name, logo and accent colour, and its footer shows `SERVICES_NAME` with `SERVICES_LINKS`, `FOOTER_NOTE` and the links to the legal pages. See the [configuration reference](/self-hosting/configuration#instance).
 
+## Guests
+
+By default anyone can learn without an account. Their progress stays in the browser, and it comes along when they create an account later.
+
+Set `GUEST_MODE` to `"false"` to require an account. Visitors who are not signed in are then sent to the sign-in page, the "Try without an account" links disappear, and the topic pages leave the sitemap and search engines. The start page (with `LANDING_PAGE` on) and its sample quiz stay public. The learning content itself is still served as static files, so this is about the app, not about keeping the content secret.
+
 ## Privacy policy and imprint
 
 Many countries require a privacy policy and an imprint for a public service. An instance can provide them in two ways:
@@ -26,7 +32,7 @@ The texts are yours to write. SkyLearn ships no template, because what a privacy
 
 Every page reaches the browser with its own title, description and language, so search engines and link previews see more than an empty app shell:
 
-- **Indexed:** the start page (only with `LANDING_PAGE` on), `/topics`, each collection and each topic, and the privacy policy and imprint written in the admin dashboard. Each in English and German, with `hreflang` links between them and a canonical address on `APP_URL`.
+- **Indexed:** the start page (only with `LANDING_PAGE` on), `/topics`, each collection and each topic (only with `GUEST_MODE` on), and the privacy policy and imprint written in the admin dashboard. Each in English and German, with `hreflang` links between them and a canonical address on `APP_URL`.
 - **Not indexed** (`noindex`): sign-in, setup, recovery, the overview, learning sessions, statistics, settings and the admin dashboard. Unknown addresses answer with status 404.
 - `/sitemap.xml` lists the indexed pages in every language, built on `APP_URL`. `/robots.txt` points to it and keeps crawlers out of `/api/`.
 - **Public profiles** (`/user/<username>`) are private until their owner switches them on in the settings, and indexed only when the owner also allows search engines; otherwise they are `noindex` and stay out of the sitemap. A private and an unknown profile both answer 404. Each public profile gets its own link preview image (1200 × 630 PNG at `/api/users/<username>/og.png`), drawn by the Worker in the instance's accent colour.

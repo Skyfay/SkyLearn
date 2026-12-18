@@ -1129,6 +1129,8 @@
   "landing_faq_account_q": "Brauche ich ein Konto?",
   "landing_faq_account_a": "Zum Ausprobieren nicht, du kannst als Gast lernen. Damit dein Fortschritt gespeichert wird, meldest du dich mit {provider}, einem Passkey oder E-Mail und Passwort an. Was du als Gast gelernt hast, kommt mit.",
   "landing_faq_account_a_plain": "Zum Ausprobieren nicht, du kannst als Gast lernen. Damit dein Fortschritt gespeichert wird, meldest du dich mit einem Passkey oder E-Mail und Passwort an. Was du als Gast gelernt hast, kommt mit.",
+  "landing_faq_account_a_required": "Ja. Du meldest dich mit {provider}, einem Passkey oder E-Mail und Passwort an, und dein Fortschritt wird ab der ersten Antwort gespeichert.",
+  "landing_faq_account_a_required_plain": "Ja. Du meldest dich mit einem Passkey oder E-Mail und Passwort an, und dein Fortschritt wird ab der ersten Antwort gespeichert.",
   "landing_faq_srs_q": "Wie funktioniert die Wiederholung?",
   "landing_faq_srs_a": "{app} nutzt FSRS, ein modernes Spaced-Repetition-Verfahren. Nach jeder Antwort wird berechnet, wann du die Karte wieder sehen solltest.",
   "landing_faq_data_q": "Wo liegen meine Daten?",
