@@ -56,3 +56,13 @@ test("the me tab shows the account, theme and sign-out", async ({ page, uid }) =
   await page.getByRole("button", { name: "Sign out" }).click()
   await page.waitForURL(/\/login/)
 })
+
+test("the magnifier in the header opens the search", async ({ page }) => {
+  await page.goto("/dashboard")
+  await page.getByTestId("header-search").click()
+  const dialog = page.getByTestId("search-dialog")
+  await dialog.getByTestId("search-input").fill("planets")
+  await dialog.getByRole("option").first().click()
+  await expect(page).toHaveURL(/\/topics\/planets-/)
+  await expect(dialog).toHaveCount(0)
+})

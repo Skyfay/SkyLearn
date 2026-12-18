@@ -1,8 +1,9 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { CornerDownLeftIcon, SearchIcon, SettingsIcon, type LucideIcon } from "lucide-react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 import { mainNav } from "@/components/layout/nav"
 import { collectionIcon, collectionIds, collectionTitle, groupOrder, groupTitle, kindIcon, kindOrder, packKind } from "@/components/learn/labels"
@@ -40,42 +41,77 @@ const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigat
 /** The shortcut as the keyboard shows it. */
 export const searchShortcut = isMac ? "⌘K" : "Ctrl K"
 
-export function SearchButton() {
-  const [open, setOpen] = useState(false)
+// Whether the dialog is open, shared by the sidebar field, the phone header button and the shortcut.
+let searchOpen = false
+const listeners = new Set<() => void>()
+
+function setSearchOpen(open: boolean) {
+  if (open === searchOpen) return
+  searchOpen = open
+  listeners.forEach((listener) => listener())
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+/** The dialog and its shortcut, mounted once in the app layout (the sidebar is not mounted on phones). */
+export function GlobalSearch() {
+  const open = useSyncExternalStore(subscribe, () => searchOpen, () => false)
 
   // ⌘K / Ctrl+K opens (and closes) the search from anywhere in the app.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
       event.preventDefault()
-      setOpen((current) => !current)
+      setSearchOpen(!searchOpen)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [])
 
+  return <SearchDialog open={open} onOpenChange={setSearchOpen} />
+}
+
+/** The search field under the logo in the sidebar; an icon on the collapsed rail. */
+export function SearchButton() {
   return (
-    <>
-      <SidebarMenu className="group-data-[collapsible=icon]:items-center">
-        <SidebarMenuItem className="group-data-[collapsible=icon]:w-auto">
-          <SidebarMenuButton
-            tooltip={`${m.nav_search()} · ${searchShortcut}`}
-            onClick={() => setOpen(true)}
-            aria-haspopup="dialog"
-            aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
-            className="h-9 gap-2.5 rounded-[9px] border bg-card px-2.5 text-[13px] text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0! [&_svg]:size-4"
-            data-testid="nav-search"
-          >
-            <SearchIcon aria-hidden="true" />
-            <span className="flex-1 text-left group-data-[collapsible=icon]:hidden">{m.nav_search()}</span>
-            <kbd aria-hidden="true" className="rounded-md border bg-secondary px-1.5 font-mono text-[10.5px] leading-[18px] text-muted-foreground group-data-[collapsible=icon]:hidden">
-              {searchShortcut}
-            </kbd>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-      <SearchDialog open={open} onOpenChange={setOpen} />
-    </>
+    <SidebarMenu className="group-data-[collapsible=icon]:items-center">
+      <SidebarMenuItem className="group-data-[collapsible=icon]:w-auto">
+        <SidebarMenuButton
+          tooltip={`${m.nav_search()} · ${searchShortcut}`}
+          onClick={() => setSearchOpen(true)}
+          aria-haspopup="dialog"
+          aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
+          className="h-9 gap-2.5 rounded-[9px] border bg-card px-2.5 text-[13px] text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0! [&_svg]:size-4"
+          data-testid="nav-search"
+        >
+          <SearchIcon aria-hidden="true" />
+          <span className="flex-1 text-left group-data-[collapsible=icon]:hidden">{m.nav_search()}</span>
+          <kbd aria-hidden="true" className="rounded-md border bg-secondary px-1.5 font-mono text-[10.5px] leading-[18px] text-muted-foreground group-data-[collapsible=icon]:hidden">
+            {searchShortcut}
+          </kbd>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  )
+}
+
+/** The magnifier in the phone header, where there is no sidebar. */
+export function SearchIconButton({ className }: { className?: string }) {
+  return (
+    <Button
+      variant="outline"
+      size="icon"
+      className={cn("size-9 rounded-[9px] bg-card", className)}
+      onClick={() => setSearchOpen(true)}
+      aria-haspopup="dialog"
+      aria-label={m.search_open()}
+      data-testid="header-search"
+    >
+      <SearchIcon />
+    </Button>
   )
 }
 
