@@ -144,6 +144,8 @@ export function useLearningSession(setup: SessionSetup) {
   const valueOf = (key: string) => itemNumber(pack.items.get(key), exercise.answer)
   const answerText = (key: string) => itemText(pack.items.get(key), exercise.answer)
   const orderSize = Number(exercise.modules.find((m) => m.type === "order")?.config?.size ?? ORDER_SIZE)
+  // Typed answers where one letter makes another answer (Roman numerals): no typos, no suggestions.
+  const exactTyping = exercise.modules.find((m) => m.type === "type-in")?.config?.exact === true
   const distractors = exercise.modules.find((m) => m.type === "multiple-choice")?.config?.distractors as string[] | undefined
   const estimateConfig = exercise.modules.find((m) => m.type === "estimate")?.config as { value: string; tolerance: string; unit?: string } | undefined
   const estimable = (key: string) => !!estimateConfig && Number.isFinite(itemNumber(pack.items.get(key), estimateConfig.value))
@@ -187,7 +189,7 @@ export function useLearningSession(setup: SessionSetup) {
       const choices =
         single !== "multiple-choice" ? [] : distractors ? ownChoices(key, distractors, random) : pickChoices(key, pack.keys, similar, random, undefined, answerText)
       // Suggestions only make sense for names, not for numbers.
-      const help = textAnswer ? typeInHelp(cards.current.get(key)) : "free"
+      const help = textAnswer && !exactTyping ? typeInHelp(cards.current.get(key)) : "free"
       return { task: { kind: "single", key, module: single, choices, help }, queue: rest }
     },
     // The setup does not change during a session.
@@ -385,6 +387,7 @@ export function useLearningSession(setup: SessionSetup) {
         input,
         candidate(pack, key, exercise.answer),
         pack.keys.map((k) => candidate(pack, k, exercise.answer)),
+        exactTyping,
       )
       const c = commit(s, key, "type-in", result.correct, result.matchedKey, at - s.shownAt, result.typo, at, undefined, s.task.help === "suggest")
       const answers = [...s.answers, c.answer]

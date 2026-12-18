@@ -1,0 +1,77 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "roman-numerals-large",
+  "dataset": "roman-numerals",
+  "title": {
+    "en": "Hundreds, thousands and years",
+    "de": "Hunderter, Tausender und Jahreszahlen"
+  },
+  "shortTitle": {
+    "en": "Large numbers",
+    "de": "Grosse Zahlen"
+  },
+  "description": {
+    "en": "CD is 400, CM is 900, and years like MCMXCIX (1999) or MMXXVI (2026), as on buildings and in film credits. The largest is MMMCMXCIX (3999).",
+    "de": "CD ist 400, CM ist 900, dazu Jahreszahlen wie MCMXCIX (1999) oder MMXXVI (2026), wie an Gebäuden und im Filmabspann. Die grösste ist MMMCMXCIX (3999)."
+  },
+  "collection": "numbers",
+  "group": "roman-numerals",
+  "filter": {
+    "tags": [
+      "large"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "numeral-to-number",
+      "prompt": "name",
+      "answer": "value",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in",
+          "config": {
+            "keyboard": "numeric"
+          }
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "number-to-numeral",
+      "prompt": "value",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in",
+          "config": {
+            "exact": true
+          }
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "order-numerals",
+      "prompt": "name",
+      "answer": "value",
+      "modules": [
+        {
+          "type": "order",
+          "config": {
+            "size": 5
+          }
+        }
+      ]
+    }
+  ]
+}

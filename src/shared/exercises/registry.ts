@@ -52,8 +52,9 @@ export const EXERCISE_MODULES = {
   },
   "type-in": {
     type: "type-in",
-    // "numeric" shows the app's own number pad instead of the phone keyboard.
-    configSchema: z.strictObject({ keyboard: z.enum(["text", "numeric"]).optional() }),
+    // "numeric" shows the app's own number pad instead of the phone keyboard. `exact` accepts no
+    // typos and shows no suggestions, for answers where one letter is another answer (XIV, XVI).
+    configSchema: z.strictObject({ keyboard: z.enum(["text", "numeric"]).optional(), exact: z.boolean().optional() }),
     promptTypes: shown,
     answerTypes: ["text", "number"],
   },

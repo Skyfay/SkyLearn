@@ -232,13 +232,14 @@ const motifs: Record<string, (props: MotifProps) => ReactNode> = {
 
 /**
  * Motifs for the groups of collections without maps (Greek gods, planets, moons, the periodic
- * table), drawn into a box the way a region's outline is: rows of the pack list and the group
+ * table, Roman numerals), drawn into a box the way a region's outline is: rows of the pack list and the group
  * cards of a collection. Lines keep their width however small the box is.
  */
 const groupMotifs: Record<string, (props: MotifProps) => ReactNode> = {
   mythology: Temple,
   space: Orbits,
   chemistry: PeriodicTable,
+  numbers: Numbers,
   quiz: Quiz,
 }
 

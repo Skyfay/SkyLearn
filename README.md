@@ -40,7 +40,7 @@
 
 ### What is SkyLearn?
 
-SkyLearn is for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets, general knowledge and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
+SkyLearn is for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets, Roman numerals, general knowledge and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
 
 Use it on [skylearn.app](https://skylearn.app), the official instance, or run your own for a school, a family, a club or a company. It runs as one Cloudflare Worker with one D1 database, or as one Docker container with a SQLite file, under your name, your colours and your sign-in. The [documentation](https://docs.skylearn.app) covers both.
 
@@ -67,6 +67,7 @@ Use it on [skylearn.app](https://skylearn.app), the official instance, or run yo
 | Chemistry | The periodic table: the first 20 elements, up to krypton, everyday metals, all 118 elements |
 | Space | The order of the planets, planet profiles, the major moons |
 | Mythology | The major Greek gods |
+| Numbers | Roman numerals: the seven symbols, 1 to 20, 1 to 100, hundreds, thousands and years |
 | General knowledge | About 2,800 quiz questions in 20 categories, alone or all mixed, with multiple choice and estimates |
 
 ## 🚀 Quick Start

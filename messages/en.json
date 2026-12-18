@@ -1685,5 +1685,16 @@
   "feedback_answer_wrong": "Not quite. The right answer: {answer}.",
   "summary_streak": "Longest streak",
   "start_trial_sample": "{count} random questions.",
-  "group_all": "All categories"
+  "group_all": "All categories",
+  "collection_numbers": "Numbers",
+  "group_roman_numerals": "Roman numerals",
+  "exercise_numeral_to_number_title": "Roman to number",
+  "exercise_numeral_to_number_text": "A Roman numeral is shown, you pick or type the number.",
+  "exercise_numeral_to_number_question": "Which number is this?",
+  "exercise_number_to_numeral_title": "Number to Roman",
+  "exercise_number_to_numeral_text": "A number is shown, you pick or type it as a Roman numeral.",
+  "exercise_number_to_numeral_question": "How is this written in Roman numerals?",
+  "exercise_order_numerals_title": "Order Roman numerals",
+  "exercise_order_numerals_text": "Put Roman numerals in order, smallest first.",
+  "exercise_order_numerals_question": "Order by value, smallest first"
 }
