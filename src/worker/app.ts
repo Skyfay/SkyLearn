@@ -3,6 +3,7 @@ import { secureHeaders } from "hono/secure-headers"
 import { admin } from "./admin/routes"
 import { createAuth, turnstileEnabled, type Auth } from "./auth"
 import { readOidcProviders } from "./auth/oidc"
+import { hideAccountExistence } from "./auth/hide-account-existence"
 import { proxyImage } from "./html"
 import { registrationOpen } from "./db/accounts"
 import { createPrisma, type PrismaClient } from "./db/client"
@@ -90,24 +91,6 @@ app.on(["GET", "POST"], "/auth/*", async (c) => {
   c.executionCtx.waitUntil(handled.catch(() => undefined))
   return hideAccountExistence(await handled)
 })
-
-/**
- * A failed provider callback says "account_not_linked" when some account has the email the
- * provider sent and "signup_disabled" when none has. Providers may hand out emails nobody
- * confirmed, so both become one code, or the redirect would tell which addresses are registered.
- */
-function hideAccountExistence(response: Response): Response {
-  const location = response.headers.get("Location")
-  if (!location || response.status < 300 || response.status >= 400) return response
-  const url = new URL(location, "http://placeholder")
-  const error = url.searchParams.get("error")
-  if (error !== "account_not_linked" && error !== "signup_disabled") return response
-  url.searchParams.set("error", "provider_not_linked")
-  url.searchParams.delete("error_description")
-  const headers = new Headers(response.headers)
-  headers.set("Location", location.startsWith("/") ? url.pathname + url.search + url.hash : url.toString())
-  return new Response(response.body, { status: response.status, headers })
-}
 
 // Public settings the SPA needs before sign-in.
 app.get("/config", async (c) =>
