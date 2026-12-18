@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto"
 import { expect, registerWithPasskey, test } from "./fixtures"
 
-// The topics page on wide screens and the sidebar: the sidebar lists only pinned packs (or, with
-// none pinned, the three learned last), the pin sits in the topics table. Pins are stored per
+// The topics page on wide screens and the sidebar: the sidebar lists the pinned packs (or, with
+// none pinned, the three learned last) and under them the topic areas, folded until opened; the
+// pin sits in the topics table. The global search sits under the logo (⌘K / Ctrl+K). Pins are stored per
 // account, for guests in the browser, and move to the account on registration.
 
 test.use({ viewport: { width: 1440, height: 900 } })
@@ -79,10 +80,78 @@ test("a guest finds topics on their own page and pins them to the sidebar", asyn
   await expect(page.getByText("Nothing pinned yet. The pin in the list or at the top of a topic puts it into the sidebar.")).toBeVisible()
   await expect(sidebar.getByTestId("nav-pinned-empty")).toBeVisible()
 
-  // "All topics" under the list leads back to the page.
+})
+
+test("the sidebar lists the topic areas under the pins, folded until opened", async ({ page }) => {
   await page.goto("/dashboard")
-  await sidebar.getByTestId("nav-all-topics").click()
-  await expect(page).toHaveURL(/\/topics$/)
+  const sidebar = page.locator("[data-sidebar='sidebar']")
+  const fold = sidebar.getByTestId("nav-fold-geography")
+  await expect(fold).toHaveAttribute("aria-expanded", "false")
+  await expect(sidebar.getByTestId("nav-kind-geography-flags")).toHaveCount(0)
+
+  // Folded out, the kinds lead to the area's overview of that kind; the choice survives a reload.
+  await fold.click()
+  await expect(fold).toHaveAttribute("aria-expanded", "true")
+  await sidebar.getByTestId("nav-kind-geography-flags").click()
+  await expect(page).toHaveURL(/\/collections\/geography\?kind=flags$/)
+  await expect(sidebar.getByTestId("nav-kind-geography-flags")).toHaveAttribute("aria-current", "page")
+  await page.reload()
+  await expect(sidebar.getByTestId("nav-fold-geography")).toHaveAttribute("aria-expanded", "true")
+  await expect(sidebar.getByTestId("nav-fold-space")).toHaveAttribute("aria-expanded", "false")
+
+  // The area itself opens its overview.
+  await sidebar.getByTestId("nav-collection-space").click()
+  await expect(page).toHaveURL(/\/collections\/space$/)
+})
+
+test("the search under the logo finds topics, areas and pages", async ({ page }) => {
+  await page.goto("/dashboard")
+  const sidebar = page.locator("[data-sidebar='sidebar']")
+  await sidebar.getByTestId("nav-search").click()
+  const dialog = page.getByTestId("search-dialog")
+  const input = dialog.getByTestId("search-input")
+  await expect(input).toBeFocused()
+  // Without a query it lists the areas and pages.
+  await expect(dialog.getByTestId("search-result-area-geography")).toBeVisible()
+  await expect(dialog.getByTestId("search-result-page-stats")).toBeVisible()
+
+  // A query ranks titles that start with it first; Enter opens the highlighted entry.
+  await input.fill("flags of eur")
+  await expect(dialog.getByRole("option").first()).toHaveAttribute("data-testid", "search-result-pack-flags-europe")
+  await expect(dialog.getByRole("option").first()).toHaveAttribute("aria-selected", "true")
+  await input.press("Enter")
+  await expect(page).toHaveURL(/\/topics\/flags-europe$/)
+  await expect(dialog).toHaveCount(0)
+
+  // Ctrl+K opens it anywhere; the arrow keys move, an area opens its overview.
+  await page.keyboard.press("Control+k")
+  await expect(input).toBeFocused()
+  await input.fill("mytho")
+  await expect(dialog.getByTestId("search-result-area-mythology")).toBeVisible()
+  await expect(dialog.getByTestId("search-result-pack-greek-major-gods")).toBeVisible()
+  await dialog.getByTestId("search-result-area-mythology").click()
+  await expect(page).toHaveURL(/\/collections\/mythology$/)
+
+  // Nothing found, and Escape closes it.
+  await page.keyboard.press("Control+k")
+  await input.fill("zzzz")
+  await expect(dialog.getByTestId("search-empty")).toBeVisible()
+  await input.press("Escape")
+  await expect(dialog).toHaveCount(0)
+})
+
+test("the search ignores accents and finds German titles", async ({ page }) => {
+  await page.goto("/de/dashboard")
+  await expect(page.getByTestId("nav-search")).toContainText("Suchen")
+  await page.keyboard.press("Control+k")
+  const dialog = page.getByTestId("search-dialog")
+  await dialog.getByTestId("search-input").fill("lander europas")
+  await expect(dialog.getByRole("option").first()).toHaveAttribute("data-testid", "search-result-pack-countries-europe")
+  // The English title finds it too.
+  await dialog.getByTestId("search-input").fill("flags")
+  await expect(dialog.getByTestId("search-result-pack-flags-europe")).toBeVisible()
+  await dialog.getByTestId("search-input").press("ArrowDown")
+  await expect(dialog.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true")
 })
 
 test("an account shows its last learned packs until it pins one, and keeps a guest's pins", async ({ page, ip, uid }) => {

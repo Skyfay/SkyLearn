@@ -5,6 +5,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { AppTopbar } from "@/components/layout/app-topbar"
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar"
+import { GlobalSearch } from "@/components/layout/search-dialog"
 import { useAccountAppearance } from "@/lib/appearance"
 import { GuestAdoptDialog } from "@/components/learn/guest-adopt-dialog"
 import { guestOffer } from "@/lib/learning/guest-sessions"
@@ -41,6 +42,8 @@ function AppLayout() {
         )}
       </SidebarInset>
       {!immersive && <MobileTabBar />}
+      {/* Not inside a running session, where ⌘K would leave it by accident. */}
+      {!immersive && <GlobalSearch />}
       <GuestAdoptDialog />
     </SidebarProvider>
   )
