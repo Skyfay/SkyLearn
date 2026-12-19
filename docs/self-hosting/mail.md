@@ -1,6 +1,21 @@
 # Mail
 
-SkyLearn sends two kinds of mail: the code that confirms the address of a new account, and a notice when someone tries to register an address that already has an account. Everything else (reminders, notices) goes to the in-app inbox and Web Push.
+SkyLearn sends a few mails, each in the user's language:
+
+- the code that confirms the address of a new account,
+- a notice when someone tries to register an address that already has an account,
+- a security notice when an account signs in from a new device (see [below](#new-device-notice)),
+- a test mail that admins send to themselves from the admin area.
+
+Everything else (reminders, notices) goes to the in-app inbox and Web Push.
+
+Every mail has an HTML and a plain-text part. The HTML part shows the instance's name with its logo, uses its accent colour for buttons, follows the reader's light or dark mode where the mail client supports it, and ends with `MAIL_REPLY_TO` as the address for questions and a link to the privacy policy if the instance has one. Mail clients do not show SVG, so the logo is a PNG: the built-in one, or `APP_LOGO_URL` if that points to a PNG, JPEG or GIF. With an SVG logo the mails show the name alone.
+
+## New-device notice
+
+When an account signs in from a browser it has never used before, its owner gets a mail with the browser, the system, the IP address, the time in the user's time zone, the sign-in method and what to do if it was not them. A browser is recognised by a random cookie (`__Host-skylearn-device`, kept for 400 days); the instance stores only a hash of it per account. Finishing the setup remembers the browser without a mail, and so does the first sign-in of an account that has no remembered browser yet, such as an account created before this notice existed. Starting a recovery forgets every browser of the account. A browser that deletes its cookies, or a private window, counts as new each time.
+
+On Cloudflare the mail also names the approximate place (city and country, from Cloudflare's data about the IP address). The Docker image has no such data and leaves the place out. With `MAIL_PROVIDER` set to `none` no notice is sent.
 
 `MAIL_PROVIDER` chooses how mail leaves the instance:
 

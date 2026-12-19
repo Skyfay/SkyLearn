@@ -10,7 +10,7 @@
 //     made the tests several times slower in CI); its output is also written to
 //     e2e/.output/dev.log (the tests read the registration codes from the mails logged there)
 //   - more instances of that build with other mail providers (MAIL_INSTANCES: SMTP, an HTTP API,
-//     none), each with its own D1, served by `wrangler dev` on their own ports
+//     none, which also turns guest mode off), each with its own D1, served by `wrangler dev` on their own ports
 // With SKYLEARN_E2E_TARGET "node" or "docker" (e2e/env.mjs) the same instances run on the Node
 // server of the Docker image instead (e2e/server-node.mjs), as processes or containers, each with
 // its own SQLite file in e2e/.output/state*/; the main instance then mails through the SMTP stand-in.
@@ -434,7 +434,8 @@ if (TARGET !== "worker") {
   const mailVars = {
     smtp: { MAIL_PROVIDER: "smtp", SMTP_HOST: "localhost", SMTP_PORT: String(MOCK_SMTP_PORT), SMTP_SECURITY: "none" },
     resend: { MAIL_PROVIDER: "resend", MAIL_API_URL: `http://localhost:${MOCK_MAIL_PORT}/emails` },
-    none: { MAIL_PROVIDER: "none" },
+    // The instance for a closed group: no mail, and no learning without an account.
+    none: { MAIL_PROVIDER: "none", GUEST_MODE: "false" },
   }
   const mailSecrets = { resend: [`MAIL_API_KEY=${MOCK_MAIL_API_KEY}`] }
 

@@ -1,0 +1,77 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "roman-numerals-symbols",
+  "dataset": "roman-numerals",
+  "title": {
+    "en": "The seven Roman symbols",
+    "de": "Die sieben römischen Zeichen"
+  },
+  "shortTitle": {
+    "en": "Symbols",
+    "de": "Zeichen"
+  },
+  "description": {
+    "en": "I, V, X, L, C, D and M: the building blocks of every Roman numeral.",
+    "de": "I, V, X, L, C, D und M: die Bausteine jeder römischen Zahl."
+  },
+  "collection": "numbers",
+  "group": "roman-numerals",
+  "filter": {
+    "tags": [
+      "symbols"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "numeral-to-number",
+      "prompt": "name",
+      "answer": "value",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in",
+          "config": {
+            "keyboard": "numeric"
+          }
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "number-to-numeral",
+      "prompt": "value",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in",
+          "config": {
+            "exact": true
+          }
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "order-numerals",
+      "prompt": "name",
+      "answer": "value",
+      "modules": [
+        {
+          "type": "order",
+          "config": {
+            "size": 7
+          }
+        }
+      ]
+    }
+  ]
+}

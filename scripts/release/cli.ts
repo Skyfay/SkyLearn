@@ -11,6 +11,11 @@ import {
   mergedPullRequests,
   notices,
   nextVersion,
+  compareVersions,
+  VERSION,
+  releaseVersion,
+  resolveVersion,
+  withVersion,
   renderBody,
   renderChangelogPage,
   renderInitialBody,
@@ -70,12 +75,32 @@ function closingIssues(n: number): { number: number; url: string }[] {
   return (JSON.parse(out || "[]") as { number: number; url: string }[]).map((i) => ({ number: i.number, url: i.url }))
 }
 
+/** The highest `v*` tag of the repository, wherever it sits (dev does not contain main's merge commits). */
 function lastTag(): string | null {
-  try {
-    return run("git", ["describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "HEAD"], undefined, true)
-  } catch {
-    return null
-  }
+  const tags = run("git", ["tag", "--list", "v[0-9]*"]).split("\n").filter((t) => VERSION.test(t.replace(/^v/, "")))
+  return tags.sort(compareVersions).at(-1) ?? null
+}
+
+/** The pull requests merged into HEAD since the tag, oldest first. */
+function pullRequestsSince(repo: string, tag: string): PullRequest[] {
+  const subjects = run("git", ["log", "--merges", "--format=%s", `${tag}..HEAD`]).split("\n")
+  return mergedPullRequests(subjects).map((n) => {
+    const pr = gh<ApiPull>([`repos/${repo}/pulls/${n}`])
+    return {
+      number: pr.number,
+      title: pr.title,
+      body: pr.body,
+      labels: pr.labels.map((l) => l.name),
+      author: pr.user.type === "Bot" && !pr.user.login.endsWith("[bot]") ? `${pr.user.login}[bot]` : pr.user.login,
+      contributors: gh<ApiCommit[]>([`repos/${repo}/pulls/${n}/commits?per_page=100`]).flatMap((c) => [
+        ...(c.author?.login ? [c.author.login] : []),
+        ...coAuthors(c.commit.message),
+      ]),
+      issues: closingIssues(n),
+      headRef: pr.head.ref,
+      baseRef: pr.base.ref,
+    }
+  })
 }
 
 /** Creates or updates the draft release from the pull requests merged into HEAD since the last tag. */
@@ -96,29 +121,12 @@ function draft(dryRun: boolean): void {
   // Without a tag this is the first release: the version in package.json and the overview in
   // .github/initial-release.md instead of every pull request merged so far.
   if (!tag) {
-    const version = `v${JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version as string}`
+    const version = `v${packageVersion()}`
     summary(`Draft ${version}: the first release, notes from .github/initial-release.md.`)
     return save(version, renderInitialBody(fs.readFileSync(path.join(root, ".github/initial-release.md"), "utf8"), version))
   }
 
-  const subjects = run("git", ["log", "--merges", "--format=%s", `${tag}..HEAD`]).split("\n")
-  const prs: PullRequest[] = mergedPullRequests(subjects).map((n) => {
-    const pr = gh<ApiPull>([`repos/${repo}/pulls/${n}`])
-    return {
-      number: pr.number,
-      title: pr.title,
-      body: pr.body,
-      labels: pr.labels.map((l) => l.name),
-      author: pr.user.type === "Bot" && !pr.user.login.endsWith("[bot]") ? `${pr.user.login}[bot]` : pr.user.login,
-      contributors: gh<ApiCommit[]>([`repos/${repo}/pulls/${n}/commits?per_page=100`]).flatMap((c) => [
-        ...(c.author?.login ? [c.author.login] : []),
-        ...coAuthors(c.commit.message),
-      ]),
-      issues: closingIssues(n),
-      headRef: pr.head.ref,
-      baseRef: pr.base.ref,
-    }
-  })
+  const prs = pullRequestsSince(repo, tag)
   const list = sections(prs, config, repo, owner)
   const bump = bumpOf(list)
   if (!bump) {
@@ -127,11 +135,52 @@ function draft(dryRun: boolean): void {
     return
   }
 
-  const version = `v${nextVersion(tag, bump)}`
+  const version = `v${releaseVersion(packageVersion(), tag, bump)}`
   const unlabeled = prs.filter((pr) => isChange(pr) && labelProblem(pr.labels, config))
   summary(`Draft ${version} (${bump}) from ${prs.length} pull requests since ${tag}.`)
   if (unlabeled.length) summary(`Without a changelog label: ${unlabeled.map((pr) => pr.number).sort((a, b) => a - b).map((n) => `#${n}`).join(", ")}`)
   save(version, renderBody(list, version, notices(prs)))
+}
+
+/** The files that carry the version of SkyLearn. */
+const VERSION_FILES = ["package.json", "docs/package.json"]
+
+function packageVersion(): string {
+  return (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as { version: string }).version
+}
+
+/**
+ * Sets the version of the next release in every file of VERSION_FILES: an exact version, patch,
+ * minor or major from the current one, or `auto`, the step the labels of the pull requests merged
+ * since the last tag ask for. Without `--write` it only prints the version.
+ */
+function setVersion(wanted: string | undefined, write: boolean): void {
+  const current = packageVersion()
+  let version: string
+  if (!wanted || wanted === "auto") {
+    const tag = lastTag()
+    if (!tag) version = current
+    else {
+      const repo = repository()
+      const bump = bumpOf(sections(pullRequestsSince(repo, tag), config, repo, repo.split("/")[0]))
+      if (!bump) return summary(`Nothing to release since ${tag}: the version stays ${current}.`)
+      version = nextVersion(tag, bump)
+      summary(`The pull requests since ${tag} ask for a ${bump} release.`)
+    }
+  } else version = resolveVersion(wanted, current)
+
+  const tag = lastTag()
+  if (tag && compareVersions(version, tag) <= 0) {
+    console.error(`::error::${version} is not above the last release ${tag}.`)
+    process.exit(1)
+  }
+  if (!write) return console.log(version)
+  for (const file of VERSION_FILES) {
+    const full = path.join(root, file)
+    fs.writeFileSync(full, withVersion(fs.readFileSync(full, "utf8"), version))
+  }
+  summary(`Set the version to ${version} (was ${current}) in ${VERSION_FILES.join(", ")}.`)
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`)
 }
 
 /**
@@ -188,11 +237,23 @@ function docsChangelog(write: boolean, message = "Update the changelog from the 
 /** Fails a pull request without a changelog label. Releases and syncs between dev and main need none. */
 function checkPr(): void {
   const { pull_request: pr } = event<{ pull_request: ApiPull }>()
-  if (["dev", "main"].includes(pr.head.ref)) return console.log("Release or sync pull request: no label or title rules.")
+  if (pr.head.ref === "dev" && pr.base.ref === "main") return checkReleasePr()
+  if (["dev", "main"].includes(pr.head.ref)) return console.log("Sync pull request: no label or title rules.")
   const problems = [labelProblem(pr.labels.map((l) => l.name), config, pr.body ?? ""), titleProblem(pr.title, pr.labels.map((l) => l.name), config)].filter(Boolean)
   for (const problem of problems) console.error(`::error::${problem}`)
   if (problems.length) process.exit(1)
   console.log("Changelog label and title are fine.")
+}
+
+/** A release pull request needs a version above the last tag, so the build and the draft agree. */
+function checkReleasePr(): void {
+  const tag = lastTag()
+  const version = packageVersion()
+  if (tag && compareVersions(version, tag) <= 0) {
+    console.error(`::error::package.json still says ${version}, the last release is ${tag}. Run Actions > Set version (or pnpm version:set auto) on dev first.`)
+    process.exit(1)
+  }
+  console.log(`Release pull request for v${version}.`)
 }
 
 /** Creates or updates the labels of the config in the repository. */
@@ -209,8 +270,9 @@ if (command === "draft") draft(process.argv.includes("--dry-run"))
 else if (command === "publish") publish()
 else if (command === "check-pr") checkPr()
 else if (command === "labels") labels()
+else if (command === "version") setVersion(process.argv[3], process.argv.includes("--write"))
 else if (command === "changelog") docsChangelog(process.argv.includes("--write"))
 else {
-  console.error("usage: node scripts/release/cli.ts draft [--dry-run] | publish | check-pr | labels | changelog [--write]")
+  console.error("usage: node scripts/release/cli.ts draft [--dry-run] | publish | check-pr | labels | changelog [--write] | version [x.y.z|patch|minor|major|auto] [--write]")
   process.exit(2)
 }

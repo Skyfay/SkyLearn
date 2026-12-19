@@ -22,6 +22,7 @@ import {
   type NotificationType,
 } from "@shared/notifications"
 import { brand } from "@/lib/instance"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 // Settings of the notification service: push on this device, which notice goes where, the daily
 // reminder time, quiet hours and the time zone. Every change is saved at once.
@@ -78,7 +79,7 @@ function NotificationsForm({ data, report }: { data: SettingsResponse; report: R
     <Section>
       <PushControl data={data} report={report} />
 
-      <div className="overflow-x-auto">
+      <ScrollArea orientation="horizontal">
         <table className="w-full text-sm" data-testid="notification-matrix">
           <thead>
             <tr className="text-left text-[12px] text-muted-foreground">
@@ -114,7 +115,7 @@ function NotificationsForm({ data, report }: { data: SettingsResponse; report: R
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Labeled id="reminder-time" label={m.settings_reminder_time()}>

@@ -238,10 +238,11 @@ test("a streak that would end tonight is worth a warning instead", async ({ page
   expect((await post(page, ip, "/api/sessions", learnSession(now - DAY, ["fr"]))).status()).toBe(200)
   expect((await post(page, ip, "/api/sessions", learnSession(now, ["it"]))).status()).toBe(200)
   const settings = (await (await page.request.get("/api/notifications/settings", { headers: { "cf-connecting-ip": ip } })).json()).settings
-  expect((await post(page, ip, "/api/notifications/settings", { ...settings, timezone: "UTC", reminderMinute: 4 * 60 + 45 })).status()).toBe(200)
+  // 08:00 UTC: the two hours a reminder stays due hold no other test's cron run (03:15, 03:30, 05:30).
+  expect((await post(page, ip, "/api/notifications/settings", { ...settings, timezone: "UTC", reminderMinute: 8 * 60 })).status()).toBe(200)
 
   // Tomorrow, before learning: two days in a row so far.
-  await runCron(page, Math.floor(now / DAY) * DAY + DAY + 4 * 3_600_000 + 45 * 60_000)
+  await runCron(page, Math.floor(now / DAY) * DAY + DAY + 8 * 3_600_000)
   const items = (await inbox(page, ip)).items
   expect(items).toHaveLength(1)
   expect(items[0]).toMatchObject({ type: "streak_risk", data: { streak: 2 } })

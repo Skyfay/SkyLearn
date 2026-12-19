@@ -18,7 +18,7 @@ browser ──HTTPS──▶ reverse proxy ──HTTP──▶ skylearn containe
 
 1. Get [`compose.yaml`](https://github.com/Skyfay/SkyLearn/blob/main/compose.yaml) and [`.env.example`](https://github.com/Skyfay/SkyLearn/blob/main/.env.example) from the repository into a new folder, and copy `.env.example` to `.env`.
 2. Fill in `.env`:
-   - `APP_URL`: the address your reverse proxy serves, such as `https://learn.example.com`.
+   - `APP_URL`: the address your reverse proxy serves, such as `https://learn.example.com`. An `http://` address works for a test on a private network: the container then leaves out HSTS and the policy that loads every file over HTTPS, but passkeys stay unavailable.
    - `BETTER_AUTH_SECRET`: a random string of at least 32 characters, from `openssl rand -base64 32`.
    - `CLIENT_IP_HEADER`: the header your proxy puts the client's address in (see [Behind a reverse proxy](#behind-a-reverse-proxy)).
    - The mail settings for your provider.
@@ -35,7 +35,7 @@ browser ──HTTPS──▶ reverse proxy ──HTTP──▶ skylearn containe
 
 ## Configuration
 
-The container reads the same settings as the Worker, as environment variables: every variable and secret of the [Configuration reference](/self-hosting/configuration) goes into `.env`. Values that are JSON in `wrangler.jsonc` (`OIDC_PROVIDERS`, `SERVICES_LINKS`, `FOOTER_NOTE`) are written as a JSON string on one line. A variable that is not set is empty: unlike on skylearn.app, nothing is preset.
+The container reads the same settings as the Worker, as environment variables: every variable and secret goes into `.env`. [Environment variables](/self-hosting/environment-variables) lists them all, with what applies to Docker. Values that are JSON in `wrangler.jsonc` (`OIDC_PROVIDERS`, `SERVICES_LINKS`, `FOOTER_NOTE`) are written as a JSON string on one line. A variable that is not set is empty: unlike on skylearn.app, nothing is preset.
 
 A few settings exist only in the container:
 
@@ -50,9 +50,10 @@ A few settings exist only in the container:
 
 And these differ from Cloudflare:
 
-- **Mail:** `MAIL_PROVIDER` is `smtp`, `resend`, `postmark`, `brevo` or `none`; Cloudflare Email Service only exists on Workers. Unset means `none`. SMTP can use any port, 25 included.
+- **Mail:** `MAIL_PROVIDER` is `smtp`, `resend`, `postmark`, `brevo` or `none`; Cloudflare Email Service only exists on Workers. Unset means `none`. SMTP uses port 587 or 465 as on Workers; port 25 is refused.
 - **Turnstile** stays optional. It works the same way if you set it up.
 - **Rate limits** are counted in the container's memory and start fresh after a restart. The finer limits per address and account are kept in the database, as on Cloudflare.
+- **Request bodies** larger than 1 MiB are refused with 413 before the app reads them, since one process serves every request. Your reverse proxy may set a lower limit; the app itself never needs more than 256 KiB.
 - **Scheduled work** (daily reminders, cleaning up unfinished registrations and old data) runs inside the container every 15 minutes.
 
 ### Web Push
@@ -67,22 +68,75 @@ A new pair later drops every device's subscription, so keep it.
 
 ## Behind a reverse proxy
 
-The app limits requests per client address. Behind a proxy, every request comes from the proxy, so tell the container which header carries the real address:
+The proxy terminates HTTPS and passes every request on to port 3000 of the container. Nothing else is needed:
+
+- **Security headers come from the container.** It sends the Content-Security-Policy, HSTS, `Cross-Origin-Opener-Policy`, `X-Frame-Options` and the others itself, so the proxy should not add or change them. The HSTS header covers subdomains (`includeSubDomains`), so serve every subdomain of that domain over HTTPS.
+- **No path prefix.** SkyLearn runs at the root of its own (sub)domain, such as `https://learn.example.com`, not under `/skylearn`.
+- **The client's address** goes in a header the container is told about with `CLIENT_IP_HEADER`. Without it, every request seems to come from the proxy, and all users share one rate limit.
 
 | Proxy | `CLIENT_IP_HEADER` |
 | :--- | :--- |
-| Caddy, Traefik, nginx (with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`) | `x-forwarded-for` |
-| Cloudflare Tunnel or Cloudflare proxy | `cf-connecting-ip` |
+| Caddy, Traefik, nginx (configured as below) | `x-forwarded-for` |
+| Cloudflare Tunnel | `cf-connecting-ip` |
 
-The container trusts this header, so it must not be reachable without the proxy: keep the port bound to `127.0.0.1` or to a network only the proxy is in. With a list in the header, the last entry counts, the one your proxy added.
+The container trusts this header, so it must not be reachable without the proxy: keep the port bound to `127.0.0.1` (as in `compose.yaml`) or to a Docker network only the proxy is in. When the header holds a list, the container takes the last entry, the one your proxy added, so a client cannot fake its address by sending the header itself.
 
-A minimal Caddyfile:
+The three configurations below were tested with the container on `127.0.0.1:3000`: sign-up, sign-in with a passkey, the security headers and the client's address in the sessions. Replace `learn.example.com` with your domain.
+
+### Caddy
+
+Caddy gets a certificate on its own and sets `X-Forwarded-For`:
 
 ```
 learn.example.com {
-  reverse_proxy 127.0.0.1:3000
+	reverse_proxy 127.0.0.1:3000
 }
 ```
+
+### nginx
+
+nginx needs the headers spelled out. `$proxy_add_x_forwarded_for` appends the client's address to the list:
+
+```nginx
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name learn.example.com;
+    ssl_certificate     /etc/letsencrypt/live/learn.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/learn.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+### Traefik
+
+A router in Traefik's file provider; Traefik sets `X-Forwarded-For` on its own. With Docker labels instead, the same router and service go on the SkyLearn container.
+
+```yaml
+http:
+  routers:
+    skylearn:
+      rule: Host(`learn.example.com`)
+      entryPoints: [websecure]
+      tls:
+        certResolver: letsencrypt
+      service: skylearn
+  services:
+    skylearn:
+      loadBalancer:
+        servers:
+          - url: http://127.0.0.1:3000
+```
+
+### Cloudflare Tunnel
+
+Point the tunnel's public hostname at `http://localhost:3000` (or the container's name in a shared Docker network) and set `CLIENT_IP_HEADER=cf-connecting-ip`. The container then needs no published port at all.
 
 ## Updates
 
@@ -93,7 +147,6 @@ The image follows SkyLearn's releases:
 | `latest` | The newest release. |
 | `v1.4.2` | One exact release. Pin one to update on your own schedule. |
 | `v1` | The newest release of a major version (from v1 on): updates without breaking changes. |
-| `dev` | The test version from the `dev` branch. Not for real use. |
 
 Each release's notes list its tags under "🐳 Docker". The tags are the same on Docker Hub and on `ghcr.io/skyfay/skylearn`.
 

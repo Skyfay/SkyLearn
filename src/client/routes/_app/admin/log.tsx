@@ -9,6 +9,7 @@ import { adminLogQuery, LOG_GROUPS, type LogEntry, type LogGroup } from "@/lib/a
 import type { ApiError } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 // The admin log of the whole instance: every admin action with time, admin and the account it
 // was about. Entries cannot be changed or removed.
@@ -89,7 +90,7 @@ function LogPage() {
           </label>
         </div>
 
-        <div className="hidden overflow-x-auto md:block">
+        <ScrollArea orientation="horizontal" className="hidden md:block">
           <table className="w-full min-w-[760px] border-separate border-spacing-0 text-sm">
             <thead>
               <tr className="text-left text-xs text-muted-foreground">
@@ -121,7 +122,7 @@ function LogPage() {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
         <ul className="flex flex-col border-t md:hidden">
           {data?.entries.map((entry) => {
             const action = logAction(entry)

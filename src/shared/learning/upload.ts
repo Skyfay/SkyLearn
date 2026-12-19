@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { DIFFICULTIES, EXERCISE_MODULE_TYPES, SESSION_FORMATS, type ExerciseModuleType } from "../exercises/registry.ts"
+import { DIFFICULTIES, EXERCISE_MODULE_TYPES, QUESTION_TIME_LIMIT_MS, SESSION_FORMATS, SURVIVAL_MODULES, survivalLives, type ExerciseModuleType } from "../exercises/registry.ts"
 import { MAP_ATTEMPTS, SESSION_MODES, isRatingAllowed } from "./rating.ts"
 
 // The body of POST /api/sessions: one finished session with all its answers. The client sends it
@@ -16,6 +16,8 @@ export const UPLOAD_LIMITS = {
   maxAgeMs: 60 * 86_400_000,
   /** Tolerated clock difference between device and server. */
   clockSkewMs: 5 * 60_000,
+  /** How far an answer may pass the time limit of a survival question (rendering, slow devices). */
+  answerSlackMs: 2_000,
 } as const
 
 const key = z.string().regex(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/).max(64)
@@ -33,6 +35,8 @@ export const answerSchema = z.strictObject({
   answeredAt: time,
   /** map-tap and table-tap only: the try that found the item (1–3), 0 if it was not found. Correct means found on the first try. */
   attempt: z.number().int().min(0).max(MAP_ATTEMPTS).optional(),
+  /** estimate only: the points for how near the number was (0 to 1). Correct means 1, within the tolerance. */
+  points: z.number().min(0).max(1).optional(),
 })
 export type UploadAnswer = z.output<typeof answerSchema>
 
@@ -55,7 +59,7 @@ export type SessionUpload = z.output<typeof sessionUploadSchema>
 /** What the Worker knows about the content (bundled at build time, see content-index.ts). */
 export interface ContentIndex {
   datasets: Record<string, { version: number; items: readonly string[] }>
-  packs: Record<string, { dataset: string; items: readonly string[]; exercises: readonly { id: string; modules: readonly string[] }[] }>
+  packs: Record<string, { dataset: string; items: readonly string[]; trialSize?: number; exercises: readonly { id: string; modules: readonly string[] }[] }>
 }
 
 /** Checks an upload against the content and the clock; returns the first problem or null. */
@@ -70,8 +74,9 @@ export function checkUpload(upload: SessionUpload, index: ContentIndex, now: num
   if (finishedAt < startedAt || finishedAt - startedAt > UPLOAD_LIMITS.sessionMs) return "bad_duration"
   if (finishedAt > now + UPLOAD_LIMITS.clockSkewMs) return "in_future"
   if (startedAt < now - UPLOAD_LIMITS.maxAgeMs) return "too_old"
-  // A time trial asks every item once, without the schedule deciding.
-  if (upload.format === "time-trial" && upload.mode !== "practice") return "bad_format"
+  // A time trial or survival run asks every item once at most, without the schedule deciding.
+  if (upload.format && upload.mode !== "practice") return "bad_format"
+  const survival = survivalLives(upload.format) !== null
 
   const items = new Set(pack.items)
   const datasetItems = new Set(dataset.items)
@@ -88,6 +93,15 @@ export function checkUpload(upload: SessionUpload, index: ContentIndex, now: num
     if (answer.module === "map-tap" || answer.module === "table-tap") {
       if (answer.attempt === undefined || answer.correct !== (answer.attempt === 1)) return "bad_attempt"
     } else if (answer.attempt !== undefined) return "bad_attempt"
+    if (answer.module === "estimate") {
+      if (answer.points === undefined || answer.correct !== (answer.points === 1)) return "bad_points"
+    } else if (answer.points !== undefined) return "bad_points"
+    if (survival) {
+      // One question at a time, each within its time limit (a little slack for the device).
+      const limit = QUESTION_TIME_LIMIT_MS[answer.module]
+      if (!SURVIVAL_MODULES.includes(answer.module) || limit === undefined) return "bad_format"
+      if (answer.durationMs > limit + UPLOAD_LIMITS.answerSlackMs) return "bad_duration"
+    }
     answerTime += answer.durationMs
   }
   // Answers cannot take longer together than the session itself (a little slack for rounding).

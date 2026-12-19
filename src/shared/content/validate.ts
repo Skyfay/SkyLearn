@@ -327,6 +327,34 @@ export function validateContent(raw: RawContent, options: ValidateOptions = {}):
             seen.set(value, key)
           }
         }
+        if (config.success && module.type === "multiple-choice") {
+          // Wrong answers from the item itself: localized text every item of the pack has.
+          for (const name of (config.data as { distractors?: string[] }).distractors ?? []) {
+            const property = dataset.properties[name]
+            if (property?.type !== "text") error(file, `${where}: distractor "${name}" is not a text property of the dataset`)
+            else if (name === exercise.answer) error(file, `${where}: distractor "${name}" is the answer`)
+            else if (property.required === false) {
+              const missing = items.filter((key) => data.i18n[raw.baseLocale]?.items[key]?.[name] === undefined && data.items.find((entry) => entry.key === key)?.[name] === undefined)
+              if (missing.length) error(file, `${where}: ${missing.join(", ")} ha${missing.length === 1 ? "s" : "ve"} no "${name}"`)
+            }
+          }
+        }
+        if (config.success && module.type === "estimate") {
+          // A number to estimate and its tolerance; items without a value are asked another way.
+          const { value, tolerance, unit } = config.data as { value: string; tolerance: string; unit?: string }
+          for (const [name, type] of [[value, "number"], [tolerance, "number"], [unit, "text"]] as const) {
+            if (name !== undefined && dataset.properties[name]?.type !== type) error(file, `${where}: estimate ${name} is not a ${type} property of the dataset`)
+          }
+          for (const key of items) {
+            const item = data.items.find((entry) => entry.key === key)
+            if (item?.[value] === undefined) continue
+            const t = item[tolerance]
+            if (typeof t !== "number" || !(t > 0)) error(file, `${where}: item "${key}" has a value for ${value} but no positive ${tolerance}`)
+          }
+          if (exercise.modules.length === 1 && items.some((key) => data.items.find((entry) => entry.key === key)?.[value] === undefined)) {
+            error(file, `${where}: items without "${value}" need another module than estimate`)
+          }
+        }
         const promptType = prompt && askableType(prompt)
         const answerType = answer && askableType(answer)
         if (prompt && (!promptType || !(definition.promptTypes as readonly string[]).includes(promptType))) {

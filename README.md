@@ -5,7 +5,7 @@
 <h1 align="center">SkyLearn</h1>
 
 <p align="center">
-  <strong>A mobile-first learning app that shows how well you know something and plans your reviews with spaced repetition.</strong>
+  <strong>A learning app for phone and desktop that shows how well you know something and plans your reviews with spaced repetition.</strong>
 </p>
 
 <p align="center">
@@ -17,10 +17,12 @@
 
 <p align="center">
   <a href="https://skylearn.app">Website</a> •
-  <a href="docs/guide/introduction.md">Documentation</a> •
-  <a href="docs/self-hosting/index.md">Self-Hosting</a> •
-  <a href="docs/developer-guide/index.md">Developer Guide</a> •
-  <a href="https://github.com/Skyfay/SkyLearn/releases">Changelog</a>
+  <a href="https://docs.skylearn.app">Documentation</a> •
+  <a href="https://docs.skylearn.app/self-hosting/docker">Quick Start</a> •
+  <a href="https://docs.skylearn.app/self-hosting/">Self-Hosting</a> •
+  <a href="https://docs.skylearn.app/self-hosting/environment-variables">Configuration</a> •
+  <a href="https://docs.skylearn.app/developer-guide/">Developer Guide</a> •
+  <a href="https://docs.skylearn.app/changelog">Changelog</a>
 </p>
 
 <!-- Premium Sponsors ($500 a month): their logo at the very top, linking to their site. Kept by hand,
@@ -38,16 +40,18 @@
 
 ### What is SkyLearn?
 
-SkyLearn is for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
+SkyLearn is for facts you want to know by heart: countries on the map, flags, capitals, the periodic table, the planets, times tables, Roman numerals, general knowledge and more. It shows how well you know each topic and plans your reviews with spaced repetition, so you spend your time on what you are about to forget.
 
-Use it on [skylearn.app](https://skylearn.app), the official instance, or run your own for a school, a family, a club or a company. It runs as one Cloudflare Worker with one D1 database, under your name, your colours and your sign-in.
+Use it on [skylearn.app](https://skylearn.app), the official instance, or run your own for a school, a family, a club or a company. It runs as one Cloudflare Worker with one D1 database, or as one Docker container with a SQLite file, under your name, your colours and your sign-in. The [documentation](https://docs.skylearn.app) covers both.
 
 **Status:** early development. Features land on `dev` first and reach skylearn.app with each release.
 
 ## ✨ Highlights
 
 - **Learn by heart, not by chance** - every answer updates a schedule based on [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm), and "Learn today" collects what is due
-- **Several ways to practise** - find a country on the map, name it or pick its flag
+- **Several ways to practise** - find a country on the map, type its name, pick its flag, match pairs, tap an element in the periodic table, put planets in order or estimate a number
+- **Time trial and survival** - a time trial asks every item of a pack once against the clock; survival goes on with three or five lives until the last one is gone
+- **Try it without an account** - guests learn right away with their progress kept in the browser, and take it along when they register (operators can turn this off)
 - **See your progress** - items move from new to learning, consolidated and mastered, and packs earn gem badges from Topaz (50 %) to Diamond (100 %)
 - **Made for the phone** - a web app with a tab bar, large touch targets, push reminders and a light and a dark theme
 - **Secure sign-in** - passkeys, password with an authenticator app, email codes and recovery codes, or your own OpenID Connect providers
@@ -58,27 +62,39 @@ Use it on [skylearn.app](https://skylearn.app), the official instance, or run yo
 
 | Topic | Packs |
 | :--- | :--- |
-| Geography | Countries and flags of the world and of every continent, capitals, Swiss cantons and German states, German cities, coats of arms |
-| Chemistry | The periodic table: the first 20 elements, up to krypton, common metals, all elements |
+| Geography | Countries, flags and capitals of the world and of every continent |
+| Regions | Switzerland: cantons, cantonal capitals, coats of arms. Germany: states, state capitals, big cities, coats of arms |
+| Chemistry | The periodic table: the first 20 elements, up to krypton, everyday metals, all 118 elements |
 | Space | The order of the planets, planet profiles, the major moons |
 | Mythology | The major Greek gods |
+| Numbers | Times tables up to 10 × 10 and up to 20 × 20. Roman numerals: the seven symbols, 1 to 20, 1 to 100, hundreds, thousands and years |
+| General knowledge | About 2,800 quiz questions in 20 categories, alone or all mixed, with multiple choice and estimates |
 
 ## 🚀 Quick Start
 
-Requires Node 24 and pnpm 10.
-
-```bash
-pnpm install
-cp .dev.vars.example .dev.vars
-pnpm db:migrate:local
-pnpm dev               # http://localhost:5173
+```yaml
+# docker-compose.yml
+services:
+  skylearn:
+    image: skyfay/skylearn:latest
+    container_name: skylearn
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - APP_URL=http://localhost:3000  # The address you open. Behind a reverse proxy, its https:// address
+      - BETTER_AUTH_SECRET=            # openssl rand -base64 32
+      - MAIL_PROVIDER=none             # No mail. For sign-up codes use smtp, resend, postmark or brevo
+      - CLIENT_IP_HEADER=              # Nothing in front. Behind a reverse proxy: x-forwarded-for
+    volumes:
+      - ./data:/data                   # The database, back up this folder
 ```
 
-`pnpm validate` runs the content check, lint, typecheck and tests. To run your own instance on Cloudflare, follow the [self-hosting guide](docs/self-hosting/index.md); the [configuration reference](docs/self-hosting/configuration.md) lists every variable and secret.
+```bash
+docker compose up -d
+```
 
-## 🧱 Built with
-
-React 19 (TanStack Router and Query, Tailwind 4, shadcn/ui on Base UI, Paraglide for translations) and a Hono API with Better Auth, served together by one Cloudflare Worker. D1 through Prisma 7 is the only database. Spaced repetition with ts-fsrs.
+Open [http://localhost:3000](http://localhost:3000) and register: the first account becomes admin. For real use, put a reverse proxy with HTTPS in front, since passkeys and secure cookies need it. The [Docker guide](https://docs.skylearn.app/self-hosting/docker) covers reverse proxies, mail, Web Push and updates, [Environment variables](https://docs.skylearn.app/self-hosting/environment-variables) lists every setting, and [Deploy on Cloudflare](https://docs.skylearn.app/self-hosting/cloudflare) runs SkyLearn as a Cloudflare Worker instead. Images are built for AMD64 and ARM64.
 
 ## 💖 Sponsors
 
@@ -122,14 +138,23 @@ SkyLearn is free and open source. [Sponsoring it](https://github.com/sponsors/Sk
 
 ## 🛠️ Contributing
 
-Pull requests go into the `dev` branch, never into `main`. [CONTRIBUTING.md](CONTRIBUTING.md) explains the workflow and the pull request titles, [CLAUDE.md](CLAUDE.md) the conventions for code, content and tests, and [content/README.md](content/README.md) the format of a pack.
+Pull requests go into the `dev` branch, never into `main`. To run the app locally you need Node 24 and pnpm 10:
+
+```bash
+pnpm install
+cp .dev.vars.example .dev.vars
+pnpm db:migrate:local
+pnpm dev               # http://localhost:5173
+```
+
+`pnpm validate` runs the content check, lint, typecheck and tests. The [developer guide](https://docs.skylearn.app/developer-guide/) covers the setup, [CONTRIBUTING.md](CONTRIBUTING.md) explains the workflow and the pull request titles, [CLAUDE.md](CLAUDE.md) the conventions for code, content and tests, and [content/README.md](content/README.md) the format of a pack.
 
 ## 💬 Community & Support
 
 - 💬 **Discord**: [dc.skyfay.ch](https://dc.skyfay.ch)
 - 🐛 **Issues**: bugs and feature requests on [GitHub Issues](https://github.com/Skyfay/SkyLearn/issues)
 - 📧 **Support**: [support@skylearn.app](mailto:support@skylearn.app)
-- 🔒 **Security**: report vulnerabilities privately to [support@skylearn.app](mailto:support@skylearn.app), never in a public issue
+- 🔒 **Security**: report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), never in a public issue
 
 ## 🧪 Development, Testing & Security
 

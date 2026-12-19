@@ -10,6 +10,7 @@ interface __BaseEnv_Env {
 	APP_LOGO_URL: "";
 	ACCENT_COLOR: "indigo";
 	LANDING_PAGE: "true";
+	GUEST_MODE: "true";
 	SEARCH_INDEXING: "false" | "true";
 	OG_IMAGE_URL: "";
 	REGISTRATION_ENABLED: "true";
@@ -45,6 +46,7 @@ declare namespace Cloudflare {
 		APP_LOGO_URL: "";
 		ACCENT_COLOR: "indigo";
 		LANDING_PAGE: "true";
+		GUEST_MODE: "true";
 		SEARCH_INDEXING: "false";
 		OG_IMAGE_URL: "";
 		REGISTRATION_ENABLED: "true";
@@ -73,7 +75,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "APP_NAME" | "APP_LOGO_URL" | "ACCENT_COLOR" | "LANDING_PAGE" | "SEARCH_INDEXING" | "OG_IMAGE_URL" | "REGISTRATION_ENABLED" | "SERVICES_NAME" | "SERVICES_LINKS" | "FOOTER_NOTE" | "PRIVACY_URL" | "IMPRINT_URL" | "MAIL_PROVIDER" | "MAIL_FROM" | "MAIL_REPLY_TO" | "OIDC_PROVIDERS" | "ADMIN_USER_IDS" | "APP_URL" | "BETTER_AUTH_SECRET" | "TURNSTILE_ENABLED" | "TURNSTILE_SITE_KEY" | "TURNSTILE_SECRET_KEY" | "VAPID_PUBLIC_KEY" | "VAPID_PRIVATE_KEY">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "APP_NAME" | "APP_LOGO_URL" | "ACCENT_COLOR" | "LANDING_PAGE" | "GUEST_MODE" | "SEARCH_INDEXING" | "OG_IMAGE_URL" | "REGISTRATION_ENABLED" | "SERVICES_NAME" | "SERVICES_LINKS" | "FOOTER_NOTE" | "PRIVACY_URL" | "IMPRINT_URL" | "MAIL_PROVIDER" | "MAIL_FROM" | "MAIL_REPLY_TO" | "OIDC_PROVIDERS" | "ADMIN_USER_IDS" | "APP_URL" | "BETTER_AUTH_SECRET" | "TURNSTILE_ENABLED" | "TURNSTILE_SITE_KEY" | "TURNSTILE_SECRET_KEY" | "VAPID_PUBLIC_KEY" | "VAPID_PRIVATE_KEY">> {}
 }
 declare module "*.txt" {
 	const value: string;

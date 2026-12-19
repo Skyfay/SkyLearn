@@ -29,8 +29,8 @@ export type SitemapSource = (context: SitemapContext) => Promise<SitemapEntry[]>
 
 const startPage: SitemapSource = ({ instance }) => (instance.landingPage ? [{ path: "/" }] : [])
 
-const topicPages: SitemapSource = ({ content }) => {
-  if (!content) return []
+export const topicPages: SitemapSource = ({ content, instance }) => {
+  if (!content || !instance.guestMode) return []
   const collections = [...new Set(content.packs.map((pack) => pack.collection))]
   return [{ path: "/topics" }, ...collections.map((id) => ({ path: `/collections/${id}` })), ...content.packs.map((pack) => ({ path: `/topics/${pack.id}` }))]
 }

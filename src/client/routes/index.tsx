@@ -1,5 +1,4 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router"
-import { useQuery } from "@tanstack/react-query"
 import { HeroQuiz } from "@/components/landing/hero-quiz"
 import { OpenSource } from "@/components/landing/open-source"
 import { ExampleStrip, Faq, Features, FinalCta, Footer, Mobile, StartButton, Topics } from "@/components/landing/sections"
@@ -15,9 +14,12 @@ import { cn } from "@/lib/utils"
 
 // Public start page, after the design board "Website Startseite" (former "Startseite V2"). Only on
 // instances with LANDING_PAGE on; elsewhere "/" leads into the app (guests can learn there too).
+// Signed-in users go straight to their overview as well, in the language of the address.
 export const Route = createFileRoute("/")({
-  beforeLoad: () => {
+  beforeLoad: async ({ context }) => {
     if (!instance.landingPage) throw redirect({ to: "/dashboard", replace: true })
+    const session = await context.queryClient.ensureQueryData(sessionQuery)
+    if (session && !isRestricted(session)) throw redirect({ to: "/dashboard", replace: true })
   },
   component: Landing,
 })
@@ -50,8 +52,6 @@ function Landing() {
 }
 
 function Header() {
-  const { data: session } = useQuery(sessionQuery)
-  const signedIn = !!session && !isRestricted(session)
   return (
     <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-[60px] w-full max-w-[1200px] items-center justify-between gap-3 px-5 md:px-6">
@@ -69,30 +69,22 @@ function Header() {
         <div className="flex items-center gap-2">
           <LanguageSwitch />
           <ThemeToggle />
-          {signedIn ? (
-            <Button nativeButton={false} render={<Link to="/dashboard" />} className="h-9 rounded-[9px] px-3.5 font-semibold">
-              {m.landing_open_app(brand)}
-            </Button>
-          ) : (
-            <>
-              <Button
-                nativeButton={false}
-                render={<Link to="/login" />}
-                variant="outline"
-                className="h-9 rounded-[9px] bg-card px-3.5"
-              >
-                {m.sign_in()}
-              </Button>
-              {/* On phones the hero's own button starts the registration, the header keeps sign-in. */}
-              <Button
-                nativeButton={false}
-                render={<Link to="/login" search={{ tab: "register" }} />}
-                className="hidden h-9 rounded-[9px] px-3.5 font-semibold min-[480px]:inline-flex"
-              >
-                {m.landing_start_free()}
-              </Button>
-            </>
-          )}
+          <Button
+            nativeButton={false}
+            render={<Link to="/login" />}
+            variant="outline"
+            className="h-9 rounded-[9px] bg-card px-3.5"
+          >
+            {m.sign_in()}
+          </Button>
+          {/* On phones the hero's own button starts the registration, the header keeps sign-in. */}
+          <Button
+            nativeButton={false}
+            render={<Link to="/login" search={{ tab: "register" }} />}
+            className="hidden h-9 rounded-[9px] px-3.5 font-semibold min-[480px]:inline-flex"
+          >
+            {m.landing_start_free()}
+          </Button>
         </div>
       </div>
     </header>
@@ -117,15 +109,17 @@ function Hero() {
           <p className="max-w-[480px] text-[17px] leading-[1.55] text-muted-foreground">{m.landing_lead(brand)}</p>
           <div className="flex flex-wrap gap-2.5">
             <StartButton />
-            <Button
-              nativeButton={false}
-              render={<Link to="/dashboard" />}
-              variant="outline"
-              className="h-[46px] rounded-[10px] bg-card px-5 text-[15px]"
-              data-testid="landing-try-guest"
-            >
-              {m.landing_try_guest()}
-            </Button>
+            {instance.guestMode && (
+              <Button
+                nativeButton={false}
+                render={<Link to="/dashboard" />}
+                variant="outline"
+                className="h-[46px] rounded-[10px] bg-card px-5 text-[15px]"
+                data-testid="landing-try-guest"
+              >
+                {m.landing_try_guest()}
+              </Button>
+            )}
           </div>
           <dl className="mt-2 flex w-full flex-wrap gap-7 border-t pt-2">
             {(

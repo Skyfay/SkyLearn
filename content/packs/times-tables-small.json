@@ -1,0 +1,42 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "times-tables-small",
+  "dataset": "times-tables",
+  "title": {
+    "en": "Times tables up to 10 × 10",
+    "de": "Kleines Einmaleins"
+  },
+  "shortTitle": {
+    "en": "Up to 10 × 10",
+    "de": "Bis 10 × 10"
+  },
+  "description": {
+    "en": "Every product from 1 × 1 to 10 × 10. Each pair is asked once: 3 × 7 also covers 7 × 3.",
+    "de": "Alle Rechnungen von 1 × 1 bis 10 × 10. Jedes Paar kommt einmal: 3 × 7 deckt auch 7 × 3 ab."
+  },
+  "collection": "numbers",
+  "group": "times-tables",
+  "filter": {
+    "tags": [
+      "small"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "product",
+      "prompt": "name",
+      "answer": "value",
+      "modules": [
+        {
+          "type": "type-in",
+          "config": {
+            "keyboard": "numeric"
+          }
+        },
+        {
+          "type": "multiple-choice"
+        }
+      ]
+    }
+  ]
+}

@@ -79,7 +79,7 @@ export async function startNodeInstances({ root, out, vars, secrets }) {
       env: {
         smtp,
         resend: { MAIL_PROVIDER: "resend", MAIL_API_URL: `http://localhost:${MOCK_MAIL_PORT}/emails`, MAIL_API_KEY: MOCK_MAIL_API_KEY },
-        none: { MAIL_PROVIDER: "none" },
+        none: { MAIL_PROVIDER: "none", GUEST_MODE: "false" },
       }[name],
     })),
   ]

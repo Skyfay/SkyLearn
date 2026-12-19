@@ -10,6 +10,7 @@ const FALLBACK: Instance = {
   accent: DEFAULT_ACCENT,
   accentForeground: null,
   landingPage: false,
+  guestMode: true,
   servicesName: null,
   servicesLinks: [],
   footerNote: null,

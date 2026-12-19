@@ -1,0 +1,51 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "quiz-everyday",
+  "dataset": "general-knowledge",
+  "title": {
+    "en": "Quiz: Everyday life",
+    "de": "Quiz: Alltag"
+  },
+  "shortTitle": {
+    "en": "Questions",
+    "de": "Fragen"
+  },
+  "description": {
+    "en": "General knowledge questions on everyday life: pick the right one of four answers, or estimate a number.",
+    "de": "Allgemeinwissen aus dem Bereich Alltag: Wähle die richtige von vier Antworten oder schätze eine Zahl."
+  },
+  "collection": "quiz",
+  "group": "everyday",
+  "filter": {
+    "tags": [
+      "everyday"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "answer-question",
+      "prompt": "name",
+      "answer": "answer",
+      "modules": [
+        {
+          "type": "multiple-choice",
+          "config": {
+            "distractors": [
+              "wrong1",
+              "wrong2",
+              "wrong3"
+            ]
+          }
+        },
+        {
+          "type": "estimate",
+          "config": {
+            "value": "value",
+            "tolerance": "tolerance",
+            "unit": "unit"
+          }
+        }
+      ]
+    }
+  ]
+}

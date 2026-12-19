@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { useSidebar } from "@/components/ui/sidebar"
 import { LanguageSwitch } from "@/components/layout/language-switch"
 import { LogoMark } from "@/components/layout/logo"
+import { SearchIconButton } from "@/components/layout/search-dialog"
 import { NotificationBell } from "@/components/layout/notification-bell"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { isRestricted, sessionQuery } from "@/lib/session"
@@ -13,7 +14,7 @@ import { instance } from "@/lib/instance"
 
 // Top bar: the sidebar toggle and the breadcrumb with the page title (from the route's staticData), theme, language and the
 // main call to action; the notification bell for signed-in users. On phones the logo replaces
-// the breadcrumb.
+// the breadcrumb and a magnifier opens the search.
 export function AppTopbar() {
   const matches = useMatches()
   const { data: session } = useQuery(sessionQuery)
@@ -46,6 +47,8 @@ export function AppTopbar() {
         {instance.name}
       </Link>
       <div className="flex items-center gap-2">
+        {/* Wide screens have the search under the logo in the sidebar. */}
+        <SearchIconButton className="md:hidden" />
         <NotificationBell signedIn={signedIn} />
         <LanguageSwitch />
         <ThemeToggle />

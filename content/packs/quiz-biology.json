@@ -1,0 +1,51 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "quiz-biology",
+  "dataset": "general-knowledge",
+  "title": {
+    "en": "Quiz: Biology",
+    "de": "Quiz: Biologie"
+  },
+  "shortTitle": {
+    "en": "Questions",
+    "de": "Fragen"
+  },
+  "description": {
+    "en": "General knowledge questions on biology: pick the right one of four answers, or estimate a number.",
+    "de": "Allgemeinwissen aus dem Bereich Biologie: Wähle die richtige von vier Antworten oder schätze eine Zahl."
+  },
+  "collection": "quiz",
+  "group": "biology",
+  "filter": {
+    "tags": [
+      "biology"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "answer-question",
+      "prompt": "name",
+      "answer": "answer",
+      "modules": [
+        {
+          "type": "multiple-choice",
+          "config": {
+            "distractors": [
+              "wrong1",
+              "wrong2",
+              "wrong3"
+            ]
+          }
+        },
+        {
+          "type": "estimate",
+          "config": {
+            "value": "value",
+            "tolerance": "tolerance",
+            "unit": "unit"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,8 @@ export const RATING_THRESHOLDS = {
   /** Per item: the time of a board divided by its items. */
   order: { slowMs: 8_000 },
   "type-in": { slowMs: 8_000, fastMs: 2_000 },
+  /** Reading a question and typing a number takes longer. */
+  estimate: { slowMs: 15_000 },
   "map-tap": { fastMs: 2_000 },
   "table-tap": { fastMs: 2_000 },
 } as const
@@ -47,6 +49,9 @@ function rateRaw(module: ExerciseModuleType, answer: RatedAnswer, flashcardRatin
     case "order":
       // Never Easy: guessing among four options hits a quarter of the time.
       return answer.durationMs > RATING_THRESHOLDS[module].slowMs ? 2 : 3
+    case "estimate":
+      // Right means within the tolerance; never Easy, an estimate is not a recall.
+      return answer.durationMs > RATING_THRESHOLDS.estimate.slowMs ? 2 : 3
     case "type-in": {
       const t = RATING_THRESHOLDS["type-in"]
       if (answer.typo || answer.durationMs > t.slowMs) return 2
@@ -63,7 +68,7 @@ function rateRaw(module: ExerciseModuleType, answer: RatedAnswer, flashcardRatin
 /** Whether a rating is possible for an answer in this module. */
 export function isRatingAllowed(module: ExerciseModuleType, correct: boolean, rating: number, difficulty?: Difficulty): boolean {
   if (!correct) return rating === 1
-  if (module === "multiple-choice" || module === "match" || module === "order") return rating === 2 || rating === 3
+  if (module === "multiple-choice" || module === "match" || module === "order" || module === "estimate") return rating === 2 || rating === 3
   if (module === "map-tap" || module === "table-tap") return rating === 3 || (rating === 4 && difficulty !== "easy")
   return rating >= 2 && rating <= (difficulty === "easy" ? 3 : 4)
 }

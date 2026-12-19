@@ -26,6 +26,12 @@ async function learnFlags(page: Page): Promise<void> {
 }
 
 const toggle = (page: Page, id: string) => page.getByTestId(id)
+/** Flips a switch and waits until the server stored it: the page shows the new state before that. */
+async function flip(page: Page, id: string) {
+  const saved = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/profile" && r.request().method() !== "GET")
+  await toggle(page, id).click()
+  expect((await saved).ok()).toBe(true)
+}
 
 test("a profile is private until switched on and then shows only what its owner allows", async ({ page, uid, browser, request, baseURL }) => {
   const account = await registerWithPasskey(page, uid())
@@ -48,7 +54,7 @@ test("a profile is private until switched on and then shows only what its owner 
   await expect(page.getByTestId("profile-state")).toHaveText("Private")
   await expect(page.getByTestId("profile-link-name")).toHaveText(name)
   await expect(toggle(page, "profile-section-gems")).toBeDisabled()
-  await toggle(page, "profile-enabled").click()
+  await flip(page, "profile-enabled")
   await expect(page.getByTestId("profile-state")).toHaveText("Public")
   await expect(toggle(page, "profile-section-gems")).toBeEnabled()
 
@@ -92,7 +98,7 @@ test("a profile is private until switched on and then shows only what its owner 
   expect((await png.body()).subarray(1, 4).toString()).toBe("PNG")
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain(`/user/${name}`)
 
-  await toggle(page, "profile-indexable").click()
+  await flip(page, "profile-indexable")
   await expect(toggle(page, "profile-indexable")).toBeChecked()
   head = await request.get(`/de/user/${name}`)
   expect(head.headers()["x-robots-tag"]).toBeUndefined()
@@ -102,9 +108,9 @@ test("a profile is private until switched on and then shows only what its owner 
   expect(await (await request.get("/sitemap.xml")).text()).toContain(`<loc>${baseURL}/user/${name}</loc>`)
 
   // Sections switched off disappear; the map needs the topics.
-  await toggle(page, "profile-section-gems").click()
-  await toggle(page, "profile-section-calendar").click()
-  await toggle(page, "profile-section-topics").click()
+  await flip(page, "profile-section-gems")
+  await flip(page, "profile-section-calendar")
+  await flip(page, "profile-section-topics")
   await expect(toggle(page, "profile-section-map")).toBeDisabled()
   await visitor.reload()
   await expect(visitor.getByTestId("profile-name")).toHaveText(name)
@@ -120,12 +126,12 @@ test("a profile is private until switched on and then shows only what its owner 
 
   // Switched off again: gone, also from the sitemap.
   await page.goto("/settings?section=profile")
-  await toggle(page, "profile-enabled").click()
+  await flip(page, "profile-enabled")
   await expect(page.getByTestId("profile-state")).toHaveText("Private")
   expect((await request.get(`/user/${name}`)).status()).toBe(404)
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain(`/user/${name}`)
   await visitor.reload()
-  await expect(visitor.getByTestId("profile-missing")).toBeVisible()
+  await expect(visitor.getByTestId("not-found")).toBeVisible()
   await visitor.close()
 })
 

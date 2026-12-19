@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { ArrowRightIcon } from "lucide-react"
 import { GEM_THRESHOLDS, type GemTier } from "@shared/awards"
+import { NotFoundContent } from "@/components/layout/not-found"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
 import { CollectionMobile } from "@/components/learn/collection-mobile"
@@ -54,7 +55,7 @@ function CollectionPage() {
   const modes = GAME_MODES.filter((id) => own.some((pack) => pack.exercises.some((exercise) => exercise.modules.some((module) => module.type === id))))
   const defaultMode = modes[0] ?? "map-tap"
   const mode = search.mode && modes.includes(search.mode) ? search.mode : defaultMode
-  if (summaries.index && !own.length) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
+  if (summaries.index && !own.length) return <NotFoundContent className="mx-auto py-12 md:py-20" />
   if (isMobile) return <CollectionMobile collectionId={collectionId} kind={search.kind} summaries={summaries} mode={defaultMode} bests={bests} signedIn={!!summaries.userId} />
 
   const groups = collectionGroups(summaries.packs, collectionId, search.kind)

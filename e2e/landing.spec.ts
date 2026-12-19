@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures"
+import { expect, registerWithPassword, test } from "./fixtures"
 
 // The public landing page: the hero quiz plays through without an account, the topic tabs
 // switch, and the calls to action lead to the registration.
@@ -27,6 +27,14 @@ test("guests can try the app from the start page and from the sign-in page", asy
   await page.goto("/login")
   await page.getByTestId("login-try-guest").click()
   await expect(page).toHaveURL(/\/dashboard$/)
+})
+
+test("signed-in users skip the start page, in the language of the address", async ({ page, uid }) => {
+  await registerWithPassword(page, uid())
+  await page.goto("/")
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await page.goto("/de")
+  await expect(page).toHaveURL(/\/de\/dashboard$/)
 })
 
 test("the topic tabs switch and the page is translated", async ({ page }) => {

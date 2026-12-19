@@ -1,4 +1,4 @@
-import { enableTotp, expect, registerWithPassword, signOut, TEST_CAPTCHA, test, totp, uniqueIp } from "./fixtures"
+import { enableTotp, expect, registerWithPassword, signInWithPassword, signOut, TEST_CAPTCHA, test, totp, uniqueIp } from "./fixtures"
 
 test("password guesses are limited per client, and a success resets the count", async ({ page, api, uid }) => {
   const account = await registerWithPassword(page, uid())
@@ -27,6 +27,51 @@ test("password guesses are limited per address across clients", async ({ api, ui
   }
   expect(statuses.slice(0, 30).every((s) => s === 401)).toBe(true)
   expect(statuses[30]).toBe(429)
+})
+
+test("guesses from other clients do not lock the owner's own browser out", async ({ page, api, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await signOut(page)
+  for (let i = 0; i < 30; i++) {
+    const answer = await api("POST", "/sign-in/email", { email: account.email, password: "wrong-password-123" }, { ip: uniqueIp(`${account.email}-${i}`) })
+    expect(answer.status).toBe(401)
+  }
+  // A browser the account never signed in from waits, even with the right password.
+  const stranger = await api("POST", "/sign-in/email", { email: account.email, password: account.password }, { ip: uniqueIp(`${account.email}-new`) })
+  expect(stranger.status).toBe(429)
+  // The browser that signed in before (device cookie) still gets in.
+  await signInWithPassword(page, account.email, account.password!)
+  await page.waitForURL(/\/dashboard/)
+})
+
+test("recovery-code guesses from one client do not use up the owner's attempts", async ({ page, api, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await signOut(page)
+  const attacker = uniqueIp(`${account.email}-attacker`)
+  for (let i = 0; i < 5; i++) expect((await api("POST", "/account/recover", { email: account.email, code: "aaaa-bbbb-cccc" }, { ip: attacker })).status).toBe(400)
+  const blocked = await api("POST", "/account/recover", { email: account.email, code: "aaaa-bbbb-cccc" }, { ip: attacker })
+  expect(blocked.status).toBe(429)
+  expect(blocked.body.code).toBe("TOO_MANY_ATTEMPTS")
+  const owner = await api("POST", "/account/recover", { email: account.email, code: account.recoveryCodes[0] }, { ip: uniqueIp(`${account.email}-owner`) })
+  expect(owner.status).toBe(200)
+})
+
+test("recovery-code guesses spread over many clients never refuse the owner's valid code", async ({ page, api, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await signOut(page)
+  const guess = (ip: string) => api("POST", "/account/recover", { email: account.email, code: "aaaa-bbbb-cccc" }, { ip })
+  // 100 wrong codes from 20 clients, 5 each: every client stays within its own limit.
+  for (let client = 0; client < 20; client++) {
+    const ip = uniqueIp(`${account.email}-spray-${client}`)
+    for (let i = 0; i < 5; i++) expect((await guess(ip)).status).toBe(400)
+  }
+  // The shared limit is used up: a further wrong code from a new client is refused as too many ...
+  const refused = await guess(uniqueIp(`${account.email}-late`))
+  expect(refused.status).toBe(429)
+  expect(refused.body.code).toBe("TOO_MANY_ATTEMPTS")
+  // ... but the owner's valid code still works.
+  const owner = await api("POST", "/account/recover", { email: account.email, code: account.recoveryCodes[0] }, { ip: uniqueIp(`${account.email}-owner`) })
+  expect(owner.status).toBe(200)
 })
 
 test("protected endpoints need Turnstile", async ({ api, uid }) => {
@@ -99,4 +144,20 @@ test("second-factor codes are limited per account across challenges and clients"
   expect(locked.status).toBe(429)
   expect(locked.body.code).toBe("TOO_MANY_ATTEMPTS")
   await request.dispose()
+})
+
+test("large request bodies are refused before anything parses them", async ({ page, api, uid }) => {
+  // Before sign-in: Better Auth never sees a body over 64 KiB.
+  const padding = "x".repeat(70 * 1024)
+  const signIn = await api("POST", "/sign-in/email", { email: `big-${uid()}@example.com`, password: "wrong-password-123", padding })
+  expect(signIn.status).toBe(413)
+  expect(signIn.body.code).toBe("TOO_LARGE")
+
+  // Signed in: the one-boolean settings calls take at most 1 KiB.
+  await registerWithPassword(page, uid())
+  const pin = await page.request.post("/api/pins/capitals-europe", { data: { pinned: true, padding: "x".repeat(2048) } })
+  expect(pin.status()).toBe(413)
+  const choice = await page.request.post("/api/learn-today/capitals-europe", { data: { included: true, padding: "x".repeat(2048) } })
+  expect(choice.status()).toBe(413)
+  expect((await page.request.post("/api/pins/capitals-europe", { data: { pinned: true } })).status()).toBe(200)
 })

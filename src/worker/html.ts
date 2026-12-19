@@ -2,6 +2,7 @@ import { isAccentId, readInstance, type Instance } from "@shared/instance"
 import { publicOidcProviders } from "./auth/oidc"
 import { headTags } from "./seo/head"
 import { createPrisma } from "./db/client"
+import { limiterKey } from "./limiter-key"
 import type { Locale } from "../client/paraglide/runtime.js"
 import { describePage, profilePath, seoSettings, splitUrl, type ContentIndex, type ProfilePage } from "./seo/pages"
 
@@ -70,6 +71,12 @@ export async function servePage(request: Request, env: Env): Promise<Response> {
   const { path, locale } = splitUrl(url)
   const content = /^\/(topics|collections)\/./.test(path) ? await loadContentIndex(request, env) : null
   const username = profilePath(path)
+  // A profile page reads the database for anyone, so it counts against the per-IP API limit like
+  // the profile API does.
+  if (username !== null) {
+    const { success } = await env.API_LIMITER.limit({ key: limiterKey(request.headers.get("cf-connecting-ip") ?? undefined) })
+    if (!success) return new Response("Too many requests", { status: 429, headers: { "Retry-After": "60", "Content-Type": "text/plain; charset=utf-8" } })
+  }
   const profile = username === null ? null : await profilePage(env, username, locale)
   const meta = describePage(url, instance, settings, content, profile)
   const page = renderPage(await response.text(), instance, { locale: meta.locale, title: meta.title, head: headTags(meta, instance, settings) })

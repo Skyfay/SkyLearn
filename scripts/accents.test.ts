@@ -33,7 +33,15 @@ describe("accent presets", () => {
 
 describe("instance", () => {
   it("falls back to the defaults", () => {
-    expect(readInstance({})).toMatchObject({ name: "SkyLearn", accent: "indigo", landingPage: false, servicesLinks: [], logoUrl: null })
+    expect(readInstance({})).toMatchObject({ name: "SkyLearn", accent: "indigo", landingPage: false, guestMode: true, servicesLinks: [], logoUrl: null })
+  })
+
+  it("turns guest mode off only with false", () => {
+    expect(readInstance({ GUEST_MODE: "false" }).guestMode).toBe(false)
+    expect(readInstance({ GUEST_MODE: " FALSE " }).guestMode).toBe(false)
+    expect(readInstance({ GUEST_MODE: false }).guestMode).toBe(false)
+    expect(readInstance({ GUEST_MODE: "" }).guestMode).toBe(true)
+    expect(readInstance({ GUEST_MODE: "true" }).guestMode).toBe(true)
   })
 
   it("accepts presets and hex colours only", () => {

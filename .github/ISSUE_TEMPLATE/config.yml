@@ -5,7 +5,7 @@ contact_links:
     about: Using SkyLearn, running your own instance, every setting explained
   - name: Report a security vulnerability
     url: https://github.com/Skyfay/SkyLearn/security/advisories/new
-    about: Report it privately, never in a public issue
+    about: Report it privately here or to security@skylearn.app, never in a public issue
   - name: Discord
     url: https://discord.com/invite/YvgPyky
     about: Questions and chat with the community

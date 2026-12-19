@@ -23,7 +23,7 @@ export interface LoadedProfile {
 export async function loadPublicProfile(prisma: PrismaClient, username: string, now = Date.now()): Promise<LoadedProfile | null> {
   const owner = await findPublicOwner(prisma, username, new Date(now))
   if (!owner) return null
-  const source = await loadProfileSource(prisma, owner.id, (packs) => datasetsOf(contentIndex, packs))
+  const source = await loadProfileSource(prisma, owner.id, Object.keys(contentIndex.packs), (packs) => datasetsOf(contentIndex, packs))
   return { owner, profile: buildProfile(owner, source, contentIndex, await loadScheduler(), now) }
 }
 

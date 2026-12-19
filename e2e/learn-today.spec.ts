@@ -41,11 +41,10 @@ test("a pack joins Learn today when started or switched on, and leaves when swit
 
   // Switched on before starting it.
   await page.goto("/topics/flags-africa")
-  await page.getByRole("button", { name: "More options" }).click()
   const toggle = page.getByTestId("pack-learn-today")
-  await expect(toggle).not.toBeChecked()
+  await expect(toggle).toHaveAttribute("aria-pressed", "false")
   await toggle.click()
-  await expect(toggle).toBeChecked()
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
   await page.goto("/learn")
   await expect(page.locator("[data-testid^=learn-pack-]")).toHaveCount(1)
   await expect(page.getByTestId("learn-pack-flags-africa")).toBeVisible()
@@ -67,8 +66,7 @@ test("a pack joins Learn today when started or switched on, and leaves when swit
   await expect(page.getByTestId("learn-pack-flags-africa")).toBeVisible()
   await expect(page.getByTestId("learn-pack-flags-europe")).toHaveCount(0)
   await page.goto("/topics/flags-europe")
-  await page.getByRole("button", { name: "More options" }).click()
-  await expect(page.getByTestId("pack-learn-today")).not.toBeChecked()
+  await expect(page.getByTestId("pack-learn-today")).toHaveAttribute("aria-pressed", "false")
 
   // The overview counts only what is in Learn today: flags-africa has nothing due.
   await page.goto("/dashboard")
@@ -76,18 +74,16 @@ test("a pack joins Learn today when started or switched on, and leaves when swit
 
   // Switched off on its page, flags-africa leaves too.
   await page.goto("/topics/flags-africa")
-  await page.getByRole("button", { name: "More options" }).click()
   await page.getByTestId("pack-learn-today").click()
-  await expect(page.getByTestId("pack-learn-today")).not.toBeChecked()
+  await expect(page.getByTestId("pack-learn-today")).toHaveAttribute("aria-pressed", "false")
   await page.goto("/learn")
   await expect(page.getByTestId("learn-empty")).toBeVisible()
 })
 
 test("a guest's choice stays in the browser and moves to the new account", async ({ page, uid }) => {
   await page.goto("/topics/capitals-europe")
-  await page.getByRole("button", { name: "More options" }).click()
   await page.getByTestId("pack-learn-today").click()
-  await expect(page.getByTestId("pack-learn-today")).toBeChecked()
+  await expect(page.getByTestId("pack-learn-today")).toHaveAttribute("aria-pressed", "true")
   await page.goto("/learn")
   await expect(page.getByTestId("learn-pack-capitals-europe")).toBeVisible()
   await page.reload()

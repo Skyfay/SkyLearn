@@ -56,15 +56,17 @@ export interface TypedResult {
 
 /**
  * Checks input against the expected item. An exact match with another item makes the answer
- * wrong even if it is one typo away from the expected one ("Slovakia" for "Slovenia").
+ * wrong even if it is one typo away from the expected one ("Slovakia" for "Slovenia"). With
+ * `exact`, only an exact match counts (Roman numerals: "MCMXCVI" is no typo of "MCMXCIV").
  */
-export function checkTypedAnswer(input: string, expected: TypedCandidate, others: readonly TypedCandidate[]): TypedResult {
+export function checkTypedAnswer(input: string, expected: TypedCandidate, others: readonly TypedCandidate[], exact = false): TypedResult {
   const given = normalizeAnswer(input)
   if (!given) return { correct: false, typo: false, matchedKey: null }
-  const exact = (c: TypedCandidate) => c.texts.some((text) => normalizeAnswer(text) === given)
-  if (exact(expected)) return { correct: true, typo: false, matchedKey: expected.key }
-  const other = others.find((c) => c.key !== expected.key && exact(c))
+  const same = (c: TypedCandidate) => c.texts.some((text) => normalizeAnswer(text) === given)
+  if (same(expected)) return { correct: true, typo: false, matchedKey: expected.key }
+  const other = others.find((c) => c.key !== expected.key && same(c))
   if (other) return { correct: false, typo: false, matchedKey: other.key }
+  if (exact) return { correct: false, typo: false, matchedKey: null }
   // The closest accepted spelling, within the typos its length allows.
   let distance = Infinity
   for (const text of expected.texts) {

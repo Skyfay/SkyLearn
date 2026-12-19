@@ -39,11 +39,11 @@ export async function findUserByEmail(prisma: PrismaClient, email: string) {
   })
 }
 
-/** What decides the restriction of a new session (setup or recovery). */
+/** What decides whether a new session may exist and its restriction (setup or recovery). */
 export async function findSessionState(prisma: PrismaClient, userId: string) {
   return prisma.user.findUnique({
     where: { id: userId },
-    select: { onboardingCompleted: true, recoveryStartedAt: true, authEpoch: true },
+    select: { onboardingCompleted: true, recoveryStartedAt: true, authEpoch: true, banned: true, banExpires: true },
   })
 }
 
@@ -79,6 +79,7 @@ export async function evictStaleWrites(prisma: PrismaClient, db: D1Database, use
   await db.batch([
     db.prepare('UPDATE "user" SET "auth_epoch" = "auth_epoch" + 1 WHERE "id" = ?').bind(userId),
     db.prepare('DELETE FROM "session" WHERE "user_id" = ?').bind(userId),
+    db.prepare('DELETE FROM "known_device" WHERE "user_id" = ? AND "created_at" >= ?').bind(userId, since.toISOString()),
   ])
 }
 
@@ -222,6 +223,8 @@ export async function startRecovery(db: D1Database, userId: string): Promise<voi
     db.prepare('DELETE FROM "session" WHERE "user_id" = ?').bind(userId),
     // Devices of the old holder stop getting pushes; the new holder subscribes again.
     db.prepare('DELETE FROM "push_subscription" WHERE "user_id" = ?').bind(userId),
+    // Browsers of the old holder are no longer known, so their next sign-in mails the new holder.
+    db.prepare('DELETE FROM "known_device" WHERE "user_id" = ?').bind(userId),
     db
       .prepare('UPDATE "user" SET "recovery_started_at" = ?, "auth_epoch" = "auth_epoch" + 1 WHERE "id" = ?')
       .bind(new Date().toISOString(), userId),

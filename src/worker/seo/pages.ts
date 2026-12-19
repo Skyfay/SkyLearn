@@ -108,6 +108,8 @@ export function describePage(url: URL, instance: Instance, settings: SeoSettings
     if (!instance.landingPage) return base
     return publicPage({ title: m.seo_landing_title({ app }, { locale }) })
   }
+  // Without guest mode the topic pages need an account, so they stay out of search engines.
+  if (!instance.guestMode && (path === "/topics" || /^\/(topics|collections)\/[^/]+$/.test(path))) return base
   if (path === "/topics") {
     return publicPage({ title: withApp(topics.name), description: m.seo_topics_description({ app }, { locale }), breadcrumbs: [topics] })
   }

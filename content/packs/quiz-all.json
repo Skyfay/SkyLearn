@@ -1,0 +1,47 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "quiz-all",
+  "dataset": "general-knowledge",
+  "title": {
+    "en": "Quiz: All categories",
+    "de": "Quiz: Alle Kategorien"
+  },
+  "shortTitle": {
+    "en": "Questions",
+    "de": "Fragen"
+  },
+  "description": {
+    "en": "General knowledge questions from every category, mixed: pick the right one of four answers, or estimate a number.",
+    "de": "Allgemeinwissen aus allen Kategorien gemischt: Wähle die richtige von vier Antworten oder schätze eine Zahl."
+  },
+  "collection": "quiz",
+  "group": "all",
+  "timeTrialSize": 50,
+  "exercises": [
+    {
+      "id": "answer-question",
+      "prompt": "name",
+      "answer": "answer",
+      "modules": [
+        {
+          "type": "multiple-choice",
+          "config": {
+            "distractors": [
+              "wrong1",
+              "wrong2",
+              "wrong3"
+            ]
+          }
+        },
+        {
+          "type": "estimate",
+          "config": {
+            "value": "value",
+            "tolerance": "tolerance",
+            "unit": "unit"
+          }
+        }
+      ]
+    }
+  ]
+}

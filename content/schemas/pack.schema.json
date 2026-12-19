@@ -108,6 +108,12 @@
       },
       "additionalProperties": false
     },
+    "timeTrialSize": {
+      "description": "A time trial asks this many random items instead of all (packs too large to run through)",
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 500
+    },
     "exercises": {
       "minItems": 1,
       "type": "array",

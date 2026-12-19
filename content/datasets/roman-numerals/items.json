@@ -1,0 +1,1102 @@
+[
+  {
+    "key": "1",
+    "tags": [
+      "symbols",
+      "to-20",
+      "to-100"
+    ],
+    "name": "I",
+    "value": 1
+  },
+  {
+    "key": "2",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "II",
+    "value": 2
+  },
+  {
+    "key": "3",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "III",
+    "value": 3
+  },
+  {
+    "key": "4",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "IV",
+    "value": 4
+  },
+  {
+    "key": "5",
+    "tags": [
+      "symbols",
+      "to-20",
+      "to-100"
+    ],
+    "name": "V",
+    "value": 5
+  },
+  {
+    "key": "6",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "VI",
+    "value": 6
+  },
+  {
+    "key": "7",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "VII",
+    "value": 7
+  },
+  {
+    "key": "8",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "VIII",
+    "value": 8
+  },
+  {
+    "key": "9",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "IX",
+    "value": 9
+  },
+  {
+    "key": "10",
+    "tags": [
+      "symbols",
+      "to-20",
+      "to-100"
+    ],
+    "name": "X",
+    "value": 10
+  },
+  {
+    "key": "11",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "XI",
+    "value": 11
+  },
+  {
+    "key": "12",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "XII",
+    "value": 12
+  },
+  {
+    "key": "13",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "XIII",
+    "value": 13
+  },
+  {
+    "key": "14",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "XIV",
+    "value": 14
+  },
+  {
+    "key": "15",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "XV",
+    "value": 15
+  },
+  {
+    "key": "16",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "XVI",
+    "value": 16
+  },
+  {
+    "key": "17",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "XVII",
+    "value": 17
+  },
+  {
+    "key": "18",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "XVIII",
+    "value": 18
+  },
+  {
+    "key": "19",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "XIX",
+    "value": 19
+  },
+  {
+    "key": "20",
+    "tags": [
+      "to-20",
+      "to-100"
+    ],
+    "name": "XX",
+    "value": 20
+  },
+  {
+    "key": "21",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXI",
+    "value": 21
+  },
+  {
+    "key": "22",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXII",
+    "value": 22
+  },
+  {
+    "key": "23",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXIII",
+    "value": 23
+  },
+  {
+    "key": "24",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXIV",
+    "value": 24
+  },
+  {
+    "key": "25",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXV",
+    "value": 25
+  },
+  {
+    "key": "26",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXVI",
+    "value": 26
+  },
+  {
+    "key": "27",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXVII",
+    "value": 27
+  },
+  {
+    "key": "28",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXVIII",
+    "value": 28
+  },
+  {
+    "key": "29",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXIX",
+    "value": 29
+  },
+  {
+    "key": "30",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXX",
+    "value": 30
+  },
+  {
+    "key": "31",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXXI",
+    "value": 31
+  },
+  {
+    "key": "32",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXXII",
+    "value": 32
+  },
+  {
+    "key": "33",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXXIII",
+    "value": 33
+  },
+  {
+    "key": "34",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXXIV",
+    "value": 34
+  },
+  {
+    "key": "35",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXXV",
+    "value": 35
+  },
+  {
+    "key": "36",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXXVI",
+    "value": 36
+  },
+  {
+    "key": "37",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXXVII",
+    "value": 37
+  },
+  {
+    "key": "38",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXXVIII",
+    "value": 38
+  },
+  {
+    "key": "39",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XXXIX",
+    "value": 39
+  },
+  {
+    "key": "40",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XL",
+    "value": 40
+  },
+  {
+    "key": "41",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XLI",
+    "value": 41
+  },
+  {
+    "key": "42",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XLII",
+    "value": 42
+  },
+  {
+    "key": "43",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XLIII",
+    "value": 43
+  },
+  {
+    "key": "44",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XLIV",
+    "value": 44
+  },
+  {
+    "key": "45",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XLV",
+    "value": 45
+  },
+  {
+    "key": "46",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XLVI",
+    "value": 46
+  },
+  {
+    "key": "47",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XLVII",
+    "value": 47
+  },
+  {
+    "key": "48",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XLVIII",
+    "value": 48
+  },
+  {
+    "key": "49",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XLIX",
+    "value": 49
+  },
+  {
+    "key": "50",
+    "tags": [
+      "symbols",
+      "to-100"
+    ],
+    "name": "L",
+    "value": 50
+  },
+  {
+    "key": "51",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LI",
+    "value": 51
+  },
+  {
+    "key": "52",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LII",
+    "value": 52
+  },
+  {
+    "key": "53",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LIII",
+    "value": 53
+  },
+  {
+    "key": "54",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LIV",
+    "value": 54
+  },
+  {
+    "key": "55",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LV",
+    "value": 55
+  },
+  {
+    "key": "56",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LVI",
+    "value": 56
+  },
+  {
+    "key": "57",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LVII",
+    "value": 57
+  },
+  {
+    "key": "58",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LVIII",
+    "value": 58
+  },
+  {
+    "key": "59",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LIX",
+    "value": 59
+  },
+  {
+    "key": "60",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LX",
+    "value": 60
+  },
+  {
+    "key": "61",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXI",
+    "value": 61
+  },
+  {
+    "key": "62",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXII",
+    "value": 62
+  },
+  {
+    "key": "63",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXIII",
+    "value": 63
+  },
+  {
+    "key": "64",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXIV",
+    "value": 64
+  },
+  {
+    "key": "65",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXV",
+    "value": 65
+  },
+  {
+    "key": "66",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXVI",
+    "value": 66
+  },
+  {
+    "key": "67",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXVII",
+    "value": 67
+  },
+  {
+    "key": "68",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXVIII",
+    "value": 68
+  },
+  {
+    "key": "69",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXIX",
+    "value": 69
+  },
+  {
+    "key": "70",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXX",
+    "value": 70
+  },
+  {
+    "key": "71",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXI",
+    "value": 71
+  },
+  {
+    "key": "72",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXII",
+    "value": 72
+  },
+  {
+    "key": "73",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXIII",
+    "value": 73
+  },
+  {
+    "key": "74",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXIV",
+    "value": 74
+  },
+  {
+    "key": "75",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXV",
+    "value": 75
+  },
+  {
+    "key": "76",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXVI",
+    "value": 76
+  },
+  {
+    "key": "77",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXVII",
+    "value": 77
+  },
+  {
+    "key": "78",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXVIII",
+    "value": 78
+  },
+  {
+    "key": "79",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXIX",
+    "value": 79
+  },
+  {
+    "key": "80",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXX",
+    "value": 80
+  },
+  {
+    "key": "81",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXXI",
+    "value": 81
+  },
+  {
+    "key": "82",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXXII",
+    "value": 82
+  },
+  {
+    "key": "83",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXXIII",
+    "value": 83
+  },
+  {
+    "key": "84",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXXIV",
+    "value": 84
+  },
+  {
+    "key": "85",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXXV",
+    "value": 85
+  },
+  {
+    "key": "86",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXXVI",
+    "value": 86
+  },
+  {
+    "key": "87",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXXVII",
+    "value": 87
+  },
+  {
+    "key": "88",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXXVIII",
+    "value": 88
+  },
+  {
+    "key": "89",
+    "tags": [
+      "to-100"
+    ],
+    "name": "LXXXIX",
+    "value": 89
+  },
+  {
+    "key": "90",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XC",
+    "value": 90
+  },
+  {
+    "key": "91",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XCI",
+    "value": 91
+  },
+  {
+    "key": "92",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XCII",
+    "value": 92
+  },
+  {
+    "key": "93",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XCIII",
+    "value": 93
+  },
+  {
+    "key": "94",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XCIV",
+    "value": 94
+  },
+  {
+    "key": "95",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XCV",
+    "value": 95
+  },
+  {
+    "key": "96",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XCVI",
+    "value": 96
+  },
+  {
+    "key": "97",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XCVII",
+    "value": 97
+  },
+  {
+    "key": "98",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XCVIII",
+    "value": 98
+  },
+  {
+    "key": "99",
+    "tags": [
+      "to-100"
+    ],
+    "name": "XCIX",
+    "value": 99
+  },
+  {
+    "key": "100",
+    "tags": [
+      "symbols",
+      "to-100",
+      "large"
+    ],
+    "name": "C",
+    "value": 100
+  },
+  {
+    "key": "200",
+    "tags": [
+      "large"
+    ],
+    "name": "CC",
+    "value": 200
+  },
+  {
+    "key": "300",
+    "tags": [
+      "large"
+    ],
+    "name": "CCC",
+    "value": 300
+  },
+  {
+    "key": "400",
+    "tags": [
+      "large"
+    ],
+    "name": "CD",
+    "value": 400
+  },
+  {
+    "key": "444",
+    "tags": [
+      "large"
+    ],
+    "name": "CDXLIV",
+    "value": 444
+  },
+  {
+    "key": "500",
+    "tags": [
+      "symbols",
+      "large"
+    ],
+    "name": "D",
+    "value": 500
+  },
+  {
+    "key": "600",
+    "tags": [
+      "large"
+    ],
+    "name": "DC",
+    "value": 600
+  },
+  {
+    "key": "700",
+    "tags": [
+      "large"
+    ],
+    "name": "DCC",
+    "value": 700
+  },
+  {
+    "key": "800",
+    "tags": [
+      "large"
+    ],
+    "name": "DCCC",
+    "value": 800
+  },
+  {
+    "key": "900",
+    "tags": [
+      "large"
+    ],
+    "name": "CM",
+    "value": 900
+  },
+  {
+    "key": "1000",
+    "tags": [
+      "symbols",
+      "large"
+    ],
+    "name": "M",
+    "value": 1000
+  },
+  {
+    "key": "1291",
+    "tags": [
+      "large"
+    ],
+    "name": "MCCXCI",
+    "value": 1291
+  },
+  {
+    "key": "1492",
+    "tags": [
+      "large"
+    ],
+    "name": "MCDXCII",
+    "value": 1492
+  },
+  {
+    "key": "1515",
+    "tags": [
+      "large"
+    ],
+    "name": "MDXV",
+    "value": 1515
+  },
+  {
+    "key": "1648",
+    "tags": [
+      "large"
+    ],
+    "name": "MDCXLVIII",
+    "value": 1648
+  },
+  {
+    "key": "1666",
+    "tags": [
+      "large"
+    ],
+    "name": "MDCLXVI",
+    "value": 1666
+  },
+  {
+    "key": "1789",
+    "tags": [
+      "large"
+    ],
+    "name": "MDCCLXXXIX",
+    "value": 1789
+  },
+  {
+    "key": "1848",
+    "tags": [
+      "large"
+    ],
+    "name": "MDCCCXLVIII",
+    "value": 1848
+  },
+  {
+    "key": "1888",
+    "tags": [
+      "large"
+    ],
+    "name": "MDCCCLXXXVIII",
+    "value": 1888
+  },
+  {
+    "key": "1914",
+    "tags": [
+      "large"
+    ],
+    "name": "MCMXIV",
+    "value": 1914
+  },
+  {
+    "key": "1918",
+    "tags": [
+      "large"
+    ],
+    "name": "MCMXVIII",
+    "value": 1918
+  },
+  {
+    "key": "1939",
+    "tags": [
+      "large"
+    ],
+    "name": "MCMXXXIX",
+    "value": 1939
+  },
+  {
+    "key": "1945",
+    "tags": [
+      "large"
+    ],
+    "name": "MCMXLV",
+    "value": 1945
+  },
+  {
+    "key": "1969",
+    "tags": [
+      "large"
+    ],
+    "name": "MCMLXIX",
+    "value": 1969
+  },
+  {
+    "key": "1984",
+    "tags": [
+      "large"
+    ],
+    "name": "MCMLXXXIV",
+    "value": 1984
+  },
+  {
+    "key": "1989",
+    "tags": [
+      "large"
+    ],
+    "name": "MCMLXXXIX",
+    "value": 1989
+  },
+  {
+    "key": "1999",
+    "tags": [
+      "large"
+    ],
+    "name": "MCMXCIX",
+    "value": 1999
+  },
+  {
+    "key": "2000",
+    "tags": [
+      "large"
+    ],
+    "name": "MM",
+    "value": 2000
+  },
+  {
+    "key": "2001",
+    "tags": [
+      "large"
+    ],
+    "name": "MMI",
+    "value": 2001
+  },
+  {
+    "key": "2012",
+    "tags": [
+      "large"
+    ],
+    "name": "MMXII",
+    "value": 2012
+  },
+  {
+    "key": "2024",
+    "tags": [
+      "large"
+    ],
+    "name": "MMXXIV",
+    "value": 2024
+  },
+  {
+    "key": "2025",
+    "tags": [
+      "large"
+    ],
+    "name": "MMXXV",
+    "value": 2025
+  },
+  {
+    "key": "2026",
+    "tags": [
+      "large"
+    ],
+    "name": "MMXXVI",
+    "value": 2026
+  },
+  {
+    "key": "3000",
+    "tags": [
+      "large"
+    ],
+    "name": "MMM",
+    "value": 3000
+  },
+  {
+    "key": "3999",
+    "tags": [
+      "large"
+    ],
+    "name": "MMMCMXCIX",
+    "value": 3999
+  }
+]

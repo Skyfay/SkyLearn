@@ -64,10 +64,12 @@ model User {
   dailyStats          DailyStat[]
   personalBests       PersonalBest[]
   learnChoices        LearnChoice[]
+  pinnedPacks         PinnedPack[]
   notificationSetting NotificationSetting?
   publicProfile       PublicProfile?
   pushSubscriptions   PushSubscription[]
   notifications       Notification[]
+  knownDevices        KnownDevice[]
 
   @@index([onboardingCompleted, createdAt])
   @@map("user")
@@ -92,6 +94,21 @@ model Session {
 
   @@index([userId])
   @@map("session")
+}
+
+/// A browser that signed in to the account before, known by a random device cookie (stored as its
+/// SHA-256 hash). A sign-in from a browser not listed here sends the new-device mail
+/// (src/worker/auth/sign-in-alerts.ts). Cleared when a recovery starts.
+model KnownDevice {
+  userId     String   @map("user_id")
+  tokenHash  String   @map("token_hash")
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, tokenHash])
+  @@map("known_device")
 }
 
 model Account {
@@ -251,6 +268,7 @@ model StudySession {
   reviews        Review[]
 
   @@index([userId, finishedAt])
+  @@index([userId, packId])
   @@map("study_session")
 }
 
@@ -276,6 +294,7 @@ model Review {
   @@index([userId, datasetId, itemKey, exerciseId, answeredAt])
   @@index([userId, datasetId, itemKey, givenKey])
   @@index([userId, answeredAt])
+  @@index([userId, correct, answeredAt])
   @@index([sessionId])
   @@map("review")
 }
@@ -323,6 +342,17 @@ model LearnChoice {
 
   @@id([userId, packId])
   @@map("learn_choice")
+}
+
+/// A pack the learner pinned to the sidebar, in the order they pinned them.
+model PinnedPack {
+  userId   String   @map("user_id")
+  packId   String   @map("pack_id")
+  pinnedAt DateTime @default(now()) @map("pinned_at")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, packId])
+  @@map("pinned_pack")
 }
 
 /// Every admin action (who, what, when, on whom). No foreign keys, so the log outlives deleted

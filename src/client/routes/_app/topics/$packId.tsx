@@ -4,19 +4,22 @@ import {
   ArrowRightIcon,
   ChevronDownIcon,
   DumbbellIcon,
-  EllipsisIcon,
   GraduationCapIcon,
+  HeartIcon,
+  PinIcon,
   SlidersHorizontalIcon,
   TimerIcon,
+  ZapIcon,
   type LucideIcon,
 } from "lucide-react"
-import { DIFFICULTIES, isExerciseModuleType, MODULES_WITH_DIFFICULTY, type Difficulty } from "@shared/exercises/registry"
+import { DIFFICULTIES, isExerciseModuleType, MODULES_WITH_DIFFICULTY, QUESTION_TIME_LIMIT_MS, SURVIVAL_MODULES, type Difficulty } from "@shared/exercises/registry"
 import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel } from "@shared/learning/fsrs"
 import { NEW_CARD_CHOICES, newCardLimit, type AnswerPreference, type NewCardChoice } from "@shared/learning/plan"
 import { gemTier } from "@shared/awards"
+import { NotFoundContent } from "@/components/layout/not-found"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Gem, gemName } from "@/components/awards/gem"
 import { Flag } from "@/components/learn/flag"
 import {
@@ -34,10 +37,12 @@ import {
 import { useBests } from "@/lib/learning/bests"
 import { itemAspect, itemText, localized, pictureProperty, usePack } from "@/lib/content"
 import { useCardStates, useScheduler } from "@/lib/learning/progress"
+import { usePins } from "@/lib/learning/pins"
 import { useLearnToday } from "@/lib/learning/selection"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 // A topic (pack): what it holds, how well it is known, and where a session starts. Layout from the
 // design canvas ("Themenseite neu", variant D): a calm page with the progress, what comes next and
@@ -76,7 +81,7 @@ function TopicPage() {
   const [startOpen, setStartOpen] = useState(false)
   const bests = useBests(packId, states.userId)
 
-  if (pack.notFound) return <p className="text-sm text-muted-foreground">{m.session_not_found()}</p>
+  if (pack.notFound) return <NotFoundContent className="mx-auto py-12 md:py-20" />
   if (!pack.data) return <p className="text-sm text-muted-foreground" role="status">{m.session_loading()}</p>
 
   const { pack: info, keys, items } = pack.data
@@ -136,7 +141,7 @@ function TopicPage() {
             </span>
           </div>
         </div>
-        <PackMenu packId={packId} />
+        <PackActions packId={packId} title={localized(info.title)} />
       </div>
 
       {!states.userId && <p className="text-[13px] text-muted-foreground">{m.guest_note()}</p>}
@@ -190,7 +195,7 @@ function TopicPage() {
             ))}
           </div>
         </div>
-        <div className="overflow-x-auto rounded-[14px] border bg-card shadow-card">
+        <ScrollArea orientation="horizontal" className="rounded-[14px] border bg-card shadow-card">
           <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
             <thead>
               <tr className="text-left text-xs text-muted-foreground">
@@ -241,7 +246,7 @@ function TopicPage() {
               )}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       </section>
 
       {/* Phones: the start button stays above the tab bar. */}
@@ -257,10 +262,13 @@ function TopicPage() {
         onOpenChange={setStartOpen}
         packId={packId}
         itemCount={rows.length}
+        trialSize={info.timeTrialSize && info.timeTrialSize < rows.length ? info.timeTrialSize : undefined}
         learnLabel={dueCount > 0 ? m.pack_learn_due({ count: dueCount }) : learnNew > 0 ? m.pack_learn_new({ count: learnNew }) : m.learn_start()}
         learnPlan={plan}
         somethingToLearn={dueCount + learnNew > 0}
         best={bestOf(leveled ? difficulty : "")}
+        survival={modules.some((module) => SURVIVAL_MODULES.includes(module))}
+        survivalBest={(lives) => bests.data?.find((b) => b.exerciseId === exercise.id && b.format === `survival-${lives}` && b.difficulty === (leveled ? difficulty : ""))}
         exercises={info.exercises.map((e) => e.id)}
         exercise={exercise.id}
         onExercise={setExerciseId}
@@ -276,32 +284,84 @@ function TopicPage() {
   )
 }
 
-/** The ⋯ menu of a topic: whether it is part of "Learn today". */
-function PackMenu({ packId }: { packId: string }) {
+/**
+ * The two switches of a topic, next to its title: pinned to the sidebar (the same pins as the
+ * topics search) and part of "Learn today". Each shows its state by a filled icon on the accent
+ * surface; the tooltip says what a press does and, for Learn today, why it is on.
+ */
+function PackActions({ packId, title }: { packId: string; title: string }) {
+  const pins = usePins()
   const learnToday = useLearnToday()
+  const pinned = pins.has(packId)
   const inToday = learnToday.has(packId)
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="outline" size="icon" className="size-10 flex-none rounded-[10px] bg-transparent" aria-label={m.pack_more()} />}
+    <div className="flex flex-none items-center gap-2">
+      <ToggleAction
+        icon={PinIcon}
+        active={pinned}
+        disabled={!pins.ready}
+        onToggle={() => pins.setPinned(packId, !pinned)}
+        label={pinned ? m.topics_unpin({ topic: title }) : m.topics_pin({ topic: title })}
+        testId="pack-pin"
+      />
+      <ToggleAction
+        icon={ZapIcon}
+        active={inToday}
+        disabled={!learnToday.ready}
+        onToggle={() => learnToday.setIncluded(packId, !inToday)}
+        label={inToday ? m.pack_learn_today_remove() : m.pack_learn_today_add()}
+        hint={inToday ? (learnToday.byStart(packId) ? m.pack_learn_today_started() : m.pack_learn_today_on()) : m.pack_learn_today_off()}
+        testId="pack-learn-today"
+      />
+    </div>
+  )
+}
+
+function ToggleAction({
+  icon: Icon,
+  active,
+  disabled,
+  onToggle,
+  label,
+  hint,
+  testId,
+}: {
+  icon: LucideIcon
+  active: boolean
+  disabled: boolean
+  onToggle: () => void
+  label: string
+  hint?: string
+  testId: string
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="outline"
+            size="icon"
+            aria-pressed={active}
+            aria-label={label}
+            disabled={disabled}
+            onClick={onToggle}
+            className={cn(
+              "size-10 rounded-[10px] max-md:size-9",
+              active
+                ? "border-brand-line bg-brand-soft text-brand-text hover:bg-brand-soft hover:text-brand-text dark:border-brand-line dark:bg-brand-soft dark:hover:bg-brand-soft"
+                : "bg-transparent text-muted-foreground dark:bg-transparent",
+            )}
+            data-testid={testId}
+          />
+        }
       >
-        <EllipsisIcon aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72">
-        <DropdownMenuCheckboxItem
-          checked={inToday}
-          disabled={!learnToday.ready}
-          onCheckedChange={(checked) => learnToday.setIncluded(packId, checked)}
-          className="flex-col items-start gap-0.5 py-2"
-          data-testid="pack-learn-today"
-        >
-          <span className="font-medium">{m.pack_learn_today()}</span>
-          <span className="text-xs text-muted-foreground">
-            {inToday ? (learnToday.byStart(packId) ? m.pack_learn_today_started() : m.pack_learn_today_on()) : m.pack_learn_today_off()}
-          </span>
-        </DropdownMenuCheckboxItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <Icon aria-hidden="true" className={cn("size-[18px]", active && "fill-current")} />
+      </TooltipTrigger>
+      <TooltipContent side="bottom" className="flex-col items-start gap-0.5">
+        <span className="font-medium">{label}</span>
+        {hint && <span className="opacity-80">{hint}</span>}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -402,7 +462,11 @@ function BestCard({ leveled, bestOf }: { leveled: boolean; bestOf: (level: strin
   )
 }
 
-type Mode = "learn" | "practice" | "time-trial"
+type Mode = "learn" | "practice" | "time-trial" | "survival"
+
+/** Lives a survival run can start with. */
+const SURVIVAL_LIVES = [3, 5] as const
+type Lives = (typeof SURVIVAL_LIVES)[number]
 
 /** "How do you want to start?": the mode, and behind "Options" the exercise, answer or difficulty and new cards. */
 function StartDialog(props: {
@@ -414,6 +478,11 @@ function StartDialog(props: {
   learnPlan: string
   somethingToLearn: boolean
   best: Best | undefined
+  /** Whether the exercise can be played as survival (one question at a time). */
+  survival: boolean
+  survivalBest: (lives: Lives) => Best | undefined
+  /** A time trial asks this many random items instead of all. */
+  trialSize: number | undefined
   exercises: string[]
   exercise: string
   onExercise: (id: string) => void
@@ -428,6 +497,7 @@ function StartDialog(props: {
   const recommended: Mode = props.somethingToLearn ? "learn" : "practice"
   const [mode, setMode] = useState<Mode | null>(null)
   const [optionsOpen, setOptionsOpen] = useState(false)
+  const [lives, setLives] = useState<Lives>(3)
   const current = mode ?? recommended
   const base = { exercise: props.exercise, answer: props.answer, ...(props.difficulty ? { difficulty: props.difficulty } : {}) }
   const search =
@@ -435,7 +505,9 @@ function StartDialog(props: {
       ? { ...base, newCards: props.newCards }
       : current === "practice"
         ? { ...base, mode: "practice" as const }
-        : { ...base, format: "time-trial" as const }
+        : current === "survival"
+          ? { ...base, format: `survival-${lives}` as const }
+          : { ...base, format: "time-trial" as const }
   const modes: { id: Mode; icon: LucideIcon; title: string; text: string; go: string; testId: string }[] = [
     { id: "learn", icon: GraduationCapIcon, title: m.mode_learn_title(), text: `${props.learnPlan.replace(/\.?$/, ".")} ${m.start_learn_text()}`, go: props.learnLabel, testId: "start-learn" },
     {
@@ -450,11 +522,22 @@ function StartDialog(props: {
       id: "time-trial",
       icon: TimerIcon,
       title: m.pack_time_trial(),
-      text: props.best ? m.start_trial_best({ best: formatBest(props.best) }) : m.start_trial_text(),
+      text: `${props.trialSize ? `${m.start_trial_sample({ count: props.trialSize })} ` : ""}${props.best ? m.start_trial_best({ best: formatBest(props.best) }) : m.start_trial_text()}`,
       go: m.mode_trial_start(),
       testId: "start-time-trial",
     },
   ]
+  if (props.survival) {
+    const best = props.survivalBest(lives)
+    modes.push({
+      id: "survival",
+      icon: HeartIcon,
+      title: m.mode_survival_title(),
+      text: `${m.start_survival_text({ seconds: String(QUESTION_TIME_LIMIT_MS["multiple-choice"]! / 1000) })}${best ? ` ${m.start_survival_best({ lives, points: new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(best.scorePercent) })}` : ""}`,
+      go: m.mode_survival_start(),
+      testId: "start-survival",
+    })
+  }
   const chosen = modes.find((item) => item.id === current)!
   const summary = [
     props.exercises.length > 1 && exerciseTitle(props.exercise),
@@ -518,6 +601,15 @@ function StartDialog(props: {
             )
           })}
         </div>
+
+        {current === "survival" && (
+          <Chips
+            label={m.survival_lives_heading()}
+            value={String(lives)}
+            options={SURVIVAL_LIVES.map((count) => ({ id: String(count), title: String(count), testId: `lives-${count}` }))}
+            onChange={(id) => setLives(Number(id) as Lives)}
+          />
+        )}
 
         {summary && (
           <div className="rounded-xl border">

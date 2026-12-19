@@ -304,6 +304,7 @@ function writeOutput(root: string, outDir: string, raw: RawContent, content: Val
     ...(pack.shortTitle ? { shortTitle: pack.shortTitle } : {}),
     ...(pack.description ? { description: pack.description } : {}),
     itemCount: pack.items.length,
+    ...(pack.timeTrialSize ? { timeTrialSize: pack.timeTrialSize } : {}),
     exercises: pack.exercises.map((exercise) => ({
       ...exercise,
       modules: exercise.modules.map((module) => ({ type: module.type, config: module.config ?? {} })),
@@ -341,6 +342,7 @@ export function contentIndex(content: ValidatedContent, lock: ContentLock): Cont
         {
           dataset: pack.dataset,
           items: pack.items,
+          ...(pack.timeTrialSize ? { trialSize: pack.timeTrialSize } : {}),
           exercises: pack.exercises.map((exercise) => ({ id: exercise.id, modules: exercise.modules.map((module) => module.type) })),
         },
       ]),

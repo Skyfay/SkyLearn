@@ -2,8 +2,8 @@ import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { parseHeaders, StaticAssets } from "./assets"
-import { clientIp, compress, cronIntervalMinutes, readServerConfig } from "./platform"
+import { parseHeaders, StaticAssets, withoutHttpsOnly } from "./assets"
+import { clientIp, compress, cronIntervalMinutes, readBoundedBody, readServerConfig } from "./platform"
 import { MemoryRateLimiter } from "./rate-limit"
 
 const secret = "x".repeat(32)
@@ -63,6 +63,17 @@ describe("MemoryRateLimiter", () => {
   })
 })
 
+describe("withoutHttpsOnly", () => {
+  it("drops HSTS and upgrade-insecure-requests for plain http instances", () => {
+    const rules = parseHeaders(
+      "/*\n  Content-Security-Policy: default-src 'self'; upgrade-insecure-requests\n  Strict-Transport-Security: max-age=1\n  X-Frame-Options: DENY\n",
+    )
+    expect(withoutHttpsOnly(rules)).toEqual([
+      { pattern: "/*", headers: [["Content-Security-Policy", "default-src 'self'"], ["X-Frame-Options", "DENY"]] },
+    ])
+  })
+})
+
 describe("StaticAssets", () => {
   const root = mkdtempSync(path.join(tmpdir(), "skylearn-assets-"))
   writeFileSync(path.join(root, "app.js"), "console.log(1)")
@@ -107,5 +118,26 @@ describe("compress", () => {
     expect(plain).toBe(body)
     expect(compress(new Request("http://x/"), new Response(body, { headers: { "Content-Type": "application/json" } })).headers.get("Content-Encoding")).toBeNull()
     expect(compress(request, new Response("x".repeat(5000), { headers: { "Content-Type": "image/png" } })).headers.get("Content-Encoding")).toBeNull()
+  })
+})
+
+describe("readBoundedBody", () => {
+  const post = (body: BodyInit, headers: Record<string, string> = {}) => new Request("http://localhost/api/x", { method: "POST", body, headers, duplex: "half" } as RequestInit)
+  const stream = (chunks: number, size: number) =>
+    new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let i = 0; i < chunks; i++) controller.enqueue(new Uint8Array(size))
+        controller.close()
+      },
+    })
+
+  it("returns bodies up to the limit", async () => {
+    expect(await readBoundedBody(post("hello"), 5)).toEqual(new TextEncoder().encode("hello"))
+    expect((await readBoundedBody(post(stream(4, 256)), 1024))?.byteLength).toBe(1024)
+  })
+
+  it("refuses a larger body by its length or while reading it", async () => {
+    expect(await readBoundedBody(post("x", { "content-length": "2048" }), 1024)).toBeNull()
+    expect(await readBoundedBody(post(stream(5, 256)), 1024)).toBeNull()
   })
 })

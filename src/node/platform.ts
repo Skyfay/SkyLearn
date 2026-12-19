@@ -7,6 +7,7 @@ import path from "node:path"
 import { asFetcher, matches, StaticAssets } from "./assets"
 import { asD1, type NodeD1Database } from "./d1"
 import { asRateLimit, MemoryRateLimiter } from "./rate-limit"
+import { readBoundedBody } from "../worker/body"
 
 /** From wrangler.jsonc, written in by vite.server.config.ts. */
 export interface WranglerFacts {
@@ -141,9 +142,18 @@ interface PlatformDeps {
   worker: ExportedHandler<Env>
 }
 
+/**
+ * The largest request body the server reads. One Node process serves every request, so a body is
+ * read here, up to this size, before the Worker sees it; the Worker's own limits are far below
+ * (src/worker/body.ts, 256 KiB at most).
+ */
+export const MAX_REQUEST_BYTES = 1024 * 1024
+
+export { readBoundedBody }
+
 export function createPlatform({ config, db, worker }: PlatformDeps) {
   const facts = wranglerFacts()
-  const assets = new StaticAssets(config.staticDir)
+  const assets = new StaticAssets(config.staticDir, { plainHttp: config.env.APP_URL?.trim().toLowerCase().startsWith("http:") })
   const limiters = Object.fromEntries(
     facts.ratelimits.map(({ name, simple }) => [name, asRateLimit(new MemoryRateLimiter({ limit: simple.limit, period: simple.period }))]),
   )
@@ -170,7 +180,13 @@ export function createPlatform({ config, db, worker }: PlatformDeps) {
     headers.delete("cf-connecting-ip")
     const ip = clientIp(incoming, socketAddress, config.clientIpHeader)
     if (ip) headers.set("cf-connecting-ip", ip.replace(/^::ffff:(?=\d+\.)/, ""))
-    const request = new Request(incoming, { headers })
+    let body: Uint8Array | undefined
+    if (incoming.body) {
+      const bounded = await readBoundedBody(incoming, MAX_REQUEST_BYTES).catch(() => null)
+      if (!bounded) return new Response("Payload Too Large", { status: 413, headers: { connection: "close" } })
+      body = bounded
+    }
+    const request = new Request(incoming, { headers, ...(body ? { body } : {}) })
 
     const url = new URL(request.url)
     const { pathname } = url

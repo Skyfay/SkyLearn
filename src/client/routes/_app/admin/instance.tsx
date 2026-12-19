@@ -11,6 +11,7 @@ import type { ApiError } from "@/lib/api"
 import { contentIndexQuery, localized } from "@/lib/content"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 // The instance's setup (design canvas "Admin 3", tab Instance): registration, mail, sign-in methods
 // and OpenID Connect providers, bot protection, push, content and version. All of it comes from the
@@ -121,7 +122,7 @@ function SignIn({ data, item }: { data: InstanceStatus; item: StatusItem }) {
       {providers.length === 0 ? (
         <p className="border-t px-5 py-3 text-[13px] text-muted-foreground">{m.admin_oidc_none()}</p>
       ) : (
-        <div className="overflow-x-auto border-t">
+        <ScrollArea orientation="horizontal" className="border-t">
           <table className="w-full min-w-[480px] border-separate border-spacing-0 text-sm">
             <thead>
               <tr className="text-left text-xs text-muted-foreground">
@@ -144,7 +145,7 @@ function SignIn({ data, item }: { data: InstanceStatus; item: StatusItem }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       )}
       <code className="mx-5 my-4 self-start rounded-lg bg-secondary px-2 py-1 font-mono text-[11.5px] break-all text-muted-foreground">{item.variable}</code>
     </section>
@@ -180,7 +181,7 @@ function Content() {
         <h2 className="flex-1 text-[15px] font-semibold">{m.admin_content()}</h2>
         {index.data && <Chip>{m.admin_content_version({ version: index.data.version })}</Chip>}
       </div>
-      <div className="overflow-x-auto">
+      <ScrollArea orientation="horizontal">
         <table className="w-full min-w-[640px] border-separate border-spacing-0 text-sm">
           <thead>
             <tr className="text-left text-xs text-muted-foreground">
@@ -206,7 +207,7 @@ function Content() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
     </section>
   )
 }

@@ -56,7 +56,7 @@ jobs:
             ${{ env.DOCKERHUB_IMAGE }}
             ${{ env.GHCR_IMAGE }}
           labels: |
-            org.opencontainers.image.description=A mobile-first learning app with spaced repetition, self-hosted
+            org.opencontainers.image.description=A learning app for phone and desktop with spaced repetition, self-hosted
             org.opencontainers.image.vendor=Skyfay
             org.opencontainers.image.licenses=AGPL-3.0
       - name: Build and push (${{ matrix.suffix }})

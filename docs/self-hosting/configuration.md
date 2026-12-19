@@ -2,7 +2,11 @@
 
 An instance is configured with **variables** in the `vars` block of `wrangler.jsonc` and **secrets** stored in the Worker's settings in Cloudflare. Nothing about an instance is hard-coded: name, logo, colours, start page, links and sign-in all come from here.
 
-For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Values that are JSON in `wrangler.jsonc` are written as a JSON string there.
+This page uses the Worker's terms. In the [Docker image](/self-hosting/docker) the same names are environment variables, secrets included, and an unset one is empty, so its default applies; [Environment variables](/self-hosting/environment-variables) says which settings exist on one platform only. For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Values that are JSON in `wrangler.jsonc` are written as a JSON string there.
+
+::: tip All variables at a glance
+[Environment variables](/self-hosting/environment-variables) lists every variable and secret of both deployments in one table.
+:::
 
 ## Instance
 
@@ -10,9 +14,10 @@ For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Va
 | :--- | :--- | :--- |
 | `APP_URL` | (required) | The public URL of the instance, `https://learn.example.com`, without a trailing slash. Links in mails, passkeys and OpenID Connect redirects depend on it. |
 | `APP_NAME` | `SkyLearn` | Name in the app, the browser tab and mails. At most 40 characters. |
-| `APP_LOGO_URL` | built-in mark | URL of a square SVG or PNG logo, or a path on the instance. Empty keeps the built-in mark. |
+| `APP_LOGO_URL` | built-in mark | URL of a square SVG or PNG logo, or a path on the instance. Empty keeps the built-in mark. Mails show it only if it is a PNG, JPEG or GIF. |
 | `ACCENT_COLOR` | `indigo` | A preset (`indigo`, `ultramarine`, `cobalt`, `violet`, `purple`, `coral`, `teal`, `green`) or a hex colour `#rrggbb`. Users can still pick another preset in their settings. |
-| `LANDING_PAGE` | `false` | `"true"` shows the public start page at `/`. Otherwise `/` leads straight into the app. See [Start and legal pages](/self-hosting/pages). |
+| `LANDING_PAGE` | `false` | `"true"` shows the public start page at `/` to visitors who are not signed in. Otherwise `/` leads straight into the app (to sign-in while `GUEST_MODE` is `"false"`). See [Start and legal pages](/self-hosting/pages). |
+| `GUEST_MODE` | `true` | `"false"` turns off learning without an account. See [Guests](/self-hosting/pages#guests). |
 | `SERVICES_NAME` | none | Name of a family of services the instance belongs to, used as the heading above `SERVICES_LINKS` in the start page footer. Text or per-language object. |
 | `SERVICES_LINKS` | `[]` | Links in the start page's footer: `[{ "label": "Docs", "url": "https://…" }]`, at most 12. A label can be a text or per-language object. |
 | `FOOTER_NOTE` | none | One line in the start page footer, such as `{ "en": "Made in Switzerland", "de": "Made in Switzerland" }`. |
@@ -26,7 +31,7 @@ Texts that take a per-language object (`{ "en": …, "de": … }`) fall back to 
 
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |
-| `MAIL_PROVIDER` | `cloudflare` | How mail is sent: `cloudflare`, `smtp`, `resend`, `postmark`, `brevo` or `none`. |
+| `MAIL_PROVIDER` | `cloudflare` (Docker: `none`) | How mail is sent: `cloudflare`, `smtp`, `resend`, `postmark`, `brevo` or `none`. |
 | `MAIL_FROM` | (required) | Sender address of every mail, such as `no-reply@mail.example.com`. Not needed with `none`. |
 | `MAIL_REPLY_TO` | none | Reply-To of every mail, also shown in the app as the support address. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER` | | Settings of the `smtp` provider. |
@@ -42,7 +47,6 @@ Texts that take a per-language object (`{ "en": …, "de": … }`) fall back to 
 | `TURNSTILE_ENABLED` | `false` | `"true"` protects registration, password sign-in and recovery with [Turnstile](#turnstile). |
 | `TURNSTILE_SITE_KEY` | none | Public site key of the Turnstile widget. |
 | `ADMIN_USER_IDS` | none | Comma-separated user ids that are always admins. Only a fallback: normally the first account becomes admin and admins hand out the role in the admin dashboard. |
-
 | `REGISTRATION_ENABLED` | `true` | `"false"` closes registration once the instance has its first account. See [Registration](/self-hosting/registration). |
 
 ## Web Push
@@ -90,5 +94,5 @@ These keys of `wrangler.jsonc` are infrastructure, not settings. [Deploy on Clou
 | `d1_databases` (`DB`) | The database. |
 | `send_email` (`EMAIL`) | Cloudflare Email Service, used while `MAIL_PROVIDER` is `cloudflare`. Remove it with any other provider. |
 | `ratelimits` (`API_LIMITER`, `AUTH_LIMITER`) | Coarse per-IP limits in front of the API and the sign-in. |
-| `triggers.crons` | Every 15 minutes: daily reminders, and once an hour the clean-up of unfinished registrations, expired codes and old sessions. Keep it. |
+| `triggers.crons` | Every 15 minutes: once an hour the clean-up of unfinished registrations, expired codes and old sessions, then the daily reminders (at most 50 users a run; the rest follow 15 minutes later). Keep it. |
 | `assets` | The built app and content. Do not change. |

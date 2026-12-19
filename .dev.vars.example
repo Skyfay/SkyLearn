@@ -30,6 +30,7 @@ VAPID_PRIVATE_KEY=
 # APP_NAME=MyLearn
 # ACCENT_COLOR=teal
 # LANDING_PAGE=false
+# GUEST_MODE=false   (learning needs an account)
 # SEARCH_INDEXING=false   (keeps the instance out of search engines)
 # OG_IMAGE_URL=
 # REGISTRATION_ENABLED=false   (only the first account can still register; it becomes admin)
