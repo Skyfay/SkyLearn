@@ -8,6 +8,11 @@ import type { PrismaClient } from "./client"
 const MAX_DAYS = 1100
 /** Most frequent mix-ups sent: enough to name the usual mix-up of each item on the statistics page. */
 const MAX_CONFUSIONS = 200
+/**
+ * Newest wrong answers the mix-ups are counted from. Each request reads at most this many rows
+ * through the (user, correct, answered_at) index, however long the history grows.
+ */
+const CONFUSION_SAMPLE = 5000
 
 export interface DayTotals {
   date: string
@@ -48,13 +53,16 @@ export async function loadLearnerStats(prisma: PrismaClient, userId: string): Pr
     prisma.studySession.count({ where: { userId } }),
     // Only time trials earn gems; survival bests are points and stay on their pack.
     prisma.personalBest.findMany({ where: { userId, filterHash: "", format: "time-trial" } }),
-    prisma.review.groupBy({
-      by: ["datasetId", "itemKey", "givenKey"],
-      where: { userId, correct: false, givenKey: { not: null } },
-      _count: { _all: true },
-      orderBy: { _count: { id: "desc" } },
-      take: MAX_CONFUSIONS * 2,
-    }),
+    prisma.$queryRaw<{ datasetId: string; itemKey: string; givenKey: string; count: number | bigint }[]>`
+      SELECT "dataset_id" AS "datasetId", "item_key" AS "itemKey", "given_key" AS "givenKey", COUNT(*) AS "count"
+      FROM (
+        SELECT "dataset_id", "item_key", "given_key" FROM "review"
+        WHERE "user_id" = ${userId} AND "correct" = 0
+        ORDER BY "answered_at" DESC LIMIT ${CONFUSION_SAMPLE}
+      )
+      WHERE "given_key" IS NOT NULL AND "given_key" <> "item_key"
+      GROUP BY "dataset_id", "item_key", "given_key"
+      ORDER BY "count" DESC LIMIT ${MAX_CONFUSIONS}`,
   ])
   return {
     days: days.map(({ date, reviews, correct, newCards, durationMs }) => ({ date, reviews, correct, newCards, durationMs })),
@@ -73,9 +81,6 @@ export async function loadLearnerStats(prisma: PrismaClient, userId: string): Pr
       timeMs: row.timeMs,
       achievedAt: row.achievedAt.getTime(),
     })),
-    confusions: confusions
-      .filter((row) => row.givenKey && row.givenKey !== row.itemKey)
-      .slice(0, MAX_CONFUSIONS)
-      .map((row) => ({ datasetId: row.datasetId, itemKey: row.itemKey, givenKey: row.givenKey!, count: row._count._all })),
+    confusions: confusions.map((row) => ({ datasetId: row.datasetId, itemKey: row.itemKey, givenKey: row.givenKey, count: Number(row.count) })),
   }
 }
