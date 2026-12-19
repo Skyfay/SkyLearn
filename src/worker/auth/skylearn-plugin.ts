@@ -60,8 +60,8 @@ interface Deps {
 /**
  * Recovery-code attempts per address: few from one client, many more from all clients together.
  * A code has 60 random bits, so the per-IP limits already make guessing hopeless; the per-address
- * limits only slow a spread-out attack, and since anyone can spend them, the shared one is high
- * enough that the owner can still use their code.
+ * limits only slow a spread-out attack. Anyone can spend the shared one, so once it is used up it
+ * refuses wrong codes only: the owner's valid code still works.
  */
 const RECOVER_LIMIT = { perClient: 5, perAddress: 100, windowSeconds: 3600 }
 /** Registrations without mail per address (a resume removes what the last one added, so few are enough). */
@@ -306,20 +306,18 @@ export function skylearnAccount(deps: Deps) {
           // Counted before any lookup, so the answer is the same for unknown addresses.
           const address = await sha256Hex(email)
           const client = limiterKey(ctx.request?.headers.get("cf-connecting-ip") ?? undefined)
-          const limits = [
-            await hitThrottle(prisma, `recover:${address}:${client}`, RECOVER_LIMIT.perClient, RECOVER_LIMIT.windowSeconds),
-            await hitThrottle(prisma, `recover:${address}`, RECOVER_LIMIT.perAddress, RECOVER_LIMIT.windowSeconds),
-          ]
-          if (limits.some((limit) => !limit.allowed)) {
-            throw APIError.from("TOO_MANY_REQUESTS", { message: "Too many attempts", code: "TOO_MANY_ATTEMPTS" })
-          }
+          const tooMany = () => APIError.from("TOO_MANY_REQUESTS", { message: "Too many attempts", code: "TOO_MANY_ATTEMPTS" })
+          const perClient = await hitThrottle(prisma, `recover:${address}:${client}`, RECOVER_LIMIT.perClient, RECOVER_LIMIT.windowSeconds)
+          if (!perClient.allowed) throw tooMany()
+          const shared = await hitThrottle(prisma, `recover:${address}`, RECOVER_LIMIT.perAddress, RECOVER_LIMIT.windowSeconds)
           const code = normalizeRecoveryCode(ctx.body.code)
           const codeHash = await hashRecoveryCode(secret, code ?? "invalid")
           const found = await findUserByEmail(prisma, email)
           // Same queries whether or not the address exists, so timing does not reveal accounts.
           const userId = found?.onboardingCompleted && !found.banned ? found.id : "no-such-user"
           const consumed = await consumeRecoveryCode(db, userId, codeHash)
-          if (!code || !found || !consumed) throw invalid()
+          // A used-up shared limit turns wrong codes away as "too many", never a valid one.
+          if (!code || !found || !consumed) throw shared.allowed ? invalid() : tooMany()
 
           const user = await ctx.context.internalAdapter.findUserById(found.id)
           if (!user) throw invalid()

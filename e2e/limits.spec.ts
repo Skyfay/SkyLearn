@@ -56,6 +56,24 @@ test("recovery-code guesses from one client do not use up the owner's attempts",
   expect(owner.status).toBe(200)
 })
 
+test("recovery-code guesses spread over many clients never refuse the owner's valid code", async ({ page, api, uid }) => {
+  const account = await registerWithPassword(page, uid())
+  await signOut(page)
+  const guess = (ip: string) => api("POST", "/account/recover", { email: account.email, code: "aaaa-bbbb-cccc" }, { ip })
+  // 100 wrong codes from 20 clients, 5 each: every client stays within its own limit.
+  for (let client = 0; client < 20; client++) {
+    const ip = uniqueIp(`${account.email}-spray-${client}`)
+    for (let i = 0; i < 5; i++) expect((await guess(ip)).status).toBe(400)
+  }
+  // The shared limit is used up: a further wrong code from a new client is refused as too many ...
+  const refused = await guess(uniqueIp(`${account.email}-late`))
+  expect(refused.status).toBe(429)
+  expect(refused.body.code).toBe("TOO_MANY_ATTEMPTS")
+  // ... but the owner's valid code still works.
+  const owner = await api("POST", "/account/recover", { email: account.email, code: account.recoveryCodes[0] }, { ip: uniqueIp(`${account.email}-owner`) })
+  expect(owner.status).toBe(200)
+})
+
 test("protected endpoints need Turnstile", async ({ api, uid }) => {
   const email = `bot-${uid()}@example.com`
   for (const [endpoint, body] of [
