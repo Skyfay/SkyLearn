@@ -26,15 +26,20 @@ export default {
     const prisma = createPrisma(env)
     try {
       const now = new Date(controller.scheduledTime)
-      const reminders = await runReminders(env, prisma, now)
-      if (reminders.sent) console.log("Reminders", reminders)
+      // The clean-up first, so a long reminder run never uses up the invocation's limits before it.
       if (now.getUTCMinutes() < 15) {
-        const unfinished = await deleteUnfinishedAccounts(prisma, new Date(now.getTime() - 24 * 3_600_000), now)
-        const expired = await deleteExpiredAuthRows(prisma, now)
-        const throttles = await deleteStaleThrottles(prisma)
-        const notices = await deleteOldNotices(prisma, now)
-        console.log("Clean-up", { unfinished, ...expired, throttles, notices })
+        try {
+          const unfinished = await deleteUnfinishedAccounts(prisma, new Date(now.getTime() - 24 * 3_600_000), now)
+          const expired = await deleteExpiredAuthRows(prisma, now)
+          const throttles = await deleteStaleThrottles(prisma)
+          const notices = await deleteOldNotices(prisma, now)
+          console.log("Clean-up", { unfinished, ...expired, throttles, notices })
+        } catch (error) {
+          console.error("Clean-up failed", { error: String(error) })
+        }
       }
+      const reminders = await runReminders(env, prisma, now)
+      if (reminders.sent || reminders.left) console.log("Reminders", reminders)
     } finally {
       ctx.waitUntil(prisma.$disconnect())
     }

@@ -94,5 +94,5 @@ These keys of `wrangler.jsonc` are infrastructure, not settings. [Deploy on Clou
 | `d1_databases` (`DB`) | The database. |
 | `send_email` (`EMAIL`) | Cloudflare Email Service, used while `MAIL_PROVIDER` is `cloudflare`. Remove it with any other provider. |
 | `ratelimits` (`API_LIMITER`, `AUTH_LIMITER`) | Coarse per-IP limits in front of the API and the sign-in. |
-| `triggers.crons` | Every 15 minutes: daily reminders, and once an hour the clean-up of unfinished registrations, expired codes and old sessions. Keep it. |
+| `triggers.crons` | Every 15 minutes: once an hour the clean-up of unfinished registrations, expired codes and old sessions, then the daily reminders (at most 50 users a run; the rest follow 15 minutes later). Keep it. |
 | `assets` | The built app and content. Do not change. |
