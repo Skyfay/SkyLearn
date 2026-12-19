@@ -6,7 +6,37 @@ With `LANDING_PAGE` set to `"true"`, `/` is a public start page that presents th
 
 Without it, which is the default, `/` leads straight into the app for everyone (to sign-in for visitors while `GUEST_MODE` is `"false"`). That suits instances for a closed group, which have nobody to present themselves to.
 
-The start page uses the instance's name, logo and accent colour, and its footer shows `SERVICES_NAME` with `SERVICES_LINKS`, `FOOTER_NOTE` and the links to the legal pages. See the [configuration reference](/self-hosting/configuration#instance).
+The start page uses the instance's name, logo and accent colour. See the [configuration reference](/self-hosting/configuration#instance).
+
+### Footer
+
+The footer of the start page shows the instance's name with `FOOTER_NOTE` under it, followed by its link columns. A column without links is left out.
+
+| Column | Links |
+| :--- | :--- |
+| Product | The sections of the start page. |
+| More | SkyLearn's source code and documentation, and "Sponsor" when `SPONSOR_URL` is set. |
+| Your own | Up to three columns from `FOOTER_COLUMNS`. |
+| Legal | The privacy policy and the imprint, once the instance has them (see below). |
+
+The bottom row shows the copyright with the instance's name and, with `OPERATOR_NAME` set, "A project by" with the operator's name, linked to `OPERATOR_URL`.
+
+```jsonc
+"FOOTER_COLUMNS": [
+  {
+    "title": { "en": "Services", "de": "Dienste" },
+    "links": [
+      { "label": "Status", "url": "https://status.example.com" },
+      { "label": { "en": "Blog", "de": "Blog" }, "url": "https://blog.example.com" }
+    ]
+  }
+],
+"SPONSOR_URL": "https://github.com/sponsors/example",
+"OPERATOR_NAME": "Example Club",
+"OPERATOR_URL": "https://example.com"
+```
+
+In Docker's `.env`, `FOOTER_COLUMNS` is the same JSON on one line.
 
 ## Guests
 
