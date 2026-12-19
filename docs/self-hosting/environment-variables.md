@@ -30,9 +30,11 @@ The **Default** column is what an empty or missing variable means. On Workers, t
 | `GUEST_MODE` | `true` | both | `false` turns off learning without an account: guests are sent to sign in, and the topic pages leave search engines. [Start and legal pages](/self-hosting/pages#guests) |
 | `SEARCH_INDEXING` | `true` | both | `false` keeps the instance out of search engines (`robots.txt`, `noindex`, no sitemap). [Search engines](/self-hosting/pages#search-engines) |
 | `OG_IMAGE_URL` | automatic | both | Link preview image (1200 × 630 px), an absolute URL or a path on the instance. Empty: the SkyLearn card while name and logo are the defaults, otherwise the logo. |
-| `SERVICES_NAME` | none | both | Heading above `SERVICES_LINKS` in the start page footer. Text or per-language object. |
-| `SERVICES_LINKS` | `[]` | both | Footer links, `[{ "label": "Docs", "url": "https://…" }]`, at most 12. |
-| `FOOTER_NOTE` | none | both | One line in the start page footer. Text or per-language object, such as `{ "en": "…", "de": "…" }`. |
+| `FOOTER_COLUMNS` | `[]` | both | Your own link columns in the start page footer, `[{ "title": "…", "links": [{ "label": "…", "url": "https://…" }] }]`, at most 3 columns of 8 links. [Footer](/self-hosting/pages#footer) |
+| `FOOTER_NOTE` | none | both | One line under the name in the start page footer. Text or per-language object, such as `{ "en": "…", "de": "…" }`. |
+| `SPONSOR_URL` | none | both | A "Sponsor" link in the start page footer. |
+| `OPERATOR_NAME` | none | both | Who runs the instance: "A project by …" at the bottom of the start page. |
+| `OPERATOR_URL` | none | both | Link of `OPERATOR_NAME`. |
 | `PRIVACY_URL` | none | both | Privacy policy on another site. Empty: the page admins write in the admin dashboard. [Legal pages](/self-hosting/pages#privacy-policy-and-imprint) |
 | `IMPRINT_URL` | none | both | Imprint on another site, as `PRIVACY_URL`. |
 

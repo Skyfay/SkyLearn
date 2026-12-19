@@ -17,11 +17,9 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Gem } from "@/components/awards/gem"
-import { instanceNote, InstanceLinks } from "@/components/layout/instance-links"
-import { LogoMark } from "@/components/layout/logo"
 import { collectionIcon, collectionTitle } from "@/components/learn/labels"
 import { Button } from "@/components/ui/button"
-import { brand, instance, instanceText } from "@/lib/instance"
+import { brand, instance } from "@/lib/instance"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { rows, split } from "./text"
@@ -551,58 +549,5 @@ export function StartButton({ className }: { className?: string }) {
         <path d="M5 12h14M13 6l6 6-6 6" />
       </svg>
     </Button>
-  )
-}
-
-export function Footer() {
-  const servicesTitle = instanceText(instance.servicesName) ?? m.landing_footer_links()
-  const note = instanceNote()
-  return (
-    <footer className="border-t bg-sidebar">
-      <div className={cn(container, "flex flex-col gap-10 pt-14 pb-8")}>
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-[2fr_1fr_1fr]">
-          <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
-            <span className="inline-flex items-center gap-2.5 font-semibold tracking-[-0.02em]">
-              <LogoMark />
-              {instance.name}
-            </span>
-            <span className="max-w-[280px] text-sm leading-normal text-muted-foreground">{m.landing_footer_tagline()}</span>
-          </div>
-          <nav aria-label={m.landing_footer_product()} className="flex flex-col gap-2.5 text-sm">
-            <strong className="font-semibold">{m.landing_footer_product()}</strong>
-            <a href="#features" className="text-muted-foreground hover:text-foreground">
-              {m.landing_nav_features()}
-            </a>
-            <a href="#topics" className="text-muted-foreground hover:text-foreground">
-              {m.landing_nav_topics()}
-            </a>
-            <a href="#mobile" className="text-muted-foreground hover:text-foreground">
-              {m.landing_nav_mobile()}
-            </a>
-            <a href="#open-source" className="text-muted-foreground hover:text-foreground">
-              {m.landing_nav_open_source()}
-            </a>
-            <a href="#faq" className="text-muted-foreground hover:text-foreground">
-              {m.landing_nav_faq()}
-            </a>
-          </nav>
-          {instance.servicesLinks.length > 0 && (
-            <nav aria-label={servicesTitle} className="flex flex-col gap-2.5 text-sm">
-              <strong className="font-semibold">{servicesTitle}</strong>
-              {instance.servicesLinks.map((link) => (
-                <a key={link.url} href={link.url} className="text-muted-foreground hover:text-foreground">
-                  {instanceText(link.label)}
-                </a>
-              ))}
-            </nav>
-          )}
-        </div>
-        <div className="flex flex-wrap justify-between gap-3 border-t pt-5 text-[13px] text-muted-foreground">
-          {note && <span>{note}</span>}
-          <InstanceLinks />
-          <span className="font-mono">{window.location.host}</span>
-        </div>
-      </div>
-    </footer>
   )
 }

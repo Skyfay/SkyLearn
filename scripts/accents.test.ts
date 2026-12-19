@@ -33,7 +33,7 @@ describe("accent presets", () => {
 
 describe("instance", () => {
   it("falls back to the defaults", () => {
-    expect(readInstance({})).toMatchObject({ name: "SkyLearn", accent: "indigo", landingPage: false, guestMode: true, servicesLinks: [], logoUrl: null })
+    expect(readInstance({})).toMatchObject({ name: "SkyLearn", accent: "indigo", landingPage: false, guestMode: true, footerColumns: [], sponsorUrl: null, operator: null, logoUrl: null })
   })
 
   it("turns guest mode off only with false", () => {
@@ -62,16 +62,43 @@ describe("instance", () => {
     expect(foregroundFor("#ffd400")).toBe("#0b0b0d")
   })
 
+  it("limits the footer columns and names the operator", () => {
+    const column = (n: number) => ({ title: `C${n}`, links: Array.from({ length: 10 }, (_, i) => ({ label: `L${i}`, url: `https://x.example/${i}` })) })
+    const instance = readInstance({
+      FOOTER_COLUMNS: [1, 2, 3, 4].map(column),
+      SPONSOR_URL: "https://github.com/sponsors/example",
+      OPERATOR_NAME: " Example ",
+      OPERATOR_URL: "https://example.com",
+    })
+    expect(instance.footerColumns.map((c) => c.title)).toEqual(["C1", "C2", "C3"])
+    expect(instance.footerColumns[0]!.links).toHaveLength(8)
+    expect(instance.sponsorUrl).toBe("https://github.com/sponsors/example")
+    expect(instance.operator).toEqual({ name: "Example", url: "https://example.com/" })
+    expect(readInstance({ OPERATOR_URL: "https://example.com" }).operator).toBeNull()
+    expect(readInstance({ OPERATOR_NAME: "Example", OPERATOR_URL: "javascript:alert(1)" }).operator).toEqual({ name: "Example", url: null })
+  })
+
   it("reads links from JSON and drops unsafe URLs", () => {
     const instance = readInstance({
-      SERVICES_LINKS: '[{"label":"A","url":"https://a.example"},{"label":"B","url":"javascript:alert(1)"},{"label":{"de":"C"},"url":"/c"}]',
+      FOOTER_COLUMNS: JSON.stringify([
+        { title: "Links", links: [{ label: "A", url: "https://a.example" }, { label: "B", url: "javascript:alert(1)" }, { label: { de: "C" }, url: "/c" }] },
+        { title: "Empty", links: [{ label: "B", url: "javascript:alert(1)" }] },
+        { links: [{ label: "No title", url: "https://a.example" }] },
+      ]),
+      SPONSOR_URL: "javascript:alert(1)",
       LANDING_PAGE: "true",
       APP_LOGO_URL: "data:image/svg+xml,<svg/>",
     })
-    expect(instance.servicesLinks).toEqual([
-      { label: "A", url: "https://a.example/" },
-      { label: { de: "C" }, url: "/c" },
+    expect(instance.footerColumns).toEqual([
+      {
+        title: "Links",
+        links: [
+          { label: "A", url: "https://a.example/" },
+          { label: { de: "C" }, url: "/c" },
+        ],
+      },
     ])
+    expect(instance.sponsorUrl).toBeNull()
     expect(instance.landingPage).toBe(true)
     expect(instance.logoUrl).toBeNull()
   })
