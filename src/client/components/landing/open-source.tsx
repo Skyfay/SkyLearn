@@ -1,20 +1,23 @@
 import type { ReactNode } from "react"
-import { ArrowUpRightIcon, BookOpenIcon, CodeXmlIcon, LanguagesIcon, MessageSquareTextIcon, PackageIcon, ScaleIcon, ServerIcon, type LucideIcon } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { ArrowUpRightIcon, CodeXmlIcon, LanguagesIcon, MessageSquareTextIcon, PackageIcon, ScaleIcon, ServerIcon, type LucideIcon } from "lucide-react"
+import { GitHubMark } from "@/components/layout/instance-links"
+import { Button } from "@/components/ui/button"
 import { m } from "@/paraglide/messages.js"
 import { DOCS, LICENSE, SOURCE_CODE } from "@shared/open-source"
+import { split } from "./text"
 
-// The "Open source & self-hosting" section of the landing page: source code, running your own
-// instance, contributing learning packs and translations, issues and the licence. Links appear once
-// they are switched on in src/shared/open-source.ts; until then the cards say "soon". Without the
-// documentation site, the cards link to the same guides in the repository.
+// The "Open source & self-hosting" section of the landing page: six cards (source code, running
+// your own instance, learning packs, translations, issues, licence), each with a short sample, and
+// the stack the app runs on. Links into the repository appear once it is public
+// (SOURCE_CODE.public), links into the documentation once it is online (DOCS.available).
 
 export function OpenSource() {
   const docs = DOCS.available ? DOCS.url : null
   const source = SOURCE_CODE.public ? SOURCE_CODE.url : null
   const inRepo = (path: string) => (source ? `${source}/${path}` : null)
   const selfHosting = docs ? docs + DOCS.selfHostingPath : inRepo("tree/main/docs/self-hosting")
-  const contentFormat = inRepo("blob/main/content/README.md")
+  const cloneUrl = SOURCE_CODE.url.replace(/^https:\/\//, "")
+
   return (
     <section id="open-source" className="scroll-mt-16 border-t">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-12 px-5 py-20 md:px-6 md:py-[104px]">
@@ -23,115 +26,104 @@ export function OpenSource() {
             <span className="font-mono text-xs tracking-[0.08em] text-brand-text uppercase">{m.landing_oss_eyebrow()}</span>
             <h2 className="max-w-[620px] text-[34px] leading-[1.05] font-semibold tracking-[-0.04em] md:text-[44px]">{m.landing_oss_title()}</h2>
           </div>
-          <p className="max-w-[420px] text-[17px] leading-normal text-muted-foreground">{source ? m.landing_oss_lead_public() : m.landing_oss_lead()}</p>
+          <div className="flex max-w-[420px] flex-col gap-[18px]">
+            <p className="text-[17px] leading-normal text-muted-foreground">{source ? m.landing_oss_lead_public() : m.landing_oss_lead()}</p>
+            {(source || docs) && (
+              <div className="flex flex-wrap gap-2.5">
+                {source && (
+                  <Button nativeButton={false} render={<a href={source} target="_blank" rel="noreferrer" />} className="h-11 gap-2 rounded-[10px] px-[18px] text-[15px] font-semibold">
+                    <GitHubMark className="size-4" />
+                    {m.landing_oss_source_link()}
+                  </Button>
+                )}
+                {docs && (
+                  <Button nativeButton={false} render={<a href={docs} target="_blank" rel="noreferrer" />} variant="outline" className="h-11 rounded-[10px] bg-card px-[18px] text-[15px]">
+                    {m.landing_oss_docs_link()}
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <OssCard icon={CodeXmlIcon} title={m.landing_oss_source_title()} text={m.landing_oss_source_text()} link={source} linkLabel={m.landing_oss_source_link()}>
-            {source && (
-              <code className="block truncate rounded-xl border bg-muted px-3.5 py-3 font-mono text-[13px] text-muted-foreground">
-                git clone {source}
-              </code>
-            )}
-          </OssCard>
-          <OssCard icon={ServerIcon} title={m.landing_oss_host_title()} text={m.landing_oss_host_text()} link={selfHosting} linkLabel={m.landing_oss_host_link()}>
-            <ul className="flex flex-wrap gap-2">
-              {[m.landing_oss_host_tag_workers(), m.landing_oss_host_tag_d1(), m.landing_oss_host_tag_docker()].map((tag) => (
-                <li key={tag} className="inline-flex h-7 items-center rounded-lg border bg-muted px-2.5 text-[13px]">
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          </OssCard>
-          <OssCard icon={PackageIcon} title={m.landing_oss_packs_title()} text={m.landing_oss_packs_text()} link={contentFormat} linkLabel={m.landing_oss_packs_link()}>
-            <code className="block overflow-x-auto rounded-xl border bg-muted px-3.5 py-3 font-mono text-[13px] leading-relaxed whitespace-nowrap text-muted-foreground">
-              content/datasets/greek-gods/
-              <br />
-              content/packs/greek-major-gods.json
-            </code>
-          </OssCard>
+          <OssCard icon={CodeXmlIcon} title={m.landing_oss_source_title()} text={m.landing_oss_source_text()} sample={`git clone ${cloneUrl}`} link={source} linkLabel={m.landing_oss_source_link()} />
+          <OssCard icon={ServerIcon} title={m.landing_oss_host_title()} text={m.landing_oss_host_text()} sample="docker compose up -d" link={selfHosting} linkLabel={m.landing_oss_host_link()} />
+          <OssCard
+            icon={PackageIcon}
+            title={m.landing_oss_packs_title()}
+            text={m.landing_oss_packs_text()}
+            sample={"content/datasets/greek-gods/\ncontent/packs/greek-major-gods.json"}
+            link={inRepo("blob/main/content/README.md")}
+            linkLabel={m.landing_oss_packs_link()}
+          />
           <OssCard
             icon={LanguagesIcon}
             title={m.landing_oss_translate_title()}
             text={m.landing_oss_translate_text()}
+            sample={"messages/en.json\nmessages/de.json"}
             link={inRepo("tree/main/messages")}
             linkLabel={m.landing_oss_translate_link()}
-          >
-            <code className="block overflow-x-auto rounded-xl border bg-muted px-3.5 py-3 font-mono text-[13px] leading-relaxed whitespace-nowrap text-muted-foreground">
-              messages/en.json
-              <br />
-              messages/de.json
-            </code>
-          </OssCard>
+          />
           <OssCard
             icon={MessageSquareTextIcon}
             title={m.landing_oss_issues_title()}
             text={m.landing_oss_issues_text()}
+            sample={m.landing_oss_issues_kinds()}
             link={inRepo("issues/new/choose")}
             linkLabel={m.landing_oss_issues_link()}
           />
-          <OssCard
-            icon={ScaleIcon}
-            title={m.landing_oss_license_title()}
-            text={LICENSE ? m.landing_oss_license_text({ license: LICENSE }) : m.landing_oss_license_pending()}
-            link={LICENSE ? inRepo("blob/main/LICENSE") : null}
-            linkLabel={m.landing_oss_license_link()}
-          />
+          {LICENSE && (
+            <OssCard
+              icon={ScaleIcon}
+              title={m.landing_oss_license_title()}
+              text={m.landing_oss_license_text({ license: LICENSE })}
+              sample={LICENSE}
+              link={inRepo("blob/main/LICENSE")}
+              linkLabel={m.landing_oss_license_link()}
+            />
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 rounded-[20px] border bg-card px-6 py-5 shadow-card">
-          <BookOpenIcon className="size-5 text-brand-text" aria-hidden="true" />
-          <p className="flex-1 text-[15px] text-muted-foreground">{docs ? m.landing_oss_docs_ready() : m.landing_oss_docs_soon()}</p>
-          {docs && <ExternalLink href={docs}>{m.landing_oss_docs_link()}</ExternalLink>}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] border bg-card px-6 py-5 shadow-card" data-testid="landing-stack">
+          <span className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{m.landing_oss_stack()}</span>
+          <ul className="flex flex-1 flex-wrap gap-2">
+            {split(m.landing_oss_stack_items()).map((item) => (
+              <li key={item} className="inline-flex h-7 items-center rounded-lg border bg-muted px-2.5 text-[13px]">
+                {item}
+              </li>
+            ))}
+          </ul>
+          {LICENSE && <span className="text-sm text-muted-foreground">{LICENSE}</span>}
         </div>
       </div>
     </section>
   )
 }
 
-function OssCard({
-  icon: Icon,
-  title,
-  text,
-  link,
-  linkLabel,
-  children,
-}: {
-  icon: LucideIcon
-  title: string
-  text: string
-  link: string | null
-  linkLabel: string
-  children?: ReactNode
-}) {
+function OssCard({ icon: Icon, title, text, sample, link, linkLabel }: { icon: LucideIcon; title: string; text: string; sample: string; link: string | null; linkLabel: string }) {
   return (
     <div className="flex flex-col gap-4 rounded-[20px] border bg-card p-6 shadow-card md:p-7">
-      <div className="flex items-start gap-3.5">
+      <div className="flex items-center gap-3">
         <span className="inline-flex size-10 flex-none items-center justify-center rounded-[11px] border border-brand-line bg-brand-soft text-brand-text">
           <Icon className="size-5" aria-hidden="true" />
         </span>
-        <div className="flex flex-col gap-1">
-          <h3 className="text-xl font-semibold tracking-[-0.02em]">{title}</h3>
-          <p className="text-[15px] leading-normal text-muted-foreground">{text}</p>
-        </div>
+        <h3 className="text-xl font-semibold tracking-[-0.02em]">{title}</h3>
       </div>
-      {children}
-      <div className="mt-auto pt-1">
-        {link ? (
+      <p className="text-[15px] leading-normal text-muted-foreground">{text}</p>
+      <code className="block overflow-x-auto rounded-xl border bg-muted px-3.5 py-3 font-mono text-[12.5px] leading-relaxed whitespace-pre text-muted-foreground">{sample}</code>
+      {link && (
+        <div className="mt-auto pt-1">
           <ExternalLink href={link}>{linkLabel}</ExternalLink>
-        ) : (
-          <span className="inline-flex h-7 items-center rounded-full border border-border-strong px-2.5 font-mono text-xs text-muted-foreground">
-            {m.landing_topics_soon()}
-          </span>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1 text-sm font-medium text-brand-text hover:underline")}>
+    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-text hover:underline">
       {children}
       <ArrowUpRightIcon className="size-4" aria-hidden="true" />
     </a>
