@@ -18,6 +18,7 @@ prisma/dev.db
 public/content/
 public/flags/
 public/images/
+public/figures/
 .tanstack/
 # End-to-end tests
 e2e/.output/

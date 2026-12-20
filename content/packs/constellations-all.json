@@ -1,0 +1,60 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "constellations-all",
+  "dataset": "constellations",
+  "title": {
+    "en": "All 88 constellations",
+    "de": "Alle 88 Sternbilder"
+  },
+  "shortTitle": {
+    "en": "All 88",
+    "de": "Alle 88"
+  },
+  "description": {
+    "en": "Every constellation the International Astronomical Union recognises, with its boundaries on the whole sky.",
+    "de": "Alle Sternbilder, die die Internationale Astronomische Union festgelegt hat, mit ihren Grenzen am ganzen Himmel."
+  },
+  "collection": "space",
+  "group": "constellations",
+  "exercises": [
+    {
+      "id": "locate-constellation",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "sky"
+          }
+        }
+      ]
+    },
+    {
+      "id": "figure-to-name",
+      "prompt": "figure",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "name-to-figure",
+      "prompt": "name",
+      "answer": "figure",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        }
+      ]
+    }
+  ]
+}

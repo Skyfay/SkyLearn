@@ -137,7 +137,8 @@
                 "enum": [
                   "natural-earth",
                   "geoboundaries",
-                  "wikidata"
+                  "wikidata",
+                  "d3-celestial"
                 ],
                 "description": "Where the shapes or points of the generated maps come from; the item key names the shape"
               }

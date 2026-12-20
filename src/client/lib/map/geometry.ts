@@ -34,7 +34,24 @@ export interface PreparedMap {
   background: string
   /** Credit line for the map data, shown on the map. */
   attribution?: string
+  /** Sky maps: the stick figures as one path and the stars as dots by brightness, never tapped. */
+  sky?: { lines: string; stars: SkyStars[] }
 }
+
+/** Stars of about one brightness: zero-length segments drawn as round dots of `size` screen pixels. */
+export interface SkyStars {
+  d: string
+  size: number
+}
+
+/** Brightness classes of the stars on a sky map: up to this magnitude, dot size in screen pixels. */
+const STAR_CLASSES: [number, number][] = [
+  [1, 5.5],
+  [2, 4.2],
+  [3, 3.2],
+  [4, 2.4],
+  [Infinity, 1.6],
+]
 
 export function prepareMap(file: MapFile): PreparedMap {
   const projection = mapProjection(file)
@@ -72,7 +89,19 @@ export function prepareMap(file: MapFile): PreparedMap {
     byKey: new Map(shapes.map((s) => [s.key, s])),
     background,
     ...(file.attribution ? { attribution: file.attribution } : {}),
+    ...(file.sky ? { sky: prepareSky(file.sky, projection, path) } : {}),
   }
+}
+
+function prepareSky(sky: NonNullable<MapFile["sky"]>, projection: GeoProjection, path: ReturnType<typeof geoPath>): NonNullable<PreparedMap["sky"]> {
+  const lines = path({ type: "MultiLineString", coordinates: sky.lines }) ?? ""
+  const parts = STAR_CLASSES.map(() => [] as string[])
+  for (const [lon, lat, magnitude] of sky.stars) {
+    const at = projection([lon, lat])
+    if (!at) continue
+    parts[STAR_CLASSES.findIndex(([limit]) => magnitude <= limit)].push(`M${at[0].toFixed(1)} ${at[1].toFixed(1)}h0`)
+  }
+  return { lines, stars: STAR_CLASSES.map(([, size], i) => ({ d: parts[i].join(""), size })).filter((stars) => stars.d) }
 }
 
 function projectRings(geometry: Geometry, projection: GeoProjection): [number, number][][] {

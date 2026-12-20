@@ -1,0 +1,782 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "and": {
+      "name": "Andromeda"
+    },
+    "ant": {
+      "name": "Luftpumpe",
+      "aliases": {
+        "name": [
+          "Antlia"
+        ]
+      },
+      "hint": "Lateinisch Antlia."
+    },
+    "aps": {
+      "name": "Paradiesvogel",
+      "aliases": {
+        "name": [
+          "Apus"
+        ]
+      },
+      "hint": "Lateinisch Apus."
+    },
+    "aql": {
+      "name": "Adler",
+      "aliases": {
+        "name": [
+          "Aquila"
+        ]
+      },
+      "hint": "Lateinisch Aquila."
+    },
+    "aqr": {
+      "name": "Wassermann",
+      "aliases": {
+        "name": [
+          "Aquarius"
+        ]
+      },
+      "hint": "Lateinisch Aquarius."
+    },
+    "ara": {
+      "name": "Altar",
+      "aliases": {
+        "name": [
+          "Ara"
+        ]
+      },
+      "hint": "Lateinisch Ara."
+    },
+    "ari": {
+      "name": "Widder",
+      "aliases": {
+        "name": [
+          "Aries"
+        ]
+      },
+      "hint": "Lateinisch Aries."
+    },
+    "aur": {
+      "name": "Fuhrmann",
+      "aliases": {
+        "name": [
+          "Auriga"
+        ]
+      },
+      "hint": "Lateinisch Auriga."
+    },
+    "boo": {
+      "name": "Bärenhüter",
+      "aliases": {
+        "name": [
+          "Rinderhirte",
+          "Boötes"
+        ]
+      },
+      "hint": "Lateinisch Boötes."
+    },
+    "cae": {
+      "name": "Grabstichel",
+      "aliases": {
+        "name": [
+          "Caelum"
+        ]
+      },
+      "hint": "Lateinisch Caelum."
+    },
+    "cam": {
+      "name": "Giraffe",
+      "aliases": {
+        "name": [
+          "Camelopardalis"
+        ]
+      },
+      "hint": "Lateinisch Camelopardalis."
+    },
+    "cap": {
+      "name": "Steinbock",
+      "aliases": {
+        "name": [
+          "Capricornus"
+        ]
+      },
+      "hint": "Lateinisch Capricornus."
+    },
+    "car": {
+      "name": "Kiel des Schiffs",
+      "aliases": {
+        "name": [
+          "Kiel",
+          "Carina"
+        ]
+      },
+      "hint": "Lateinisch Carina."
+    },
+    "cas": {
+      "name": "Kassiopeia",
+      "aliases": {
+        "name": [
+          "Cassiopeia",
+          "Cassiopeia"
+        ]
+      },
+      "hint": "Lateinisch Cassiopeia."
+    },
+    "cen": {
+      "name": "Zentaur",
+      "aliases": {
+        "name": [
+          "Kentaur",
+          "Centaurus"
+        ]
+      },
+      "hint": "Lateinisch Centaurus."
+    },
+    "cep": {
+      "name": "Kepheus",
+      "aliases": {
+        "name": [
+          "Cepheus",
+          "Cepheus"
+        ]
+      },
+      "hint": "Lateinisch Cepheus."
+    },
+    "cet": {
+      "name": "Walfisch",
+      "aliases": {
+        "name": [
+          "Cetus"
+        ]
+      },
+      "hint": "Lateinisch Cetus."
+    },
+    "cha": {
+      "name": "Chamäleon",
+      "aliases": {
+        "name": [
+          "Chamaeleon",
+          "Chamaeleon"
+        ]
+      },
+      "hint": "Lateinisch Chamaeleon."
+    },
+    "cir": {
+      "name": "Zirkel",
+      "aliases": {
+        "name": [
+          "Circinus"
+        ]
+      },
+      "hint": "Lateinisch Circinus."
+    },
+    "cma": {
+      "name": "Grosser Hund",
+      "aliases": {
+        "name": [
+          "Canis Major"
+        ]
+      },
+      "hint": "Lateinisch Canis Major."
+    },
+    "cmi": {
+      "name": "Kleiner Hund",
+      "aliases": {
+        "name": [
+          "Canis Minor"
+        ]
+      },
+      "hint": "Lateinisch Canis Minor."
+    },
+    "cnc": {
+      "name": "Krebs",
+      "aliases": {
+        "name": [
+          "Cancer"
+        ]
+      },
+      "hint": "Lateinisch Cancer."
+    },
+    "col": {
+      "name": "Taube",
+      "aliases": {
+        "name": [
+          "Columba"
+        ]
+      },
+      "hint": "Lateinisch Columba."
+    },
+    "com": {
+      "name": "Haar der Berenike",
+      "aliases": {
+        "name": [
+          "Coma Berenices"
+        ]
+      },
+      "hint": "Lateinisch Coma Berenices."
+    },
+    "cra": {
+      "name": "Südliche Krone",
+      "aliases": {
+        "name": [
+          "Corona Austrina"
+        ]
+      },
+      "hint": "Lateinisch Corona Austrina."
+    },
+    "crb": {
+      "name": "Nördliche Krone",
+      "aliases": {
+        "name": [
+          "Corona Borealis"
+        ]
+      },
+      "hint": "Lateinisch Corona Borealis."
+    },
+    "crt": {
+      "name": "Becher",
+      "aliases": {
+        "name": [
+          "Crater"
+        ]
+      },
+      "hint": "Lateinisch Crater."
+    },
+    "cru": {
+      "name": "Kreuz des Südens",
+      "aliases": {
+        "name": [
+          "Crux"
+        ]
+      },
+      "hint": "Lateinisch Crux."
+    },
+    "crv": {
+      "name": "Rabe",
+      "aliases": {
+        "name": [
+          "Corvus"
+        ]
+      },
+      "hint": "Lateinisch Corvus."
+    },
+    "cvn": {
+      "name": "Jagdhunde",
+      "aliases": {
+        "name": [
+          "Canes Venatici"
+        ]
+      },
+      "hint": "Lateinisch Canes Venatici."
+    },
+    "cyg": {
+      "name": "Schwan",
+      "aliases": {
+        "name": [
+          "Cygnus"
+        ]
+      },
+      "hint": "Lateinisch Cygnus."
+    },
+    "del": {
+      "name": "Delfin",
+      "aliases": {
+        "name": [
+          "Delphin",
+          "Delphinus"
+        ]
+      },
+      "hint": "Lateinisch Delphinus."
+    },
+    "dor": {
+      "name": "Schwertfisch",
+      "aliases": {
+        "name": [
+          "Dorado"
+        ]
+      },
+      "hint": "Lateinisch Dorado."
+    },
+    "dra": {
+      "name": "Drache",
+      "aliases": {
+        "name": [
+          "Draco"
+        ]
+      },
+      "hint": "Lateinisch Draco."
+    },
+    "equ": {
+      "name": "Füllen",
+      "aliases": {
+        "name": [
+          "Kleines Pferd",
+          "Equuleus"
+        ]
+      },
+      "hint": "Lateinisch Equuleus."
+    },
+    "eri": {
+      "name": "Eridanus"
+    },
+    "for": {
+      "name": "Chemischer Ofen",
+      "aliases": {
+        "name": [
+          "Fornax"
+        ]
+      },
+      "hint": "Lateinisch Fornax."
+    },
+    "gem": {
+      "name": "Zwillinge",
+      "aliases": {
+        "name": [
+          "Gemini"
+        ]
+      },
+      "hint": "Lateinisch Gemini."
+    },
+    "gru": {
+      "name": "Kranich",
+      "aliases": {
+        "name": [
+          "Grus"
+        ]
+      },
+      "hint": "Lateinisch Grus."
+    },
+    "her": {
+      "name": "Herkules",
+      "aliases": {
+        "name": [
+          "Herakles",
+          "Hercules"
+        ]
+      },
+      "hint": "Lateinisch Hercules."
+    },
+    "hor": {
+      "name": "Pendeluhr",
+      "aliases": {
+        "name": [
+          "Horologium"
+        ]
+      },
+      "hint": "Lateinisch Horologium."
+    },
+    "hya": {
+      "name": "Wasserschlange",
+      "aliases": {
+        "name": [
+          "Weibliche Wasserschlange",
+          "Hydra"
+        ]
+      },
+      "hint": "Lateinisch Hydra."
+    },
+    "hyi": {
+      "name": "Kleine Wasserschlange",
+      "aliases": {
+        "name": [
+          "Männliche Wasserschlange",
+          "Hydrus"
+        ]
+      },
+      "hint": "Lateinisch Hydrus."
+    },
+    "ind": {
+      "name": "Inder",
+      "aliases": {
+        "name": [
+          "Indus"
+        ]
+      },
+      "hint": "Lateinisch Indus."
+    },
+    "lac": {
+      "name": "Eidechse",
+      "aliases": {
+        "name": [
+          "Lacerta"
+        ]
+      },
+      "hint": "Lateinisch Lacerta."
+    },
+    "leo": {
+      "name": "Löwe",
+      "aliases": {
+        "name": [
+          "Leo"
+        ]
+      },
+      "hint": "Lateinisch Leo."
+    },
+    "lep": {
+      "name": "Hase",
+      "aliases": {
+        "name": [
+          "Lepus"
+        ]
+      },
+      "hint": "Lateinisch Lepus."
+    },
+    "lib": {
+      "name": "Waage",
+      "aliases": {
+        "name": [
+          "Libra"
+        ]
+      },
+      "hint": "Lateinisch Libra."
+    },
+    "lmi": {
+      "name": "Kleiner Löwe",
+      "aliases": {
+        "name": [
+          "Leo Minor"
+        ]
+      },
+      "hint": "Lateinisch Leo Minor."
+    },
+    "lup": {
+      "name": "Wolf",
+      "aliases": {
+        "name": [
+          "Lupus"
+        ]
+      },
+      "hint": "Lateinisch Lupus."
+    },
+    "lyn": {
+      "name": "Luchs",
+      "aliases": {
+        "name": [
+          "Lynx"
+        ]
+      },
+      "hint": "Lateinisch Lynx."
+    },
+    "lyr": {
+      "name": "Leier",
+      "aliases": {
+        "name": [
+          "Lyra"
+        ]
+      },
+      "hint": "Lateinisch Lyra."
+    },
+    "men": {
+      "name": "Tafelberg",
+      "aliases": {
+        "name": [
+          "Mensa"
+        ]
+      },
+      "hint": "Lateinisch Mensa."
+    },
+    "mic": {
+      "name": "Mikroskop",
+      "aliases": {
+        "name": [
+          "Microscopium"
+        ]
+      },
+      "hint": "Lateinisch Microscopium."
+    },
+    "mon": {
+      "name": "Einhorn",
+      "aliases": {
+        "name": [
+          "Monoceros"
+        ]
+      },
+      "hint": "Lateinisch Monoceros."
+    },
+    "mus": {
+      "name": "Fliege",
+      "aliases": {
+        "name": [
+          "Musca"
+        ]
+      },
+      "hint": "Lateinisch Musca."
+    },
+    "nor": {
+      "name": "Winkelmass",
+      "aliases": {
+        "name": [
+          "Norma"
+        ]
+      },
+      "hint": "Lateinisch Norma."
+    },
+    "oct": {
+      "name": "Oktant",
+      "aliases": {
+        "name": [
+          "Octans"
+        ]
+      },
+      "hint": "Lateinisch Octans."
+    },
+    "oph": {
+      "name": "Schlangenträger",
+      "aliases": {
+        "name": [
+          "Ophiuchus"
+        ]
+      },
+      "hint": "Lateinisch Ophiuchus."
+    },
+    "ori": {
+      "name": "Orion"
+    },
+    "pav": {
+      "name": "Pfau",
+      "aliases": {
+        "name": [
+          "Pavo"
+        ]
+      },
+      "hint": "Lateinisch Pavo."
+    },
+    "peg": {
+      "name": "Pegasus"
+    },
+    "per": {
+      "name": "Perseus"
+    },
+    "phe": {
+      "name": "Phönix",
+      "aliases": {
+        "name": [
+          "Phoenix",
+          "Phoenix"
+        ]
+      },
+      "hint": "Lateinisch Phoenix."
+    },
+    "pic": {
+      "name": "Maler",
+      "aliases": {
+        "name": [
+          "Pictor"
+        ]
+      },
+      "hint": "Lateinisch Pictor."
+    },
+    "psa": {
+      "name": "Südlicher Fisch",
+      "aliases": {
+        "name": [
+          "Piscis Austrinus"
+        ]
+      },
+      "hint": "Lateinisch Piscis Austrinus."
+    },
+    "psc": {
+      "name": "Fische",
+      "aliases": {
+        "name": [
+          "Pisces"
+        ]
+      },
+      "hint": "Lateinisch Pisces."
+    },
+    "pup": {
+      "name": "Achterdeck des Schiffs",
+      "aliases": {
+        "name": [
+          "Achterdeck",
+          "Puppis"
+        ]
+      },
+      "hint": "Lateinisch Puppis."
+    },
+    "pyx": {
+      "name": "Schiffskompass",
+      "aliases": {
+        "name": [
+          "Pyxis"
+        ]
+      },
+      "hint": "Lateinisch Pyxis."
+    },
+    "ret": {
+      "name": "Netz",
+      "aliases": {
+        "name": [
+          "Reticulum"
+        ]
+      },
+      "hint": "Lateinisch Reticulum."
+    },
+    "scl": {
+      "name": "Bildhauer",
+      "aliases": {
+        "name": [
+          "Sculptor"
+        ]
+      },
+      "hint": "Lateinisch Sculptor."
+    },
+    "sco": {
+      "name": "Skorpion",
+      "aliases": {
+        "name": [
+          "Scorpius"
+        ]
+      },
+      "hint": "Lateinisch Scorpius."
+    },
+    "sct": {
+      "name": "Schild",
+      "aliases": {
+        "name": [
+          "Scutum"
+        ]
+      },
+      "hint": "Lateinisch Scutum."
+    },
+    "ser": {
+      "name": "Schlange",
+      "aliases": {
+        "name": [
+          "Serpens"
+        ]
+      },
+      "hint": "Lateinisch Serpens."
+    },
+    "sex": {
+      "name": "Sextant",
+      "aliases": {
+        "name": [
+          "Sextans"
+        ]
+      },
+      "hint": "Lateinisch Sextans."
+    },
+    "sge": {
+      "name": "Pfeil",
+      "aliases": {
+        "name": [
+          "Sagitta"
+        ]
+      },
+      "hint": "Lateinisch Sagitta."
+    },
+    "sgr": {
+      "name": "Schütze",
+      "aliases": {
+        "name": [
+          "Sagittarius"
+        ]
+      },
+      "hint": "Lateinisch Sagittarius."
+    },
+    "tau": {
+      "name": "Stier",
+      "aliases": {
+        "name": [
+          "Taurus"
+        ]
+      },
+      "hint": "Lateinisch Taurus."
+    },
+    "tel": {
+      "name": "Teleskop",
+      "aliases": {
+        "name": [
+          "Telescopium"
+        ]
+      },
+      "hint": "Lateinisch Telescopium."
+    },
+    "tra": {
+      "name": "Südliches Dreieck",
+      "aliases": {
+        "name": [
+          "Triangulum Australe"
+        ]
+      },
+      "hint": "Lateinisch Triangulum Australe."
+    },
+    "tri": {
+      "name": "Dreieck",
+      "aliases": {
+        "name": [
+          "Triangulum"
+        ]
+      },
+      "hint": "Lateinisch Triangulum."
+    },
+    "tuc": {
+      "name": "Tukan",
+      "aliases": {
+        "name": [
+          "Tucana"
+        ]
+      },
+      "hint": "Lateinisch Tucana."
+    },
+    "uma": {
+      "name": "Grosser Bär",
+      "aliases": {
+        "name": [
+          "Ursa Major"
+        ]
+      },
+      "hint": "Lateinisch Ursa Major."
+    },
+    "umi": {
+      "name": "Kleiner Bär",
+      "aliases": {
+        "name": [
+          "Ursa Minor"
+        ]
+      },
+      "hint": "Lateinisch Ursa Minor."
+    },
+    "vel": {
+      "name": "Segel des Schiffs",
+      "aliases": {
+        "name": [
+          "Segel",
+          "Vela"
+        ]
+      },
+      "hint": "Lateinisch Vela."
+    },
+    "vir": {
+      "name": "Jungfrau",
+      "aliases": {
+        "name": [
+          "Virgo"
+        ]
+      },
+      "hint": "Lateinisch Virgo."
+    },
+    "vol": {
+      "name": "Fliegender Fisch",
+      "aliases": {
+        "name": [
+          "Volans"
+        ]
+      },
+      "hint": "Lateinisch Volans."
+    },
+    "vul": {
+      "name": "Fuchs",
+      "aliases": {
+        "name": [
+          "Füchschen",
+          "Vulpecula"
+        ]
+      },
+      "hint": "Lateinisch Vulpecula."
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { geoContains } from "d3-geo"
 import { describe, expect, it } from "vitest"
 import type { MapFile } from "@shared/maps"
 import europe from "../../../../content/maps/europe.json?raw"
@@ -5,6 +6,7 @@ import germanyRaw from "../../../../content/maps/germany.json?raw"
 import switzerlandRaw from "../../../../content/maps/switzerland.json?raw"
 import unitedStatesRaw from "../../../../content/maps/united-states.json?raw"
 import austriaRaw from "../../../../content/maps/austria.json?raw"
+import skyRaw from "../../../../content/maps/sky.json?raw"
 import { hitTest, MARKER_HIT_PX, NEAR_PX, prepareMap } from "./geometry"
 
 const file = JSON.parse(europe) as MapFile
@@ -99,5 +101,36 @@ describe("the maps of cantons and states", () => {
     expect(hitTest(germany, munich.label!, 1, pickable)).toEqual({ kind: "hit", key: "muenchen" })
     // Far from any city, inside Bavaria with only cities to pick: nothing.
     expect(hitTest(germany, germany.projection([12.5, 49.3])!, 1, new Set(["muenchen"]))).toEqual({ kind: "none" })
+  })
+})
+
+describe("the sky map", () => {
+  const sky = prepareMap(JSON.parse(skyRaw) as MapFile)
+
+  it("has the 88 constellations, each found under its label point", () => {
+    expect(sky.shapes).toHaveLength(88)
+    const keys = new Set(sky.shapes.map((shape) => shape.key))
+    for (const shape of sky.shapes) expect(hitTest(sky, shape.label!, 1, keys), shape.key).toEqual({ kind: "hit", key: shape.key })
+  })
+
+  it("covers the whole sky without overlaps", () => {
+    const keys = new Set(sky.shapes.map((shape) => shape.key))
+    for (let lon = -175; lon < 180; lon += 10) {
+      for (let lat = -85; lat < 90; lat += 10) {
+        const containing = sky.shapes.filter((shape) => geoContains(shape.feature, [lon, lat]))
+        expect(containing.length, `${lon} ${lat}`).toBe(1)
+        expect(hitTest(sky, sky.projection([lon, lat])!, 1, keys)).toEqual({ kind: "hit", key: containing[0].key })
+      }
+    }
+  })
+
+  it("shows the sky from below: Orion's Betelgeuse east of Rigel is left of it, and draws stars and stick figures", () => {
+    // Betelgeuse at 5h 55m, Rigel at 5h 14m: a larger right ascension is further left.
+    const betelgeuse = sky.projection([-88.79, 7.41])!
+    const rigel = sky.projection([-78.63, -8.2])!
+    expect(betelgeuse[0]).toBeLessThan(rigel[0])
+    expect(hitTest(sky, betelgeuse, 1, new Set(["ori"]))).toEqual({ kind: "hit", key: "ori" })
+    expect(sky.sky?.lines).not.toBe("")
+    expect(sky.sky?.stars.length).toBeGreaterThan(3)
   })
 })

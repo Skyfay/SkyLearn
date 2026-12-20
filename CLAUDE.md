@@ -58,7 +58,7 @@ src/worker/notifications/ notify(), channels (in-app, push), the daily reminder 
 public/sw.js              service worker: shows push messages (no offline cache yet)
 src/shared/               code for both sides: i18n, content schemas and checks, exercise registry, later FSRS config, awards
 messages/                 UI translations (Paraglide)
-content/                  learning content (datasets and packs); scripts/content/ builds it into public/content/, public/flags/ and public/images/ (not committed)
+content/                  learning content (datasets and packs); scripts/content/ builds it into public/content/, public/flags/, public/images/ and public/figures/ (not committed)
 prisma/schema.prisma      database schema; migrations/ holds the SQL Wrangler applies
 brand/                    logo sources (logo, the reduced mark used only for the favicon, wordmarks); favicons and PWA icons are in public/
 docs/                     documentation site (VitePress, own package: cd docs && pnpm install && pnpm dev)

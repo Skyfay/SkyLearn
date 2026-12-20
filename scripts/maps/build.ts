@@ -6,6 +6,7 @@ import { geoArea, geoAzimuthalEqualArea, geoCentroid, geoContains, geoPath, type
 import type { Feature, FeatureCollection, Geometry } from "geojson"
 import { feature } from "topojson-client"
 import type { GeometryCollection, Topology } from "topojson-specification"
+import { buildFigures, buildSkyMap, SKY_SOURCES, type SkyData } from "./sky.ts"
 import { MAP_SPECS, MAP_WIDTH, mapFrame, mapProjection, type MapFile, type MapSpec, type SubdivisionSource } from "../../src/shared/maps.ts"
 
 // Builds the maps under content/maps/ from Natural Earth (Admin 0 countries, 1:10m, public
@@ -359,13 +360,24 @@ function round(value: number, digits: number): number {
   return Math.round(value * f) / f
 }
 
+/** The sky map, and the constellation figures of the `constellations` dataset next to it. */
+async function buildSky(id: string, spec: MapSpec): Promise<MapFile> {
+  const files = await Promise.all(Object.entries(SKY_SOURCES).map(async ([name, file]) => [name, await download(file.url, `d3-celestial-${path.basename(file.url)}`, file.sha256)]))
+  const data = Object.fromEntries(files) as SkyData
+  const dir = path.join(root, "content/images/constellations")
+  fs.rmSync(dir, { recursive: true, force: true })
+  fs.mkdirSync(dir, { recursive: true })
+  for (const [key, svg] of Object.entries(buildFigures(data))) fs.writeFileSync(path.join(dir, `${key}.svg`), `${svg}\n`)
+  return buildSkyMap(id, spec, data)
+}
+
 async function main() {
   const only = process.argv.slice(2)
   const world = await source()
   const keys = itemKeys()
   for (const [id, spec] of Object.entries(MAP_SPECS)) {
     if (only.length && !only.includes(id)) continue
-    const map = await buildMap(id, spec, world, keys)
+    const map = spec.sky ? await buildSky(id, spec) : await buildMap(id, spec, world, keys)
     const file = path.join(root, "content/maps", `${id}.json`)
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, `${JSON.stringify(map)}\n`)

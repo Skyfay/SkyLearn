@@ -1,0 +1,538 @@
+[
+  {
+    "key": "and",
+    "latin": "Andromeda",
+    "abbreviation": "And",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "ant",
+    "latin": "Antlia",
+    "abbreviation": "Ant"
+  },
+  {
+    "key": "aps",
+    "latin": "Apus",
+    "abbreviation": "Aps"
+  },
+  {
+    "key": "aql",
+    "latin": "Aquila",
+    "abbreviation": "Aql",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "aqr",
+    "latin": "Aquarius",
+    "abbreviation": "Aqr",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "ara",
+    "latin": "Ara",
+    "abbreviation": "Ara"
+  },
+  {
+    "key": "ari",
+    "latin": "Aries",
+    "abbreviation": "Ari",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "aur",
+    "latin": "Auriga",
+    "abbreviation": "Aur",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "boo",
+    "latin": "Boötes",
+    "abbreviation": "Boo",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "cae",
+    "latin": "Caelum",
+    "abbreviation": "Cae"
+  },
+  {
+    "key": "cam",
+    "latin": "Camelopardalis",
+    "abbreviation": "Cam"
+  },
+  {
+    "key": "cap",
+    "latin": "Capricornus",
+    "abbreviation": "Cap",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "car",
+    "latin": "Carina",
+    "abbreviation": "Car"
+  },
+  {
+    "key": "cas",
+    "latin": "Cassiopeia",
+    "abbreviation": "Cas",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "cen",
+    "latin": "Centaurus",
+    "abbreviation": "Cen",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "cep",
+    "latin": "Cepheus",
+    "abbreviation": "Cep",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "cet",
+    "latin": "Cetus",
+    "abbreviation": "Cet"
+  },
+  {
+    "key": "cha",
+    "latin": "Chamaeleon",
+    "abbreviation": "Cha"
+  },
+  {
+    "key": "cir",
+    "latin": "Circinus",
+    "abbreviation": "Cir"
+  },
+  {
+    "key": "cma",
+    "latin": "Canis Major",
+    "abbreviation": "CMa",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "cmi",
+    "latin": "Canis Minor",
+    "abbreviation": "CMi",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "cnc",
+    "latin": "Cancer",
+    "abbreviation": "Cnc",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "col",
+    "latin": "Columba",
+    "abbreviation": "Col"
+  },
+  {
+    "key": "com",
+    "latin": "Coma Berenices",
+    "abbreviation": "Com"
+  },
+  {
+    "key": "cra",
+    "latin": "Corona Austrina",
+    "abbreviation": "CrA"
+  },
+  {
+    "key": "crb",
+    "latin": "Corona Borealis",
+    "abbreviation": "CrB",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "crt",
+    "latin": "Crater",
+    "abbreviation": "Crt"
+  },
+  {
+    "key": "cru",
+    "latin": "Crux",
+    "abbreviation": "Cru",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "crv",
+    "latin": "Corvus",
+    "abbreviation": "Crv"
+  },
+  {
+    "key": "cvn",
+    "latin": "Canes Venatici",
+    "abbreviation": "CVn"
+  },
+  {
+    "key": "cyg",
+    "latin": "Cygnus",
+    "abbreviation": "Cyg",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "del",
+    "latin": "Delphinus",
+    "abbreviation": "Del"
+  },
+  {
+    "key": "dor",
+    "latin": "Dorado",
+    "abbreviation": "Dor"
+  },
+  {
+    "key": "dra",
+    "latin": "Draco",
+    "abbreviation": "Dra",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "equ",
+    "latin": "Equuleus",
+    "abbreviation": "Equ"
+  },
+  {
+    "key": "eri",
+    "latin": "Eridanus",
+    "abbreviation": "Eri"
+  },
+  {
+    "key": "for",
+    "latin": "Fornax",
+    "abbreviation": "For"
+  },
+  {
+    "key": "gem",
+    "latin": "Gemini",
+    "abbreviation": "Gem",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "gru",
+    "latin": "Grus",
+    "abbreviation": "Gru"
+  },
+  {
+    "key": "her",
+    "latin": "Hercules",
+    "abbreviation": "Her",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "hor",
+    "latin": "Horologium",
+    "abbreviation": "Hor"
+  },
+  {
+    "key": "hya",
+    "latin": "Hydra",
+    "abbreviation": "Hya"
+  },
+  {
+    "key": "hyi",
+    "latin": "Hydrus",
+    "abbreviation": "Hyi"
+  },
+  {
+    "key": "ind",
+    "latin": "Indus",
+    "abbreviation": "Ind"
+  },
+  {
+    "key": "lac",
+    "latin": "Lacerta",
+    "abbreviation": "Lac"
+  },
+  {
+    "key": "leo",
+    "latin": "Leo",
+    "abbreviation": "Leo",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "lep",
+    "latin": "Lepus",
+    "abbreviation": "Lep"
+  },
+  {
+    "key": "lib",
+    "latin": "Libra",
+    "abbreviation": "Lib",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "lmi",
+    "latin": "Leo Minor",
+    "abbreviation": "LMi"
+  },
+  {
+    "key": "lup",
+    "latin": "Lupus",
+    "abbreviation": "Lup"
+  },
+  {
+    "key": "lyn",
+    "latin": "Lynx",
+    "abbreviation": "Lyn"
+  },
+  {
+    "key": "lyr",
+    "latin": "Lyra",
+    "abbreviation": "Lyr",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "men",
+    "latin": "Mensa",
+    "abbreviation": "Men"
+  },
+  {
+    "key": "mic",
+    "latin": "Microscopium",
+    "abbreviation": "Mic"
+  },
+  {
+    "key": "mon",
+    "latin": "Monoceros",
+    "abbreviation": "Mon"
+  },
+  {
+    "key": "mus",
+    "latin": "Musca",
+    "abbreviation": "Mus"
+  },
+  {
+    "key": "nor",
+    "latin": "Norma",
+    "abbreviation": "Nor"
+  },
+  {
+    "key": "oct",
+    "latin": "Octans",
+    "abbreviation": "Oct"
+  },
+  {
+    "key": "oph",
+    "latin": "Ophiuchus",
+    "abbreviation": "Oph"
+  },
+  {
+    "key": "ori",
+    "latin": "Orion",
+    "abbreviation": "Ori",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "pav",
+    "latin": "Pavo",
+    "abbreviation": "Pav"
+  },
+  {
+    "key": "peg",
+    "latin": "Pegasus",
+    "abbreviation": "Peg",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "per",
+    "latin": "Perseus",
+    "abbreviation": "Per",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "phe",
+    "latin": "Phoenix",
+    "abbreviation": "Phe"
+  },
+  {
+    "key": "pic",
+    "latin": "Pictor",
+    "abbreviation": "Pic"
+  },
+  {
+    "key": "psa",
+    "latin": "Piscis Austrinus",
+    "abbreviation": "PsA"
+  },
+  {
+    "key": "psc",
+    "latin": "Pisces",
+    "abbreviation": "Psc",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "pup",
+    "latin": "Puppis",
+    "abbreviation": "Pup"
+  },
+  {
+    "key": "pyx",
+    "latin": "Pyxis",
+    "abbreviation": "Pyx"
+  },
+  {
+    "key": "ret",
+    "latin": "Reticulum",
+    "abbreviation": "Ret"
+  },
+  {
+    "key": "scl",
+    "latin": "Sculptor",
+    "abbreviation": "Scl"
+  },
+  {
+    "key": "sco",
+    "latin": "Scorpius",
+    "abbreviation": "Sco",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "sct",
+    "latin": "Scutum",
+    "abbreviation": "Sct"
+  },
+  {
+    "key": "ser",
+    "latin": "Serpens",
+    "abbreviation": "Ser"
+  },
+  {
+    "key": "sex",
+    "latin": "Sextans",
+    "abbreviation": "Sex"
+  },
+  {
+    "key": "sge",
+    "latin": "Sagitta",
+    "abbreviation": "Sge"
+  },
+  {
+    "key": "sgr",
+    "latin": "Sagittarius",
+    "abbreviation": "Sgr",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "tau",
+    "latin": "Taurus",
+    "abbreviation": "Tau",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "tel",
+    "latin": "Telescopium",
+    "abbreviation": "Tel"
+  },
+  {
+    "key": "tra",
+    "latin": "Triangulum Australe",
+    "abbreviation": "TrA"
+  },
+  {
+    "key": "tri",
+    "latin": "Triangulum",
+    "abbreviation": "Tri"
+  },
+  {
+    "key": "tuc",
+    "latin": "Tucana",
+    "abbreviation": "Tuc"
+  },
+  {
+    "key": "uma",
+    "latin": "Ursa Major",
+    "abbreviation": "UMa",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "umi",
+    "latin": "Ursa Minor",
+    "abbreviation": "UMi",
+    "tags": [
+      "well-known"
+    ]
+  },
+  {
+    "key": "vel",
+    "latin": "Vela",
+    "abbreviation": "Vel"
+  },
+  {
+    "key": "vir",
+    "latin": "Virgo",
+    "abbreviation": "Vir",
+    "tags": [
+      "zodiac"
+    ]
+  },
+  {
+    "key": "vol",
+    "latin": "Volans",
+    "abbreviation": "Vol"
+  },
+  {
+    "key": "vul",
+    "latin": "Vulpecula",
+    "abbreviation": "Vul"
+  }
+]
