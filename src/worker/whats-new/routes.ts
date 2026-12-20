@@ -26,7 +26,8 @@ whatsNew.get("/", async (c) => {
   if (!user) return c.json({ code: "UNAUTHORIZED" }, 401)
   const seen = await loadSeenPacks(c.var.prisma, user.id)
   if (seen.size === 0) {
-    // A new account (or one from before this feature): everything there is now is not news.
+    // A new account: everything there is now is not news. Accounts from before this feature got
+    // the packs of v1.0.0 in migration 0021_seen_packs.
     await markPacksSeen(c.var.prisma, user.id, currentCounts, true)
     return c.json({ packs: [] })
   }
