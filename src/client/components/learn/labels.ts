@@ -47,11 +47,6 @@ const exercises: Record<string, { title: () => string; text: () => string; quest
   "number-to-numeral": { title: m.exercise_number_to_numeral_title, text: m.exercise_number_to_numeral_text, question: m.exercise_number_to_numeral_question },
   "order-numerals": { title: m.exercise_order_numerals_title, text: m.exercise_order_numerals_text, question: m.exercise_order_numerals_question },
   "locate-city": { title: m.exercise_locate_city_title, text: m.exercise_locate_city_text, question: m.exercise_locate_city_question },
-  "locate-constellation": {
-    title: m.exercise_locate_constellation_title,
-    text: m.exercise_locate_constellation_text,
-    question: m.exercise_locate_constellation_question,
-  },
   "figure-to-name": { title: m.exercise_figure_to_name_title, text: m.exercise_figure_to_name_text, question: m.exercise_figure_to_name_question },
   "name-to-figure": { title: m.exercise_name_to_figure_title, text: m.exercise_name_to_figure_text, question: m.exercise_name_to_figure_question },
 }

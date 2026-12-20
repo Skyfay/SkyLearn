@@ -1,4 +1,10 @@
 {
   "$schema": "schemas/renames.schema.json",
-  "datasets": {}
+  "datasets": {
+    "constellations": {
+      "removedExercises": [
+        "locate-constellation"
+      ]
+    }
+  }
 }

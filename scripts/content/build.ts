@@ -329,8 +329,6 @@ function writeOutput(root: string, outDir: string, raw: RawContent, content: Val
   // A region's outline is the land of the items its packs ask for (the map also shows neighbours).
   const outlines: Record<string, RegionOutline> = {}
   for (const [id, map] of Object.entries(content.maps)) {
-    // The sky is no region: its packs show a motif, not an outline.
-    if ((map as MapFile).sky) continue
     const keys = new Set(content.packs.filter((pack) => pack.group === id).flatMap((pack) => pack.items))
     outlines[id] = regionOutline(map as MapFile, [...keys].filter((key) => key in map.labels))
   }

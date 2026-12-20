@@ -2,7 +2,7 @@ import { geoContains, geoPath, type GeoProjection } from "d3-geo"
 import type { Feature, FeatureCollection, Geometry, Position } from "geojson"
 import { feature } from "topojson-client"
 import type { GeometryCollection, Topology } from "topojson-specification"
-import { HEMISPHERE_REACH, hemisphereDiscs, mapFrame, mapProjection, type MapFile } from "@shared/maps"
+import { mapFrame, mapProjection, type MapFile } from "@shared/maps"
 
 // A map as the app draws it: projected once into map units (MAP_WIDTH wide), zoomed by a
 // transform. Hit testing follows the architecture: the tap goes back to degrees
@@ -34,27 +34,9 @@ export interface PreparedMap {
   background: string
   /** Credit line for the map data, shown on the map. */
   attribution?: string
-  /** Sky maps: the stick figures as one path and the stars as dots by brightness, never tapped. */
-  sky?: { lines: string; stars: SkyStars[] }
 }
-
-/** Stars of about one brightness: zero-length segments drawn as round dots of `size` screen pixels. */
-export interface SkyStars {
-  d: string
-  size: number
-}
-
-/** Brightness classes of the stars on a sky map: up to this magnitude, dot size in screen pixels. */
-const STAR_CLASSES: [number, number][] = [
-  [1, 5.5],
-  [2, 4.2],
-  [3, 3.2],
-  [4, 2.4],
-  [Infinity, 1.6],
-]
 
 export function prepareMap(file: MapFile): PreparedMap {
-  if (file.projection === "hemispheres") return prepareHemispheres(file)
   const projection = mapProjection(file)
   const frame = mapFrame(file)
   // Clip what is drawn to the frame (it never pans further than that).
@@ -93,81 +75,12 @@ export function prepareMap(file: MapFile): PreparedMap {
   }
 }
 
-/**
- * A "hemispheres" map (the sky): every shape is drawn through both discs, each clipped at its rim,
- * so a constellation near the equator shows twice. Its label (and so its dot, hint and highlight)
- * goes to the disc that shows it whole, by its label's hemisphere where both do.
- */
-function prepareHemispheres(file: MapFile): PreparedMap {
-  const projection = mapProjection(file)
-  const frame = mapFrame(file)
-  const discs = hemisphereDiscs(file)
-  const paths = discs.map((disc) => geoPath(disc.projection))
-  const visible = (north: boolean, lat: number) => (north ? lat >= -HEMISPHERE_REACH : lat <= HEMISPHERE_REACH)
-  const topology = file.topology as unknown as Topology<{ countries: GeometryCollection }>
-  const collection = feature(topology, topology.objects.countries) as FeatureCollection<Geometry>
-  const shapes: MapShape[] = []
-  for (const shape of collection.features) {
-    const key = String(shape.id)
-    const lats = outline(shape.geometry).flat().map((p) => p[1])
-    const [south, north] = [Math.min(...lats), Math.max(...lats)]
-    const at = file.labels[key]
-    const whole = discs.filter((disc) => (disc.north ? south >= -HEMISPHERE_REACH : north <= HEMISPHERE_REACH))
-    const home = whole.length === 1 ? whole[0] : discs[at && at[1] < 0 ? 1 : 0]
-    const bounds = paths.map((path) => path.bounds(shape)).filter(([[x0]]) => Number.isFinite(x0))
-    shapes.push({
-      key,
-      feature: shape,
-      d: paths.map((path) => path(shape) ?? "").join(""),
-      label: at ? (home.projection(at) as [number, number]) : null,
-      rings: discs.flatMap((disc) => projectRings(shape.geometry, disc.projection, (p) => visible(disc.north, p[1]))),
-      bbox: [
-        [Math.min(...bounds.map((b) => b[0][0])), Math.min(...bounds.map((b) => b[0][1]))],
-        [Math.max(...bounds.map((b) => b[1][0])), Math.max(...bounds.map((b) => b[1][1]))],
-      ],
-      marker: false,
-    })
-  }
-  let sky: PreparedMap["sky"]
-  if (file.sky) {
-    const lines = paths.map((path) => path({ type: "MultiLineString", coordinates: file.sky!.lines }) ?? "").join("")
-    const parts = STAR_CLASSES.map(() => [] as string[])
-    for (const [lon, lat, magnitude] of file.sky.stars) {
-      for (const disc of discs) {
-        if (!visible(disc.north, lat)) continue
-        const [x, y] = disc.projection([lon, lat])!
-        parts[STAR_CLASSES.findIndex(([limit]) => magnitude <= limit)].push(`M${x.toFixed(1)} ${y.toFixed(1)}h0`)
-      }
-    }
-    sky = { lines, stars: STAR_CLASSES.map(([, size], i) => ({ d: parts[i].join(""), size })).filter((stars) => stars.d) }
-  }
-  return {
-    id: file.id,
-    width: frame.width,
-    height: frame.height,
-    projection,
-    shapes,
-    byKey: new Map(shapes.map((s) => [s.key, s])),
-    // The discs themselves, drawn under the shapes.
-    background: paths.map((path) => path({ type: "Sphere" }) ?? "").join(""),
-    ...(file.attribution ? { attribution: file.attribution } : {}),
-    ...(sky ? { sky } : {}),
-  }
-}
-
-function outline(geometry: Geometry): Position[][] {
-  return geometry.type === "Polygon" ? geometry.coordinates : geometry.type === "MultiPolygon" ? geometry.coordinates.flat() : []
-}
-
-function projectRings(geometry: Geometry, projection: GeoProjection, shown: (p: Position) => boolean = () => true): [number, number][][] {
+function projectRings(geometry: Geometry, projection: GeoProjection): [number, number][][] {
   const polygons: Position[][][] = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.type === "MultiPolygon" ? geometry.coordinates : []
   const rings: [number, number][][] = []
   for (const polygon of polygons) {
     for (const ring of polygon) {
-      const points = ring
-        .filter(shown)
-        .map((p) => projection(p as [number, number]))
-        .filter((p): p is [number, number] => !!p)
+      const points = ring.map((p) => projection(p as [number, number])).filter((p): p is [number, number] => !!p)
       if (points.length > 1) rings.push(points)
     }
   }

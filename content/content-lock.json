@@ -24,8 +24,8 @@
       ]
     },
     "constellations": {
-      "version": 1,
-      "hash": "2de459a745623dc9",
+      "version": 2,
+      "hash": "b1e7a09c4cdb1d56",
       "items": [
         "and",
         "ant",
@@ -118,7 +118,6 @@
       ],
       "exercises": [
         "figure-to-name",
-        "locate-constellation",
         "name-to-figure"
       ]
     },

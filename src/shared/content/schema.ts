@@ -49,7 +49,7 @@ export const propertySchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("geo"),
     source: z
-      .enum(["natural-earth", "geoboundaries", "wikidata", "d3-celestial"])
+      .enum(["natural-earth", "geoboundaries", "wikidata"])
       .describe("Where the shapes or points of the generated maps come from; the item key names the shape"),
   }),
 ])
@@ -172,13 +172,12 @@ const viewCorner = z.tuple([z.number().min(-180).max(360), z.number().min(-90).m
 export const mapFileSchema = z.object({
   id: idSchema,
   source: z.string(),
-  projection: z.enum(["azimuthal", "equal-earth", "hemispheres"]).optional(),
+  projection: z.enum(["azimuthal", "equal-earth"]).optional(),
   rotate: z.tuple([z.number(), z.number()]),
   view: z.tuple([viewCorner, viewCorner]),
   labels: z.record(z.string(), lonLat),
   markers: z.array(z.string()),
   attribution: z.string().optional(),
-  sky: z.object({ stars: z.array(z.tuple([z.number(), z.number(), z.number()])), lines: z.array(z.array(lonLat)) }).optional(),
   topology: z.looseObject({
     type: z.literal("Topology"),
     arcs: z.array(z.unknown()),

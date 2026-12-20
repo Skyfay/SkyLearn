@@ -23,19 +23,6 @@
   },
   "exercises": [
     {
-      "id": "locate-constellation",
-      "prompt": "name",
-      "answer": "shape",
-      "modules": [
-        {
-          "type": "map-tap",
-          "config": {
-            "map": "sky"
-          }
-        }
-      ]
-    },
-    {
       "id": "figure-to-name",
       "prompt": "figure",
       "answer": "name",
