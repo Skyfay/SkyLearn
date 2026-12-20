@@ -1201,8 +1201,6 @@
   "landing_oss_issues_text": "Einen Fehler in einem Thema gefunden oder fehlt dir eine Funktion? Es gibt Formulare für Fehler, Inhalte und Ideen.",
   "landing_oss_issues_link": "Issue eröffnen",
   "landing_oss_issues_kinds": "Fehler · Inhalt · Idee · Frage",
-  "landing_oss_stack": "Stack",
-  "landing_oss_stack_items": "React|Hono|Cloudflare Workers|D1 (SQLite)|Docker|FSRS",
   "landing_oss_source_title": "Quellcode",
   "landing_oss_source_text": "Die ganze App in einem Repository: React-Oberfläche, Worker-API, Lernlogik und Inhalte.",
   "landing_oss_source_link": "Auf GitHub ansehen",

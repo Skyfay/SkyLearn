@@ -1201,8 +1201,6 @@
   "landing_oss_issues_text": "Found a mistake in a topic or missing a feature? There are forms for bugs, content and ideas.",
   "landing_oss_issues_link": "Open an issue",
   "landing_oss_issues_kinds": "Bug · Content · Idea · Question",
-  "landing_oss_stack": "Stack",
-  "landing_oss_stack_items": "React|Hono|Cloudflare Workers|D1 (SQLite)|Docker|FSRS",
   "landing_oss_source_title": "Source code",
   "landing_oss_source_text": "The whole app in one repository: React front end, Worker API, learning engine and content.",
   "landing_oss_source_link": "View on GitHub",
