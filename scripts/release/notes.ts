@@ -44,9 +44,6 @@ export type PullRequest = {
 /** Branches whose pull requests are releases or syncs, never changes of their own. */
 export const LONG_LIVED_BRANCHES = ["dev", "main"]
 
-/** The first line of every release body until it is published. */
-export const UNRELEASED_LINE = "*Not released yet: publishing the release sets the date.*"
-
 const MERGE_SUBJECT = /^Merge pull request #(\d+) from /
 
 /** Pull request numbers from merge commit subjects, oldest first, each once. */
@@ -259,8 +256,8 @@ export function dockerSection(version: string): string {
 }
 
 /** The body of a release: the date line, the sections and the Docker section. The title of the release is its version. */
-export function renderBody(list: Section[], version: string, notes: string[] = [], date: string | null = null): string {
-  const out = [date ? releasedLine(date) : UNRELEASED_LINE, ""]
+export function renderBody(list: Section[], version: string, date: string, notes: string[] = []): string {
+  const out = [releasedLine(date), ""]
   for (const n of notes) out.push(n, "")
   for (const s of list) out.push(`### ${s.title}`, "", ...s.entries, "")
   out.push(dockerSection(version))
@@ -268,8 +265,8 @@ export function renderBody(list: Section[], version: string, notes: string[] = [
 }
 
 /** The body of the first release: the date line, a hand-written overview and the Docker section. */
-export function renderInitialBody(overview: string, version: string): string {
-  return `${UNRELEASED_LINE}\n\n${overview.trim()}\n\n${dockerSection(version)}\n`
+export function renderInitialBody(overview: string, version: string, date: string): string {
+  return `${releasedLine(date)}\n\n${overview.trim()}\n\n${dockerSection(version)}\n`
 }
 
 /**
@@ -302,11 +299,6 @@ export function releasedLine(date: string): string {
   return `*Released: ${date}*`
 }
 
-/** The body after publishing: the date instead of the placeholder. */
-export function stampBody(body: string, date: string): string {
-  return body.replace(UNRELEASED_LINE, releasedLine(date))
-}
-
 /** The calendar date of `now` in the time zone, as YYYY-MM-DD. */
 export function dateIn(timeZone: string, now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now)
@@ -323,32 +315,59 @@ export function escapeHtml(markdown: string): string {
     .join("\n")
 }
 
-export type PublishedRelease = { tag: string; name: string | null; body: string | null }
+/** The top of docs/changelog.md, above the releases. */
+export const CHANGELOG_HEADER = [
+  "---",
+  "outline: [2, 2]",
+  "---",
+  "",
+  "# Changelog",
+  "",
+  "All notable changes to SkyLearn, newest first. Every release is also on [GitHub](https://github.com/Skyfay/SkyLearn/releases).",
+  "",
+].join("\n")
+
+/** The release blocks of docs/changelog.md, newest first, each starting with its `## vX.Y.Z` heading. */
+function changelogBlocks(page: string): string[] {
+  const open = page.indexOf("::: v-pre\n")
+  if (open < 0) return []
+  const close = page.lastIndexOf("\n:::")
+  const inner = page.slice(open + "::: v-pre\n".length, close > open ? close : undefined)
+  return inner
+    .split(/^(?=## )/m)
+    .map((b) => b.trim())
+    .filter((b) => b.startsWith("## "))
+}
+
+function blockTag(block: string): string {
+  return block.split("\n")[0].slice(3).split(" ")[0]
+}
 
 /**
- * docs/changelog.md: every published release, newest first, as in DBackup and SkySend. The heading
- * is the tag, followed by the release title when someone gave it one. `v-pre` keeps VitePress from
- * reading `{{ }}` in release text as Vue.
+ * docs/changelog.md with the release on top, as in DBackup and SkySend; a block of the same version
+ * is replaced, so preparing a release again is safe. `v-pre` keeps VitePress from reading `{{ }}` in
+ * release text as Vue.
  */
-export function renderChangelogPage(releases: PublishedRelease[]): string {
-  const out = [
-    "---",
-    "outline: [2, 2]",
-    "---",
-    "",
-    "# Changelog",
-    "",
-    "All notable changes to SkyLearn, newest first. Every release is also on [GitHub](https://github.com/Skyfay/SkyLearn/releases).",
-    "",
-  ]
-  if (!releases.length) return [...out, "No release yet.", ""].join("\n")
-  out.push("::: v-pre", "")
-  for (const r of releases) {
-    const title = r.name && r.name !== r.tag ? `${r.tag} - ${r.name.replace(new RegExp(`^${r.tag}\\s*[-–:]?\\s*`), "")}` : r.tag
-    out.push(`## ${title}`, "", escapeHtml((r.body ?? "").trim()), "")
-  }
-  out.push(":::", "")
-  return out.join("\n")
+export function addToChangelog(page: string, tag: string, body: string): string {
+  const blocks = [`## ${tag}\n\n${escapeHtml(body.trim())}`, ...changelogBlocks(page).filter((b) => blockTag(b) !== tag)]
+  return [CHANGELOG_HEADER, "::: v-pre", "", blocks.join("\n\n"), "", ":::", ""].join("\n")
+}
+
+/**
+ * The notes of a release on GitHub: its block in docs/changelog.md without the heading and the date
+ * line (GitHub shows both), with the escaped `<` back. Null when the page has no block for the tag.
+ */
+export function notesFromChangelog(page: string, tag: string): string | null {
+  const block = changelogBlocks(page).find((b) => blockTag(b) === tag)
+  if (!block) return null
+  const lines = block.split("\n").slice(1).filter((l) => !/^\*Released: .*\*$/.test(l.trim()))
+  const text = lines
+    .join("\n")
+    .trim()
+    .split("\n")
+    .map((line) => line.split("`").map((part, i) => (i % 2 ? part : part.replace(/&lt;/g, "<"))).join("`"))
+    .join("\n")
+  return `${text}\n`
 }
 
 /** A release version without `v`, optionally with a suffix like `-beta.1`. */
@@ -365,16 +384,7 @@ export function compareVersions(a: string, b: string): number {
   return sa - sb
 }
 
-/**
- * The version of the next release: the one in package.json when someone set it above the last tag
- * (`pnpm version:set` or Actions > Set version), otherwise the last tag raised by the labels.
- */
-export function releaseVersion(packageVersion: string, lastTag: string, bump: Bump): string {
-  const computed = nextVersion(lastTag, bump)
-  return compareVersions(packageVersion, lastTag) > 0 ? packageVersion.replace(/^v/, "") : computed
-}
-
-/** The version `set` asks for: an exact version, or patch/minor/major from the current one. */
+/** The version `release:prepare` asks for: an exact version, or patch/minor/major from the current one. */
 export function resolveVersion(wanted: string, current: string): string {
   if (wanted === "patch" || wanted === "minor" || wanted === "major") return nextVersion(current, wanted)
   const v = wanted.replace(/^v/, "")

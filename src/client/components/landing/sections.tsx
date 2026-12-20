@@ -4,6 +4,7 @@ import {
   ArrowDownUpIcon,
   BarChart3Icon,
   BellIcon,
+  ChevronRightIcon,
   Clock3Icon,
   FlagIcon,
   HomeIcon,
@@ -17,11 +18,9 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Gem } from "@/components/awards/gem"
-import { instanceNote, InstanceLinks } from "@/components/layout/instance-links"
-import { LogoMark } from "@/components/layout/logo"
 import { collectionIcon, collectionTitle } from "@/components/learn/labels"
 import { Button } from "@/components/ui/button"
-import { brand, instance, instanceText } from "@/lib/instance"
+import { brand, instance } from "@/lib/instance"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { rows, split } from "./text"
@@ -269,6 +268,14 @@ const TOPICS = [
     packs: m.landing_topic_chem_packs,
     examples: m.landing_topic_chem_examples,
   },
+  {
+    id: "numbers",
+    title: m.landing_topic_math_title,
+    count: m.landing_topic_math_count,
+    text: m.landing_topic_math_text,
+    packs: m.landing_topic_math_packs,
+    examples: m.landing_topic_math_examples,
+  },
 ]
 
 export function Topics() {
@@ -311,7 +318,7 @@ export function Topics() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(entry.id)}
                 className={cn(
-                  "inline-flex h-[38px] flex-none items-center justify-center gap-2 rounded-[9px] px-3.5 text-sm font-medium text-muted-foreground transition-colors md:px-4",
+                  "inline-flex h-[38px] flex-none items-center justify-center gap-2 rounded-[9px] px-3.5 text-sm font-medium text-muted-foreground transition-colors last:col-span-2 md:px-4",
                   selected ? "bg-card text-foreground shadow-card" : "hover:text-foreground",
                 )}
               >
@@ -357,11 +364,11 @@ export function Topics() {
   )
 }
 
+// Three topics and a link to the rest: the phone keeps its height however many collections there are.
 const PHONE_TOPICS: [string, number][] = [
   ["geography", 64],
   ["mythology", 92],
-  ["space", 38],
-  ["chemistry", 10],
+  ["numbers", 81],
 ]
 
 export function Mobile() {
@@ -438,6 +445,10 @@ function Phone() {
               </div>
             )
           })}
+          <span className="flex items-center justify-center gap-1 pt-0.5 text-[13px] font-medium text-brand-text">
+            {m.landing_phone_all_topics()}
+            <ChevronRightIcon className="size-3.5" />
+          </span>
         </div>
         <div className="flex justify-around border-t px-2 pt-2.5 pb-[18px] text-muted-foreground [&_svg]:size-5">
           <HomeIcon className="text-brand-text" />
@@ -551,58 +562,5 @@ export function StartButton({ className }: { className?: string }) {
         <path d="M5 12h14M13 6l6 6-6 6" />
       </svg>
     </Button>
-  )
-}
-
-export function Footer() {
-  const servicesTitle = instanceText(instance.servicesName) ?? m.landing_footer_links()
-  const note = instanceNote()
-  return (
-    <footer className="border-t bg-sidebar">
-      <div className={cn(container, "flex flex-col gap-10 pt-14 pb-8")}>
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-[2fr_1fr_1fr]">
-          <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
-            <span className="inline-flex items-center gap-2.5 font-semibold tracking-[-0.02em]">
-              <LogoMark />
-              {instance.name}
-            </span>
-            <span className="max-w-[280px] text-sm leading-normal text-muted-foreground">{m.landing_footer_tagline()}</span>
-          </div>
-          <nav aria-label={m.landing_footer_product()} className="flex flex-col gap-2.5 text-sm">
-            <strong className="font-semibold">{m.landing_footer_product()}</strong>
-            <a href="#features" className="text-muted-foreground hover:text-foreground">
-              {m.landing_nav_features()}
-            </a>
-            <a href="#topics" className="text-muted-foreground hover:text-foreground">
-              {m.landing_nav_topics()}
-            </a>
-            <a href="#mobile" className="text-muted-foreground hover:text-foreground">
-              {m.landing_nav_mobile()}
-            </a>
-            <a href="#open-source" className="text-muted-foreground hover:text-foreground">
-              {m.landing_nav_open_source()}
-            </a>
-            <a href="#faq" className="text-muted-foreground hover:text-foreground">
-              {m.landing_nav_faq()}
-            </a>
-          </nav>
-          {instance.servicesLinks.length > 0 && (
-            <nav aria-label={servicesTitle} className="flex flex-col gap-2.5 text-sm">
-              <strong className="font-semibold">{servicesTitle}</strong>
-              {instance.servicesLinks.map((link) => (
-                <a key={link.url} href={link.url} className="text-muted-foreground hover:text-foreground">
-                  {instanceText(link.label)}
-                </a>
-              ))}
-            </nav>
-          )}
-        </div>
-        <div className="flex flex-wrap justify-between gap-3 border-t pt-5 text-[13px] text-muted-foreground">
-          {note && <span>{note}</span>}
-          <InstanceLinks />
-          <span className="font-mono">{window.location.host}</span>
-        </div>
-      </div>
-    </footer>
   )
 }

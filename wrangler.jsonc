@@ -78,15 +78,15 @@
     // "false": nobody can register any more once the instance has its first account (which
     // becomes admin). On unless "false".
     "REGISTRATION_ENABLED": "true",
-    // The family of services the instance belongs to, its links in the start page's footer, and one
-    // line under the sign-in panel and in the footer. Texts are a string or one per locale.
-    "SERVICES_NAME": "Sky Services",
-    "SERVICES_LINKS": [
-      { "label": "SkyAuth", "url": "https://skyauth.ch" },
-      { "label": "SkySend", "url": "https://skysend.app" },
-      { "label": "SkyChess", "url": "https://skychess.ch" }
-    ],
+    // The start page footer. FOOTER_COLUMNS adds up to 3 columns of the operator's own links:
+    // [{ "title": "Services", "links": [{ "label": "Status", "url": "https://…" }] }], at most 8
+    // links each. FOOTER_NOTE is one line under the name. SPONSOR_URL adds a "Sponsor" link,
+    // OPERATOR_NAME and OPERATOR_URL the line "A project by …". Texts are a string or one per locale.
+    "FOOTER_COLUMNS": [],
     "FOOTER_NOTE": { "en": "Made in Switzerland", "de": "Made in Switzerland" },
+    "SPONSOR_URL": "https://github.com/sponsors/Skyfay",
+    "OPERATOR_NAME": "Skyfay",
+    "OPERATOR_URL": "https://skyfay.ch",
     // Privacy policy and imprint on another site. Empty: the pages admins write in the admin area
     // (shown at /privacy and /imprint), or no link while there is none.
     "PRIVACY_URL": "",
@@ -157,13 +157,11 @@
         "SEARCH_INDEXING": "false",
         "OG_IMAGE_URL": "",
         "REGISTRATION_ENABLED": "true",
-        "SERVICES_NAME": "Sky Services",
-        "SERVICES_LINKS": [
-          { "label": "SkyAuth", "url": "https://skyauth.ch" },
-          { "label": "SkySend", "url": "https://skysend.app" },
-          { "label": "SkyChess", "url": "https://skychess.ch" }
-        ],
+        "FOOTER_COLUMNS": [],
         "FOOTER_NOTE": { "en": "Made in Switzerland", "de": "Made in Switzerland" },
+        "SPONSOR_URL": "https://github.com/sponsors/Skyfay",
+        "OPERATOR_NAME": "Skyfay",
+        "OPERATOR_URL": "https://skyfay.ch",
         "PRIVACY_URL": "",
         "IMPRINT_URL": "",
         "APP_URL": "https://dev.skylearn.app",

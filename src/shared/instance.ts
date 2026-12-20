@@ -32,6 +32,22 @@ export interface InstanceLink {
   url: string
 }
 
+/** A column of the operator's links in the start page footer (FOOTER_COLUMNS). */
+export interface FooterColumn {
+  title: LocalizedText
+  links: InstanceLink[]
+}
+
+/** Who runs the instance, named at the bottom of the start page ("A project by …"). */
+export interface InstanceOperator {
+  name: string
+  url: string | null
+}
+
+/** Limits of FOOTER_COLUMNS: more would not fit the footer's row. */
+export const MAX_FOOTER_COLUMNS = 3
+export const MAX_FOOTER_LINKS = 8
+
 export interface Instance {
   name: string
   /** URL of a square logo (SVG or PNG) that replaces the built-in mark; null keeps the mark. */
@@ -44,12 +60,14 @@ export interface Instance {
   landingPage: boolean
   /** Learning without an account (GUEST_MODE, on unless "false"); without it guests are sent to sign in. */
   guestMode: boolean
-  /** Heading of the start page footer column with SERVICES_LINKS, such as the name of a family of services. */
-  servicesName: LocalizedText | null
-  /** Links in the start page's footer, under servicesName. */
-  servicesLinks: InstanceLink[]
-  /** One line in the start page footer ("Made in Switzerland"). */
+  /** The operator's own link columns in the start page footer, between "More" and "Legal". */
+  footerColumns: FooterColumn[]
+  /** One line in the start page footer, under the tagline ("Made in Switzerland"). */
   footerNote: LocalizedText | null
+  /** Where people can support the instance (GitHub Sponsors, Ko-fi, ...); a "Sponsor" link in the footer. */
+  sponsorUrl: string | null
+  /** Who runs the instance; null leaves the footer's "A project by …" out. */
+  operator: InstanceOperator | null
   /** Address users can write to; taken from MAIL_REPLY_TO. */
   supportEmail: string | null
   /** The OpenID Connect sign-in providers. The Worker fills them in (src/worker/html.ts), since they
@@ -67,9 +85,11 @@ export interface InstanceEnv {
   ACCENT_COLOR?: unknown
   LANDING_PAGE?: unknown
   GUEST_MODE?: unknown
-  SERVICES_NAME?: unknown
-  SERVICES_LINKS?: unknown
+  FOOTER_COLUMNS?: unknown
   FOOTER_NOTE?: unknown
+  SPONSOR_URL?: unknown
+  OPERATOR_NAME?: unknown
+  OPERATOR_URL?: unknown
   MAIL_REPLY_TO?: unknown
   PRIVACY_URL?: unknown
   IMPRINT_URL?: unknown
@@ -137,6 +157,25 @@ function links(value: unknown): InstanceLink[] {
   })
 }
 
+/** FOOTER_COLUMNS: `[{ "title": …, "links": [{ "label": …, "url": … }] }]`; columns without a title or links are dropped. */
+function footerColumns(value: unknown): FooterColumn[] {
+  const parsed = json(value)
+  if (!Array.isArray(parsed)) return []
+  return parsed
+    .flatMap((item: unknown) => {
+      if (!item || typeof item !== "object") return []
+      const title = localized((item as { title?: unknown }).title)
+      const columnLinks = links((item as { links?: unknown }).links).slice(0, MAX_FOOTER_LINKS)
+      return title && columnLinks.length ? [{ title, links: columnLinks }] : []
+    })
+    .slice(0, MAX_FOOTER_COLUMNS)
+}
+
+function operator(env: InstanceEnv): InstanceOperator | null {
+  const name = text(env.OPERATOR_NAME)?.slice(0, 60)
+  return name ? { name, url: safeUrl(env.OPERATOR_URL) } : null
+}
+
 export function readInstance(env: InstanceEnv): Instance {
   const accent = parseAccent(env.ACCENT_COLOR)
   return {
@@ -146,9 +185,10 @@ export function readInstance(env: InstanceEnv): Instance {
     accentForeground: isAccentId(accent) ? null : foregroundFor(accent),
     landingPage: env.LANDING_PAGE === true || env.LANDING_PAGE === "true",
     guestMode: env.GUEST_MODE !== false && String(env.GUEST_MODE ?? "").trim().toLowerCase() !== "false",
-    servicesName: localized(env.SERVICES_NAME),
-    servicesLinks: links(env.SERVICES_LINKS).slice(0, 12),
+    footerColumns: footerColumns(env.FOOTER_COLUMNS),
     footerNote: localized(env.FOOTER_NOTE),
+    sponsorUrl: safeUrl(env.SPONSOR_URL),
+    operator: operator(env),
     supportEmail: text(env.MAIL_REPLY_TO),
     oidcProviders: [],
     privacyUrl: safeUrl(env.PRIVACY_URL),

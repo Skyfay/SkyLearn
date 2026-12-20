@@ -35,7 +35,7 @@ browser ──HTTPS──▶ reverse proxy ──HTTP──▶ skylearn containe
 
 ## Configuration
 
-The container reads the same settings as the Worker, as environment variables: every variable and secret goes into `.env`. [Environment variables](/self-hosting/environment-variables) lists them all, with what applies to Docker. Values that are JSON in `wrangler.jsonc` (`OIDC_PROVIDERS`, `SERVICES_LINKS`, `FOOTER_NOTE`) are written as a JSON string on one line. A variable that is not set is empty: unlike on skylearn.app, nothing is preset.
+The container reads the same settings as the Worker, as environment variables: every variable and secret goes into `.env`. [Environment variables](/self-hosting/environment-variables) lists them all, with what applies to Docker. Values that are JSON in `wrangler.jsonc` (`OIDC_PROVIDERS`, `FOOTER_COLUMNS`, `FOOTER_NOTE`) are written as a JSON string on one line. A variable that is not set is empty: unlike on skylearn.app, nothing is preset.
 
 A few settings exist only in the container:
 
