@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { HeartIcon } from "lucide-react"
 import type { LegalKind } from "@shared/legal"
+import { APP_VERSION } from "@shared/build-info"
 import { DOCS, SOURCE_CODE } from "@shared/open-source"
 import { GitHubMark, instanceNote, useLegalLinks } from "@/components/layout/instance-links"
 import { LogoMark } from "@/components/layout/logo"
@@ -11,7 +12,8 @@ import { m } from "@/paraglide/messages.js"
 // The start page footer: the instance's name with the tagline and FOOTER_NOTE, then the link
 // columns "Product" (sections of the page), "More" (source code, documentation, SPONSOR_URL), the
 // operator's own FOOTER_COLUMNS and "Legal" (privacy policy and imprint, where the instance has
-// them). Columns without links are left out. The bottom row names the operator (OPERATOR_NAME).
+// them). Columns without links are left out. The bottom row holds the copyright, the version of
+// SkyLearn the instance runs (linked to the changelog) and the operator (OPERATOR_NAME).
 
 interface FooterLink {
   key: string
@@ -90,10 +92,13 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-[13px] text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-[13px] text-muted-foreground sm:grid sm:grid-cols-3">
           <span>{m.landing_footer_copyright({ year: String(new Date().getFullYear()), app: instance.name })}</span>
+          <span className="sm:justify-self-center">
+            <VersionLink />
+          </span>
           {instance.operator ? (
-            <span data-testid="footer-operator">
+            <span className="sm:justify-self-end" data-testid="footer-operator">
               {m.landing_footer_operator()}{" "}
               {instance.operator.url ? (
                 <a href={instance.operator.url} target="_blank" rel="noreferrer" className="text-foreground/80 hover:text-foreground">
@@ -104,11 +109,23 @@ export function Footer() {
               )}
             </span>
           ) : (
-            <span className="font-mono">{window.location.host}</span>
+            <span className="font-mono sm:justify-self-end">{window.location.host}</span>
           )}
         </div>
       </div>
     </footer>
+  )
+}
+
+/** The version of SkyLearn this build is, linked to the changelog where there is one to read. */
+function VersionLink() {
+  const label = m.landing_footer_version({ version: APP_VERSION })
+  const href = DOCS.available ? `${DOCS.url}/changelog` : SOURCE_CODE.public ? `${SOURCE_CODE.url}/releases` : null
+  if (!href) return <span className="font-mono">{label}</span>
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="font-mono hover:text-foreground" data-testid="footer-version">
+      {label}
+    </a>
   )
 }
 
