@@ -4,7 +4,7 @@ import type { ContentIndex } from "../../src/shared/learning/upload.ts"
 import { formatIssues, runContent } from "./build.ts"
 
 // Used by vite.config.ts (SPA and Worker) and vite.server.config.ts (Node server).
-// Validates content/ and writes public/content/, public/flags/ and public/images/ (scripts/content/build.ts).
+// Validates content/ and writes public/content/, public/flags/, public/images/ and public/figures/ (scripts/content/build.ts).
 // `vite build` stops on any problem; `vite dev` reports it, keeps running and rebuilds on change.
 // The Worker imports the content index (pack items, exercises, versions) from a virtual module to
 // check session uploads, so it always matches the content it ships with.

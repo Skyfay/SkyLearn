@@ -66,7 +66,7 @@ Use it on [skylearn.app](https://skylearn.app), the official instance, or run yo
 | Geography | Countries, flags and capitals of the world and of every continent |
 | Regions | Switzerland: cantons, cantonal capitals, coats of arms. Germany: states, state capitals, big cities, coats of arms. Austria: states, state capitals, coats of arms. United States: states, state capitals, flags |
 | Chemistry | The periodic table: the first 20 elements, up to krypton, everyday metals, all 118 elements |
-| Space | The order of the planets, planet profiles, the major moons |
+| Space | The order of the planets, planet profiles, the major moons. Constellations on a sky map and by their star figures: the zodiac, 20 well-known ones, all 88 |
 | Mythology | The major Greek gods |
 | Numbers | Times tables up to 10 × 10 and up to 20 × 20. Roman numerals: the seven symbols, 1 to 20, 1 to 100, hundreds, thousands and years |
 | General knowledge | About 2,800 quiz questions in 20 categories, alone or all mixed, with multiple choice and estimates |

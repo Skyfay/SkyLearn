@@ -1,0 +1,348 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "and": {
+      "name": "Andromeda"
+    },
+    "ant": {
+      "name": "Antlia",
+      "hint": "Latin for “Air Pump”."
+    },
+    "aps": {
+      "name": "Apus",
+      "hint": "Latin for “Bird of Paradise”."
+    },
+    "aql": {
+      "name": "Aquila",
+      "hint": "Latin for “Eagle”."
+    },
+    "aqr": {
+      "name": "Aquarius",
+      "hint": "Latin for “Water Bearer”."
+    },
+    "ara": {
+      "name": "Ara",
+      "hint": "Latin for “Altar”."
+    },
+    "ari": {
+      "name": "Aries",
+      "hint": "Latin for “Ram”."
+    },
+    "aur": {
+      "name": "Auriga",
+      "hint": "Latin for “Charioteer”."
+    },
+    "boo": {
+      "name": "Boötes",
+      "hint": "Latin for “Herdsman”."
+    },
+    "cae": {
+      "name": "Caelum",
+      "hint": "Latin for “Chisel”."
+    },
+    "cam": {
+      "name": "Camelopardalis",
+      "hint": "Latin for “Giraffe”."
+    },
+    "cap": {
+      "name": "Capricornus",
+      "hint": "Latin for “Sea Goat”."
+    },
+    "car": {
+      "name": "Carina",
+      "hint": "Latin for “Keel”."
+    },
+    "cas": {
+      "name": "Cassiopeia"
+    },
+    "cen": {
+      "name": "Centaurus",
+      "hint": "Latin for “Centaur”."
+    },
+    "cep": {
+      "name": "Cepheus"
+    },
+    "cet": {
+      "name": "Cetus",
+      "hint": "Latin for “Sea Monster”."
+    },
+    "cha": {
+      "name": "Chamaeleon",
+      "hint": "Latin for “Chameleon”."
+    },
+    "cir": {
+      "name": "Circinus",
+      "hint": "Latin for “Compasses”."
+    },
+    "cma": {
+      "name": "Canis Major",
+      "hint": "Latin for “Great Dog”."
+    },
+    "cmi": {
+      "name": "Canis Minor",
+      "hint": "Latin for “Little Dog”."
+    },
+    "cnc": {
+      "name": "Cancer",
+      "hint": "Latin for “Crab”."
+    },
+    "col": {
+      "name": "Columba",
+      "hint": "Latin for “Dove”."
+    },
+    "com": {
+      "name": "Coma Berenices",
+      "hint": "Latin for “Berenice's Hair”."
+    },
+    "cra": {
+      "name": "Corona Austrina",
+      "hint": "Latin for “Southern Crown”."
+    },
+    "crb": {
+      "name": "Corona Borealis",
+      "hint": "Latin for “Northern Crown”."
+    },
+    "crt": {
+      "name": "Crater",
+      "hint": "Latin for “Cup”."
+    },
+    "cru": {
+      "name": "Crux",
+      "hint": "Latin for “Cross”."
+    },
+    "crv": {
+      "name": "Corvus",
+      "hint": "Latin for “Crow”."
+    },
+    "cvn": {
+      "name": "Canes Venatici",
+      "hint": "Latin for “Hunting Dogs”."
+    },
+    "cyg": {
+      "name": "Cygnus",
+      "hint": "Latin for “Swan”."
+    },
+    "del": {
+      "name": "Delphinus",
+      "hint": "Latin for “Dolphin”."
+    },
+    "dor": {
+      "name": "Dorado",
+      "hint": "Latin for “Swordfish”."
+    },
+    "dra": {
+      "name": "Draco",
+      "hint": "Latin for “Dragon”."
+    },
+    "equ": {
+      "name": "Equuleus",
+      "hint": "Latin for “Little Horse”."
+    },
+    "eri": {
+      "name": "Eridanus"
+    },
+    "for": {
+      "name": "Fornax",
+      "hint": "Latin for “Furnace”."
+    },
+    "gem": {
+      "name": "Gemini",
+      "hint": "Latin for “Twins”."
+    },
+    "gru": {
+      "name": "Grus",
+      "hint": "Latin for “Crane”."
+    },
+    "her": {
+      "name": "Hercules"
+    },
+    "hor": {
+      "name": "Horologium",
+      "hint": "Latin for “Pendulum Clock”."
+    },
+    "hya": {
+      "name": "Hydra",
+      "hint": "Latin for “Water Snake”."
+    },
+    "hyi": {
+      "name": "Hydrus",
+      "hint": "Latin for “Lesser Water Snake”."
+    },
+    "ind": {
+      "name": "Indus",
+      "hint": "Latin for “Indian”."
+    },
+    "lac": {
+      "name": "Lacerta",
+      "hint": "Latin for “Lizard”."
+    },
+    "leo": {
+      "name": "Leo",
+      "hint": "Latin for “Lion”."
+    },
+    "lep": {
+      "name": "Lepus",
+      "hint": "Latin for “Hare”."
+    },
+    "lib": {
+      "name": "Libra",
+      "hint": "Latin for “Scales”."
+    },
+    "lmi": {
+      "name": "Leo Minor",
+      "hint": "Latin for “Little Lion”."
+    },
+    "lup": {
+      "name": "Lupus",
+      "hint": "Latin for “Wolf”."
+    },
+    "lyn": {
+      "name": "Lynx",
+      "hint": "Latin for “Lynx”."
+    },
+    "lyr": {
+      "name": "Lyra",
+      "hint": "Latin for “Lyre”."
+    },
+    "men": {
+      "name": "Mensa",
+      "hint": "Latin for “Table Mountain”."
+    },
+    "mic": {
+      "name": "Microscopium",
+      "hint": "Latin for “Microscope”."
+    },
+    "mon": {
+      "name": "Monoceros",
+      "hint": "Latin for “Unicorn”."
+    },
+    "mus": {
+      "name": "Musca",
+      "hint": "Latin for “Fly”."
+    },
+    "nor": {
+      "name": "Norma",
+      "hint": "Latin for “Carpenter's Square”."
+    },
+    "oct": {
+      "name": "Octans",
+      "hint": "Latin for “Octant”."
+    },
+    "oph": {
+      "name": "Ophiuchus",
+      "hint": "Latin for “Serpent Bearer”."
+    },
+    "ori": {
+      "name": "Orion"
+    },
+    "pav": {
+      "name": "Pavo",
+      "hint": "Latin for “Peacock”."
+    },
+    "peg": {
+      "name": "Pegasus"
+    },
+    "per": {
+      "name": "Perseus"
+    },
+    "phe": {
+      "name": "Phoenix"
+    },
+    "pic": {
+      "name": "Pictor",
+      "hint": "Latin for “Painter's Easel”."
+    },
+    "psa": {
+      "name": "Piscis Austrinus",
+      "hint": "Latin for “Southern Fish”."
+    },
+    "psc": {
+      "name": "Pisces",
+      "hint": "Latin for “Fishes”."
+    },
+    "pup": {
+      "name": "Puppis",
+      "hint": "Latin for “Stern”."
+    },
+    "pyx": {
+      "name": "Pyxis",
+      "hint": "Latin for “Ship's Compass”."
+    },
+    "ret": {
+      "name": "Reticulum",
+      "hint": "Latin for “Net”."
+    },
+    "scl": {
+      "name": "Sculptor",
+      "hint": "Latin for “Sculptor”."
+    },
+    "sco": {
+      "name": "Scorpius",
+      "hint": "Latin for “Scorpion”."
+    },
+    "sct": {
+      "name": "Scutum",
+      "hint": "Latin for “Shield”."
+    },
+    "ser": {
+      "name": "Serpens",
+      "hint": "Latin for “Serpent”."
+    },
+    "sex": {
+      "name": "Sextans",
+      "hint": "Latin for “Sextant”."
+    },
+    "sge": {
+      "name": "Sagitta",
+      "hint": "Latin for “Arrow”."
+    },
+    "sgr": {
+      "name": "Sagittarius",
+      "hint": "Latin for “Archer”."
+    },
+    "tau": {
+      "name": "Taurus",
+      "hint": "Latin for “Bull”."
+    },
+    "tel": {
+      "name": "Telescopium",
+      "hint": "Latin for “Telescope”."
+    },
+    "tra": {
+      "name": "Triangulum Australe",
+      "hint": "Latin for “Southern Triangle”."
+    },
+    "tri": {
+      "name": "Triangulum",
+      "hint": "Latin for “Triangle”."
+    },
+    "tuc": {
+      "name": "Tucana",
+      "hint": "Latin for “Toucan”."
+    },
+    "uma": {
+      "name": "Ursa Major",
+      "hint": "Latin for “Great Bear”."
+    },
+    "umi": {
+      "name": "Ursa Minor",
+      "hint": "Latin for “Little Bear”."
+    },
+    "vel": {
+      "name": "Vela",
+      "hint": "Latin for “Sails”."
+    },
+    "vir": {
+      "name": "Virgo",
+      "hint": "Latin for “Maiden”."
+    },
+    "vol": {
+      "name": "Volans",
+      "hint": "Latin for “Flying Fish”."
+    },
+    "vul": {
+      "name": "Vulpecula",
+      "hint": "Latin for “Little Fox”."
+    }
+  }
+}

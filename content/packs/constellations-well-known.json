@@ -1,0 +1,65 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "constellations-well-known",
+  "dataset": "constellations",
+  "title": {
+    "en": "Well-known constellations",
+    "de": "Bekannte Sternbilder"
+  },
+  "shortTitle": {
+    "en": "Well-known",
+    "de": "Bekannte"
+  },
+  "description": {
+    "en": "Twenty constellations that are easy to find, from the Great Bear and Orion to the Southern Cross.",
+    "de": "Zwanzig Sternbilder, die man leicht findet, vom Grossen Bären und Orion bis zum Kreuz des Südens."
+  },
+  "collection": "space",
+  "group": "constellations",
+  "filter": {
+    "tags": [
+      "well-known"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "locate-constellation",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "sky"
+          }
+        }
+      ]
+    },
+    {
+      "id": "figure-to-name",
+      "prompt": "figure",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "name-to-figure",
+      "prompt": "name",
+      "answer": "figure",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        }
+      ]
+    }
+  ]
+}

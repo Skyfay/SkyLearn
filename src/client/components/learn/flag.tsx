@@ -2,12 +2,14 @@ import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 
 // A picture from the content build: a flag (flag-icons, 4:3, under /flags/; or in its own
-// proportions, under /flags/<dataset>/) or a coat of arms (a shield in its own shape, under
-// /images/). The alt text never names the country, so the picture does not give the answer away;
+// proportions, under /flags/<dataset>/), a constellation's star figure (4:3, under /figures/) or a
+// coat of arms (a shield in its own shape, under /images/). The alt text never names the country, so the picture does not give the answer away;
 // `label` names it where that is fine (after answering).
 export function Flag({ src, label, className }: { src: string; label?: string; className?: string }) {
-  const flag = isFlag(src)
-  const alt = label ?? (flag ? m.flag_alt() : m.arms_alt())
+  const figure = src.startsWith("/figures/")
+  // A figure is framed like a flag.
+  const flag = isFlag(src) || figure
+  const alt = label ?? (figure ? m.figure_alt() : flag ? m.flag_alt() : m.arms_alt())
   if (ownProportions(src)) {
     // The 4:3 box the caller sizes, with the flag centred in it: the frame follows the flag.
     return (

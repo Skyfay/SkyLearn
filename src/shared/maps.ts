@@ -31,6 +31,12 @@ export interface MapSpec {
   subdivisions?: SubdivisionSource
   /** Datasets whose items are places (`lon`, `lat` in items.json), drawn as dots named by the item key. */
   points?: string[]
+  /**
+   * A map of the sky instead of the Earth (scripts/maps/sky.ts): the 88 constellations as shapes,
+   * with the stars and stick figures drawn on top. Longitude is minus the right ascension, so the
+   * map shows the sky as seen from below, east to the left.
+   */
+  sky?: true
 }
 
 /**
@@ -104,6 +110,14 @@ export const MAP_SPECS: Record<string, MapSpec> = {
     simplify: "interval=4000",
     subdivisions: "united-states",
   },
+  // The whole sky, centred on 12 h right ascension so the edge falls at 0 h like on star charts.
+  sky: {
+    projection: "equal-earth",
+    view: [[-360, -90], [0, 90]],
+    rotate: [180, 0],
+    simplify: "",
+    sky: true,
+  },
   // The 9 states (Natural Earth).
   austria: {
     view: [[9.25, 46.3], [17.45, 49.1]],
@@ -127,6 +141,11 @@ export interface MapFile {
   markers: string[]
   /** Credit line the app shows on the map, where the data's licence asks for one. */
   attribution?: string
+  /**
+   * Sky maps only: the stars as [longitude, latitude, magnitude], brightest first, and the stick
+   * figures as lines of [longitude, latitude] (drawn as great circles). Never tapped.
+   */
+  sky?: { stars: [number, number, number][]; lines: [number, number][][] }
   topology: {
     type: "Topology"
     transform?: { scale: [number, number]; translate: [number, number] }
@@ -143,21 +162,28 @@ export function mapKeys(map: Pick<MapFile, "labels">): string[] {
 /** Width of the map in its own units (SVG viewBox); the height follows from the view. */
 export const MAP_WIDTH = 1000
 
-/** The corners and edge middles of the view, for fitting the projection. */
-export function viewOutline(map: Pick<MapSpec, "view">) {
+/** What fitting a map needs to know about it. */
+type Fit = Pick<MapSpec, "view" | "rotate" | "projection"> & { sky?: unknown }
+
+/**
+ * The corners and edge middles of the view, for fitting the projection. The whole sky reaches
+ * from pole to pole, where Equal Earth's corners lie inside the frame: its width is the equator's.
+ */
+export function viewOutline(map: Pick<MapSpec, "view"> & { sky?: unknown }) {
   const [[west, south], [east, north]] = map.view
   const mid = (west + east) / 2
-  return { type: "MultiPoint" as const, coordinates: [[west, south], [east, south], [west, north], [east, north], [mid, north], [mid, south]] }
+  const equator = map.sky ? [[west, 0], [east, 0]] : []
+  return { type: "MultiPoint" as const, coordinates: [[west, south], [east, south], [west, north], [east, north], [mid, north], [mid, south], ...equator] }
 }
 
 /** The projection of a map, fitted to its view at `width`. */
-export function mapProjection(map: Pick<MapSpec, "view" | "rotate" | "projection">, width = MAP_WIDTH): GeoProjection {
+export function mapProjection(map: Fit, width = MAP_WIDTH): GeoProjection {
   const projection = map.projection === "equal-earth" ? geoEqualEarth() : geoAzimuthalEqualArea()
   return projection.rotate(map.rotate).fitWidth(width, viewOutline(map))
 }
 
 /** Size of the map at `width`: the bounds of the view as projected. */
-export function mapFrame(map: Pick<MapSpec, "view" | "rotate" | "projection">, width = MAP_WIDTH): { width: number; height: number } {
+export function mapFrame(map: Fit, width = MAP_WIDTH): { width: number; height: number } {
   const [[, y0], [, y1]] = geoPath(mapProjection(map, width)).bounds(viewOutline(map))
   return { width, height: Math.round(y1 - y0) }
 }

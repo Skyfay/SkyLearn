@@ -49,7 +49,7 @@ export const propertySchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("geo"),
     source: z
-      .enum(["natural-earth", "geoboundaries", "wikidata"])
+      .enum(["natural-earth", "geoboundaries", "wikidata", "d3-celestial"])
       .describe("Where the shapes or points of the generated maps come from; the item key names the shape"),
   }),
 ])
@@ -167,8 +167,8 @@ export type Renames = z.output<typeof renamesSchema>
  * loosely: the build writes it, the content check only needs its keys.
  */
 const lonLat = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)])
-// A view may run past 180° east to cross the antimeridian.
-const viewCorner = z.tuple([z.number().min(-180).max(360), z.number().min(-90).max(90)])
+// A view may run past 180° east to cross the antimeridian, or start at -360° (the sky, centred on -180°).
+const viewCorner = z.tuple([z.number().min(-360).max(360), z.number().min(-90).max(90)])
 export const mapFileSchema = z.object({
   id: idSchema,
   source: z.string(),
@@ -178,6 +178,7 @@ export const mapFileSchema = z.object({
   labels: z.record(z.string(), lonLat),
   markers: z.array(z.string()),
   attribution: z.string().optional(),
+  sky: z.object({ stars: z.array(z.tuple([z.number(), z.number(), z.number()])), lines: z.array(z.array(lonLat)) }).optional(),
   topology: z.looseObject({
     type: z.literal("Topology"),
     arcs: z.array(z.unknown()),

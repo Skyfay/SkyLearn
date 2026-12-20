@@ -856,12 +856,16 @@ function FeedbackPanel(props: { pack: LoadedPack; exercise: ContentExercise; fee
           : imageAnswer
             ? exercise.answer === "arms"
               ? m.feedback_correct_arms({ name })
-              : m.feedback_correct_flag({ name })
+              : exercise.answer === "figure"
+                ? m.feedback_correct_figure({ name })
+                : m.feedback_correct_flag({ name })
             : m.feedback_correct_name({ name })
         : imageAnswer && given
           ? exercise.answer === "arms"
             ? m.feedback_wrong_arms({ given })
-            : m.feedback_wrong_flag({ given })
+            : exercise.answer === "figure"
+              ? m.feedback_wrong_figure({ given })
+              : m.feedback_wrong_flag({ given })
           : m.feedback_wrong_name({ name })
 
   // Asked or answered with a picture: its official proportions (flags only; the picture stays 4:3).
@@ -1088,9 +1092,9 @@ function GemResult(props: { percent: number; before: number | null; line: string
 }
 
 /** 97.8 → "97.8", 100 → "100", in the current language. */
-/** "Flag of Spain", "Coat of arms of Bern": the accessible name of an answered picture. */
+/** "Flag of Spain", "Coat of arms of Bern", "Star figure of Orion": the accessible name of an answered picture. */
 function pictureOf(property: string, name: string): string {
-  return property === "arms" ? m.arms_of({ name }) : m.flag_of({ name })
+  return property === "arms" ? m.arms_of({ name }) : property === "figure" ? m.figure_of({ name }) : m.flag_of({ name })
 }
 
 function formatPercent(value: number): string {

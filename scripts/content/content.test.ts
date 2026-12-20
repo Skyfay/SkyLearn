@@ -104,6 +104,22 @@ describe("content", () => {
   })
 })
 
+describe("constellations", () => {
+  it("has the 88 constellations with the zodiac and the well-known ones as packs", () => {
+    const keys = (id: string) => content.packs.find((entry) => entry.id === id)!.items
+    expect(keys("constellations-all")).toHaveLength(88)
+    expect([...keys("constellations-zodiac")].sort()).toEqual(["aqr", "ari", "cap", "cnc", "gem", "leo", "lib", "psc", "sco", "sgr", "tau", "vir"])
+    expect(keys("constellations-well-known")).toHaveLength(20)
+    const de = content.datasets.constellations.i18n.de.items
+    expect(de.uma.name).toBe("Grosser Bär")
+    expect(de.cma.aliases?.name).toContain("Canis Major")
+    for (const text of Object.values(content.datasets.constellations.i18n)) {
+      const names = Object.values(text.items).map((entry) => entry.name.toLowerCase())
+      expect(new Set(names).size).toBe(names.length)
+    }
+  })
+})
+
 describe("content build output", () => {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "skylearn-content-"))
   afterAll(() => fs.rmSync(outDir, { recursive: true, force: true }))
