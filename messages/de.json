@@ -1715,5 +1715,39 @@
   "group_times_tables": "Einmaleins",
   "exercise_product_title": "Rechnen",
   "exercise_product_text": "Eine Malrechnung wird gezeigt, du tippst oder wählst das Ergebnis.",
-  "exercise_product_question": "Was gibt das?"
+  "exercise_product_question": "Was gibt das?",
+  "whats_new_title": "Neu in {app}",
+  "whats_new_text": "Diese Themen sind seit deinem letzten Besuch neu dazugekommen oder gewachsen.",
+  "whats_new_badge_new": "Neu",
+  "whats_new_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "+1 Eintrag",
+        "countPlural=*": "+{count} Einträge"
+      }
+    }
+  ],
+  "whats_new_more": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "und 1 weiteres Thema",
+        "countPlural=*": "und {count} weitere Themen"
+      }
+    }
+  ],
+  "whats_new_close": "Alles klar"
 }

@@ -14,6 +14,7 @@ import { limiterKey } from "./limiter-key"
 import { emailCodesEnabled, type MailEnv } from "./mail/config"
 import { notifications } from "./notifications/routes"
 import { profile } from "./profile/routes"
+import { whatsNew } from "./whats-new/routes"
 
 /** The largest body of a request to /api/auth/* (passkey responses, the biggest, are a few KiB). */
 const AUTH_MAX_BODY_BYTES = 64 * 1024
@@ -131,6 +132,7 @@ app.route("/admin", admin)
 app.route("/notifications", notifications)
 app.route("/legal", legal)
 app.route("/", profile)
+app.route("/whats-new", whatsNew)
 
 app.get("/health", (c) => c.json({ ok: true }))
 

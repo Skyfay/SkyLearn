@@ -1715,5 +1715,39 @@
   "group_times_tables": "Times tables",
   "exercise_product_title": "Multiply",
   "exercise_product_text": "A multiplication is shown, you type or pick the result.",
-  "exercise_product_question": "What is the result?"
+  "exercise_product_question": "What is the result?",
+  "whats_new_title": "New in {app}",
+  "whats_new_text": "These topics are new or have grown since your last visit.",
+  "whats_new_badge_new": "New",
+  "whats_new_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "+1 entry",
+        "countPlural=*": "+{count} entries"
+      }
+    }
+  ],
+  "whats_new_more": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "and 1 more topic",
+        "countPlural=*": "and {count} more topics"
+      }
+    }
+  ],
+  "whats_new_close": "Got it"
 }
