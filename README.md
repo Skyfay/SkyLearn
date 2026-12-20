@@ -17,6 +17,7 @@
 
 <p align="center">
   <a href="https://skylearn.app">Website</a> •
+  <a href="https://skylearn.app/topics/flags-europe">Live Demo</a> •
   <a href="https://docs.skylearn.app">Documentation</a> •
   <a href="https://docs.skylearn.app/self-hosting/docker">Quick Start</a> •
   <a href="https://docs.skylearn.app/self-hosting/">Self-Hosting</a> •
