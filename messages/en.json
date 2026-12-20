@@ -1129,6 +1129,7 @@
   "landing_phone_greeting": "Good morning",
   "landing_phone_due": "Due today",
   "landing_phone_continue": "Continue",
+  "landing_phone_all_topics": "All topics",
   "landing_faq_title": "Frequently asked questions",
   "landing_faq_lead": "Something still unclear? Write to {support}.",
   "landing_faq_cost_q": "What does {app} cost?",
