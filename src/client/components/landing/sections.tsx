@@ -4,6 +4,7 @@ import {
   ArrowDownUpIcon,
   BarChart3Icon,
   BellIcon,
+  ChevronRightIcon,
   Clock3Icon,
   FlagIcon,
   HomeIcon,
@@ -363,11 +364,10 @@ export function Topics() {
   )
 }
 
+// Three topics and a link to the rest: the phone keeps its height however many collections there are.
 const PHONE_TOPICS: [string, number][] = [
   ["geography", 64],
   ["mythology", 92],
-  ["space", 38],
-  ["chemistry", 10],
   ["numbers", 81],
 ]
 
@@ -413,7 +413,7 @@ function Phone() {
     <div
       role="img"
       aria-label={m.landing_phone_label(brand)}
-      className="relative h-[672px] w-[300px] rounded-[44px] border border-border-strong bg-background p-2.5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.5)]"
+      className="relative h-[610px] w-[300px] rounded-[44px] border border-border-strong bg-background p-2.5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.5)]"
     >
       <div className="flex h-full flex-col overflow-hidden rounded-[35px] border bg-background" aria-hidden="true">
         <div className="flex justify-between px-[22px] pt-3.5 pb-1.5 text-xs font-semibold">
@@ -445,6 +445,10 @@ function Phone() {
               </div>
             )
           })}
+          <span className="flex items-center justify-center gap-1 pt-0.5 text-[13px] font-medium text-brand-text">
+            {m.landing_phone_all_topics()}
+            <ChevronRightIcon className="size-3.5" />
+          </span>
         </div>
         <div className="flex justify-around border-t px-2 pt-2.5 pb-[18px] text-muted-foreground [&_svg]:size-5">
           <HomeIcon className="text-brand-text" />
