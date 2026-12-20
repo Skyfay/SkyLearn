@@ -54,6 +54,8 @@ export interface PublicConfig {
   registrationOpen: boolean
   /** New accounts confirm their address with a code by email; false on instances without mail. */
   emailCodes: boolean
+  /** A pull request preview: the sign-in page offers the test account. */
+  previewLogin?: boolean
 }
 
 export const configQuery = queryOptions({

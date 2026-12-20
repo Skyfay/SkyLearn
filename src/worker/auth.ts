@@ -41,6 +41,8 @@ import { sha256Hex } from "./auth/recovery-codes"
 import { skylearnAccount } from "./auth/skylearn-plugin"
 import { deviceCookieName, readDeviceToken, signInAlerts } from "./auth/sign-in-alerts"
 import { instanceFromEnv } from "./html"
+import { previewLoginEnabled } from "./preview/flag"
+import { previewLogin } from "./preview/login"
 
 // Better Auth, built per request because D1 is only reachable through the request's env.
 //
@@ -114,6 +116,8 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
   const isTestTurnstile = isLocal && /^[123]x0{20,}/.test(env.TURNSTILE_SECRET_KEY ?? "")
   // Checked here like the secrets above, so a broken mail setup fails loudly instead of losing codes.
   const emailCodes = readMailConfig(env as unknown as MailEnv).provider !== "none"
+  // Pull request previews only (preview/flag.ts).
+  const withPreviewLogin = previewLoginEnabled(env)
   // The auth epoch of the account a request acts for, read before any credential is checked.
   // Recovery and an email-code resume raise the epoch while they remove every sign-in method; a
   // session or method that this request creates under an older epoch is removed again, so a
@@ -328,7 +332,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         const policySession: PolicySession | null = current
           ? { restriction: (current.session as { restriction?: string | null }).restriction, createdAt: new Date(current.session.createdAt) }
           : null
-        const decision = checkEndpoint(ctx.path, ctx.body, policySession, { oidcProviders: oidcIds, emailCodes })
+        const decision = checkEndpoint(ctx.path, ctx.body, policySession, { oidcProviders: oidcIds, emailCodes, previewLogin: withPreviewLogin })
         if (!decision.allow) {
           throw new APIError(decision.status === 404 ? "NOT_FOUND" : decision.status === 401 ? "UNAUTHORIZED" : decision.status === 400 ? "BAD_REQUEST" : "FORBIDDEN", {
             message: decision.code.toLowerCase().replaceAll("_", " "),
@@ -565,6 +569,7 @@ export function createAuth({ env, prisma, background, request }: AuthDeps) {
         : []),
       skylearnAccount({ prisma, db: env.DB, secret, oidcProviders: oidcIds, adminUserIds, emailCodes }),
       ...(withOidc ? [oidc] : []),
+      ...(withPreviewLogin ? [previewLogin({ prisma, db: env.DB })] : []),
       // Last, after the two-factor plugin's hook (see auth/sign-in-alerts.ts).
       signInAlerts({
         env,

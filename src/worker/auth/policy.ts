@@ -46,6 +46,8 @@ export interface PolicyContext {
   oidcProviders: readonly string[]
   /** New accounts confirm their address with a code by email (MAIL_PROVIDER is not none). */
   emailCodes: boolean
+  /** A pull request preview with the test sign-in (src/worker/preview/flag.ts). */
+  previewLogin?: boolean
 }
 
 const withEmailCodes = (context: PolicyContext) => context.emailCodes
@@ -140,6 +142,9 @@ const rules: Record<string, EndpointRule> = {
   "/account/recovery-codes": { access: "session", fresh: true, bodyKeys: [] },
   "/account/appearance": { access: "session", bodyKeys: ["locale", "theme", "accent"] },
   "/account/recover": { access: "public", bodyKeys: ["email", "code"] },
+
+  // Pull request previews only (src/worker/preview/login.ts): sign in as the test account.
+  "/preview/sign-in": { access: "public", bodyKeys: [], enabled: (context) => context.previewLogin === true },
 }
 
 export type PolicyDecision = { allow: true } | { allow: false; status: 401 | 403 | 404 | 400; code: string }

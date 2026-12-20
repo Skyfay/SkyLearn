@@ -13,6 +13,7 @@ import { learning } from "./learning/routes"
 import { limiterKey } from "./limiter-key"
 import { emailCodesEnabled, type MailEnv } from "./mail/config"
 import { notifications } from "./notifications/routes"
+import { previewLoginEnabled } from "./preview/flag"
 import { profile } from "./profile/routes"
 
 /** The largest body of a request to /api/auth/* (passkey responses, the biggest, are a few KiB). */
@@ -112,6 +113,8 @@ app.get("/config", async (c) =>
       registrationOpen: await registrationOpen(c.env),
       // false: registration asks for no code (MAIL_PROVIDER none), see /account/register.
       emailCodes: emailCodesEnabled(c.env as unknown as MailEnv),
+      // A pull request preview: the sign-in page offers the test account (preview/flag.ts).
+      previewLogin: previewLoginEnabled(c.env),
     },
     200,
     {

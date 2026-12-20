@@ -74,6 +74,7 @@ export default defineConfig({
             { text: "Overview", link: "/developer-guide/" },
             { text: "Local setup", link: "/developer-guide/setup" },
             { text: "Documentation", link: "/developer-guide/docs" },
+            { text: "Pull request previews", link: "/developer-guide/previews" },
           ],
         },
       ],

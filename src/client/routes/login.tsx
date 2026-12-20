@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from "react"
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { FingerprintIcon, KeyRoundIcon } from "lucide-react"
+import { FingerprintIcon, FlaskConicalIcon, KeyRoundIcon } from "lucide-react"
 import { AuthShell, buttonClass, Divider, Field, FormError, inputClass } from "@/components/auth/auth-shell"
 import { Turnstile, type TurnstileHandle } from "@/components/auth/turnstile"
 import { Button } from "@/components/ui/button"
@@ -191,6 +191,7 @@ function SignIn({ target, initialError }: { target: string; initialError: string
         <p className="mt-1.5 text-sm text-muted-foreground">{m.auth_sign_in_lead()}</p>
       </div>
       <FormError>{error}</FormError>
+      {config?.previewLogin && <PreviewSignIn onDone={finish} onError={setError} />}
       <div className="flex flex-col gap-2.5">
         <ProviderButtons target={target} onError={setError} />
         <Button variant="outline" className={buttonClass} disabled={busy} onClick={signInWithPasskey}>
@@ -238,6 +239,28 @@ function SignIn({ target, initialError }: { target: string; initialError: string
           {m.auth_lost_access()}
         </Link>
       </div>
+    </div>
+  )
+}
+
+/** Pull request previews only: one click signs in a test admin with sample progress. */
+function PreviewSignIn({ onDone, onError }: { onDone: () => Promise<void>; onError: (message: string | null) => void }) {
+  const [busy, setBusy] = useState(false)
+  const signIn = async () => {
+    onError(null)
+    setBusy(true)
+    const { error } = await apiFetch<{ ok: true }>("/api/auth/preview/sign-in", { body: {} })
+    setBusy(false)
+    if (error) return onError(errorMessage(error))
+    await onDone()
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-brand-line bg-brand-soft p-3">
+      <Button className={buttonClass} disabled={busy} onClick={signIn} data-testid="preview-sign-in">
+        <FlaskConicalIcon aria-hidden="true" />
+        {m.auth_preview_sign_in()}
+      </Button>
+      <p className="text-[13px] text-muted-foreground">{m.auth_preview_note()}</p>
     </div>
   )
 }
