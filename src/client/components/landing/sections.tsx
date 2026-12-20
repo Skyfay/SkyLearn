@@ -267,6 +267,14 @@ const TOPICS = [
     packs: m.landing_topic_chem_packs,
     examples: m.landing_topic_chem_examples,
   },
+  {
+    id: "numbers",
+    title: m.landing_topic_math_title,
+    count: m.landing_topic_math_count,
+    text: m.landing_topic_math_text,
+    packs: m.landing_topic_math_packs,
+    examples: m.landing_topic_math_examples,
+  },
 ]
 
 export function Topics() {
@@ -309,7 +317,7 @@ export function Topics() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(entry.id)}
                 className={cn(
-                  "inline-flex h-[38px] flex-none items-center justify-center gap-2 rounded-[9px] px-3.5 text-sm font-medium text-muted-foreground transition-colors md:px-4",
+                  "inline-flex h-[38px] flex-none items-center justify-center gap-2 rounded-[9px] px-3.5 text-sm font-medium text-muted-foreground transition-colors last:col-span-2 md:px-4",
                   selected ? "bg-card text-foreground shadow-card" : "hover:text-foreground",
                 )}
               >
@@ -360,6 +368,7 @@ const PHONE_TOPICS: [string, number][] = [
   ["mythology", 92],
   ["space", 38],
   ["chemistry", 10],
+  ["numbers", 81],
 ]
 
 export function Mobile() {
@@ -404,7 +413,7 @@ function Phone() {
     <div
       role="img"
       aria-label={m.landing_phone_label(brand)}
-      className="relative h-[610px] w-[300px] rounded-[44px] border border-border-strong bg-background p-2.5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.5)]"
+      className="relative h-[672px] w-[300px] rounded-[44px] border border-border-strong bg-background p-2.5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.5)]"
     >
       <div className="flex h-full flex-col overflow-hidden rounded-[35px] border bg-background" aria-hidden="true">
         <div className="flex justify-between px-[22px] pt-3.5 pb-1.5 text-xs font-semibold">
