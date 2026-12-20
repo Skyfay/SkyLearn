@@ -65,6 +65,7 @@ model User {
   personalBests       PersonalBest[]
   learnChoices        LearnChoice[]
   pinnedPacks         PinnedPack[]
+  seenPacks           SeenPack[]
   notificationSetting NotificationSetting?
   publicProfile       PublicProfile?
   pushSubscriptions   PushSubscription[]
@@ -353,6 +354,20 @@ model PinnedPack {
 
   @@id([userId, packId])
   @@map("pinned_pack")
+}
+
+/// The packs a learner has been told about ("What's new"), with the number of items the pack had
+/// then. A pack missing here is new to them; a pack with more items now has grown. An account
+/// without any row has never been checked: its first check records the content it starts with.
+model SeenPack {
+  userId    String   @map("user_id")
+  packId    String   @map("pack_id")
+  itemCount Int      @map("item_count")
+  seenAt    DateTime @default(now()) @map("seen_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, packId])
+  @@map("seen_pack")
 }
 
 /// Every admin action (who, what, when, on whom). No foreign keys, so the log outlives deleted
