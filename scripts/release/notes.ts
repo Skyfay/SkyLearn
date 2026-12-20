@@ -3,6 +3,20 @@
 
 export type Bump = "major" | "minor" | "patch"
 
+/**
+ * The pull request body without HTML comments (the template's hints). Repeated until nothing is
+ * left, so a comment hidden inside another one (`<!-<!-- -->- -->`) cannot survive the removal.
+ */
+export function withoutComments(body: string): string {
+  let text = body
+  for (;;) {
+    const next = text.replace(/<!--[\s\S]*?-->/g, "")
+    if (next === text) return text
+    text = next
+  }
+}
+
+
 export type Category = {
   label: string
   title: string
@@ -90,7 +104,7 @@ export function labelProblem(labels: string[], config: ChangelogConfig, body: st
  */
 export function changelogSection(body: string | null): string[] {
   if (!body) return []
-  const lines = body.replace(/<!--[\s\S]*?-->/g, "").split(/\r?\n/)
+  const lines = withoutComments(body).split(/\r?\n/)
   const start = lines.findIndex((line) => /^#{2,6}\s+changelog\s*$/i.test(line.trim()))
   if (start < 0) return []
   const entries: string[] = []
@@ -105,7 +119,7 @@ export function changelogSection(body: string | null): string[] {
 /** The lines under a heading of the description (`## <name>`), up to the next heading, without comments. */
 function sectionLines(body: string | null, heading: RegExp): string[] | null {
   if (!body) return null
-  const lines = body.replace(/<!--[\s\S]*?-->/g, "").split(/\r?\n/)
+  const lines = withoutComments(body).split(/\r?\n/)
   const start = lines.findIndex((line) => {
     const m = /^#{2,6}\s+(.+?)\s*$/.exec(line.trim())
     return m !== null && heading.test(m[1])
@@ -140,7 +154,7 @@ export function notices(prs: PullRequest[]): string[] {
 /** `Reported-by: @a, @b` lines in the pull request body (for example a security report), as logins. */
 export function reportedBy(body: string | null): string[] {
   if (!body) return []
-  const text = body.replace(/<!--[\s\S]*?-->/g, "")
+  const text = withoutComments(body)
   return [...text.matchAll(/^\s*reported-by:\s*(.+)$/gim)].flatMap((m) => [...m[1].matchAll(/@([\w-]+(?:\[bot\])?)/g)].map((u) => u[1]))
 }
 
