@@ -137,6 +137,8 @@ const groups: [string, () => string][] = [
   ["world", m.group_world],
   ["switzerland", m.group_switzerland],
   ["germany", m.group_germany],
+  ["austria", m.group_austria],
+  ["united-states", m.group_united_states],
   ["greek", m.group_greek],
   ["planets", m.group_planets],
   ["moons", m.group_moons],

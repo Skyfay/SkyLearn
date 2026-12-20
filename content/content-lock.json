@@ -1,5 +1,28 @@
 {
   "datasets": {
+    "austrian-states": {
+      "version": 1,
+      "hash": "d3d97190cf513fdc",
+      "items": [
+        "b",
+        "k",
+        "noe",
+        "ooe",
+        "s",
+        "st",
+        "t",
+        "v",
+        "w"
+      ],
+      "exercises": [
+        "arms-on-map",
+        "arms-to-name",
+        "locate-region",
+        "name-to-arms",
+        "region-capital-on-map",
+        "region-to-capital"
+      ]
+    },
     "countries": {
       "version": 2,
       "hash": "483c79bcab0d0836",
@@ -3738,6 +3761,70 @@
       ],
       "exercises": [
         "product"
+      ]
+    },
+    "us-states": {
+      "version": 1,
+      "hash": "a45c5ff93ae73826",
+      "items": [
+        "ak",
+        "al",
+        "ar",
+        "az",
+        "ca",
+        "co",
+        "ct",
+        "de",
+        "fl",
+        "ga",
+        "hi",
+        "ia",
+        "id",
+        "il",
+        "in",
+        "ks",
+        "ky",
+        "la",
+        "ma",
+        "md",
+        "me",
+        "mi",
+        "mn",
+        "mo",
+        "ms",
+        "mt",
+        "nc",
+        "nd",
+        "ne",
+        "nh",
+        "nj",
+        "nm",
+        "nv",
+        "ny",
+        "oh",
+        "ok",
+        "or",
+        "pa",
+        "ri",
+        "sc",
+        "sd",
+        "tn",
+        "tx",
+        "ut",
+        "va",
+        "vt",
+        "wa",
+        "wi",
+        "wv",
+        "wy"
+      ],
+      "exercises": [
+        "flag-on-map",
+        "flag-to-name",
+        "locate-region",
+        "name-to-flag",
+        "region-capital-on-map",
+        "region-to-capital"
       ]
     }
   }

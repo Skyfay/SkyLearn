@@ -1,0 +1,58 @@
+{
+  "$schema": "../../schemas/similar.schema.json",
+  "groups": {
+    "flag": [
+      [
+        "id",
+        "ks",
+        "mt",
+        "or",
+        "sd",
+        "wi"
+      ],
+      [
+        "ky",
+        "mi",
+        "nd",
+        "ne",
+        "nh",
+        "ny",
+        "pa",
+        "vt",
+        "va",
+        "wa"
+      ],
+      [
+        "me",
+        "ma",
+        "mn",
+        "wy"
+      ],
+      [
+        "al",
+        "fl"
+      ],
+      [
+        "nc",
+        "tx",
+        "ga"
+      ],
+      [
+        "ar",
+        "ms",
+        "mo",
+        "tn"
+      ],
+      [
+        "az",
+        "nm",
+        "co"
+      ],
+      [
+        "ri",
+        "nj",
+        "de"
+      ]
+    ]
+  }
+}

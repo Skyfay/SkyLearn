@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "b": {
+      "name": "Burgenland",
+      "capital": "Eisenstadt"
+    },
+    "k": {
+      "name": "Kärnten",
+      "capital": "Klagenfurt",
+      "aliases": {
+        "capital": [
+          "Klagenfurt am Wörthersee"
+        ]
+      }
+    },
+    "noe": {
+      "name": "Niederösterreich",
+      "capital": "St. Pölten",
+      "aliases": {
+        "capital": [
+          "Sankt Pölten"
+        ]
+      }
+    },
+    "ooe": {
+      "name": "Oberösterreich",
+      "capital": "Linz"
+    },
+    "s": {
+      "name": "Salzburg",
+      "capital": "Salzburg"
+    },
+    "st": {
+      "name": "Steiermark",
+      "capital": "Graz"
+    },
+    "t": {
+      "name": "Tirol",
+      "capital": "Innsbruck"
+    },
+    "v": {
+      "name": "Vorarlberg",
+      "capital": "Bregenz"
+    },
+    "w": {
+      "name": "Wien",
+      "capital": "Wien"
+    }
+  }
+}

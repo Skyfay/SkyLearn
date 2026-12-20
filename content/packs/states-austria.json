@@ -1,0 +1,30 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "states-austria",
+  "dataset": "austrian-states",
+  "title": {
+    "en": "States of Austria",
+    "de": "Bundesländer Österreichs"
+  },
+  "shortTitle": {
+    "en": "States",
+    "de": "Bundesländer"
+  },
+  "collection": "regions",
+  "group": "austria",
+  "exercises": [
+    {
+      "id": "locate-region",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "austria"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "ak": {
+      "name": "Alaska",
+      "capital": "Juneau"
+    },
+    "al": {
+      "name": "Alabama",
+      "capital": "Montgomery"
+    },
+    "ar": {
+      "name": "Arkansas",
+      "capital": "Little Rock"
+    },
+    "az": {
+      "name": "Arizona",
+      "capital": "Phoenix"
+    },
+    "ca": {
+      "name": "California",
+      "capital": "Sacramento"
+    },
+    "co": {
+      "name": "Colorado",
+      "capital": "Denver"
+    },
+    "ct": {
+      "name": "Connecticut",
+      "capital": "Hartford"
+    },
+    "de": {
+      "name": "Delaware",
+      "capital": "Dover"
+    },
+    "fl": {
+      "name": "Florida",
+      "capital": "Tallahassee"
+    },
+    "ga": {
+      "name": "Georgia",
+      "capital": "Atlanta"
+    },
+    "hi": {
+      "name": "Hawaii",
+      "capital": "Honolulu"
+    },
+    "ia": {
+      "name": "Iowa",
+      "capital": "Des Moines"
+    },
+    "id": {
+      "name": "Idaho",
+      "capital": "Boise"
+    },
+    "il": {
+      "name": "Illinois",
+      "capital": "Springfield"
+    },
+    "in": {
+      "name": "Indiana",
+      "capital": "Indianapolis"
+    },
+    "ks": {
+      "name": "Kansas",
+      "capital": "Topeka"
+    },
+    "ky": {
+      "name": "Kentucky",
+      "capital": "Frankfort"
+    },
+    "la": {
+      "name": "Louisiana",
+      "capital": "Baton Rouge"
+    },
+    "ma": {
+      "name": "Massachusetts",
+      "capital": "Boston"
+    },
+    "md": {
+      "name": "Maryland",
+      "capital": "Annapolis"
+    },
+    "me": {
+      "name": "Maine",
+      "capital": "Augusta"
+    },
+    "mi": {
+      "name": "Michigan",
+      "capital": "Lansing"
+    },
+    "mn": {
+      "name": "Minnesota",
+      "capital": "Saint Paul",
+      "aliases": {
+        "capital": [
+          "St. Paul"
+        ]
+      },
+      "hint": "Saint Paul forms the Twin Cities with Minneapolis, the larger of the two."
+    },
+    "mo": {
+      "name": "Missouri",
+      "capital": "Jefferson City"
+    },
+    "ms": {
+      "name": "Mississippi",
+      "capital": "Jackson"
+    },
+    "mt": {
+      "name": "Montana",
+      "capital": "Helena"
+    },
+    "nc": {
+      "name": "North Carolina",
+      "capital": "Raleigh"
+    },
+    "nd": {
+      "name": "North Dakota",
+      "capital": "Bismarck"
+    },
+    "ne": {
+      "name": "Nebraska",
+      "capital": "Lincoln"
+    },
+    "nh": {
+      "name": "New Hampshire",
+      "capital": "Concord"
+    },
+    "nj": {
+      "name": "New Jersey",
+      "capital": "Trenton"
+    },
+    "nm": {
+      "name": "New Mexico",
+      "capital": "Santa Fe"
+    },
+    "nv": {
+      "name": "Nevada",
+      "capital": "Carson City"
+    },
+    "ny": {
+      "name": "New York",
+      "capital": "Albany"
+    },
+    "oh": {
+      "name": "Ohio",
+      "capital": "Columbus"
+    },
+    "ok": {
+      "name": "Oklahoma",
+      "capital": "Oklahoma City"
+    },
+    "or": {
+      "name": "Oregon",
+      "capital": "Salem"
+    },
+    "pa": {
+      "name": "Pennsylvania",
+      "capital": "Harrisburg"
+    },
+    "ri": {
+      "name": "Rhode Island",
+      "capital": "Providence"
+    },
+    "sc": {
+      "name": "South Carolina",
+      "capital": "Columbia"
+    },
+    "sd": {
+      "name": "South Dakota",
+      "capital": "Pierre"
+    },
+    "tn": {
+      "name": "Tennessee",
+      "capital": "Nashville"
+    },
+    "tx": {
+      "name": "Texas",
+      "capital": "Austin"
+    },
+    "ut": {
+      "name": "Utah",
+      "capital": "Salt Lake City"
+    },
+    "va": {
+      "name": "Virginia",
+      "capital": "Richmond"
+    },
+    "vt": {
+      "name": "Vermont",
+      "capital": "Montpelier"
+    },
+    "wa": {
+      "name": "Washington",
+      "capital": "Olympia",
+      "aliases": {
+        "name": [
+          "Washington State"
+        ]
+      },
+      "hint": "The state in the north-west, not Washington, D.C., the capital of the country."
+    },
+    "wi": {
+      "name": "Wisconsin",
+      "capital": "Madison"
+    },
+    "wv": {
+      "name": "West Virginia",
+      "capital": "Charleston"
+    },
+    "wy": {
+      "name": "Wyoming",
+      "capital": "Cheyenne"
+    }
+  }
+}

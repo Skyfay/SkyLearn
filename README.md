@@ -64,7 +64,7 @@ Use it on [skylearn.app](https://skylearn.app), the official instance, or run yo
 | Topic | Packs |
 | :--- | :--- |
 | Geography | Countries, flags and capitals of the world and of every continent |
-| Regions | Switzerland: cantons, cantonal capitals, coats of arms. Germany: states, state capitals, big cities, coats of arms |
+| Regions | Switzerland: cantons, cantonal capitals, coats of arms. Germany: states, state capitals, big cities, coats of arms. Austria: states, state capitals, coats of arms. United States: states, state capitals, flags |
 | Chemistry | The periodic table: the first 20 elements, up to krypton, everyday metals, all 118 elements |
 | Space | The order of the planets, planet profiles, the major moons |
 | Mythology | The major Greek gods |

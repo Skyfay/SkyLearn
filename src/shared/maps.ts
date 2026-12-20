@@ -33,8 +33,11 @@ export interface MapSpec {
   points?: string[]
 }
 
-/** Subdivision sources: geoBoundaries ADM1 snapshots of one country, see scripts/maps/build.ts. */
-export type SubdivisionSource = "switzerland" | "germany"
+/**
+ * Subdivision sources: geoBoundaries ADM1 snapshots or Natural Earth's Admin 1 units of one
+ * country, see scripts/maps/build.ts.
+ */
+export type SubdivisionSource = "switzerland" | "germany" | "united-states" | "austria"
 
 export const MAP_SPECS: Record<string, MapSpec> = {
   // Europe as in the GeoGuessr (Seterra) quiz: Iceland to the Urals' foot, Cyprus included.
@@ -93,6 +96,20 @@ export const MAP_SPECS: Record<string, MapSpec> = {
     simplify: "interval=500",
     subdivisions: "germany",
     points: ["german-cities"],
+  },
+  // The 50 states (Natural Earth); Alaska and Hawaii are moved into the Pacific off California.
+  "united-states": {
+    view: [[-133, 20.5], [-66.5, 49.5]],
+    rotate: [97, -38],
+    simplify: "interval=4000",
+    subdivisions: "united-states",
+  },
+  // The 9 states (Natural Earth).
+  austria: {
+    view: [[9.25, 46.3], [17.45, 49.1]],
+    rotate: [-13.35, -47.7],
+    simplify: "interval=400",
+    subdivisions: "austria",
   },
 }
 

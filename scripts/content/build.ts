@@ -233,7 +233,8 @@ function writeIfChanged(file: string, text: string, written: string[], root: str
  *   content/files/map-<id>.<h>.json         a map (TopoJSON with labels and dots)
  *   content/files/outlines.<h>.json         the outline of each map's region, for the topic cards
  *   flags/<key>.<h>.svg                     the flags the datasets use
- *   images/<dataset>/<key>.<h>.svg          other images from content/images/ (coats of arms)
+ *   flags/<dataset>/<key>.<h>.svg           flags from content/images/ (US states), in their own proportions
+ *   images/<dataset>/<key>.<h>.svg          coats of arms from content/images/
  */
 function writeOutput(root: string, outDir: string, raw: RawContent, content: ValidatedContent, lock: ContentLock, written: string[]) {
   const filesDir = path.join(outDir, OUTPUT_FILES)
@@ -262,11 +263,14 @@ function writeOutput(root: string, outDir: string, raw: RawContent, content: Val
       images[name] = {}
       for (const item of data.items) {
         const file = fs.readFileSync(imageFile(root, property.source, id, item.key))
-        // Flags keep their place under flags/; other images live per dataset (keys repeat across datasets).
+        // Flags of flag-icons keep their place under flags/; other flags (in their own proportions)
+        // and coats of arms live per dataset under flags/ and images/ (keys repeat across datasets).
         images[name][item.key] =
           property.source === "flag-icons"
             ? emit(flagsDir, OUTPUT_FLAGS, item.key, "svg", file)
-            : emit(path.join(imagesDir, id), `${OUTPUT_IMAGES}/${id}`, item.key, "svg", file)
+            : name === "arms"
+              ? emit(path.join(imagesDir, id), `${OUTPUT_IMAGES}/${id}`, item.key, "svg", file)
+              : emit(path.join(flagsDir, id), `${OUTPUT_FLAGS}/${id}`, item.key, "svg", file)
       }
     }
 

@@ -1,0 +1,273 @@
+{
+  "$schema": "../../../schemas/i18n.schema.json",
+  "items": {
+    "ak": {
+      "name": "Alaska",
+      "capital": "Juneau"
+    },
+    "al": {
+      "name": "Alabama",
+      "capital": "Montgomery"
+    },
+    "ar": {
+      "name": "Arkansas",
+      "capital": "Little Rock"
+    },
+    "az": {
+      "name": "Arizona",
+      "capital": "Phoenix"
+    },
+    "ca": {
+      "name": "Kalifornien",
+      "capital": "Sacramento",
+      "aliases": {
+        "name": [
+          "California"
+        ]
+      }
+    },
+    "co": {
+      "name": "Colorado",
+      "capital": "Denver"
+    },
+    "ct": {
+      "name": "Connecticut",
+      "capital": "Hartford"
+    },
+    "de": {
+      "name": "Delaware",
+      "capital": "Dover"
+    },
+    "fl": {
+      "name": "Florida",
+      "capital": "Tallahassee"
+    },
+    "ga": {
+      "name": "Georgia",
+      "capital": "Atlanta"
+    },
+    "hi": {
+      "name": "Hawaii",
+      "capital": "Honolulu",
+      "aliases": {
+        "name": [
+          "Hawai‘i"
+        ]
+      }
+    },
+    "ia": {
+      "name": "Iowa",
+      "capital": "Des Moines"
+    },
+    "id": {
+      "name": "Idaho",
+      "capital": "Boise"
+    },
+    "il": {
+      "name": "Illinois",
+      "capital": "Springfield"
+    },
+    "in": {
+      "name": "Indiana",
+      "capital": "Indianapolis"
+    },
+    "ks": {
+      "name": "Kansas",
+      "capital": "Topeka"
+    },
+    "ky": {
+      "name": "Kentucky",
+      "capital": "Frankfort"
+    },
+    "la": {
+      "name": "Louisiana",
+      "capital": "Baton Rouge"
+    },
+    "ma": {
+      "name": "Massachusetts",
+      "capital": "Boston"
+    },
+    "md": {
+      "name": "Maryland",
+      "capital": "Annapolis"
+    },
+    "me": {
+      "name": "Maine",
+      "capital": "Augusta"
+    },
+    "mi": {
+      "name": "Michigan",
+      "capital": "Lansing"
+    },
+    "mn": {
+      "name": "Minnesota",
+      "capital": "Saint Paul",
+      "aliases": {
+        "capital": [
+          "St. Paul"
+        ]
+      },
+      "hint": "Saint Paul bildet mit dem grösseren Minneapolis die «Twin Cities»."
+    },
+    "mo": {
+      "name": "Missouri",
+      "capital": "Jefferson City"
+    },
+    "ms": {
+      "name": "Mississippi",
+      "capital": "Jackson"
+    },
+    "mt": {
+      "name": "Montana",
+      "capital": "Helena"
+    },
+    "nc": {
+      "name": "North Carolina",
+      "capital": "Raleigh",
+      "aliases": {
+        "name": [
+          "Nord-Carolina",
+          "Nordkarolina"
+        ]
+      }
+    },
+    "nd": {
+      "name": "North Dakota",
+      "capital": "Bismarck",
+      "aliases": {
+        "name": [
+          "Nord-Dakota",
+          "Norddakota"
+        ]
+      }
+    },
+    "ne": {
+      "name": "Nebraska",
+      "capital": "Lincoln"
+    },
+    "nh": {
+      "name": "New Hampshire",
+      "capital": "Concord"
+    },
+    "nj": {
+      "name": "New Jersey",
+      "capital": "Trenton"
+    },
+    "nm": {
+      "name": "New Mexico",
+      "capital": "Santa Fe",
+      "aliases": {
+        "name": [
+          "Neumexiko",
+          "Neu-Mexiko"
+        ]
+      }
+    },
+    "nv": {
+      "name": "Nevada",
+      "capital": "Carson City"
+    },
+    "ny": {
+      "name": "New York",
+      "capital": "Albany"
+    },
+    "oh": {
+      "name": "Ohio",
+      "capital": "Columbus"
+    },
+    "ok": {
+      "name": "Oklahoma",
+      "capital": "Oklahoma City"
+    },
+    "or": {
+      "name": "Oregon",
+      "capital": "Salem"
+    },
+    "pa": {
+      "name": "Pennsylvania",
+      "capital": "Harrisburg",
+      "aliases": {
+        "name": [
+          "Pennsylvanien"
+        ]
+      }
+    },
+    "ri": {
+      "name": "Rhode Island",
+      "capital": "Providence"
+    },
+    "sc": {
+      "name": "South Carolina",
+      "capital": "Columbia",
+      "aliases": {
+        "name": [
+          "Süd-Carolina",
+          "Südkarolina"
+        ]
+      }
+    },
+    "sd": {
+      "name": "South Dakota",
+      "capital": "Pierre",
+      "aliases": {
+        "name": [
+          "Süd-Dakota",
+          "Süddakota"
+        ]
+      }
+    },
+    "tn": {
+      "name": "Tennessee",
+      "capital": "Nashville"
+    },
+    "tx": {
+      "name": "Texas",
+      "capital": "Austin"
+    },
+    "ut": {
+      "name": "Utah",
+      "capital": "Salt Lake City"
+    },
+    "va": {
+      "name": "Virginia",
+      "capital": "Richmond",
+      "aliases": {
+        "name": [
+          "Virginien"
+        ]
+      }
+    },
+    "vt": {
+      "name": "Vermont",
+      "capital": "Montpelier"
+    },
+    "wa": {
+      "name": "Washington",
+      "capital": "Olympia",
+      "aliases": {
+        "name": [
+          "Bundesstaat Washington"
+        ]
+      },
+      "hint": "Der Bundesstaat im Nordwesten, nicht Washington, D.C., die Hauptstadt des Landes."
+    },
+    "wi": {
+      "name": "Wisconsin",
+      "capital": "Madison"
+    },
+    "wv": {
+      "name": "West Virginia",
+      "capital": "Charleston",
+      "aliases": {
+        "name": [
+          "West-Virginia",
+          "Westvirginien"
+        ]
+      }
+    },
+    "wy": {
+      "name": "Wyoming",
+      "capital": "Cheyenne"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "capitals-austria",
+  "dataset": "austrian-states",
+  "title": {
+    "en": "State capitals of Austria",
+    "de": "Landeshauptstädte Österreichs"
+  },
+  "shortTitle": {
+    "en": "Capitals",
+    "de": "Hauptstädte"
+  },
+  "description": {
+    "en": "Vienna is a state of its own and its own capital, so it is left out.",
+    "de": "Wien ist ein eigenes Bundesland und seine eigene Hauptstadt, darum fehlt es hier."
+  },
+  "collection": "regions",
+  "group": "austria",
+  "filter": {
+    "exclude": [
+      "w"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "region-to-capital",
+      "prompt": "name",
+      "answer": "capital",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "region-capital-on-map",
+      "prompt": "capital",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "austria"
+          }
+        }
+      ]
+    }
+  ]
+}

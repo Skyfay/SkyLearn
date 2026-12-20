@@ -1,0 +1,30 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "states-united-states",
+  "dataset": "us-states",
+  "title": {
+    "en": "States of the United States",
+    "de": "Bundesstaaten der USA"
+  },
+  "shortTitle": {
+    "en": "States",
+    "de": "Bundesstaaten"
+  },
+  "collection": "regions",
+  "group": "united-states",
+  "exercises": [
+    {
+      "id": "locate-region",
+      "prompt": "name",
+      "answer": "shape",
+      "modules": [
+        {
+          "type": "map-tap",
+          "config": {
+            "map": "united-states"
+          }
+        }
+      ]
+    }
+  ]
+}
