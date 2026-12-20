@@ -4,12 +4,11 @@ import { GitHubMark } from "@/components/layout/instance-links"
 import { Button } from "@/components/ui/button"
 import { m } from "@/paraglide/messages.js"
 import { DOCS, LICENSE, SOURCE_CODE } from "@shared/open-source"
-import { split } from "./text"
 
 // The "Open source & self-hosting" section of the landing page: six cards (source code, running
-// your own instance, learning packs, translations, issues, licence), each with a short sample, and
-// the stack the app runs on. Links into the repository appear once it is public
-// (SOURCE_CODE.public), links into the documentation once it is online (DOCS.available).
+// your own instance, learning packs, translations, issues, licence), each with a short sample.
+// Links into the repository appear once it is public (SOURCE_CODE.public), links into the
+// documentation once it is online (DOCS.available).
 
 export function OpenSource() {
   const docs = DOCS.available ? DOCS.url : null
@@ -83,18 +82,6 @@ export function OpenSource() {
               linkLabel={m.landing_oss_license_link()}
             />
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] border bg-card px-6 py-5 shadow-card" data-testid="landing-stack">
-          <span className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{m.landing_oss_stack()}</span>
-          <ul className="flex flex-1 flex-wrap gap-2">
-            {split(m.landing_oss_stack_items()).map((item) => (
-              <li key={item} className="inline-flex h-7 items-center rounded-lg border bg-muted px-2.5 text-[13px]">
-                {item}
-              </li>
-            ))}
-          </ul>
-          {LICENSE && <span className="text-sm text-muted-foreground">{LICENSE}</span>}
         </div>
       </div>
     </section>
