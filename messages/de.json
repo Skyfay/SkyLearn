@@ -1158,6 +1158,7 @@
   "landing_footer_sponsor": "Sponsern",
   "landing_footer_operator": "Ein Projekt von",
   "landing_footer_copyright": "© {year} {app}",
+  "landing_footer_version": "v{version}",
   "landing_float_next_prefix": "Nächste Runde in",
   "landing_float_next_value": "4 Tagen",
   "collection_regions": "Regionen",
