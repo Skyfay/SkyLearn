@@ -167,12 +167,12 @@ export type Renames = z.output<typeof renamesSchema>
  * loosely: the build writes it, the content check only needs its keys.
  */
 const lonLat = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)])
-// A view may run past 180° east to cross the antimeridian, or start at -360° (the sky, centred on -180°).
-const viewCorner = z.tuple([z.number().min(-360).max(360), z.number().min(-90).max(90)])
+// A view may run past 180° east to cross the antimeridian.
+const viewCorner = z.tuple([z.number().min(-180).max(360), z.number().min(-90).max(90)])
 export const mapFileSchema = z.object({
   id: idSchema,
   source: z.string(),
-  projection: z.enum(["azimuthal", "equal-earth"]).optional(),
+  projection: z.enum(["azimuthal", "equal-earth", "hemispheres"]).optional(),
   rotate: z.tuple([z.number(), z.number()]),
   view: z.tuple([viewCorner, viewCorner]),
   labels: z.record(z.string(), lonLat),

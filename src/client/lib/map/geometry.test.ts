@@ -1,6 +1,6 @@
 import { geoContains } from "d3-geo"
 import { describe, expect, it } from "vitest"
-import type { MapFile } from "@shared/maps"
+import { HEMISPHERE_REACH, hemisphereDiscs, type MapFile } from "@shared/maps"
 import europe from "../../../../content/maps/europe.json?raw"
 import germanyRaw from "../../../../content/maps/germany.json?raw"
 import switzerlandRaw from "../../../../content/maps/switzerland.json?raw"
@@ -124,12 +124,40 @@ describe("the sky map", () => {
     }
   })
 
-  it("shows the sky from below: Orion's Betelgeuse east of Rigel is left of it, and draws stars and stick figures", () => {
-    // Betelgeuse at 5h 55m, Rigel at 5h 14m: a larger right ascension is further left.
-    const betelgeuse = sky.projection([-88.79, 7.41])!
-    const rigel = sky.projection([-78.63, -8.2])!
-    expect(betelgeuse[0]).toBeLessThan(rigel[0])
-    expect(hitTest(sky, betelgeuse, 1, new Set(["ori"]))).toEqual({ kind: "hit", key: "ori" })
+  it("shows the north on the left and the south on the right, each constellation whole in its disc", () => {
+    const [north, south] = hemisphereDiscs(JSON.parse(skyRaw) as MapFile)
+    expect(sky.byKey.get("uma")!.label![0]).toBeLessThan(sky.width / 2)
+    expect(sky.byKey.get("cru")!.label![0]).toBeGreaterThan(sky.width / 2)
+    for (const shape of sky.shapes) {
+      const disc = shape.label![0] < sky.width / 2 ? north : south
+      const lats = JSON.stringify(shape.feature.geometry).match(/-?\d+(\.\d+)?(?=\])/g)!.map(Number)
+      if (disc.north) expect(Math.min(...lats), shape.key).toBeGreaterThanOrEqual(-HEMISPHERE_REACH)
+      else expect(Math.max(...lats), shape.key).toBeLessThanOrEqual(HEMISPHERE_REACH)
+    }
+    // No outline leaves its disc (a border on the rim makes d3's clipping close a ring outside it).
+    for (const shape of sky.shapes) {
+      for (const [, x, y] of shape.d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)) {
+        const inside = [north, south].some((disc) => Math.hypot(Number(x) - disc.centre[0], Number(y) - disc.centre[1]) <= disc.radius + 0.5)
+        expect(inside, `${shape.key} ${x},${y}`).toBe(true)
+      }
+    }
+    // Between the discs is nothing to tap.
+    expect(sky.projection.invert!([sky.width / 2, sky.height / 2])).toBeNull()
+  })
+
+  it("shows the sky from below and draws stars and stick figures", () => {
+    // Seen from below, Orion's Betelgeuse is upper left, Bellatrix upper right, Rigel lower right:
+    // the triangle turns clockwise on screen (y down), in both discs.
+    const stars: [number, number][] = [
+      [-88.79, 7.41],
+      [-81.28, 6.35],
+      [-78.63, -8.2],
+    ]
+    for (const disc of hemisphereDiscs(JSON.parse(skyRaw) as MapFile)) {
+      const [b, bel, r] = stars.map((star) => disc.projection(star)!)
+      expect((bel[0] - b[0]) * (r[1] - b[1]) - (bel[1] - b[1]) * (r[0] - b[0])).toBeGreaterThan(0)
+    }
+    expect(hitTest(sky, sky.projection(stars[0])!, 1, new Set(["ori"]))).toEqual({ kind: "hit", key: "ori" })
     expect(sky.sky?.lines).not.toBe("")
     expect(sky.sky?.stars.length).toBeGreaterThan(3)
   })
