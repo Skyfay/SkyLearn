@@ -81,12 +81,26 @@ describe("content", () => {
     const cantons = content.datasets["swiss-cantons"].i18n.de.items
     expect(cantons.vs).toMatchObject({ name: "Wallis", capital: "Sitten" })
     expect(content.datasets["german-states"].i18n.de.items.ni.capital).toBe("Hannover")
-    for (const id of ["swiss-cantons", "german-states", "german-cities"]) {
+    for (const id of ["swiss-cantons", "german-states", "german-cities", "us-states", "austrian-states"]) {
       for (const text of Object.values(content.datasets[id].i18n)) {
         const names = Object.values(text.items).map((entry) => entry.name.toLowerCase())
         expect(new Set(names).size, id).toBe(names.length)
       }
     }
+  })
+
+  it("has the 50 US states and the 9 Austrian states with their capitals", () => {
+    const keys = (id: string) => content.packs.find((entry) => entry.id === id)!.items
+    expect(keys("states-united-states")).toHaveLength(50)
+    expect(keys("states-united-states")).not.toContain("dc")
+    expect(keys("capitals-united-states")).toHaveLength(50)
+    expect(keys("flags-united-states")).toHaveLength(50)
+    expect(keys("states-austria")).toHaveLength(9)
+    // Vienna is its own capital and stays out of the capitals pack.
+    expect(keys("capitals-austria")).toHaveLength(8)
+    expect(keys("capitals-austria")).not.toContain("w")
+    expect(content.datasets["austrian-states"].i18n.de.items.noe).toMatchObject({ name: "Niederösterreich", capital: "St. Pölten" })
+    expect(content.datasets["us-states"].i18n.de.items.ca.name).toBe("Kalifornien")
   })
 })
 

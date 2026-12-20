@@ -2,7 +2,7 @@ import { createHash } from "node:crypto"
 import fs from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
-import { geoArea, geoCentroid, geoContains, geoPath, type GeoProjection } from "d3-geo"
+import { geoArea, geoAzimuthalEqualArea, geoCentroid, geoContains, geoPath, type GeoProjection } from "d3-geo"
 import type { Feature, FeatureCollection, Geometry } from "geojson"
 import { feature } from "topojson-client"
 import type { GeometryCollection, Topology } from "topojson-specification"
@@ -26,25 +26,65 @@ const NE_SHA256 = "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f
 const NE_LAKES_URL = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_VERSION}/geojson/ne_10m_lakes.geojson`
 const NE_LAKES_SHA256 = "2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9"
 
+/** Admin 1 units (1:10m): the states of countries without a geoBoundaries source here. */
+const NE_ADMIN1_URL = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_VERSION}/geojson/ne_10m_admin_1_states_provinces.geojson`
+const NE_ADMIN1_SHA256 = "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5"
+
 /**
- * geoBoundaries gbOpen ADM1 snapshots (pinned by commit) and the licence of the data behind them;
- * the attribution goes into the map file and the app shows it on the map.
+ * A unit moved and scaled into the map's frame, the way maps of the United States show Alaska
+ * and Hawaii: projected around its own `centre` at `scale` times the map's scale and put down at
+ * `at` (both [longitude, latitude]). The app sees the moved shape in degrees like any other.
+ */
+type Inset = { centre: [number, number]; at: [number, number]; scale: number }
+
+type Subdivisions = {
+  /** ISO 3166-1 alpha-2 of the country; units are named by their ISO 3166-2 code without it. */
+  iso: string
+  /** geoBoundaries gbOpen ADM1 snapshot (pinned by commit), or Natural Earth's Admin 1 units. */
+  from: { geoboundaries: string; sha256: string } | "natural-earth"
+  source: string
+  /** Credit line the app shows, where the data's licence asks for one. */
+  attribution?: string
+  /** Item keys for codes that are no words (Austria's states are AT-1 to AT-9); else the lower case code. */
+  keys?: Record<string, string>
+  /** Codes left out (background land), such as a capital district that is no state. */
+  skip?: string[]
+  insets?: Record<string, Inset>
+}
+
+/**
+ * The sources of the subdivision maps and the licence of the data behind them; the attribution
+ * goes into the map file and the app shows it on the map.
  */
 const GB_SNAPSHOT = "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen"
-const SUBDIVISIONS: Record<SubdivisionSource, { iso: string; url: string; sha256: string; source: string; attribution: string }> = {
+const SUBDIVISIONS: Record<SubdivisionSource, Subdivisions> = {
   switzerland: {
     iso: "CH",
-    url: `${GB_SNAPSHOT}/CHE/ADM1/geoBoundaries-CHE-ADM1.geojson`,
-    sha256: "c1933d4f011b7b008b573a5aa0a7e32a9c96eb5be7d7a761c78206a02f553887",
+    from: { geoboundaries: `${GB_SNAPSHOT}/CHE/ADM1/geoBoundaries-CHE-ADM1.geojson`, sha256: "c1933d4f011b7b008b573a5aa0a7e32a9c96eb5be7d7a761c78206a02f553887" },
     source: "swisstopo swissBOUNDARIES3D 2022 via geoBoundaries (cantons), Natural Earth v5.1.2 (countries)",
     attribution: "© swisstopo",
   },
   germany: {
     iso: "DE",
-    url: `${GB_SNAPSHOT}/DEU/ADM1/geoBoundaries-DEU-ADM1.geojson`,
-    sha256: "0457051923e93185e423b1c3290684dc74a2e42f7c3dcf9bf5f88ca2d6c9e0bf",
+    from: { geoboundaries: `${GB_SNAPSHOT}/DEU/ADM1/geoBoundaries-DEU-ADM1.geojson`, sha256: "0457051923e93185e423b1c3290684dc74a2e42f7c3dcf9bf5f88ca2d6c9e0bf" },
     source: "BKG NUTS250 2021 via geoBoundaries (states, dl-de/by-2-0), Natural Earth v5.1.2 (countries)",
     attribution: "© GeoBasis-DE / BKG (2021), dl-de/by-2-0",
+  },
+  "united-states": {
+    iso: "US",
+    from: "natural-earth",
+    source: `Natural Earth ${NE_VERSION}, Admin 1 states and Admin 0 countries 1:10m (public domain)`,
+    skip: ["DC", "PR"],
+    insets: {
+      ak: { centre: [-152, 63], at: [-124.5, 28.2], scale: 0.36 },
+      hi: { centre: [-157.4, 20.6], at: [-117.6, 22.4], scale: 1 },
+    },
+  },
+  austria: {
+    iso: "AT",
+    from: "natural-earth",
+    source: `Natural Earth ${NE_VERSION}, Admin 1 states and Admin 0 countries 1:10m (public domain)`,
+    keys: { "1": "b", "2": "k", "3": "noe", "4": "ooe", "5": "s", "6": "st", "7": "t", "8": "v", "9": "w" },
   },
 }
 
@@ -89,11 +129,28 @@ function source(): Promise<FeatureCollection<Geometry, NeProperties>> {
   return download(NE_URL, `ne_10m_admin_0_countries-${NE_VERSION}.geojson`, NE_SHA256)
 }
 
-type GbProperties = { shapeISO: string; shapeName: string }
-
-function subdivisionSource(id: SubdivisionSource): Promise<FeatureCollection<Geometry, GbProperties>> {
+/** The units of one country as features with their ISO 3166-2 code. */
+async function subdivisionSource(id: SubdivisionSource): Promise<Feature<Geometry, { iso: string }>[]> {
   const spec = SUBDIVISIONS[id]
-  return download(spec.url, path.basename(spec.url), spec.sha256)
+  if (spec.from === "natural-earth") {
+    const all = await download<FeatureCollection<Geometry, { iso_3166_2: string; adm0_a3: string }>>(NE_ADMIN1_URL, `ne_10m_admin_1_states_provinces-${NE_VERSION}.geojson`, NE_ADMIN1_SHA256)
+    return all.features.filter((f) => f.properties.iso_3166_2.startsWith(`${spec.iso}-`)).map((f) => ({ ...f, properties: { iso: f.properties.iso_3166_2 } }))
+  }
+  const units = await download<FeatureCollection<Geometry, { shapeISO: string }>>(spec.from.geoboundaries, path.basename(spec.from.geoboundaries), spec.from.sha256)
+  return units.features.map((f) => ({ ...f, properties: { iso: f.properties.shapeISO } }))
+}
+
+/** A geometry moved and scaled as an inset says (see Inset), in degrees. */
+function moveInset(geometry: Geometry, inset: Inset, map: GeoProjection): Geometry {
+  const own = geoAzimuthalEqualArea()
+    .rotate([-inset.centre[0], -inset.centre[1]])
+    .scale(map.scale() * inset.scale)
+    .translate(map(inset.at)!)
+  const move = (p: number[]) => map.invert!(own(p as [number, number])!)!.map((v) => round(v, 5))
+  const rings = (polygon: number[][][]) => polygon.map((ring) => ring.map(move))
+  if (geometry.type === "Polygon") return { type: "Polygon", coordinates: rings(geometry.coordinates) }
+  if (geometry.type === "MultiPolygon") return { type: "MultiPolygon", coordinates: geometry.coordinates.map(rings) }
+  throw new Error(`inset: unexpected ${geometry.type}`)
 }
 
 type DatasetItem = { key: string; lon?: number; lat?: number }
@@ -134,9 +191,15 @@ async function buildMap(id: string, spec: MapSpec, world: FeatureCollection<Geom
   if (spec.subdivisions && subdivisions) {
     const units = await subdivisionSource(spec.subdivisions)
     const prefix = `${subdivisions.iso}-`
-    const features = units.features.map((f) => {
-      if (!f.properties.shapeISO.startsWith(prefix)) throw new Error(`${spec.subdivisions}: unexpected unit ${f.properties.shapeISO}`)
-      return { type: "Feature" as const, properties: { key: f.properties.shapeISO.slice(prefix.length).toLowerCase() }, geometry: f.geometry }
+    const projection = mapProjection(spec, MAP_WIDTH)
+    const features = units.flatMap((f) => {
+      if (!f.properties.iso.startsWith(prefix)) throw new Error(`${spec.subdivisions}: unexpected unit ${f.properties.iso}`)
+      const code = f.properties.iso.slice(prefix.length)
+      if (subdivisions.skip?.includes(code)) return []
+      const key = subdivisions.keys ? subdivisions.keys[code] : code.toLowerCase()
+      if (!key) throw new Error(`${spec.subdivisions}: no key for ${f.properties.iso}`)
+      const inset = subdivisions.insets?.[key]
+      return [{ type: "Feature" as const, properties: { key }, geometry: inset ? moveInset(f.geometry, inset, projection) : f.geometry }]
     })
     inputs["units.json"] = JSON.stringify({ type: "FeatureCollection", features })
     inputs["lakes.json"] = JSON.stringify(await download(NE_LAKES_URL, `ne_10m_lakes-${NE_VERSION}.geojson`, NE_LAKES_SHA256))
@@ -209,7 +272,7 @@ async function buildMap(id: string, spec: MapSpec, world: FeatureCollection<Geom
   return {
     id,
     source: subdivisions ? subdivisions.source : `Natural Earth ${NE_VERSION}, Admin 0 countries 1:10m (public domain)`,
-    ...(subdivisions ? { attribution: subdivisions.attribution } : {}),
+    ...(subdivisions?.attribution ? { attribution: subdivisions.attribution } : {}),
     ...(spec.projection ? { projection: spec.projection } : {}),
     rotate: spec.rotate,
     view: spec.view,

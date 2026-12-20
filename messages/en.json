@@ -1163,6 +1163,8 @@
   "collection_regions": "Regions",
   "group_switzerland": "Switzerland",
   "group_germany": "Germany",
+  "group_austria": "Austria",
+  "group_united_states": "United States",
   "collection_summary_countries": "{groups} countries · {packs} packs",
   "arms_alt": "Coat of arms",
   "arms_of": "Coat of arms of {name}",

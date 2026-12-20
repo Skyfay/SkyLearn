@@ -1163,6 +1163,8 @@
   "collection_regions": "Regionen",
   "group_switzerland": "Schweiz",
   "group_germany": "Deutschland",
+  "group_austria": "Österreich",
+  "group_united_states": "USA",
   "collection_summary_countries": "{groups} Länder · {packs} Pakete",
   "arms_alt": "Wappen",
   "arms_of": "Wappen von {name}",
