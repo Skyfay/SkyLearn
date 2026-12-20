@@ -18,6 +18,7 @@ import {
   labelProblem,
   mergedPullRequests,
   notices,
+  withoutComments,
   beforeUpdating,
   nextVersion,
   dockerSection,
@@ -78,6 +79,13 @@ describe("changelogSection", () => {
     expect(changelogSection("## Summary\n- a")).toEqual([])
     expect(changelogSection("## Changelog\n<!-- - example -->\n")).toEqual([])
     expect(changelogSection(null)).toEqual([])
+  })
+})
+
+describe("withoutComments", () => {
+  it("removes comments, also one hidden inside another", () => {
+    expect(withoutComments("a<!-- x -->b")).toBe("ab")
+    expect(withoutComments("a<!<!-- x -->-- y -->b")).toBe("ab")
   })
 })
 
