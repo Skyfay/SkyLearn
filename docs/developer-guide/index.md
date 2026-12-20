@@ -22,6 +22,8 @@ Thanks for helping with SkyLearn. Contributions of all sizes are welcome: a fix,
 | `dev` | The test instance. Every merged pull request goes live there. |
 | `main` | skylearn.app. A release is a pull request from `dev` into `main`. |
 
+Pull requests from branches of the repository can also get a [preview](/developer-guide/previews) of their own.
+
 Release notes are written from the merged pull requests and their labels. Nobody writes release notes by hand.
 
 ## Next

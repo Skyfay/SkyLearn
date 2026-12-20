@@ -204,6 +204,8 @@
   "auth_register_lead_no_mail": "Kostenlos. Gib deine E-Mail-Adresse ein und wähle danach Passkey oder Passwort.",
   "auth_continue_provider": "Mit {provider} fortfahren",
   "auth_sign_in_passkey": "Mit Passkey anmelden",
+  "auth_preview_sign_in": "Als Testnutzer anmelden",
+  "auth_preview_note": "Vorschau eines Pull Requests: meldet einen Test-Admin mit Beispiel-Fortschritt an.",
   "auth_or_email": "oder mit E-Mail",
   "auth_email": "E-Mail",
   "auth_email_placeholder": "du@beispiel.ch",

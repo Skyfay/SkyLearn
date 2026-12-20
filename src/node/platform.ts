@@ -8,6 +8,7 @@ import { asFetcher, matches, StaticAssets } from "./assets"
 import { asD1, type NodeD1Database } from "./d1"
 import { asRateLimit, MemoryRateLimiter } from "./rate-limit"
 import { readBoundedBody } from "../worker/body"
+import { PREVIEW_LOGIN_VAR } from "../worker/preview/flag"
 
 /** From wrangler.jsonc, written in by vite.server.config.ts. */
 export interface WranglerFacts {
@@ -54,6 +55,8 @@ export function readServerConfig(environment: Record<string, string | undefined>
   for (const [name, value] of Object.entries(environment)) {
     if (value !== undefined && !SERVER_VARIABLES.has(name)) env[name] = value
   }
+  // The test sign-in exists only in pull request previews on Cloudflare (src/worker/preview/flag.ts).
+  delete env[PREVIEW_LOGIN_VAR]
 
   const appUrl = env.APP_URL?.trim()
   if (!appUrl) errors.push("APP_URL is not set: the address the instance is reached at, e.g. https://learn.example.com")

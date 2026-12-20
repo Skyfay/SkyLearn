@@ -21,6 +21,11 @@ describe("readServerConfig", () => {
     expect(config.staticDir).toBe(path.resolve("/app/client"))
   })
 
+  it("never passes on the test sign-in of pull request previews", () => {
+    const config = readServerConfig({ APP_URL: "https://learn.example", BETTER_AUTH_SECRET: secret, PREVIEW_TEST_LOGIN: "true" }, "/app/server", [])
+    expect(config.env).not.toHaveProperty("PREVIEW_TEST_LOGIN")
+  })
+
   it("asks for APP_URL and a long secret, and refuses Cloudflare's mail", () => {
     const config = readServerConfig({ BETTER_AUTH_SECRET: "short", MAIL_PROVIDER: "cloudflare" }, "/app/server", [])
     expect(config.errors).toHaveLength(3)

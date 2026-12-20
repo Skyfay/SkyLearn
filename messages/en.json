@@ -204,6 +204,8 @@
   "auth_register_lead_no_mail": "Free. Enter your email, then choose a passkey or a password.",
   "auth_continue_provider": "Continue with {provider}",
   "auth_sign_in_passkey": "Sign in with a passkey",
+  "auth_preview_sign_in": "Sign in as test user",
+  "auth_preview_note": "Preview of a pull request: signs in a test admin with sample progress.",
   "auth_or_email": "or with email",
   "auth_email": "Email",
   "auth_email_placeholder": "you@example.com",
