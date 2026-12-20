@@ -1,33 +1,69 @@
-# The Docker image (Dockerfile) of a published release, built like the images of DBackup and
-# SkySend: on a native runner per platform (linux/amd64, linux/arm64), started once as a smoke test,
-# then combined into multi-platform manifests on Docker Hub (skyfay/skylearn, the main registry)
-# and on ghcr.io/skyfay/skylearn: :vX.Y.Z, :latest and, from v1 on, :vX. Pull requests into main
+# A release, as in DBackup and SkySend: everything is built first, the release is published last.
+# A merge into main whose package.json names a version without a tag yet (the release pull request
+# after `pnpm release:prepare`) builds the Docker image on a native runner per platform
+# (linux/amd64, linux/arm64), starts it once as a smoke test, combines it into multi-platform
+# manifests on Docker Hub (skyfay/skylearn, the main registry) and on ghcr.io/skyfay/skylearn
+# (:vX.Y.Z, :latest and, from v1 on, :vX) and only then publishes the GitHub release, which creates
+# the tag. Its notes are the version's block in docs/changelog.md. If a step fails nothing is
+# published: fix it and run the failed jobs again (or Actions > Release > Run workflow on main).
+# Any other push to main (a version that has its tag) does nothing here. Pull requests into main
 # build and test the image without pushing it (docker-build.yml); dev builds no image.
 # Docker Hub needs the repository variable DOCKERHUB_USERNAME and the secret DOCKERHUB_TOKEN;
-# without them only GHCR gets the image. The release notes name the tags (scripts/release/notes.ts).
+# without them only GHCR gets the image. See scripts/release/README.md.
 name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
 
 concurrency:
-  group: docker-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 env:
   GHCR_IMAGE: ghcr.io/skyfay/skylearn
   DOCKERHUB_IMAGE: skyfay/skylearn
-  TAG: ${{ github.event.release.tag_name }}
 
 jobs:
+  # ── Is this a release? ──────────────────────────────────────
+  prepare:
+    name: Prepare
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.info.outputs.release }}
+      tag: ${{ steps.info.outputs.tag }}
+      prerelease: ${{ steps.info.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Compares package.json with the tags.
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          # Only node runs here: no pnpm, so no package manager cache either.
+          package-manager-cache: false
+      - id: info
+        run: node scripts/release/cli.ts release-info
+      - if: steps.info.outputs.release == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+          retention-days: 7
+
   # ── Build per-arch images ───────────────────────────────────
   build:
     name: Build (${{ matrix.suffix }})
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: true
@@ -77,8 +113,10 @@ jobs:
   # Starts the amd64 image as its non-root user and waits for the health check.
   build-verification:
     name: Build Test
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: [prepare, build]
     steps:
       - name: Login to GHCR
         uses: docker/login-action@v4
@@ -111,8 +149,10 @@ jobs:
   # ── Create multi-arch manifests ─────────────────────────────
   manifest:
     name: Create Manifests
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
     runs-on: ubuntu-latest
-    needs: build-verification
+    needs: [prepare, build-verification]
     steps:
       - uses: docker/setup-buildx-action@v4
       - name: Login to GHCR
@@ -151,7 +191,7 @@ jobs:
   readme:
     name: Push README to Docker Hub
     runs-on: ubuntu-latest
-    needs: manifest
+    needs: [prepare, manifest]
     if: vars.DOCKERHUB_USERNAME != ''
     steps:
       - uses: actions/checkout@v5
@@ -160,7 +200,7 @@ jobs:
       # HTML attributes: this step points the src and href of the HTML at the top to the release tag.
       - name: Make the README's HTML paths absolute
         env:
-          REF: ${{ github.event.release.tag_name }}
+          REF: ${{ needs.prepare.outputs.tag }}
         run: |
           sed -E -i \
             -e "s|src=\"([^\":]+)\"|src=\"https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${REF}/\1\"|g" \
@@ -175,3 +215,32 @@ jobs:
           repository: skyfay/skylearn
           readme-filepath: README.md
           enable-url-completion: true
+
+  # ── Publish the release ─────────────────────────────────────
+  # Last, once the images exist: publishing creates the tag on the commit that was built and tells
+  # everyone watching the repository (and its webhooks) about the release.
+  publish:
+    name: Publish Release
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+    runs-on: ubuntu-latest
+    needs: [prepare, manifest]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+        run: |
+          # Drafts of this version from the old release flow would show up beside it.
+          for id in $(gh api "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id"); do
+            gh api -X DELETE "repos/$GH_REPO/releases/$id"
+          done
+          FLAGS=""
+          if [ "$PRERELEASE" = "true" ]; then FLAGS="--prerelease"; else FLAGS="--latest"; fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md $FLAGS

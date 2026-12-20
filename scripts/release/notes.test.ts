@@ -2,11 +2,11 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import {
-  UNRELEASED_LINE,
+  addToChangelog,
+  notesFromChangelog,
   bumpOf,
   changelogSection,
   compareVersions,
-  releaseVersion,
   resolveVersion,
   withVersion,
   coAuthors,
@@ -22,10 +22,8 @@ import {
   nextVersion,
   dockerSection,
   renderBody,
-  renderChangelogPage,
   renderInitialBody,
   sections,
-  stampBody,
   splitTitle,
   titleProblem,
   type ChangelogConfig,
@@ -137,10 +135,9 @@ describe("sections and versions", () => {
 })
 
 describe("release body", () => {
-  it("starts with the placeholder until publishing stamps the date", () => {
-    const body = renderBody(sections([pr(2, "Add flags", ["feature"])], config, repo, "Skyfay"), "v0.2.0")
-    expect(body).toBe(`${UNRELEASED_LINE}\n\n### ✨ Features\n\n- Add flags ([#2](https://github.com/Skyfay/SkyLearn/pull/2))\n\n${dockerSection("v0.2.0")}\n`)
-    expect(stampBody(body, "2026-12-17").split("\n")[0]).toBe("*Released: 2026-12-17*")
+  it("starts with the date of the release", () => {
+    const body = renderBody(sections([pr(2, "Add flags", ["feature"])], config, repo, "Skyfay"), "v0.2.0", "2026-12-17")
+    expect(body).toBe(`*Released: 2026-12-17*\n\n### ✨ Features\n\n- Add flags ([#2](https://github.com/Skyfay/SkyLearn/pull/2))\n\n${dockerSection("v0.2.0")}\n`)
   })
 
   it("dates in the configured time zone", () => {
@@ -204,8 +201,8 @@ describe("Docker section", () => {
 })
 
 describe("first release", () => {
-  it("is the placeholder line and the overview", () => {
-    expect(renderInitialBody("First version.\n\n", "v0.1.0")).toBe(`${UNRELEASED_LINE}\n\nFirst version.\n\n${dockerSection("v0.1.0")}\n`)
+  it("is the date line and the overview", () => {
+    expect(renderInitialBody("First version.\n\n", "v0.1.0", "2026-12-20")).toBe(`*Released: 2026-12-20*\n\nFirst version.\n\n${dockerSection("v0.1.0")}\n`)
   })
 })
 
@@ -256,23 +253,34 @@ describe("before updating", () => {
   })
 
   it("stands between the date and the first section", () => {
-    const body = renderBody(sections([pr(2, "Add flags", ["feature"])], config, repo, "Skyfay"), "v0.2.0", ["> ⚠️ **Before updating:** Back up."])
-    expect(body.split("\n").slice(0, 5)).toEqual([UNRELEASED_LINE, "", "> ⚠️ **Before updating:** Back up.", "", "### ✨ Features"])
+    const body = renderBody(sections([pr(2, "Add flags", ["feature"])], config, repo, "Skyfay"), "v0.2.0", "2026-12-20", ["> ⚠️ **Before updating:** Back up."])
+    expect(body.split("\n").slice(0, 5)).toEqual(["*Released: 2026-12-20*", "", "> ⚠️ **Before updating:** Back up.", "", "### ✨ Features"])
   })
 })
 
 describe("changelog page", () => {
-  it("lists releases newest first with the title after the tag, inside v-pre", () => {
-    const page = renderChangelogPage([
-      { tag: "v0.2.0", name: "v0.2.0 - Space & Chemistry", body: "*Released: 2026-12-20*\n\n### ✨ Features\n\n- {{ x }}" },
-      { tag: "v0.1.0", name: "v0.1.0", body: "*Released: 2026-12-18*" },
-    ])
-    expect(page).toContain("::: v-pre\n\n## v0.2.0 - Space & Chemistry\n\n*Released: 2026-12-20*")
+  const empty = "---\noutline: [2, 2]\n---\n\n# Changelog\n\nAll notable changes.\n\nNo release yet.\n"
+
+  it("puts a new release on top inside v-pre and replaces one of the same version", () => {
+    let page = addToChangelog(empty, "v0.1.0", "*Released: 2026-12-18*\n\nFirst.\n")
+    expect(page).not.toContain("No release yet.")
+    page = addToChangelog(page, "v0.2.0", "*Released: 2026-12-19*\n\n### ✨ Features\n\n- {{ x }}\n")
+    page = addToChangelog(page, "v0.2.0", "*Released: 2026-12-20*\n\n### ✨ Features\n\n- {{ y }}\n")
+    expect(page).toContain("::: v-pre\n\n## v0.2.0\n\n*Released: 2026-12-20*")
+    expect(page).not.toContain("{{ x }}")
     expect(page.indexOf("## v0.2.0")).toBeLessThan(page.indexOf("## v0.1.0"))
-    expect(page).toContain("## v0.1.0\n")
+    expect(page.match(/## v0\.2\.0/g)).toHaveLength(1)
     expect(page.trimEnd().endsWith(":::")).toBe(true)
-    expect(renderChangelogPage([])).toContain("No release yet.")
-    expect(renderChangelogPage([{ tag: "v1.0.0", name: null, body: "- Allow <details> and `<kbd>`" }])).toContain("- Allow &lt;details> and `<kbd>`")
+    expect(addToChangelog(empty, "v1.0.0", "- Allow <details> and `<kbd>`")).toContain("- Allow &lt;details> and `<kbd>`")
+  })
+
+  it("gives the notes of one release without heading and date, with < restored", () => {
+    let page = addToChangelog(empty, "v0.1.0", "*Released: 2026-12-18*\n\nFirst.\n")
+    page = addToChangelog(page, "v0.2.0", "*Released: 2026-12-19*\n\n- Allow <details> and `&lt;kbd>`\n")
+    expect(notesFromChangelog(page, "v0.2.0")).toBe("- Allow <details> and `&lt;kbd>`\n")
+    expect(notesFromChangelog(page, "v0.1.0")).toBe("First.\n")
+    expect(notesFromChangelog(page, "v0.3.0")).toBeNull()
+    expect(notesFromChangelog(empty, "v0.1.0")).toBeNull()
   })
 })
 
@@ -282,12 +290,6 @@ describe("versions", () => {
     expect(compareVersions("1.0.0-beta.1", "1.0.0")).toBeLessThan(0)
     expect(compareVersions("v1.2.0", "1.2.0")).toBe(0)
     expect(compareVersions("1.10.0", "1.9.0")).toBeGreaterThan(0)
-  })
-
-  it("takes the version someone set above the last tag, else the labels' step", () => {
-    expect(releaseVersion("2.0.0", "v1.4.0", "patch")).toBe("2.0.0")
-    expect(releaseVersion("1.4.0", "v1.4.0", "minor")).toBe("1.5.0")
-    expect(releaseVersion("1.3.0", "v1.4.0", "patch")).toBe("1.4.1")
   })
 
   it("resolves what set asks for and keeps the rest of package.json", () => {

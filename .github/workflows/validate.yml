@@ -2,7 +2,7 @@ name: Validate
 
 # Every pull request: content check, lint, types, unit tests, build and the docs site. The other
 # workflows run only where they matter, so no job shows up as skipped: e2e.yml after a merge into
-# dev or main, docker-build.yml on pull requests into main, release.yml (Docker image) and release-published.yml on a release.
+# dev or main, docker-build.yml on pull requests into main, release.yml (Docker image and GitHub release) after a merge into main.
 on:
   pull_request:
   workflow_dispatch:
