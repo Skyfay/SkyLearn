@@ -104,6 +104,23 @@ test("the sidebar lists the topic areas under the pins, folded until opened", as
   await expect(page).toHaveURL(/\/collections\/space$/)
 })
 
+test("long pinned titles are cut off instead of making the sidebar scroll sideways", async ({ page }) => {
+  await page.goto("/dashboard")
+  await page.evaluate(() => localStorage.setItem("skylearn.pins.guest", JSON.stringify(["greek-major-gods", "cities-germany-top-20"])))
+  await page.reload()
+  const sidebar = page.locator("[data-sidebar='sidebar']")
+  await expect(sidebar.getByTestId("nav-pin-cities-germany-top-20")).toBeVisible()
+  const viewport = sidebar.locator("[data-slot='scroll-area-viewport']")
+  const size = await viewport.evaluate((el) => ({
+    scrollWidth: el.scrollWidth,
+    clientWidth: el.clientWidth,
+    scrollbar: getComputedStyle(el).scrollbarWidth,
+  }))
+  expect(size.scrollWidth).toBe(size.clientWidth)
+  // The native bar stays hidden; the area draws its own.
+  expect(size.scrollbar).toBe("none")
+})
+
 test("the search under the logo finds topics, areas and pages", async ({ page }) => {
   await page.goto("/dashboard")
   const sidebar = page.locator("[data-sidebar='sidebar']")
