@@ -19,10 +19,6 @@
     "figure": {
       "type": "image",
       "source": "content"
-    },
-    "shape": {
-      "type": "geo",
-      "source": "d3-celestial"
     }
   }
 }

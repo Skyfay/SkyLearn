@@ -305,15 +305,6 @@ export function MapBoard(props: MapBoardProps) {
                 />
               )
             })}
-            {map.sky && (
-              // Stick figures and stars over the constellations; non-scaling strokes keep their screen size.
-              <g className="pointer-events-none" data-testid="map-sky">
-                <path d={map.sky.lines} className="fill-none stroke-brand-text" strokeOpacity={0.55} strokeWidth={1} vectorEffect="non-scaling-stroke" />
-                {map.sky.stars.map((stars) => (
-                  <path key={stars.size} d={stars.d} className="fill-none stroke-foreground" strokeWidth={stars.size} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-                ))}
-              </g>
-            )}
           </g>
           {/* Dots and labels keep their screen size, so they are drawn outside the zoomed group. */}
           <g className="pointer-events-none">
