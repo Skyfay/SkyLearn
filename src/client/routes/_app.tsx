@@ -8,6 +8,7 @@ import { MobileTabBar } from "@/components/layout/mobile-tab-bar"
 import { GlobalSearch } from "@/components/layout/search-dialog"
 import { useAccountAppearance } from "@/lib/appearance"
 import { GuestAdoptDialog } from "@/components/learn/guest-adopt-dialog"
+import { WhatsNewDialog } from "@/components/learn/whats-new-dialog"
 import { guestOffer } from "@/lib/learning/guest-sessions"
 import { adoptGuestSessions, closeLeftoverSessions, flushOutbox } from "@/lib/learning/outbox"
 import { isRestricted, sessionQuery } from "@/lib/session"
@@ -48,6 +49,7 @@ function AppLayout() {
       {/* Not inside a running session, where ⌘K would leave it by accident. */}
       {!immersive && <GlobalSearch />}
       <GuestAdoptDialog />
+      <WhatsNewDialog paused={immersive} />
     </SidebarProvider>
   )
 }

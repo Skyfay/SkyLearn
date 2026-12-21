@@ -3,6 +3,8 @@ import type { MapFile } from "@shared/maps"
 import europe from "../../../../content/maps/europe.json?raw"
 import germanyRaw from "../../../../content/maps/germany.json?raw"
 import switzerlandRaw from "../../../../content/maps/switzerland.json?raw"
+import unitedStatesRaw from "../../../../content/maps/united-states.json?raw"
+import austriaRaw from "../../../../content/maps/austria.json?raw"
 import { hitTest, MARKER_HIT_PX, NEAR_PX, prepareMap } from "./geometry"
 
 const file = JSON.parse(europe) as MapFile
@@ -61,11 +63,15 @@ describe("the maps of cantons and states", () => {
   const switzerland = prepareMap(JSON.parse(switzerlandRaw) as MapFile)
   const germanyFile = JSON.parse(germanyRaw) as MapFile
   const germany = prepareMap(germanyFile)
+  const unitedStates = prepareMap(JSON.parse(unitedStatesRaw) as MapFile)
+  const austria = prepareMap(JSON.parse(austriaRaw) as MapFile)
 
-  it("has the 26 cantons and the 16 states, each found under its label point", () => {
+  it("has the cantons and the states, each found under its label point", () => {
     for (const [map, count] of [
       [switzerland, 26],
       [germany, 16],
+      [unitedStates, 50],
+      [austria, 9],
     ] as const) {
       const regions = map.shapes.filter((shape) => !shape.marker)
       expect(regions).toHaveLength(count)
@@ -73,6 +79,15 @@ describe("the maps of cantons and states", () => {
       for (const shape of regions) expect(hitTest(map, shape.label!, 1, keys), `${map.id} ${shape.key}`).toEqual({ kind: "hit", key: shape.key })
     }
     expect(germanyFile.attribution).toContain("BKG")
+  })
+
+  it("moves Alaska and Hawaii into the frame, south-west of the other states", () => {
+    const [alaska, hawaii, california, arizona] = ["ak", "hi", "ca", "az"].map((key) => unitedStates.byKey.get(key)!.label!)
+    for (const [x, y] of [alaska, hawaii]) {
+      expect(x).toBeGreaterThan(0)
+      expect(x).toBeLessThan(arizona[0])
+      expect(y).toBeGreaterThan(california[1])
+    }
   })
 
   it("draws cities as dots that win over the state around them", () => {

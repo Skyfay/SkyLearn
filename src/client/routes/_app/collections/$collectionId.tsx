@@ -51,8 +51,10 @@ function CollectionPage() {
   const isMobile = useIsMobile()
   const bests = stats.data?.bests
   const own = summaries.index?.packs.filter((pack) => pack.collection === collectionId && (!search.kind || packKind(pack) === search.kind)) ?? []
-  // Only the game modes some pack here can be played in (mythology has no map); the first is the default.
-  const modes = GAME_MODES.filter((id) => own.some((pack) => pack.exercises.some((exercise) => exercise.modules.some((module) => module.type === id))))
+  // Only the game modes some pack here can be played in (mythology has no map), the ones most packs
+  // can be played in first: the first is the default, so space opens in a mode every pack has.
+  const coverage = (id: GameMode) => own.filter((pack) => pack.exercises.some((exercise) => exercise.modules.some((module) => module.type === id))).length
+  const modes = GAME_MODES.filter((id) => coverage(id) > 0).sort((a, b) => coverage(b) - coverage(a))
   const defaultMode = modes[0] ?? "map-tap"
   const mode = search.mode && modes.includes(search.mode) ? search.mode : defaultMode
   if (summaries.index && !own.length) return <NotFoundContent className="mx-auto py-12 md:py-20" />
@@ -222,11 +224,19 @@ function GroupBar({ row, count }: { row: ModeRow; count: number }) {
 function PackRow({ row, mode, title, signedIn }: { row: ModeRow; mode: GameMode; title: string; signedIn: boolean }) {
   const testId = `row-${row.pack.pack.id}`
   if (!row.exerciseIds.length) {
+    // Not playable in this mode: still open the pack, where its own modes can be picked.
     return (
-      <div className="flex h-11 items-center gap-2.5 rounded-[10px] border border-dashed px-3 text-muted-foreground-2" data-testid={testId} data-available="false" title={m.collection_mode_missing()}>
-        <span className="flex-1 text-sm font-medium">{title}</span>
-        <span className="font-mono text-xs">{m.collection_soon()}</span>
-      </div>
+      <Link
+        to="/topics/$packId"
+        params={{ packId: row.pack.pack.id }}
+        className="flex h-11 items-center gap-2.5 rounded-[10px] border border-dashed px-3 text-muted-foreground transition-colors hover:border-brand-line hover:text-foreground"
+        data-testid={testId}
+        data-available="false"
+        title={m.collection_mode_missing()}
+      >
+        <span className="flex-1 truncate text-sm font-medium">{title}</span>
+        <span className="flex-none font-mono text-xs">{m.collection_other_modes()}</span>
+      </Link>
     )
   }
   return (

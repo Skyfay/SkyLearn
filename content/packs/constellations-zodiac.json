@@ -1,0 +1,52 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "constellations-zodiac",
+  "dataset": "constellations",
+  "title": {
+    "en": "Constellations of the zodiac",
+    "de": "Sternbilder des Tierkreises"
+  },
+  "shortTitle": {
+    "en": "Zodiac",
+    "de": "Tierkreis"
+  },
+  "description": {
+    "en": "The twelve constellations the Sun passes through in a year, from Aries to Pisces.",
+    "de": "Die zwölf Sternbilder, durch die die Sonne im Lauf eines Jahres zieht, vom Widder bis zu den Fischen."
+  },
+  "collection": "space",
+  "group": "constellations",
+  "filter": {
+    "tags": [
+      "zodiac"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "figure-to-name",
+      "prompt": "figure",
+      "answer": "name",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        },
+        {
+          "type": "type-in"
+        },
+        {
+          "type": "match"
+        }
+      ]
+    },
+    {
+      "id": "name-to-figure",
+      "prompt": "name",
+      "answer": "figure",
+      "modules": [
+        {
+          "type": "multiple-choice"
+        }
+      ]
+    }
+  ]
+}

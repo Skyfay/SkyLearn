@@ -383,8 +383,8 @@
   "mode_map": "Pin",
   "mode_type_in": "Type",
   "mode_multiple_choice": "Choice",
-  "collection_soon": "soon",
-  "collection_mode_missing": "Not available in this game mode yet",
+  "collection_other_modes": "other modes",
+  "collection_mode_missing": "Not playable in this game mode: open it to pick one of its own",
   "collection_legend": "Gems per region, topic and game mode",
   "collection_bar": "Bar: known, then due",
   "collection_known_of": "{known} of {count} known",
@@ -882,6 +882,7 @@
   "collection_space": "Space",
   "group_planets": "Planets",
   "group_moons": "Moons",
+  "group_constellations": "Constellations",
   "exercise_order_from_sun_title": "Order from the Sun",
   "exercise_order_from_sun_text": "Put the planets in order, from the one closest to the Sun outwards.",
   "exercise_order_from_sun_question": "Order the planets from the Sun outwards",
@@ -1158,16 +1159,29 @@
   "landing_footer_sponsor": "Sponsor",
   "landing_footer_operator": "A project by",
   "landing_footer_copyright": "© {year} {app}",
+  "landing_footer_version": "v{version}",
   "landing_float_next_prefix": "Next round in",
   "landing_float_next_value": "4 days",
   "collection_regions": "Regions",
   "group_switzerland": "Switzerland",
   "group_germany": "Germany",
+  "group_austria": "Austria",
+  "group_united_states": "United States",
   "collection_summary_countries": "{groups} countries · {packs} packs",
   "arms_alt": "Coat of arms",
   "arms_of": "Coat of arms of {name}",
   "feedback_correct_arms": "Correct, that is the coat of arms of {name}.",
   "feedback_wrong_arms": "Not quite. You picked the coat of arms of {given}.",
+  "figure_alt": "Star figure",
+  "figure_of": "Star figure of {name}",
+  "feedback_correct_figure": "Correct, that is {name}.",
+  "feedback_wrong_figure": "Not quite. You picked {given}.",
+  "exercise_figure_to_name_title": "Recognise the constellation",
+  "exercise_figure_to_name_text": "A star figure is shown, you pick or type its constellation.",
+  "exercise_figure_to_name_question": "Which constellation is this?",
+  "exercise_name_to_figure_title": "Find the star figure",
+  "exercise_name_to_figure_text": "A constellation is named, you pick its star figure.",
+  "exercise_name_to_figure_question": "Which figure is it?",
   "exercise_locate_region_title": "Find on the map",
   "exercise_locate_region_text": "A canton or state is named, you tap it on the map.",
   "exercise_locate_region_question": "Where is it?",
@@ -1715,5 +1729,39 @@
   "group_times_tables": "Times tables",
   "exercise_product_title": "Multiply",
   "exercise_product_text": "A multiplication is shown, you type or pick the result.",
-  "exercise_product_question": "What is the result?"
+  "exercise_product_question": "What is the result?",
+  "whats_new_title": "New in {app}",
+  "whats_new_text": "These topics are new or have grown since your last visit.",
+  "whats_new_badge_new": "New",
+  "whats_new_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "+1 entry",
+        "countPlural=*": "+{count} entries"
+      }
+    }
+  ],
+  "whats_new_more": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "and 1 more topic",
+        "countPlural=*": "and {count} more topics"
+      }
+    }
+  ],
+  "whats_new_close": "Got it"
 }

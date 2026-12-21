@@ -197,6 +197,18 @@ export function giveDiamond(email: string, achievedAt: Date, exerciseId = "flag-
   )
 }
 
+/**
+ * Makes packs look new or grown to an account ("What's new"), as an update with more content
+ * would: `forget` drops them from what it has seen, `shrink` lowers the item count it saw.
+ */
+export function rewindSeenPacks(email: string, change: { forget?: string[]; shrink?: Record<string, number> }): void {
+  const user = `(SELECT "id" FROM "user" WHERE "email" = ${quoted(email)})`
+  for (const pack of change.forget ?? []) sqlOnTestDatabase(`DELETE FROM "seen_pack" WHERE "user_id" = ${user} AND "pack_id" = ${quoted(pack)}`)
+  for (const [pack, by] of Object.entries(change.shrink ?? {})) {
+    sqlOnTestDatabase(`UPDATE "seen_pack" SET "item_count" = "item_count" - ${by} WHERE "user_id" = ${user} AND "pack_id" = ${quoted(pack)}`)
+  }
+}
+
 /** Gives an account the admin role. */
 export function makeAdmin(email: string): void {
   sqlOnTestDatabase(`UPDATE "user" SET "role" = 'admin' WHERE "email" = ${quoted(email)}`)

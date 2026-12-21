@@ -20,12 +20,19 @@ function ScrollArea({
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
         className={cn(
-          "size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1",
+          "no-scrollbar size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1",
           viewportClassName
         )}
       >
-        {/* Content is observed too, so the bars follow content that loads after mount. */}
-        <ScrollAreaPrimitive.Content data-slot="scroll-area-content">{children}</ScrollAreaPrimitive.Content>
+        {/* Content is observed too, so the bars follow content that loads after mount. Base UI sizes it
+            to fit its content, which lets long text that should truncate push it wider than a
+            vertical-only area; there it keeps the viewport's width. */}
+        <ScrollAreaPrimitive.Content
+          data-slot="scroll-area-content"
+          style={orientation === "vertical" ? { minWidth: 0 } : undefined}
+        >
+          {children}
+        </ScrollAreaPrimitive.Content>
       </ScrollAreaPrimitive.Viewport>
       {orientation !== "horizontal" && <ScrollBar />}
       {orientation !== "vertical" && <ScrollBar orientation="horizontal" />}

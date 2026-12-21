@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/dataset.schema.json",
+  "id": "austrian-states",
+  "properties": {
+    "name": {
+      "type": "text",
+      "localized": true
+    },
+    "capital": {
+      "type": "text",
+      "localized": true
+    },
+    "arms": {
+      "type": "image",
+      "source": "content"
+    },
+    "shape": {
+      "type": "geo",
+      "source": "natural-earth"
+    }
+  }
+}

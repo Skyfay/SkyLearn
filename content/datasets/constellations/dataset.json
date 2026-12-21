@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schemas/dataset.schema.json",
+  "id": "constellations",
+  "tags": [
+    "zodiac",
+    "well-known"
+  ],
+  "properties": {
+    "name": {
+      "type": "text",
+      "localized": true
+    },
+    "latin": {
+      "type": "text"
+    },
+    "abbreviation": {
+      "type": "text"
+    },
+    "figure": {
+      "type": "image",
+      "source": "content"
+    }
+  }
+}

@@ -383,8 +383,8 @@
   "mode_map": "Stecknadel",
   "mode_type_in": "Eintippen",
   "mode_multiple_choice": "Auswahl",
-  "collection_soon": "bald",
-  "collection_mode_missing": "In diesem Spielmodus noch nicht verfügbar",
+  "collection_other_modes": "andere Modi",
+  "collection_mode_missing": "In diesem Spielmodus nicht spielbar: öffne es und wähle einen seiner Modi",
   "collection_legend": "Edelsteine pro Region, Kategorie und Spielmodus",
   "collection_bar": "Balken: sicher, dann fällig",
   "collection_known_of": "{known} von {count} sicher",
@@ -882,6 +882,7 @@
   "collection_space": "Weltall",
   "group_planets": "Planeten",
   "group_moons": "Monde",
+  "group_constellations": "Sternbilder",
   "exercise_order_from_sun_title": "Reihenfolge ab der Sonne",
   "exercise_order_from_sun_text": "Du bringst die Planeten in ihre Reihenfolge, vom sonnennächsten nach aussen.",
   "exercise_order_from_sun_question": "Ordne die Planeten von der Sonne aus nach aussen",
@@ -1158,16 +1159,29 @@
   "landing_footer_sponsor": "Sponsern",
   "landing_footer_operator": "Ein Projekt von",
   "landing_footer_copyright": "© {year} {app}",
+  "landing_footer_version": "v{version}",
   "landing_float_next_prefix": "Nächste Runde in",
   "landing_float_next_value": "4 Tagen",
   "collection_regions": "Regionen",
   "group_switzerland": "Schweiz",
   "group_germany": "Deutschland",
+  "group_austria": "Österreich",
+  "group_united_states": "USA",
   "collection_summary_countries": "{groups} Länder · {packs} Pakete",
   "arms_alt": "Wappen",
   "arms_of": "Wappen von {name}",
   "feedback_correct_arms": "Richtig, das ist das Wappen von {name}.",
   "feedback_wrong_arms": "Leider falsch. Du hast das Wappen von {given} gewählt.",
+  "figure_alt": "Sternfigur",
+  "figure_of": "Sternfigur von {name}",
+  "feedback_correct_figure": "Richtig, das ist {name}.",
+  "feedback_wrong_figure": "Leider falsch. Du hast {given} gewählt.",
+  "exercise_figure_to_name_title": "Sternbild erkennen",
+  "exercise_figure_to_name_text": "Eine Sternfigur wird gezeigt, du wählst oder tippst ihr Sternbild.",
+  "exercise_figure_to_name_question": "Welches Sternbild ist das?",
+  "exercise_name_to_figure_title": "Sternfigur finden",
+  "exercise_name_to_figure_text": "Ein Sternbild wird genannt, du wählst seine Sternfigur.",
+  "exercise_name_to_figure_question": "Welche Figur ist es?",
   "exercise_locate_region_title": "Auf der Karte finden",
   "exercise_locate_region_text": "Ein Kanton oder Bundesland wird genannt, du tippst es auf der Karte an.",
   "exercise_locate_region_question": "Wo liegt es?",
@@ -1715,5 +1729,39 @@
   "group_times_tables": "Einmaleins",
   "exercise_product_title": "Rechnen",
   "exercise_product_text": "Eine Malrechnung wird gezeigt, du tippst oder wählst das Ergebnis.",
-  "exercise_product_question": "Was gibt das?"
+  "exercise_product_question": "Was gibt das?",
+  "whats_new_title": "Neu in {app}",
+  "whats_new_text": "Diese Themen sind seit deinem letzten Besuch neu dazugekommen oder gewachsen.",
+  "whats_new_badge_new": "Neu",
+  "whats_new_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "+1 Eintrag",
+        "countPlural=*": "+{count} Einträge"
+      }
+    }
+  ],
+  "whats_new_more": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "und 1 weiteres Thema",
+        "countPlural=*": "und {count} weitere Themen"
+      }
+    }
+  ],
+  "whats_new_close": "Alles klar"
 }

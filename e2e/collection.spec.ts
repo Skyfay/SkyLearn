@@ -47,6 +47,21 @@ test("the geography overview lists every region and follows the game mode", asyn
   await expect(page).toHaveURL(/\/topics\/flags-oceania$/)
 })
 
+test("space opens in a mode every pack has and keeps the others reachable", async ({ page }) => {
+  // Only the planets and moons can be put in order, so the default is the first mode all six packs share.
+  await page.goto("/collections/space")
+  await expect(page.locator("nav[aria-label='Game mode'] a").first()).toHaveAttribute("data-testid", "mode-type-in")
+  await expect(page.locator("[data-available='false']")).toHaveCount(0)
+
+  // In Order the constellations are not playable, but their row still opens the pack.
+  await page.getByTestId("mode-order").click()
+  const zodiac = page.getByTestId("row-constellations-zodiac")
+  await expect(zodiac).toHaveAttribute("data-available", "false")
+  await expect(zodiac).toContainText("other modes")
+  await zodiac.click()
+  await expect(page).toHaveURL(/\/topics\/constellations-zodiac$/)
+})
+
 test("a flag is found on the map", async ({ page }) => {
   await page.goto("/learn/flags-south-america?exercise=flag-on-map&mode=practice")
   await expect(page.getByText("Whose flag is this?")).toBeVisible()
