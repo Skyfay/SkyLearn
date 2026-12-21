@@ -1,5 +1,5 @@
-# A release: everything is checked and built first, the release is published last (SkyBot's
-# release.yml, https://github.com/Skyfay/SkyBot). Every push to main runs Validate (with the E2E tests)
+# A release: everything is checked and built first, the release is published last (Skyfay Workflows'
+# release.yml, https://github.com/Skyfay/Workflows). Every push to main runs Validate (with the E2E tests)
 # again on the merged commit; nothing is built or published unless it passes. When package.json
 # names a version without a tag yet (the release pull request after the bot's preparation), it then
 # builds the Docker image on a native runner per platform, starts it once as a smoke test, pushes it
@@ -42,7 +42,7 @@ jobs:
   release:
     name: Release
     needs: [validate]
-    uses: Skyfay/SkyBot/.github/workflows/release.yml@v1
+    uses: Skyfay/Workflows/.github/workflows/release.yml@v1
     with:
       tool-ref: v1
       images: >-
@@ -54,6 +54,8 @@ jobs:
       dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
       tag: ${{ inputs.tag }}
       # The release bot comments "Released in vX.Y.Z" on the pull requests and issues of a release.
+      bot-client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
+      # Until the variable RELEASE_BOT_CLIENT_ID is set; remove afterwards.
       bot-app-id: ${{ vars.RELEASE_BOT_APP_ID }}
     secrets:
       dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}

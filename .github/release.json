@@ -1,5 +1,5 @@
 {
-  "$comment": "The release flow of SkyLearn: SkyBot's shared defaults (https://github.com/Skyfay/SkyBot, release-tool/defaults.json) plus what is listed here. Every title starts with a scope (`learning: Show ...`); `scopes` appear in the notes in this order. The shared internal scopes (ci, tests, release, repo, refactor) go only with `changelog: internal`, the scope deps only with `changelog: dependencies`.",
+  "$comment": "The release flow of SkyLearn: Skyfay Workflows' shared defaults (https://github.com/Skyfay/Workflows, release-tool/defaults.json) plus what is listed here. Every title starts with a scope (`learning: Show ...`); `scopes` appear in the notes in this order. The shared internal scopes (ci, tests, release, repo, refactor) go only with `changelog: internal`, the scope deps only with `changelog: dependencies`.",
   "extraCategories": [
     {"id": "content", "title": "📚 Content", "bump": "minor", "color": "0e8a16", "description": "new or changed learning content", "after": "improvement"},
     {"id": "design", "title": "🎨 Design", "bump": "minor", "color": "c5def5", "description": "visible change to look or layout", "after": "content"}

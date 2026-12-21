@@ -8,7 +8,7 @@ Thanks for helping with SkyLearn. The conventions for code, content and tests ar
 - One change per pull request: one feature, one fix, one new pack. Unrelated changes go in separate pull requests, so each gets its own line in the release notes.
 - Run `pnpm validate` and `pnpm build` before opening it.
 - Give it one changelog label, like `changelog: feature` or `changelog: fix`. Maintainers set it if you cannot.
-- The labels, the lines of the description (`Issue: #123`, never `Fixes #123`; `Reported-by: @login`; `Advisory: GHSA-…`) and the `## Changelog` and `## Breaking changes` sections are described in [SkyBot's AGENTS.md](https://github.com/Skyfay/SkyBot/blob/v1/AGENTS.md), the release rules every Skyfay repository shares. SkyLearn adds two labels: `changelog: content` for new or changed learning content and `changelog: design` for a visible change to look or layout.
+- The labels, the lines of the description (`Issue: #123`, never `Fixes #123`; `Reported-by: @login`; `Advisory: GHSA-…`) and the `## Changelog` and `## Breaking changes` sections are described in [Skyfay Workflows' AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md), the release rules every Skyfay repository shares. SkyLearn adds two labels: `changelog: content` for new or changed learning content and `changelog: design` for a visible change to look or layout.
 
 ## Pull request titles
 
@@ -41,7 +41,7 @@ Only with the label `changelog: internal`, for changes nobody using the app noti
 
 The scope `deps` belongs to `changelog: dependencies` only: dependencies are updated together once a month (see AGENTS.md).
 
-Pick the scope where a user notices the change. When it touches several, take the main one, or split the pull request. The list lives in [`.github/release.json`](.github/release.json); a new scope is added there. The internal scopes are shared by every repository that uses [SkyBot](https://github.com/Skyfay/SkyBot).
+Pick the scope where a user notices the change. When it touches several, take the main one, or split the pull request. The list lives in [`.github/release.json`](.github/release.json); a new scope is added there. The internal scopes are shared by every repository that uses [Skyfay Workflows](https://github.com/Skyfay/Workflows).
 
 ### The text
 
@@ -64,4 +64,4 @@ Maintainers adjust the title or add the `## Changelog` section of a contributor'
 
 ## Release pull requests
 
-A release is a pull request from `dev` into `main`, opened by the release bot and always titled `Release`; maintainers handle it. How it works is in [AGENTS.md](https://github.com/Skyfay/SkyBot/blob/v1/AGENTS.md) and [the release guide](docs/developer-guide/releases.md).
+A release is a pull request from `dev` into `main`, opened by the release bot and always titled `Release`; maintainers handle it. How it works is in [AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md) and [the release guide](docs/developer-guide/releases.md).
