@@ -1,0 +1,49 @@
+# The release bot (SkyBot's release-pr.yml, https://github.com/Skyfay/SkyBot): after every merge
+# into dev it keeps the release preparation pull request (skyfay/release-next → dev) at the version
+# of the next release, with the notes as its description. Merging that one opens the release pull
+# request dev → main. A `release: major`, `release: minor`, `release: patch` or `release: beta`
+# label on the preparation pull request chooses the version. Actions > Release bot > Run workflow
+# runs a dry run: it checks the app and prints what the bot would do.
+# Needs the GitHub App of the bot: the variable RELEASE_BOT_APP_ID and the secret
+# RELEASE_BOT_PRIVATE_KEY.
+name: Release bot
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    types: [labeled, unlabeled]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Check the app and print what the bot would do, change nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  release-pr:
+    name: Release bot
+    # On pull requests only for the `release: …` labels of the preparation pull request.
+    if: github.event_name != 'pull_request' || (github.head_ref == 'skyfay/release-next' && startsWith(github.event.label.name, 'release:'))
+    uses: Skyfay/SkyBot/.github/workflows/release-pr.yml@skyfay/release-bot
+    with:
+      tool-ref: skyfay/release-bot
+      app-id: ${{ vars.RELEASE_BOT_APP_ID }}
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+
+  # Temporary: a dry run on this pull request, to check the app before the bot goes live.
+  dry-run:
+    name: Release bot (dry run)
+    if: github.event_name == 'pull_request' && github.head_ref == 'skyfay/release-bot'
+    uses: Skyfay/SkyBot/.github/workflows/release-pr.yml@skyfay/release-bot
+    with:
+      tool-ref: skyfay/release-bot
+      app-id: ${{ vars.RELEASE_BOT_APP_ID }}
+      dry-run: true
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
