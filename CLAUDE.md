@@ -4,7 +4,7 @@ A learning app for phone and desktop at skylearn.app. It shows how well you know
 
 ## Sources of truth
 
-The code and this file describe what is built. Design tokens live in `src/client/styles.css`, the content format in `content/README.md`, the release process in `docs/developer-guide/releases.md` and the README of [SkyBot](https://github.com/Skyfay/SkyBot), whose release tool and workflows this repository calls. The VitePress site in `docs/` documents the app for operators and contributors (self-hosting, every variable and secret): a change to a setting, a secret or the deploy updates its page in the same pull request.
+The code and this file describe what is built. Design tokens live in `src/client/styles.css`, the content format in `content/README.md`, the release process in `docs/developer-guide/releases.md` and the [AGENTS.md](https://github.com/Skyfay/SkyBot/blob/v1/AGENTS.md) of SkyBot, whose release tool and workflows this repository calls. The VitePress site in `docs/` documents the app for operators and contributors (self-hosting, every variable and secret): a change to a setting, a secret or the deploy updates its page in the same pull request.
 
 ## Rules
 
