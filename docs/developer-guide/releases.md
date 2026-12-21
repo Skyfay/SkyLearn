@@ -6,7 +6,7 @@ SkyLearn uses the shared release flow of [SkyBot](https://github.com/Skyfay/SkyB
 
 1. Every pull request into `dev` gets one changelog label and a title `<scope>: <Text>` ([CONTRIBUTING.md](https://github.com/Skyfay/SkyLearn/blob/dev/CONTRIBUTING.md)). The `Changelog` check refuses it otherwise.
 2. After every merge into `dev`, the release bot (`.github/workflows/release-bot.yml`, a GitHub App) keeps the release preparation pull request `skyfay/release-next` → `dev` up to date: it sets the next version in `package.json` and `docs/package.json` and previews the notes in its description. The version is the step the labels ask for; the label `release: major`, `release: minor` or `release: patch` on that pull request overrules it, `release: beta` makes it a prerelease. When nothing is to release, the bot closes it.
-3. Merging the preparation pull request makes the bot open the release pull request `dev` → `main`, titled `Release - <subtitle>` with an automatic English subtitle. Change the part after the dash to choose the release title `vX.Y.Z - <subtitle>`; plain `Release` takes the automatic subtitle from short feature titles, or the version alone. The version comes from `package.json` and may be written in the title too (`Release v1.1.0 - …`), then it must match.
+3. Merging the preparation pull request makes the bot open the release pull request `dev` → `main`, titled `Release - <subtitle>` with an automatic English subtitle. Change the part after the dash to choose the subtitle. The release is always named `vX.Y.Z`; the subtitle is the heading on top of its notes and the message of its annotated tag (`vX.Y.Z - <subtitle>`); plain `Release` takes the automatic subtitle from short feature titles, or the version alone. The version comes from `package.json` and may be written in the title too (`Release v1.1.0 - …`), then it must match.
 4. Merging it runs `.github/workflows/release.yml`: it runs Validate (with the E2E tests) again on the merged commit, and only when it passes builds the Docker image for linux/amd64 and linux/arm64, starts it once, pushes `skyfay/skylearn` to Docker Hub and `ghcr.io/skyfay/skylearn` with its tags, updates the Docker Hub description and only then publishes the GitHub release with its tag. The bot then comments "Released in vX.Y.Z" on every pull request of the release and on the issues they close. If a step fails, nothing is published; fix the cause and re-run the failed jobs.
 
 GitHub Releases are the only changelog. The [changelog](/changelog) page of this site loads them in the browser.
@@ -21,13 +21,16 @@ GitHub Releases are the only changelog. The [changelog](/changelog) page of this
 | `changelog: improvement` | 🚀 Improvements | minor |
 | `changelog: content` | 📚 Content | minor |
 | `changelog: design` | 🎨 Design | minor |
+| `changelog: changed` | 🔄 Changed | minor |
+| `changelog: removed` | 🗑 Removed | minor |
 | `changelog: fix` | 🐛 Bug Fixes | patch |
 | `changelog: performance` | ⚡ Performance | patch |
 | `changelog: translations` | 🌐 Translations | patch |
 | `changelog: docs` | 📝 Documentation | patch |
+| `changelog: dependencies` | 📦 Dependencies | patch |
 | `changelog: internal` | not listed | none |
 
-`content` and `design` are SkyLearn's own, configured with the scopes in [`.github/release.json`](https://github.com/Skyfay/SkyLearn/blob/dev/.github/release.json); the rest are shared. A breaking change needs a `## Breaking changes` section in its description, which goes on top of the release. A major version is only ever chosen by hand (the label `release: major` on the preparation pull request).
+`content` and `design` are SkyLearn's own, configured with the scopes in [`.github/release.json`](https://github.com/Skyfay/SkyLearn/blob/dev/.github/release.json); the rest are shared. `changed` is for existing behaviour that works differently now, `removed` for something that is gone. Dependencies are updated together about once a month in one pull request `deps: Update dependencies` with `changelog: dependencies`. A breaking change needs a `## Breaking changes` section in its description, which goes on top of the release. A major version is only ever chosen by hand (the label `release: major` on the preparation pull request).
 
 ## Prereleases
 
