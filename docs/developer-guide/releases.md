@@ -1,6 +1,6 @@
 # Releases
 
-SkyLearn uses the shared release flow of [SkyBot](https://github.com/Skyfay/SkyBot). The rules for pull requests and releases are in its [AGENTS.md](https://github.com/Skyfay/SkyBot/blob/v1/AGENTS.md); its README covers versions, the configuration and the workflows. This page lists what is particular to SkyLearn.
+SkyLearn uses the shared release flow of [Skyfay Workflows](https://github.com/Skyfay/Workflows). The rules for pull requests and releases are in its [AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md); its README covers versions, the configuration and the workflows. This page lists what is particular to SkyLearn.
 
 ## How a release happens
 
@@ -38,7 +38,7 @@ The label `release: beta` on the preparation pull request (or `pnpm release:prep
 
 ## The release bot
 
-The bot is a GitHub App installed on the repository. It needs the repository variable `RELEASE_BOT_APP_ID` and the secret `RELEASE_BOT_PRIVATE_KEY`; the permissions are listed in SkyBot's README. *Actions › Release bot › Run workflow* runs a dry run: it checks the installation and permissions and prints what the bot would do. The bot writes only to `skyfay/release-next`; once someone else commits there, it leaves the branch alone and says in a comment which version it would set.
+The bot is a GitHub App installed on the repository. It needs the repository variable `RELEASE_BOT_CLIENT_ID` (the app's client ID) and the secret `RELEASE_BOT_PRIVATE_KEY`; the permissions are listed in Skyfay Workflows' README. *Actions › Release bot › Run workflow* runs a dry run: it checks the installation and permissions and prints what the bot would do. The bot writes only to `skyfay/release-next`; once someone else commits there, it leaves the branch alone and says in a comment which version it would set.
 
 Without the bot, `pnpm release:prepare` sets the version by hand (see Commands), committed to `dev` in a pull request.
 
@@ -54,4 +54,4 @@ pnpm release:prepare [auto|patch|minor|major|x.y.z] [--beta]   # sets the versio
 pnpm release:labels                                            # creates or updates the changelog: and release: labels in GitHub
 ```
 
-They run SkyBot's release tool at the version the release workflow calls (`@v1`; `scripts/release.ts` checks it out under `~/.cache/skybot` and updates it on every run). `SKYBOT_DIR=../SkyBot pnpm release:preview` runs a local checkout of SkyBot instead.
+They run Skyfay Workflows' release tool at the version the release workflow calls (`@v1`; `scripts/release.ts` checks it out under `~/.cache/skyfay-workflows` and updates it on every run). `WORKFLOWS_DIR=../Workflows pnpm release:preview` runs a local checkout of Skyfay Workflows instead.
