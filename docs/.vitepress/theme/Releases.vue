@@ -46,7 +46,8 @@ function linkMentions(markdown: string): string {
 
 /**
  * One heading level down, outside code blocks: the release name is the h2 of the page, so the
- * subtitle heading on top of the notes (`## …`) becomes its h3 and the sections (`### …`) h4.
+ * subtitle heading on top of the notes and "What's Changed" (`## …`) become its h3 and the
+ * sections (`### …`) h4.
  */
 function demoteHeadings(text: string): string {
   let fence = false
