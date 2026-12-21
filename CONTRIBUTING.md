@@ -63,6 +63,13 @@ Pick the scope where a user notices the change. When it touches several, take th
 
 Maintainers adjust the title or add the `## Changelog` section of a contributor's pull request before merging it.
 
+### Dependency updates
+
+Dependency updates are `changelog: internal` with the scope `deps` and stay out of the release notes. Dependabot pull requests count as internal without a label. Two exceptions:
+
+- An update that fixes a security vulnerability gets `changelog: security`, a user-facing scope and the advisory in the title, like `self-hosting: Update sharp to fix CVE-2026-1234`.
+- An update operators notice (a new Node version in the Docker image, a raised minimum version of a runtime) gets `changelog: improvement`, or `changelog: breaking` with a `## Breaking changes` section when operators must act.
+
 ## Release pull requests
 
 A release is a pull request from `dev` into `main`, opened by a maintainer after `pnpm release:prepare`. Its title is `Release vX.Y.Z - <subtitle>`: the subtitle becomes the title of the GitHub release, `vX.Y.Z - <subtitle>`. `pnpm release:preview` suggests one from the feature titles; change it in the pull request title as you like. Without a subtitle (`Release vX.Y.Z`) the release takes the suggestion, or the version alone when there are no features. See [the release guide](docs/developer-guide/releases.md).
