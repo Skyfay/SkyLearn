@@ -1,12 +1,13 @@
-# The Playwright tests (pnpm e2e) after a merge into dev or main, and by hand (Actions > E2E > Run
-# workflow), e.g. for a pull request branch. Pull requests wait only for Validate; run `pnpm e2e`
-# locally before opening one. Pull requests into main also run them against the Docker image
-# (docker-build.yml).
+# The Playwright tests (pnpm e2e) after a merge into dev, inside every release (release.yml calls
+# this workflow before anything is built) and by hand (Actions > E2E > Run workflow), e.g. for a
+# pull request branch. Pull requests wait only for Validate; run `pnpm e2e` locally before opening
+# one. Pull requests into main also run them against the Docker image (docker-build.yml).
 name: E2E
 
 on:
   push:
-    branches: [main, dev]
+    branches: [dev]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
