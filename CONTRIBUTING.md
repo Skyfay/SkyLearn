@@ -48,7 +48,7 @@ Pick the scope where a user notices the change. When it touches several, take th
 
 - Imperative English starting with a capital letter, like a commit subject: "Add …", "Show …", "Fix …", "Let …".
 - Say what a user notices, in the words of the app (topic, pack, map, statistics, sign-in), not how it is built (files, functions, workflows, libraries).
-- No type prefix (`feat:`), no tag in brackets, no full stop, at most 90 characters for the whole title. The `Changelog label` check refuses these and unknown scopes.
+- No type prefix (`feat:`), no tag in brackets, no full stop. The `Changelog` check refuses these and unknown scopes. Keep it short where you can; a longer title is fine when the change needs it.
 - For a fix, name what was wrong from the user's side.
 - If one line cannot say it, keep the title short and add a `## Changelog` section with one bullet per change to the description; its bullets replace the title in the notes and may start with a scope of their own.
 - Pull requests labelled `changelog: internal` do not appear in the notes. Their titles only need to be clear to the people reading the history.
