@@ -45,4 +45,4 @@ pnpm release:prepare [auto|patch|minor|major|x.y.z] [--beta]   # sets the versio
 pnpm release:labels                                            # creates or updates the labels in GitHub
 ```
 
-They run SkyBot's release tool at the commit the release workflow calls (`scripts/release.ts`, checked out under `~/.cache/skybot`). `SKYBOT_DIR=../SkyBot pnpm release:preview` runs a local checkout of SkyBot instead.
+They run SkyBot's release tool at the version the release workflow calls (`@v1`; `scripts/release.ts` checks it out under `~/.cache/skybot` and updates it on every run). `SKYBOT_DIR=../SkyBot pnpm release:preview` runs a local checkout of SkyBot instead.
