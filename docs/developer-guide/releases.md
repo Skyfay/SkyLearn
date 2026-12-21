@@ -21,13 +21,16 @@ GitHub Releases are the only changelog. The [changelog](/changelog) page of this
 | `changelog: improvement` | 🚀 Improvements | minor |
 | `changelog: content` | 📚 Content | minor |
 | `changelog: design` | 🎨 Design | minor |
+| `changelog: changed` | 🔄 Changed | minor |
+| `changelog: removed` | 🗑 Removed | minor |
 | `changelog: fix` | 🐛 Bug Fixes | patch |
 | `changelog: performance` | ⚡ Performance | patch |
 | `changelog: translations` | 🌐 Translations | patch |
 | `changelog: docs` | 📝 Documentation | patch |
+| `changelog: dependencies` | 📦 Dependencies | patch |
 | `changelog: internal` | not listed | none |
 
-`content` and `design` are SkyLearn's own, configured with the scopes in [`.github/release.json`](https://github.com/Skyfay/SkyLearn/blob/dev/.github/release.json); the rest are shared. A breaking change needs a `## Breaking changes` section in its description, which goes on top of the release. A major version is only ever chosen by hand (the label `release: major` on the preparation pull request).
+`content` and `design` are SkyLearn's own, configured with the scopes in [`.github/release.json`](https://github.com/Skyfay/SkyLearn/blob/dev/.github/release.json); the rest are shared. `changed` is for existing behaviour that works differently now, `removed` for something that is gone. Dependencies are updated together about once a month in one pull request `deps: Update dependencies` with `changelog: dependencies`. A breaking change needs a `## Breaking changes` section in its description, which goes on top of the release. A major version is only ever chosen by hand (the label `release: major` on the preparation pull request).
 
 ## Prereleases
 

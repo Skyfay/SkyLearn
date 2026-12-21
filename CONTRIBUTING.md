@@ -39,9 +39,10 @@ Only with the label `changelog: internal`, for changes nobody using the app noti
 | `ci` | GitHub Actions |
 | `tests` | Unit and end-to-end tests |
 | `release` | Release notes and tooling |
-| `deps` | Dependency updates |
 | `repo` | README, CLAUDE.md, CONTRIBUTING and other repository files |
 | `refactor` | Code changes nobody notices |
+
+The scope `deps` belongs to `changelog: dependencies` only (see Dependency updates below).
 
 Pick the scope where a user notices the change. When it touches several, take the main one, or split the pull request. The list lives in [`.github/release.json`](.github/release.json); a new scope is added there. The internal scopes are shared by every repository that uses [SkyBot](https://github.com/Skyfay/SkyBot).
 
@@ -60,13 +61,13 @@ Pick the scope where a user notices the change. When it touches several, take th
 | Refactor map hit testing | `learning: Make the dots of small countries easier to tap on the map` |
 | Fix bug in stats.ts | `stats: Fix the due forecast counting cards twice` |
 | Update de.json | `app: Translate the statistics page into German` |
-| Bump vitest | `deps: Update Vitest to 5.2` (with `changelog: internal`) |
+| Bump vitest | `deps: Update dependencies` (with `changelog: dependencies`, once a month for all of them) |
 
 Maintainers adjust the title or add the `## Changelog` section of a contributor's pull request before merging it.
 
 ### Dependency updates
 
-Dependency updates are `changelog: internal` with the scope `deps` and stay out of the release notes. Dependabot pull requests count as internal without a label. Two exceptions:
+Dependencies are updated together, about once a month, in one pull request `deps: Update dependencies` labelled `changelog: dependencies`. It appears as a line under 📦 Dependencies in the notes and is a patch step. Two exceptions:
 
 - An update that fixes a security vulnerability gets `changelog: security`, a user-facing scope and the advisory in the title, like `self-hosting: Update sharp to fix CVE-2026-1234`.
 - An update operators notice (a new Node version in the Docker image, a raised minimum version of a runtime) gets `changelog: improvement`, or `changelog: breaking` with a `## Breaking changes` section when operators must act.
