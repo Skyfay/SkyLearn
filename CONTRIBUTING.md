@@ -7,11 +7,8 @@ Thanks for helping with SkyLearn. The conventions for code, content and tests ar
 - Branch from `dev` and open the pull request into `dev`. `main` only receives releases.
 - One change per pull request: one feature, one fix, one new pack. Unrelated changes go in separate pull requests, so each gets its own line in the release notes.
 - Run `pnpm validate` and `pnpm build` before opening it.
-- Give it one changelog label, like `changelog: feature` or `changelog: fix` (the labels are listed in [the release guide](docs/developer-guide/releases.md)). Maintainers set it if you cannot.
-- If someone reported the problem, add a line `Reported-by: @login` to the description; the release notes thank them together with you.
-- If it belongs to an issue, write a line `Issue: #123` (several: `Issue: #12, #15`) in the description; the release notes link the issue and it gets a "Released in" comment. Never use `Fixes #123` or another closing keyword (the check refuses it): issues are closed by hand.
-- If it fixes a vulnerability reported through a security advisory, add a line `Advisory: GHSA-xxxx-xxxx-xxxx`; the release notes link the advisory and thank everyone it credits. If the release cannot read the advisory yet (a draft), it says so in the run summary: then add `Reported-by: @login` as well.
-- If people running an instance must do something before or after updating, describe it in a `## Breaking changes` section. A pull request labelled `changelog: breaking` needs one; it appears at the top of the release.
+- Give it one changelog label, like `changelog: feature` or `changelog: fix`. Maintainers set it if you cannot.
+- The labels, the lines of the description (`Issue: #123`, never `Fixes #123`; `Reported-by: @login`; `Advisory: GHSA-…`) and the `## Changelog` and `## Breaking changes` sections are described in [SkyBot's AGENTS.md](https://github.com/Skyfay/SkyBot/blob/v1/AGENTS.md), the release rules every Skyfay repository shares. SkyLearn adds two labels: `changelog: content` for new or changed learning content and `changelog: design` for a visible change to look or layout.
 
 ## Pull request titles
 
@@ -42,7 +39,7 @@ Only with the label `changelog: internal`, for changes nobody using the app noti
 | `repo` | README, CLAUDE.md, CONTRIBUTING and other repository files |
 | `refactor` | Code changes nobody notices |
 
-The scope `deps` belongs to `changelog: dependencies` only (see Dependency updates below).
+The scope `deps` belongs to `changelog: dependencies` only: dependencies are updated together once a month (see AGENTS.md).
 
 Pick the scope where a user notices the change. When it touches several, take the main one, or split the pull request. The list lives in [`.github/release.json`](.github/release.json); a new scope is added there. The internal scopes are shared by every repository that uses [SkyBot](https://github.com/Skyfay/SkyBot).
 
@@ -65,13 +62,6 @@ Pick the scope where a user notices the change. When it touches several, take th
 
 Maintainers adjust the title or add the `## Changelog` section of a contributor's pull request before merging it.
 
-### Dependency updates
-
-Dependencies are updated together, about once a month, in one pull request `deps: Update dependencies` labelled `changelog: dependencies`. It appears as a line under 📦 Dependencies in the notes and is a patch step. Two exceptions:
-
-- An update that fixes a security vulnerability gets `changelog: security`, a user-facing scope and the advisory in the title, like `self-hosting: Update sharp to fix CVE-2026-1234`.
-- An update operators notice (a new Node version in the Docker image, a raised minimum version of a runtime) gets `changelog: improvement`, or `changelog: breaking` with a `## Breaking changes` section when operators must act.
-
 ## Release pull requests
 
-A release is a pull request from `dev` into `main`. The release bot opens it once a maintainer merges the bot's preparation pull request (`skyfay/release-next`), which sets the version; do not commit to that branch. The bot titles it `Release`, and it stays that way (`Release v1.2.0` is accepted too, the version must match `package.json`): a release has no subtitle. The release is named `vX.Y.Z` and its tag message is `vX.Y.Z`. Its description is optional, for something special: text written there (Markdown, English) appears at the top of the release notes, above "What's Changed". See [the release guide](docs/developer-guide/releases.md).
+A release is a pull request from `dev` into `main`, opened by the release bot and always titled `Release`; maintainers handle it. How it works is in [AGENTS.md](https://github.com/Skyfay/SkyBot/blob/v1/AGENTS.md) and [the release guide](docs/developer-guide/releases.md).

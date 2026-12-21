@@ -1,6 +1,6 @@
 # Releases
 
-SkyLearn uses the shared release flow of [SkyBot](https://github.com/Skyfay/SkyBot): its README has the full rules for labels, titles, versions and the workflows. This page lists what is particular to SkyLearn.
+SkyLearn uses the shared release flow of [SkyBot](https://github.com/Skyfay/SkyBot). The rules for pull requests and releases are in its [AGENTS.md](https://github.com/Skyfay/SkyBot/blob/v1/AGENTS.md); its README covers versions, the configuration and the workflows. This page lists what is particular to SkyLearn.
 
 ## How a release happens
 
