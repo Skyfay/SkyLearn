@@ -44,6 +44,21 @@ function linkMentions(markdown: string): string {
     .join("\n")
 }
 
+/**
+ * One heading level down, outside code blocks: the release name is the h2 of the page, so the
+ * subtitle heading on top of the notes (`## …`) becomes its h3 and the sections (`### …`) h4.
+ */
+function demoteHeadings(text: string): string {
+  let fence = false
+  return text
+    .split("\n")
+    .map((line) => {
+      if (/^\s*(```|~~~)/.test(line)) fence = !fence
+      return !fence && /^#{1,5} /.test(line) ? `#${line}` : line
+    })
+    .join("\n")
+}
+
 function toRelease(r: ApiRelease): Release {
   return {
     name: r.name?.trim() || r.tag_name,
@@ -51,7 +66,7 @@ function toRelease(r: ApiRelease): Release {
     date: r.published_at,
     prerelease: r.prerelease,
     url: r.html_url,
-    html: md.render(linkMentions(r.body ?? "")),
+    html: md.render(linkMentions(demoteHeadings(r.body ?? ""))),
   }
 }
 
