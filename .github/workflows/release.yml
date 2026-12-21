@@ -1,7 +1,7 @@
 # A release: everything is checked and built first, the release is published last (SkyBot's
-# release.yml, https://github.com/Skyfay/SkyBot). Every push to main runs Validate and the E2E tests
-# again on the merged commit; nothing is built or published unless both pass. When package.json
-# names a version without a tag yet (the release pull request after `pnpm release:prepare`), it then
+# release.yml, https://github.com/Skyfay/SkyBot). Every push to main runs Validate (with the E2E tests)
+# again on the merged commit; nothing is built or published unless it passes. When package.json
+# names a version without a tag yet (the release pull request after the bot's preparation), it then
 # builds the Docker image on a native runner per platform, starts it once as a smoke test, pushes it
 # to Docker Hub (skyfay/skylearn) and ghcr.io/skyfay/skylearn with its release tags and only then
 # publishes the GitHub release, which creates the tag. The notes come from the pull requests merged
@@ -39,15 +39,9 @@ jobs:
       contents: read
     uses: ./.github/workflows/validate.yml
 
-  e2e:
-    name: E2E
-    permissions:
-      contents: read
-    uses: ./.github/workflows/e2e.yml
-
   release:
     name: Release
-    needs: [validate, e2e]
+    needs: [validate]
     uses: Skyfay/SkyBot/.github/workflows/release.yml@skyfay/release-bot
     with:
       tool-ref: skyfay/release-bot

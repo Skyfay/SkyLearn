@@ -18,7 +18,7 @@ The app runs on [http://localhost:5173](http://localhost:5173). Mails are not se
 | Command | What it does |
 | :--- | :--- |
 | `pnpm dev` | App, Worker and local D1 with hot reload. |
-| `pnpm validate` | Content check, lint, type check and unit tests. CI runs the same plus the build. |
+| `pnpm validate` | Content check, lint, type check and unit tests. CI runs the same plus the build, the Playwright tests and the docs build on every pull request. |
 | `pnpm build` | Production build into `dist/`. |
 | `pnpm build:server` | After `pnpm build`: the Node server of the Docker image into `dist/server/index.mjs`; `pnpm start` runs it. |
 | `pnpm e2e` | Playwright tests against a production build on port 5174, with their own database and stand-ins for OpenID Connect, push and mail. `SKYLEARN_E2E_TARGET=node` or `docker` runs them against the Node server or the image. |

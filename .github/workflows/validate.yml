@@ -1,10 +1,9 @@
 name: Validate
 
 # Every pull request and every release (release.yml calls it before anything is built): content
-# check, lint, types, unit tests, build and the docs site. The other workflows run only where they
-# matter, so no job shows up as skipped: e2e.yml after a merge into dev and in every release,
-# docker-build.yml on pull requests into main, release.yml (checks, Docker image and GitHub
-# release) after a merge into main.
+# check, lint, types, unit tests, build, the Playwright tests and the docs site. Pull requests into
+# main also run the Playwright tests against the Docker image (docker-build.yml); release.yml
+# (checks, Docker image and GitHub release) runs after a merge into main.
 on:
   pull_request:
   workflow_call:
@@ -29,6 +28,46 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  e2e:
+    # A newer push to the same pull request cancels the run; a release always runs to the end.
+    concurrency:
+      group: e2e-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    # Account features in a real browser against a production build in `vite preview` with a fresh
+    # local D1 and an OpenID Connect stand-in (e2e/server.mjs). Needs network for Turnstile's test widget.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Headless runs only need Chromium's headless shell. Its system libraries come with the runner
+      # image (it ships Google Chrome), so no apt-get here: that step alone took up to 7 minutes on
+      # a slow mirror. The browser is cached per Playwright version.
+      - id: playwright
+        run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-shell
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --only-shell chromium
+      - run: pnpm e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+            e2e/.output/*.log
+          retention-days: 7
 
   docs:
     # The documentation site in docs/ (its own package and lockfile): a broken link or page fails here.
