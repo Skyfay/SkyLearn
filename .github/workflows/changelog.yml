@@ -16,6 +16,6 @@ permissions:
 jobs:
   changelog:
     name: Changelog
-    uses: Skyfay/SkyBot/.github/workflows/pr-check.yml@31e8f4f3e0028a049918afd11fcae0a585a5f1f5
+    uses: Skyfay/SkyBot/.github/workflows/pr-check.yml@v1
     with:
-      tool-ref: 31e8f4f3e0028a049918afd11fcae0a585a5f1f5
+      tool-ref: v1

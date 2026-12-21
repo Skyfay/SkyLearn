@@ -33,9 +33,9 @@ permissions:
 jobs:
   release:
     name: Release
-    uses: Skyfay/SkyBot/.github/workflows/release.yml@31e8f4f3e0028a049918afd11fcae0a585a5f1f5
+    uses: Skyfay/SkyBot/.github/workflows/release.yml@v1
     with:
-      tool-ref: 31e8f4f3e0028a049918afd11fcae0a585a5f1f5
+      tool-ref: v1
       images: >-
         [{"name": "skylearn", "health": "/api/health", "port": 3000,
           "env": {"APP_URL": "http://localhost:3000"}, "random-env": ["BETTER_AUTH_SECRET"],
