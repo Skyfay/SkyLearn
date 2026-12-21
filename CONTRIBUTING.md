@@ -9,7 +9,7 @@ Thanks for helping with SkyLearn. The conventions for code, content and tests ar
 - Run `pnpm validate` and `pnpm build` before opening it.
 - Give it one changelog label, like `changelog: feature` or `changelog: fix` (the labels are listed in [the release guide](docs/developer-guide/releases.md)). Maintainers set it if you cannot.
 - If someone reported the problem, add a line `Reported-by: @login` to the description; the release notes thank them together with you.
-- If it closes an issue, write `Fixes #123` in the description; the release notes link the issue.
+- If it belongs to an issue, write a line `Issue: #123` (several: `Issue: #12, #15`) in the description; the release notes link the issue and it gets a "Released in" comment. Never use `Fixes #123` or another closing keyword (the check refuses it): issues are closed by hand.
 - If it fixes a vulnerability reported through a security advisory, add a line `Advisory: GHSA-xxxx-xxxx-xxxx`; the release notes link the advisory and thank everyone it credits. If the release cannot read the advisory yet (a draft), it says so in the run summary: then add `Reported-by: @login` as well.
 - If people running an instance must do something before or after updating, describe it in a `## Breaking changes` section. A pull request labelled `changelog: breaking` needs one; it appears at the top of the release.
 
