@@ -28,9 +28,9 @@ jobs:
     name: Release bot
     # On pull requests only for the `release: …` labels of the preparation pull request.
     if: github.event_name != 'pull_request' || (github.head_ref == 'skyfay/release-next' && startsWith(github.event.label.name, 'release:'))
-    uses: Skyfay/SkyBot/.github/workflows/release-pr.yml@skyfay/release-bot
+    uses: Skyfay/SkyBot/.github/workflows/release-pr.yml@v1
     with:
-      tool-ref: skyfay/release-bot
+      tool-ref: v1
       app-id: ${{ vars.RELEASE_BOT_APP_ID }}
       dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
     secrets:
@@ -40,9 +40,9 @@ jobs:
   dry-run:
     name: Release bot (dry run)
     if: github.event_name == 'pull_request' && github.head_ref == 'skyfay/release-bot'
-    uses: Skyfay/SkyBot/.github/workflows/release-pr.yml@skyfay/release-bot
+    uses: Skyfay/SkyBot/.github/workflows/release-pr.yml@v1
     with:
-      tool-ref: skyfay/release-bot
+      tool-ref: v1
       app-id: ${{ vars.RELEASE_BOT_APP_ID }}
       dry-run: true
     secrets:
