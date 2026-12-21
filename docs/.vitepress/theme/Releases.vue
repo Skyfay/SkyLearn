@@ -1,0 +1,136 @@
+<script setup lang="ts">
+// The changelog: SkyLearn's GitHub releases, loaded in the browser when the page is opened, so a
+// release shows up here the moment it is published (the site is built before the release exists).
+// The release notes are Markdown written from pull requests, so they are rendered without raw HTML:
+// markdown-it with `html: false` escapes every tag.
+import MarkdownIt from "markdown-it"
+import { onMounted, ref } from "vue"
+
+const REPO = "Skyfay/SkyLearn"
+const RELEASES_URL = `https://github.com/${REPO}/releases`
+const API = `https://api.github.com/repos/${REPO}/releases?per_page=100`
+const CACHE_KEY = "skylearn-docs-releases"
+const CACHE_MS = 10 * 60 * 1000
+const MAX_PAGES = 5
+
+type Release = { name: string; tag: string; date: string | null; prerelease: boolean; url: string; html: string }
+type ApiRelease = { name: string | null; tag_name: string; published_at: string | null; prerelease: boolean; draft: boolean; html_url: string; body: string | null }
+
+const releases = ref<Release[]>([])
+const state = ref<"loading" | "ready" | "error">("loading")
+
+const md = new MarkdownIt({ html: false, linkify: true, typographer: false })
+// Links leave the docs in a new tab and pass nothing on.
+const defaultLinkOpen = md.renderer.rules.link_open ?? ((tokens, i, options, _env, self) => self.renderToken(tokens, i, options))
+md.renderer.rules.link_open = (tokens, i, options, env, self) => {
+  const href = tokens[i].attrGet("href") ?? ""
+  if (/^https?:\/\//.test(href)) {
+    tokens[i].attrSet("target", "_blank")
+    tokens[i].attrSet("rel", "noopener noreferrer")
+  }
+  return defaultLinkOpen(tokens, i, options, env, self)
+}
+
+/** `@login` outside code spans as a link to the GitHub profile, as GitHub shows it. */
+function linkMentions(markdown: string): string {
+  return markdown
+    .split("\n")
+    .map((line) =>
+      line
+        .split("`")
+        .map((part, i) => (i % 2 ? part : part.replace(/(^|[\s(])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\b/g, "$1[@$2](https://github.com/$2)")))
+        .join("`"),
+    )
+    .join("\n")
+}
+
+function toRelease(r: ApiRelease): Release {
+  return {
+    name: r.name?.trim() || r.tag_name,
+    tag: r.tag_name,
+    date: r.published_at,
+    prerelease: r.prerelease,
+    url: r.html_url,
+    html: md.render(linkMentions(r.body ?? "")),
+  }
+}
+
+async function fetchAll(): Promise<ApiRelease[]> {
+  const all: ApiRelease[] = []
+  let url: string | null = API
+  for (let page = 0; url && page < MAX_PAGES; page++) {
+    const res: Response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } })
+    if (!res.ok) throw new Error(`GitHub answered ${res.status}`)
+    all.push(...((await res.json()) as ApiRelease[]))
+    url = /<([^>]+)>;\s*rel="next"/.exec(res.headers.get("link") ?? "")?.[1] ?? null
+  }
+  return all
+}
+
+/** The releases from this tab's cache (GitHub allows 60 unauthenticated requests an hour), or from GitHub. */
+async function load(): Promise<ApiRelease[]> {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? "null") as { at: number; data: ApiRelease[] } | null
+    if (cached && Date.now() - cached.at < CACHE_MS) return cached.data
+  } catch {
+    // A broken cache entry is fetched again.
+  }
+  const data = await fetchAll()
+  try {
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }))
+  } catch {
+    // Storage full or off: the next visit fetches again.
+  }
+  return data
+}
+
+function formatDate(iso: string | null): string {
+  return iso ? new Date(iso).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" }) : ""
+}
+
+onMounted(async () => {
+  try {
+    releases.value = (await load()).filter((r) => !r.draft).map(toRelease)
+    state.value = "ready"
+  } catch {
+    state.value = "error"
+  }
+})
+</script>
+
+<template>
+  <div class="releases">
+    <p v-if="state === 'loading'" class="releases-status">Loading the releases from GitHub…</p>
+    <div v-else-if="state === 'error'" class="tip custom-block">
+      <p>The releases could not be loaded from GitHub just now. Read them on <a :href="RELEASES_URL" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.</p>
+    </div>
+    <p v-else-if="!releases.length" class="releases-status">No release yet.</p>
+    <section v-for="release in releases" v-else :key="release.tag" class="release">
+      <h2 :id="release.tag">
+        <a :href="release.url" target="_blank" rel="noopener noreferrer">{{ release.name }}</a>
+        <Badge v-if="release.prerelease" type="warning" text="Prerelease" />
+        <a class="header-anchor" :href="`#${release.tag}`" :aria-label="`Permalink to ${release.name}`"></a>
+      </h2>
+      <p v-if="release.date" class="release-date">{{ formatDate(release.date) }}</p>
+      <!-- Rendered by markdown-it with html: false, so the notes cannot inject markup. -->
+      <div class="release-body" v-html="release.html"></div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.releases-status,
+.release-date {
+  color: var(--vp-c-text-2);
+}
+
+.release-date {
+  margin-top: -8px;
+  font-size: 14px;
+}
+
+.release h2 a:not(.header-anchor) {
+  color: inherit;
+  text-decoration: none;
+}
+</style>

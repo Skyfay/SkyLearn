@@ -146,7 +146,8 @@ The image follows SkyLearn's releases:
 | :--- | :--- |
 | `latest` | The newest release. |
 | `v1.4.2` | One exact release. Pin one to update on your own schedule. |
-| `v1` | The newest release of a major version (from v1 on): updates without breaking changes. |
+| `v1` | The newest release of a major version (from v1 on). A minor release can still bring a breaking change, listed at the top of its notes. |
+| `beta` | The newest prerelease (`v1.5.0-beta.2`), when there is one. Never moves `latest` or `v1`. |
 
 Each release's notes list its tags under "🐳 Docker". The tags are the same on Docker Hub and on `ghcr.io/skyfay/skylearn`.
 

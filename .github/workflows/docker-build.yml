@@ -1,9 +1,9 @@
 # ─── Docker Build ────────────────────────────────────────────
 # On a pull request into main (the release about to be published), builds the image like the
-# release does (release.yml), on a native runner per platform, without pushing it, starts it once and
-# waits for the health check. Then the whole Playwright suite runs against the amd64 image
-# (SKYLEARN_E2E_TARGET=docker). A broken image shows up before the merge instead of after the
-# release. Pull requests into dev build no image, as in DBackup.
+# release does (SkyBot's image-pr-build.yml, https://github.com/Skyfay/SkyBot), on a native runner
+# per platform, without pushing it, and starts it once with the health check. Then the whole
+# Playwright suite runs against the amd64 image (SKYLEARN_E2E_TARGET=docker). A broken image shows
+# up before the merge instead of after the release. Pull requests into dev build no image.
 #
 # Its own workflow rather than jobs of Validate, so Validate stays the same for every pull request.
 
@@ -24,56 +24,14 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build (${{ matrix.suffix }})
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: linux/amd64
-            runner: ubuntu-latest
-            suffix: amd64
-          - platform: linux/arm64
-            runner: ubuntu-24.04-arm
-            suffix: arm64
-    steps:
-      - uses: actions/checkout@v5
-      - uses: docker/setup-buildx-action@v4
-      - name: Build (${{ matrix.suffix }})
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          platforms: ${{ matrix.platform }}
-          push: false
-          load: true
-          tags: skylearn:pr-${{ matrix.suffix }}
-          # Reads the release cache, writes under its own scope so the release cache stays untouched.
-          cache-from: |
-            type=gha,scope=build-${{ matrix.suffix }}
-            type=gha,scope=pr-build-${{ matrix.suffix }}
-          cache-to: type=gha,scope=pr-build-${{ matrix.suffix }},mode=max
-      - name: Start container
-        run: |
-          docker run -d --name smoke -p 3000:3000 \
-            -e APP_URL=http://localhost:3000 \
-            -e BETTER_AUTH_SECRET="$(openssl rand -base64 32)" \
-            "skylearn:pr-${{ matrix.suffix }}"
-      - name: Wait for healthy
-        run: |
-          for i in $(seq 1 60); do
-            if curl -sf http://localhost:3000/api/health > /dev/null 2>&1; then
-              echo "Health check passed after ${i}s"
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "Container failed to start within 60s"
-          docker logs smoke
-          exit 1
-      - name: Cleanup
-        if: always()
-        run: docker rm -f smoke || true
+  image:
+    name: Image
+    uses: Skyfay/SkyBot/.github/workflows/image-pr-build.yml@31e8f4f3e0028a049918afd11fcae0a585a5f1f5
+    with:
+      tool-ref: 31e8f4f3e0028a049918afd11fcae0a585a5f1f5
+      images: >-
+        [{"name": "skylearn", "health": "/api/health", "port": 3000,
+          "env": {"APP_URL": "http://localhost:3000"}, "random-env": ["BETTER_AUTH_SECRET"]}]
 
   e2e:
     name: E2E (Docker)
@@ -105,8 +63,8 @@ jobs:
           load: true
           tags: skylearn:e2e
           cache-from: |
-            type=gha,scope=build-amd64
-            type=gha,scope=pr-build-amd64
+            type=gha,scope=build-skylearn-amd64
+            type=gha,scope=pr-build-skylearn-amd64
       - run: pnpm e2e
         env:
           SKYLEARN_E2E_TARGET: docker
