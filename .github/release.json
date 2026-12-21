@@ -1,0 +1,24 @@
+{
+  "$comment": "The release flow of SkyLearn: SkyBot's shared defaults (https://github.com/Skyfay/SkyBot, release-tool/defaults.json) plus what is listed here. Every title starts with a scope (`learning: Show ...`); `scopes` appear in the notes in this order. The shared internal scopes (ci, tests, release, deps, repo, refactor) go only with `changelog: internal`.",
+  "extraCategories": [
+    {"id": "content", "title": "📚 Content", "bump": "minor", "color": "0e8a16", "description": "new or changed learning content", "after": "improvement"},
+    {"id": "design", "title": "🎨 Design", "bump": "minor", "color": "c5def5", "description": "visible change to look or layout", "after": "content"}
+  ],
+  "scopes": [
+    {"id": "learning", "description": "learning sessions, exercises, answers, spaced repetition, Learn today"},
+    {"id": "topics", "description": "topic, collection and topic list pages"},
+    {"id": "packs", "description": "learning content: datasets, packs, maps, flags and pictures"},
+    {"id": "stats", "description": "overview, statistics, gems and personal bests"},
+    {"id": "account", "description": "sign-up, sign-in, passkeys, two-factor, recovery and the settings"},
+    {"id": "notifications", "description": "inbox, Web Push and reminders"},
+    {"id": "admin", "description": "admin area"},
+    {"id": "app", "description": "what spans the app: layout, navigation, theme, languages, start and legal pages, installing it"},
+    {"id": "self-hosting", "description": "configuration, Docker image, deploy, mail and OpenID Connect for operators"},
+    {"id": "docs", "description": "documentation site"}
+  ],
+  "maintainers": ["Skyfay"],
+  "versionFiles": ["package.json", "docs/package.json"],
+  "prerelease": true,
+  "docker": {"images": ["skyfay/skylearn"], "platforms": ["linux/amd64", "linux/arm64"]},
+  "initialRelease": ".github/initial-release.md"
+}

@@ -7,10 +7,10 @@ Thanks for helping with SkyLearn. The conventions for code, content and tests ar
 - Branch from `dev` and open the pull request into `dev`. `main` only receives releases.
 - One change per pull request: one feature, one fix, one new pack. Unrelated changes go in separate pull requests, so each gets its own line in the release notes.
 - Run `pnpm validate` and `pnpm build` before opening it.
-- Give it one changelog label, like `changelog: feature` or `changelog: fix` (see [scripts/release/README.md](scripts/release/README.md)). Maintainers set it if you cannot.
+- Give it one changelog label, like `changelog: feature` or `changelog: fix` (the labels are listed in [the release guide](docs/developer-guide/releases.md)). Maintainers set it if you cannot.
 - If someone reported the problem, add a line `Reported-by: @login` to the description; the release notes thank them together with you.
 - If it closes an issue, write `Fixes #123` in the description; the release notes link the issue.
-- If people running an instance must do something before or after updating, describe it in a `## Before updating` section. A pull request labelled `changelog: breaking` needs one; it appears at the top of the release.
+- If people running an instance must do something before or after updating, describe it in a `## Breaking changes` section. A pull request labelled `changelog: breaking` needs one; it appears at the top of the release.
 
 ## Pull request titles
 
@@ -42,7 +42,7 @@ Only with the label `changelog: internal`, for changes nobody using the app noti
 | `repo` | README, CLAUDE.md, CONTRIBUTING and other repository files |
 | `refactor` | Code changes nobody notices |
 
-Pick the scope where a user notices the change. When it touches several, take the main one, or split the pull request. The list lives in [`.github/changelog.json`](.github/changelog.json); a new scope is added there.
+Pick the scope where a user notices the change. When it touches several, take the main one, or split the pull request. The list lives in [`.github/release.json`](.github/release.json); a new scope is added there. The internal scopes are shared by every repository that uses [SkyBot](https://github.com/Skyfay/SkyBot).
 
 ### The text
 
@@ -62,3 +62,7 @@ Pick the scope where a user notices the change. When it touches several, take th
 | Bump vitest | `deps: Update Vitest to 5.2` (with `changelog: internal`) |
 
 Maintainers adjust the title or add the `## Changelog` section of a contributor's pull request before merging it.
+
+## Release pull requests
+
+A release is a pull request from `dev` into `main`, opened by a maintainer after `pnpm release:prepare`. Its title is `Release vX.Y.Z - <subtitle>`: the subtitle becomes the title of the GitHub release, `vX.Y.Z - <subtitle>`. `pnpm release:preview` suggests one from the feature titles; change it in the pull request title as you like. Without a subtitle (`Release vX.Y.Z`) the release takes the suggestion, or the version alone when there are no features. See [the release guide](docs/developer-guide/releases.md).
