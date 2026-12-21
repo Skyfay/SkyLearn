@@ -48,7 +48,7 @@ Pick the scope where a user notices the change. When it touches several, take th
 
 - Imperative English starting with a capital letter, like a commit subject: "Add …", "Show …", "Fix …", "Let …".
 - Say what a user notices, in the words of the app (topic, pack, map, statistics, sign-in), not how it is built (files, functions, workflows, libraries).
-- No type prefix (`feat:`), no tag in brackets, no full stop, at most 90 characters for the whole title. The `Changelog label` check refuses these and unknown scopes.
+- No type prefix (`feat:`), no tag in brackets, no full stop. The `Changelog` check refuses these and unknown scopes. Keep it short where you can; a longer title is fine when the change needs it.
 - For a fix, name what was wrong from the user's side.
 - If one line cannot say it, keep the title short and add a `## Changelog` section with one bullet per change to the description; its bullets replace the title in the notes and may start with a scope of their own.
 - Pull requests labelled `changelog: internal` do not appear in the notes. Their titles only need to be clear to the people reading the history.
@@ -72,4 +72,4 @@ Dependency updates are `changelog: internal` with the scope `deps` and stay out 
 
 ## Release pull requests
 
-A release is a pull request from `dev` into `main`, opened by a maintainer after `pnpm release:prepare`. Its title is `Release vX.Y.Z - <subtitle>`: the subtitle becomes the title of the GitHub release, `vX.Y.Z - <subtitle>`. `pnpm release:preview` suggests one from the feature titles; change it in the pull request title as you like. Without a subtitle (`Release vX.Y.Z`) the release takes the suggestion, or the version alone when there are no features. See [the release guide](docs/developer-guide/releases.md).
+A release is a pull request from `dev` into `main`, opened by a maintainer after `pnpm release:prepare`. Its title is `Release - <subtitle>`, like `Release - New topics and constellations`: the subtitle, in English, becomes the title of the GitHub release, `vX.Y.Z - <subtitle>`. The version comes from `package.json`; writing it in the title is optional (`Release v1.1.0 - …`), and then it must match. Plain `Release` takes the automatic subtitle from short feature titles (`pnpm release:preview` shows it), or the version alone. See [the release guide](docs/developer-guide/releases.md).
