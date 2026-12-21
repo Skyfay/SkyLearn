@@ -1,12 +1,13 @@
-# A release: everything is built first, the release is published last (SkyBot's release.yml,
-# https://github.com/Skyfay/SkyBot). A merge into main whose package.json names a version without a
-# tag yet (the release pull request after `pnpm release:prepare`) builds the Docker image on a
-# native runner per platform, starts it once as a smoke test, pushes it to Docker Hub
-# (skyfay/skylearn) and ghcr.io/skyfay/skylearn with its release tags and only then publishes the
-# GitHub release, which creates the tag. The notes come from the pull requests merged since the
-# last tag. Any other push to main does nothing here. Actions > Release > Run workflow runs a dry
-# run: it builds and tests, pushes and publishes nothing, and shows the notes in the summary (with
-# `tag`, the notes of a published release again).
+# A release: everything is checked and built first, the release is published last (SkyBot's
+# release.yml, https://github.com/Skyfay/SkyBot). Every push to main runs Validate and the E2E tests
+# again on the merged commit; nothing is built or published unless both pass. When package.json
+# names a version without a tag yet (the release pull request after `pnpm release:prepare`), it then
+# builds the Docker image on a native runner per platform, starts it once as a smoke test, pushes it
+# to Docker Hub (skyfay/skylearn) and ghcr.io/skyfay/skylearn with its release tags and only then
+# publishes the GitHub release, which creates the tag. The notes come from the pull requests merged
+# since the last tag. Actions > Release > Run workflow runs a dry run: the same checks and builds,
+# but it pushes and publishes nothing and shows the notes in the summary (with `tag`, the notes of
+# a published release again).
 # Docker Hub needs the repository variable DOCKERHUB_USERNAME and the secret DOCKERHUB_TOKEN;
 # without them only GHCR gets the image.
 name: Release
@@ -31,8 +32,22 @@ permissions:
   pull-requests: read
 
 jobs:
+  # The same checks as on pull requests, on exactly the commit that is released.
+  validate:
+    name: Validate
+    permissions:
+      contents: read
+    uses: ./.github/workflows/validate.yml
+
+  e2e:
+    name: E2E
+    permissions:
+      contents: read
+    uses: ./.github/workflows/e2e.yml
+
   release:
     name: Release
+    needs: [validate, e2e]
     uses: Skyfay/SkyBot/.github/workflows/release.yml@v1
     with:
       tool-ref: v1
