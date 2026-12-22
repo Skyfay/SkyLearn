@@ -4,7 +4,7 @@ A learning app for phone and desktop at skylearn.app. It shows how well you know
 
 ## Sources of truth
 
-The code and this file describe what is built. Design tokens live in `src/client/styles.css`, the content format in `content/README.md`, the release process in `docs/developer-guide/releases.md` and the [AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md) of Skyfay Workflows, whose release tool and workflows this repository calls. The VitePress site in `docs/` documents the app for operators and contributors (self-hosting, every variable and secret): a change to a setting, a secret or the deploy updates its page in the same pull request.
+The code and this file describe what is built. Design tokens live in `src/client/styles.css`, the content format in `content/README.md`, the release process in `docs/developer-guide/releases.md` and [Releases and pull requests](#releases-and-pull-requests). The VitePress site in `docs/` documents the app for operators and contributors (self-hosting, every variable and secret): a change to a setting, a secret or the deploy updates its page in the same pull request.
 
 ## Rules
 
@@ -21,7 +21,7 @@ The code and this file describe what is built. Design tokens live in `src/client
 11. **Nothing operator-specific in code or messages.** An instance's name, logo, accent colour, start page, footer links and notes come from the vars read by `readInstance()` in `src/shared/instance.ts`; the Worker writes them into index.html (`src/worker/html.ts`) and the SPA reads them from `@/lib/instance`. Messages that name the instance or its OpenID Connect sign-in use `{app}` and `{provider}` (pass `brand`); "SkyLearn" appears literally only where the open-source project itself is meant (open-source section, source link). The "Source code" link (`SOURCE_CODE` in `src/shared/open-source.ts`) is not configurable.
 12. **No secrets in the repository.** Worker secrets (`BETTER_AUTH_SECRET`, `VAPID_PRIVATE_KEY`, the OpenID Connect client secrets `OIDC_CLIENT_SECRET_<ID>`, the mail provider's `SMTP_PASSWORD` or `MAIL_API_KEY`) are set with `wrangler secret put`; local values go in `.dev.vars` (copy `.dev.vars.example`).
 13. **`dev` deploys the test instance, `main` production**, both through Cloudflare Workers Builds. Work on a feature branch from `origin/dev`, run `pnpm validate` and `pnpm build`, push the branch and open a pull request into `dev`; it goes live on dev.skylearn.app once merged. A release is a pull request from `dev` into `main`. The owner merges every pull request with a merge commit (no squash). Commit subjects are imperative English without a type prefix. Commits and pull requests carry no AI attribution: no `Co-Authored-By` trailer, no "Generated with" line, no "Requested by", project thread or session links.
-14. **Releases come from pull requests.** The rules for labels, titles, the lines of a description (`Issue: #N`, never `Fixes #N`; `Reported-by:`, `Advisory:`, `## Changelog`, `## Breaking changes`), dependency updates, the bot's preparation pull request (`skyfay/release-next`, `release:` labels) and the release pull request (always titled `Release`) are in Skyfay Workflows' [AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md): follow them. SkyLearn's own: the scopes in `.github/release.json` (explained in `CONTRIBUTING.md`), the extra labels `changelog: content` (new or changed learning content) and `changelog: design` (a visible change to look or layout), prereleases allowed, and the Docker image `skyfay/skylearn` (Docker Hub and GHCR), which `release.yml` builds and starts once only after Validate with the E2E tests passed on the merged commit. One change per pull request. `pnpm release:preview` shows the next version and notes. GitHub Releases are the only changelog; the docs page loads them in the browser.
+14. **Every pull request is a line of the release notes.** It gets exactly one `changelog: …` label and a title `<scope>: <Text>`, by the rules in [Releases and pull requests](#releases-and-pull-requests).
 
 ## Commands
 
@@ -101,6 +101,16 @@ Better Auth with SkyLearn's own plugin (`src/worker/auth/skylearn-plugin.ts`). T
 ## Deploy setup
 
 Each Worker needs the secrets `BETTER_AUTH_SECRET` and `VAPID_PRIVATE_KEY` (with the matching `VAPID_PUBLIC_KEY` var in `wrangler.jsonc`), `OIDC_CLIENT_SECRET_<ID>` for each OpenID Connect provider it lists, `TURNSTILE_SECRET_KEY` when Turnstile is on, and `SMTP_PASSWORD` or `MAIL_API_KEY` when its mail provider needs one. Cloudflare Workers Builds builds `main` with `pnpm build` and deploys with `pnpm db:migrate:remote && pnpm exec wrangler deploy`; the test instance builds `dev` with `CLOUDFLARE_ENV=dev pnpm build` and deploys with `pnpm db:migrate:remote:dev && pnpm exec wrangler deploy`.
+
+## Releases and pull requests
+
+This repository uses the shared release flow of [Skyfay/Workflows](https://github.com/Skyfay/Workflows). Read [AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md) before you open a pull request or prepare a release. It is the only source for labels, pull request titles, the lines `Issue:`, `Reported-by:` and `Advisory:` in a description, the release preparation pull request and the release pull request into `main`. Never tag or publish a release by hand.
+
+Specific to this repository:
+- Scopes (explained in `CONTRIBUTING.md`), prereleases and the image are in `.github/release.json`, with the extra labels `changelog: content` (new or changed learning content) and `changelog: design` (a visible change to look or layout). The version lives in `package.json` and `docs/package.json`.
+- The release on `main` runs Validate with the E2E tests on the merged commit, then builds the Docker image `skyfay/skylearn` (Docker Hub and GHCR), starts it once and pushes it.
+- One change per pull request. `pnpm release:preview` shows the next version and notes.
+- GitHub Releases are the only changelog. The docs page loads them in the browser.
 
 ## Keeping this file useful
 
