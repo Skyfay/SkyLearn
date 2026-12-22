@@ -303,7 +303,7 @@ describe("validateContent", () => {
       }
     })
     expect(messages(raw)).toEqual([
-      'packs/flags-europe.json: exercise "flag-to-name": pack "flags-asia" uses this id for name -> flag; a different direction needs a new id',
+      'packs/flags-europe.json: exercise "flag-to-name": pack "flags-asia" uses this id for name -> flag, a different direction needs a new id',
     ])
   })
 

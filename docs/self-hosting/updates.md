@@ -24,7 +24,7 @@ When `wrangler.jsonc` conflicts, keep your values (domain, database id, vars) an
 
 ## Automatically
 
-A scheduled GitHub Actions workflow in your fork can merge the latest release on its own. This is optional; it is only safe while you read the release notes of what it merges.
+A scheduled GitHub Actions workflow in your fork can merge the latest release on its own. This is optional. It is only safe while you read the release notes of what it merges.
 
 ```yaml
 # .github/workflows/sync-upstream.yml

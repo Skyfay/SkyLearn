@@ -172,7 +172,7 @@ async function exchange(conn: Connection, settings: SmtpSettings, envelope: Enve
   let caps = extensions(await conn.command(`EHLO ${clientName}`, [250]))
 
   if (settings.security === "starttls") {
-    if (!caps.has("STARTTLS")) throw new SmtpError("The mail server does not offer STARTTLS; set SMTP_SECURITY to tls or check SMTP_PORT")
+    if (!caps.has("STARTTLS")) throw new SmtpError("The mail server does not offer STARTTLS, set SMTP_SECURITY to tls or check SMTP_PORT")
     await conn.command("STARTTLS", [220])
     conn.upgrade()
     caps = extensions(await conn.command(`EHLO ${clientName}`, [250]))

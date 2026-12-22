@@ -63,7 +63,7 @@ export function checkHistory(content: ValidatedContent, lock: ContentLock | unde
   for (const [datasetId, locked] of Object.entries(lock?.datasets ?? {})) {
     const now = current[datasetId]
     if (!now) {
-      errors.push({ file: `datasets/${datasetId}`, message: "the dataset is gone; progress hangs on it, so datasets are never removed" })
+      errors.push({ file: `datasets/${datasetId}`, message: "the dataset is gone, progress hangs on it, so datasets are never removed" })
       continue
     }
     const entry = renames?.datasets[datasetId]
@@ -74,7 +74,7 @@ export function checkHistory(content: ValidatedContent, lock: ContentLock | unde
       for (const key of lockedKeys) {
         if (keys.has(key)) continue
         if (entry?.[kind.renamed]?.[key] !== undefined || entry?.[kind.removed]?.includes(key)) continue
-        error(`${datasetId}: ${kind.label} "${key}" disappeared; add it under "${kind.renamed}" (renamed) or "${kind.removed}"`)
+        error(`${datasetId}: ${kind.label} "${key}" disappeared, add it under "${kind.renamed}" (renamed) or "${kind.removed}"`)
       }
     }
   }

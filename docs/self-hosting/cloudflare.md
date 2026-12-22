@@ -20,7 +20,7 @@ pnpm exec wrangler login
 pnpm exec wrangler d1 create skylearn
 ```
 
-Add `--jurisdiction eu` to keep the data inside the EU (see [data location](https://developers.cloudflare.com/d1/configuration/data-location/)); it cannot be changed later. Wrangler prints a `database_id`. You need it in the next step.
+Add `--jurisdiction eu` to keep the data inside the EU (see [data location](https://developers.cloudflare.com/d1/configuration/data-location/)). It cannot be changed later. Wrangler prints a `database_id`. You need it in the next step.
 
 ## 3. Adapt `wrangler.jsonc`
 
@@ -34,7 +34,7 @@ Add `--jurisdiction eu` to keep the data inside the EU (see [data location](http
 | `send_email` | With Cloudflare Email Service: the address mail is sent from, the same as `MAIL_FROM`. With another mail provider: remove it. See [Mail](/self-hosting/mail). |
 | `ratelimits[].namespace_id` | Any two numbers that no other Worker in your account uses. |
 | `vars` | Your instance. The values in the file are skylearn.app's, so replace at least `APP_URL`, `MAIL_FROM`, `MAIL_REPLY_TO`, `OIDC_PROVIDERS` (an empty list `[]` until you set up a provider), `VAPID_PUBLIC_KEY` (below) and the start page footer: `FOOTER_COLUMNS`, `FOOTER_NOTE`, `SPONSOR_URL`, `OPERATOR_NAME` and `OPERATOR_URL` (empty or your own). Also decide on `LANDING_PAGE` and `GUEST_MODE`, both on in the file. The [configuration reference](/self-hosting/configuration) lists every variable. |
-| `env.dev` | Delete the block. It describes the test instance of skylearn.app; you can add your own later. |
+| `env.dev` | Delete the block. It describes the test instance of skylearn.app, you can add your own later. |
 
 Choose a mail provider with `MAIL_PROVIDER` ([Mail](/self-hosting/mail)). To keep registration for yourself, set `REGISTRATION_ENABLED` to `"false"`: you can still create the first account ([Registration](/self-hosting/registration)). Turnstile is on in the file with skylearn.app's site key, which does not work on your domain: set `TURNSTILE_ENABLED` to `"false"` for now, or follow [Turnstile](/self-hosting/configuration#turnstile) to set it up right away.
 

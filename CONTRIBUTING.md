@@ -8,11 +8,11 @@ Thanks for helping with SkyLearn. The conventions for code, content and tests ar
 - One change per pull request: one feature, one fix, one new pack. Unrelated changes go in separate pull requests, so each gets its own line in the release notes.
 - Run `pnpm validate` and `pnpm build` before opening it.
 - Give it one changelog label, like `changelog: feature` or `changelog: fix`. Maintainers set it if you cannot.
-- The labels, the lines of the description (`Issue: #123`, never `Fixes #123`; `Reported-by: @login`; `Advisory: GHSA-…`) and the `## Changelog` and `## Breaking changes` sections are described in [Skyfay Workflows' AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md), the release rules every Skyfay repository shares. SkyLearn adds two labels: `changelog: content` for new or changed learning content and `changelog: design` for a visible change to look or layout.
+- The labels, the lines of the description (`Issue: #123` instead of `Fixes #123`, `Reported-by: @login`, `Advisory: GHSA-…`) and the `## Changelog` and `## Breaking changes` sections are described in [Skyfay Workflows' AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md), the release rules every Skyfay repository shares. SkyLearn adds two labels: `changelog: content` for new or changed learning content and `changelog: design` for a visible change to look or layout.
 
 ## Pull request titles
 
-The title is copied into the release notes, so it describes the change for someone who uses the app. It has two parts, `<scope>: <Text>`, like `learning: Show the due forecast on the overview`. The scope tells which part of the app changed and groups the lines of the notes; the label says what kind of change it is (feature, fix, ...).
+The title is copied into the release notes, so it describes the change for someone who uses the app. It has two parts, `<scope>: <Text>`, like `learning: Show the due forecast on the overview`. The scope tells which part of the app changed and groups the lines of the notes, the label says what kind of change it is (feature, fix, ...).
 
 ### Scopes
 
@@ -41,15 +41,15 @@ Only with the label `changelog: internal`, for changes nobody using the app noti
 
 The scope `deps` belongs to `changelog: dependencies` only: dependencies are updated together once a month (see AGENTS.md).
 
-Pick the scope where a user notices the change. When it touches several, take the main one, or split the pull request. The list lives in [`.github/release.json`](.github/release.json); a new scope is added there. The internal scopes are shared by every repository that uses [Skyfay Workflows](https://github.com/Skyfay/Workflows).
+Pick the scope where a user notices the change. When it touches several, take the main one, or split the pull request. The list lives in [`.github/release.json`](.github/release.json), a new scope is added there. The internal scopes are shared by every repository that uses [Skyfay Workflows](https://github.com/Skyfay/Workflows).
 
 ### The text
 
 - Imperative English starting with a capital letter, like a commit subject: "Add …", "Show …", "Fix …", "Let …".
 - Say what a user notices, in the words of the app (topic, pack, map, statistics, sign-in), not how it is built (files, functions, workflows, libraries).
-- No type prefix (`feat:`), no tag in brackets, no full stop. The `Changelog` check refuses these and unknown scopes. Keep it short where you can; a longer title is fine when the change needs it.
+- No type prefix (`feat:`), no tag in brackets, no full stop. The `Changelog` check refuses these and unknown scopes. Keep it short where you can, a longer title is fine when the change needs it.
 - For a fix, name what was wrong from the user's side.
-- If one line cannot say it, keep the title short and add a `## Changelog` section with one bullet per change to the description; its bullets replace the title in the notes and may start with a scope of their own.
+- If one line cannot say it, keep the title short and add a `## Changelog` section with one bullet per change to the description. Its bullets replace the title in the notes and may start with a scope of their own.
 - Pull requests labelled `changelog: internal` do not appear in the notes. Their titles only need to be clear to the people reading the history.
 
 | Instead of | Write |
@@ -64,4 +64,4 @@ Maintainers adjust the title or add the `## Changelog` section of a contributor'
 
 ## Release pull requests
 
-A release is a pull request from `dev` into `main`, opened by the release bot and always titled `Release`; maintainers handle it. How it works is in [AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md) and [the release guide](docs/developer-guide/releases.md).
+A release is a pull request from `dev` into `main`, opened by the release bot and always titled `Release`. Maintainers handle it. How it works is in [AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md) and [the release guide](docs/developer-guide/releases.md).

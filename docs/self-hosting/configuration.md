@@ -2,7 +2,7 @@
 
 An instance is configured with **variables** in the `vars` block of `wrangler.jsonc` and **secrets** stored in the Worker's settings in Cloudflare. Nothing about an instance is hard-coded: name, logo, colours, start page, links and sign-in all come from here.
 
-This page uses the Worker's terms. In the [Docker image](/self-hosting/docker) the same names are environment variables, secrets included, and an unset one is empty, so its default applies; [Environment variables](/self-hosting/environment-variables) says which settings exist on one platform only. For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Values that are JSON in `wrangler.jsonc` are written as a JSON string there.
+This page uses the Worker's terms. In the [Docker image](/self-hosting/docker) the same names are environment variables, secrets included, and an unset one is empty, so its default applies. [Environment variables](/self-hosting/environment-variables) says which settings exist on one platform only. For local development, `.dev.vars` overrides both (copy `.dev.vars.example`). Values that are JSON in `wrangler.jsonc` are written as a JSON string there.
 
 ::: tip All variables at a glance
 [Environment variables](/self-hosting/environment-variables) lists every variable and secret of both deployments in one table.
@@ -54,7 +54,7 @@ Texts that take a per-language object (`{ "en": …, "de": … }`) fall back to 
 
 | Variable | Meaning |
 | :--- | :--- |
-| `VAPID_PUBLIC_KEY` | Public key for Web Push, base64url. Empty turns push notifications off; the in-app inbox works either way. |
+| `VAPID_PUBLIC_KEY` | Public key for Web Push, base64url. Empty turns push notifications off, the in-app inbox works either way. |
 
 `pnpm vapid:generate` prints a key pair. Generate it once per instance: a new pair invalidates every existing push subscription.
 
@@ -64,7 +64,7 @@ Set with `pnpm exec wrangler secret put <NAME>` or in the dashboard under **Sett
 
 | Secret | Required | Meaning |
 | :--- | :--- | :--- |
-| `BETTER_AUTH_SECRET` | yes | Random string of at least 32 characters (`openssl rand -base64 48`). Signs sessions and encrypts stored second factors; the Worker refuses to sign anyone in without it. Do not change it later. |
+| `BETTER_AUTH_SECRET` | yes | Random string of at least 32 characters (`openssl rand -base64 48`). Signs sessions and encrypts stored second factors. The Worker refuses to sign anyone in without it. Do not change it later. |
 | `VAPID_PRIVATE_KEY` | with push | Private half of the VAPID key pair. |
 | `TURNSTILE_SECRET_KEY` | with Turnstile | Secret key of the Turnstile widget. |
 | `SMTP_PASSWORD` | with SMTP login | Password of `SMTP_USER`. |
@@ -95,5 +95,5 @@ These keys of `wrangler.jsonc` are infrastructure, not settings. [Deploy on Clou
 | `d1_databases` (`DB`) | The database. |
 | `send_email` (`EMAIL`) | Cloudflare Email Service, used while `MAIL_PROVIDER` is `cloudflare`. Remove it with any other provider. |
 | `ratelimits` (`API_LIMITER`, `AUTH_LIMITER`) | Coarse per-IP limits in front of the API and the sign-in. |
-| `triggers.crons` | Every 15 minutes: once an hour the clean-up of unfinished registrations, expired codes and old sessions, then the daily reminders (at most 50 users a run; the rest follow 15 minutes later). Keep it. |
+| `triggers.crons` | Every 15 minutes: once an hour the clean-up of unfinished registrations, expired codes and old sessions, then the daily reminders (at most 50 users a run, the rest follow 15 minutes later). Keep it. |
 | `assets` | The built app and content. Do not change. |

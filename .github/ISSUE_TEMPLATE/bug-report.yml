@@ -27,7 +27,7 @@ body:
     id: version
     attributes:
       label: SkyLearn Version
-      description: Required for your own instance; admins find it in the admin dashboard. Leave it empty on skylearn.app.
+      description: Required for your own instance. Admins find it in the admin dashboard. Leave it empty on skylearn.app.
       placeholder: e.g. v1.2.0
 
   - type: dropdown

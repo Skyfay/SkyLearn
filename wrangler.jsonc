@@ -7,11 +7,11 @@
   "observability": { "enabled": true },
 
   // The SPA from the Vite build. Unknown paths fall back to index.html. The API and the pages reach
-  // the Worker first (it writes the instance settings into index.html, src/worker/html.ts); static
+  // the Worker first (it writes the instance settings into index.html, src/worker/html.ts), static
   // files are served directly.
   "assets": {
     "binding": "ASSETS",
-    // Missing files answer 404; the SPA fallback for pages is in src/worker/html.ts (servePage).
+    // Missing files answer 404, the SPA fallback for pages is in src/worker/html.ts (servePage).
     "not_found_handling": "none",
     "run_worker_first": [
       "/*",
@@ -42,7 +42,7 @@
     }
   ],
 
-  // Cloudflare Email Service, used while MAIL_PROVIDER is "cloudflare". `vite dev` only logs mails;
+  // Cloudflare Email Service, used while MAIL_PROVIDER is "cloudflare". `vite dev` only logs mails,
   // set "remote": true to send real ones locally. An instance with another provider can drop it.
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.skylearn.app"] }],
 
@@ -53,7 +53,7 @@
     { "name": "AUTH_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
   ],
 
-  // Every 15 minutes: daily reminders at each user's chosen time (src/worker/notifications/reminders.ts);
+  // Every 15 minutes: daily reminders at each user's chosen time (src/worker/notifications/reminders.ts),
   // in the first run of each hour also the clean-up of unfinished registrations after 24 h, expired
   // codes, sessions, counters and old notices.
   "triggers": { "crons": ["*/15 * * * *"] },
@@ -62,14 +62,14 @@
     // The instance (src/shared/instance.ts). Everything is optional: without it the instance is
     // called SkyLearn, uses the built-in logo and indigo, and "/" leads straight into the app.
     "APP_NAME": "SkyLearn",
-    // URL of a square SVG or PNG logo; empty keeps the built-in mark.
+    // URL of a square SVG or PNG logo, empty keeps the built-in mark.
     "APP_LOGO_URL": "",
     // A preset (indigo, ultramarine, cobalt, violet, purple, coral, teal, green) or a hex colour
     // (#rrggbb). Each user can pick another preset in the settings.
     "ACCENT_COLOR": "indigo",
     // The public start page at "/".
     "LANDING_PAGE": "true",
-    // "false": learning needs an account; guests are sent to sign in. On unless "false".
+    // "false": learning needs an account, guests are sent to sign in. On unless "false".
     "GUEST_MODE": "true",
     // Search engines (src/worker/seo/): "false" keeps the whole instance out of them (robots.txt
     // disallows everything, no sitemap). OG_IMAGE_URL replaces the link preview image (1200 × 630).
@@ -103,24 +103,24 @@
     // Sender (needed by every provider except "none") and Reply-To, also shown as support address.
     "MAIL_FROM": "no-reply@mail.skylearn.app",
     "MAIL_REPLY_TO": "support@skylearn.app",
-    // Turnstile on the auth endpoints; off unless "true". Public site key (the secret key is a
+    // Turnstile on the auth endpoints, off unless "true". Public site key (the secret key is a
     // Worker secret).
     "TURNSTILE_ENABLED": "true",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGy4jMQ6XB7pDUb_",
     // Sign-in with OpenID Connect providers (docs/self-hosting/oidc.md): one entry per provider
-    // with id, name, issuer, clientId and optionally icon and scopes; each needs the secret
+    // with id, name, issuer, clientId and optionally icon and scopes, each needs the secret
     // OIDC_CLIENT_SECRET_<ID>. Redirect URI at the provider: <APP_URL>/api/auth/callback/<id>.
     // An empty list shows no provider buttons.
     "OIDC_PROVIDERS": [{ "id": "skyauth", "name": "SkyAuth", "issuer": "https://skyauth.ch", "clientId": "skylearn" }],
     // Optional fallback: comma-separated user ids that are always admins. Normally empty: the first
     // account becomes admin and admins hand out the role in the admin area.
     "ADMIN_USER_IDS": "",
-    // Web Push: public VAPID key (base64url). Empty hides push; the private key is a secret.
+    // Web Push: public VAPID key (base64url). Empty hides push, the private key is a secret.
     "VAPID_PUBLIC_KEY": "BNaaJ3b7gIhbliIGgnla3h0aQ9-T7AD7ePqI73VwGH2GaVSDCEpBZjCJeCXB_5wLbRjYazHzQD4aHi2gmFM_wSE"
   },
   // Secrets (dashboard or `wrangler secret put`, never in this file):
   //   BETTER_AUTH_SECRET     random string, at least 32 characters
-  //   TURNSTILE_SECRET_KEY   Turnstile secret key; needed while TURNSTILE_ENABLED is "true"
+  //   TURNSTILE_SECRET_KEY   Turnstile secret key, needed while TURNSTILE_ENABLED is "true"
   //   OIDC_CLIENT_SECRET_<ID>  client secret of each entry in OIDC_PROVIDERS (OIDC_CLIENT_SECRET_SKYAUTH)
   //   VAPID_PRIVATE_KEY      private VAPID key, base64url (pnpm vapid:generate makes the pair)
   //   SMTP_PASSWORD          with MAIL_PROVIDER "smtp" and SMTP_USER

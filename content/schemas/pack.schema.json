@@ -161,7 +161,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "Ways the exercise can be asked; all of them share the progress"
+            "description": "Ways the exercise can be asked, all of them share the progress"
           }
         },
         "required": [
