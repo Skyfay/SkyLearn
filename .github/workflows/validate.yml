@@ -30,6 +30,9 @@ jobs:
       - run: pnpm build
 
   e2e:
+    # Not on the release preparation of the release bot (skyfay/release-next), which only sets the
+    # version: the release pull request into main runs them. A skipped job counts as passed.
+    if: github.head_ref != 'skyfay/release-next'
     # A newer push to the same pull request cancels the run; a release always runs to the end.
     concurrency:
       group: e2e-${{ github.workflow }}-${{ github.ref }}
