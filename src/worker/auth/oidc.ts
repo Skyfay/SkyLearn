@@ -58,7 +58,7 @@ function parseList(value: unknown): unknown[] {
   } catch {
     // reported below
   }
-  console.error("OIDC_PROVIDERS is not a JSON array; no OpenID Connect provider is offered")
+  console.error("OIDC_PROVIDERS is not a JSON array, no OpenID Connect provider is offered")
   return []
 }
 
@@ -106,7 +106,7 @@ export function readOidcProviders(env: Env): OidcProvider[] {
     const scopes = Array.isArray(item.scopes) ? item.scopes.filter((scope): scope is string => typeof scope === "string" && !!scope.trim()) : []
     const icon = text(item.icon)
     const iconOk = !!icon && (httpsUrl(icon, false) !== null || (icon.startsWith("/") && !icon.startsWith("//")))
-    if (icon && !iconOk) warn(`${where}: "icon" must be an https URL or a path on this origin; the key icon is shown instead`)
+    if (icon && !iconOk) warn(`${where}: "icon" must be an https URL or a path on this origin, the key icon is shown instead`)
     providers.push({
       id,
       name,

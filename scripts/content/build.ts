@@ -194,12 +194,12 @@ export function runContent(options: RunOptions): RunResult {
 
   const outdated: Issue[] = []
   for (const id of staleDatasets(content, lock, hashes)) {
-    outdated.push({ file: LOCK_FILE, message: `dataset "${id}" changed; run pnpm content:update and commit the result` })
+    outdated.push({ file: LOCK_FILE, message: `dataset "${id}" changed, run pnpm content:update and commit the result` })
   }
   for (const [name, text] of Object.entries(schemas)) {
     const file = path.join(contentDir, SCHEMA_DIR, name)
     if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) {
-      outdated.push({ file: `${SCHEMA_DIR}/${name}`, message: "is out of date; run pnpm content:update and commit the result" })
+      outdated.push({ file: `${SCHEMA_DIR}/${name}`, message: "is out of date, run pnpm content:update and commit the result" })
     }
   }
   ;(strict ? errors : warnings).push(...outdated)

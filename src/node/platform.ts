@@ -73,7 +73,7 @@ export function readServerConfig(environment: Record<string, string | undefined>
     env.MAIL_PROVIDER = "none"
     warnings.push("MAIL_PROVIDER is not set: sending no mail, new accounts start without confirming their email (docs: self-hosting/mail)")
   } else if (mail === "cloudflare") {
-    errors.push('MAIL_PROVIDER "cloudflare" only works on Cloudflare Workers; use "smtp", "resend", "postmark", "brevo" or "none"')
+    errors.push('MAIL_PROVIDER "cloudflare" only works on Cloudflare Workers. Use "smtp", "resend", "postmark", "brevo" or "none"')
   }
 
   const port = Number(environment.PORT ?? 3000)

@@ -12,6 +12,6 @@ About an issue? Write `Issue: #123` (never `Fixes #123`: issues are closed by ha
 notes link it. Someone reported it? Add
 `Reported-by: @login` to thank them. Fixes a security advisory? Add `Advisory: GHSA-xxxx-xxxx-xxxx`:
 the notes link it and thank everyone it credits. Something operators must do before updating (required with
-`changelog: breaking`)? Add a `## Breaking changes` section; it goes on top of the release.
+`changelog: breaking`)? Add a `## Breaking changes` section, it goes on top of the release.
 These lines may stand anywhere in the description.
 -->

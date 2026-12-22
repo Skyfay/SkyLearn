@@ -464,8 +464,8 @@
       ]
     },
     "general-knowledge": {
-      "version": 1,
-      "hash": "689079cb607c7145",
+      "version": 2,
+      "hash": "3175f8810d7ec195",
       "items": [
         "q0001",
         "q0002",
@@ -3382,8 +3382,8 @@
       ]
     },
     "greek-gods": {
-      "version": 2,
-      "hash": "92b7c54be48caa61",
+      "version": 3,
+      "hash": "9912e63ec7df26ee",
       "items": [
         "aphrodite",
         "apollo",
@@ -3603,8 +3603,8 @@
       ]
     },
     "swiss-cantons": {
-      "version": 1,
-      "hash": "bc5a6c65f7e843a9",
+      "version": 2,
+      "hash": "a5a8945e49413e23",
       "items": [
         "ag",
         "ai",

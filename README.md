@@ -51,7 +51,7 @@ Use it on [skylearn.app](https://skylearn.app), the official instance, or run yo
 
 - **Learn by heart, not by chance** - every answer updates a schedule based on [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm), and "Learn today" collects what is due
 - **Several ways to practise** - find a country on the map, type its name, pick its flag, match pairs, tap an element in the periodic table, put planets in order or estimate a number
-- **Time trial and survival** - a time trial asks every item of a pack once against the clock; survival goes on with three or five lives until the last one is gone
+- **Time trial and survival** - a time trial asks every item of a pack once against the clock, survival goes on with three or five lives until the last one is gone
 - **Try it without an account** - guests learn right away with their progress kept in the browser, and take it along when they register (operators can turn this off)
 - **See your progress** - items move from new to learning, consolidated and mastered, and packs earn gem badges from Topaz (50 %) to Diamond (100 %)
 - **Made for the phone** - a web app with a tab bar, large touch targets, push reminders and a light and a dark theme

@@ -82,7 +82,7 @@ function address(env: MailEnv, name: "MAIL_FROM" | "MAIL_REPLY_TO", required: bo
 export function mailProviderId(env: MailEnv): MailProviderId {
   const value = text(env.MAIL_PROVIDER)?.toLowerCase() ?? "cloudflare"
   if (!(MAIL_PROVIDERS as readonly string[]).includes(value)) {
-    throw new MailConfigError(`MAIL_PROVIDER "${value}" is unknown; use one of ${MAIL_PROVIDERS.join(", ")}`)
+    throw new MailConfigError(`MAIL_PROVIDER "${value}" is unknown, use one of ${MAIL_PROVIDERS.join(", ")}`)
   }
   return value as MailProviderId
 }
@@ -107,19 +107,19 @@ export function readMailConfig(env: MailEnv): MailConfig {
     if (!/^[a-z0-9.-]+$/i.test(host) && !/^\[[0-9a-f:.]+\]$/i.test(host)) throw new MailConfigError("SMTP_HOST is not a host name")
     const securityText = text(env.SMTP_SECURITY)?.toLowerCase() ?? "starttls"
     if (!(SMTP_SECURITY as readonly string[]).includes(securityText)) {
-      throw new MailConfigError(`SMTP_SECURITY "${securityText}" is unknown; use one of ${SMTP_SECURITY.join(", ")}`)
+      throw new MailConfigError(`SMTP_SECURITY "${securityText}" is unknown, use one of ${SMTP_SECURITY.join(", ")}`)
     }
     const security = securityText as SmtpSecurity
     const portText = text(env.SMTP_PORT)
     const port = portText === null ? (security === "tls" ? 465 : 587) : Number(portText)
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new MailConfigError("SMTP_PORT is not a port number")
     // Cloudflare Workers cannot open connections to port 25.
-    if (port === 25) throw new MailConfigError("SMTP_PORT 25 is blocked for Workers; use 587 (starttls) or 465 (tls)")
+    if (port === 25) throw new MailConfigError("SMTP_PORT 25 is blocked for Workers, use 587 (starttls) or 465 (tls)")
     const user = text(env.SMTP_USER)
     const password = typeof env.SMTP_PASSWORD === "string" && env.SMTP_PASSWORD ? env.SMTP_PASSWORD : null
     if (user && !password) throw new MailConfigError("SMTP_USER is set, but the secret SMTP_PASSWORD is missing")
     // A password never travels over an unencrypted connection.
-    if (user && security === "none") throw new MailConfigError("SMTP_SECURITY none cannot be used with SMTP_USER; use starttls or tls")
+    if (user && security === "none") throw new MailConfigError("SMTP_SECURITY none cannot be used with SMTP_USER, use starttls or tls")
     return { provider, from, replyTo, smtp: { host, port, security, user, password: user ? password : null } }
   }
 

@@ -12,7 +12,7 @@
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
     "regions": {
-      "description": "Regions items may belong to; packs filter by them",
+      "description": "Regions items may belong to, packs filter by them",
       "type": "array",
       "items": {
         "type": "string",
@@ -21,7 +21,7 @@
       }
     },
     "tags": {
-      "description": "Tags items may carry; packs filter by them",
+      "description": "Tags items may carry, packs filter by them",
       "type": "array",
       "items": {
         "type": "string",
@@ -116,7 +116,7 @@
                   "flag-icons",
                   "content"
                 ],
-                "description": "Where the image comes from; the item key names the file (\"content\": content/images/<dataset>/<key>.svg)"
+                "description": "Where the image comes from, the item key names the file (\"content\": content/images/<dataset>/<key>.svg)"
               }
             },
             "required": [
@@ -139,7 +139,7 @@
                   "geoboundaries",
                   "wikidata"
                 ],
-                "description": "Where the shapes or points of the generated maps come from; the item key names the shape"
+                "description": "Where the shapes or points of the generated maps come from, the item key names the shape"
               }
             },
             "required": [
