@@ -13,7 +13,12 @@ permissions:
   contents: read
 
 jobs:
+  # Every job with the `if:` on skyfay/release-next skips the release preparation pull request of
+  # the release bot, which only sets the version and the preview. A skipped job
+  # counts as passed. A push by anyone else to that branch runs everything, and the release pull
+  # request into main checks it all again.
   validate:
+    if: ${{ !(github.head_ref == 'skyfay/release-next' && github.actor == 'skyfay-secretary[bot]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -30,9 +35,7 @@ jobs:
       - run: pnpm build
 
   e2e:
-    # Not on the release preparation of the release bot (skyfay/release-next), which only sets the
-    # version: the release pull request into main runs them. A skipped job counts as passed.
-    if: github.head_ref != 'skyfay/release-next'
+    if: ${{ !(github.head_ref == 'skyfay/release-next' && github.actor == 'skyfay-secretary[bot]') }}
     # A newer push to the same pull request cancels the run; a release always runs to the end.
     concurrency:
       group: e2e-${{ github.workflow }}-${{ github.ref }}
@@ -73,6 +76,7 @@ jobs:
           retention-days: 7
 
   docs:
+    if: ${{ !(github.head_ref == 'skyfay/release-next' && github.actor == 'skyfay-secretary[bot]') }}
     # The documentation site in docs/ (its own package and lockfile): a broken link or page fails here.
     runs-on: ubuntu-latest
     defaults:
