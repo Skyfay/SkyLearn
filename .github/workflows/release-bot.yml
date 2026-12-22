@@ -32,8 +32,6 @@ jobs:
     with:
       tool-ref: v1
       client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
-      # Until the variable RELEASE_BOT_CLIENT_ID is set; remove afterwards.
-      app-id: ${{ vars.RELEASE_BOT_APP_ID }}
       dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
     secrets:
       app-private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
