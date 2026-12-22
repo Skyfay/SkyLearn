@@ -55,8 +55,6 @@ jobs:
       tag: ${{ inputs.tag }}
       # The release bot comments "Released in vX.Y.Z" on the pull requests and issues of a release.
       bot-client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
-      # Until the variable RELEASE_BOT_CLIENT_ID is set; remove afterwards.
-      bot-app-id: ${{ vars.RELEASE_BOT_APP_ID }}
     secrets:
       dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
       bot-private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
