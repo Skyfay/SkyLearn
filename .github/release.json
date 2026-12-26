@@ -17,6 +17,7 @@
     {"id": "docs", "description": "documentation site"}
   ],
   "maintainers": ["Skyfay"],
+  "titleExample": "learning: Show the due forecast",
   "versionFiles": ["package.json", "docs/package.json"],
   "prerelease": true,
   "docker": {"images": ["skyfay/skylearn"], "platforms": ["linux/amd64", "linux/arm64"]},
