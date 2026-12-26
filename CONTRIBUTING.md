@@ -64,4 +64,4 @@ Maintainers adjust the title or add the `## Changelog` section of a contributor'
 
 ## Release pull requests
 
-A release is a pull request from `dev` into `main`, opened by the release bot and always titled `Release`. Maintainers handle it. How it works is in [AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md) and [the release guide](docs/developer-guide/releases.md).
+A release is a pull request from `dev` into `main`, opened by the release bot and titled `Release vX.Y.Z` with the version it releases. Maintainers handle it. How it works is in [AGENTS.md](https://github.com/Skyfay/Workflows/blob/v1/AGENTS.md) and [the release guide](docs/developer-guide/releases.md).
