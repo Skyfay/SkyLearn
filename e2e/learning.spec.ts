@@ -48,6 +48,8 @@ async function playChoices(page: Page, miss = 0): Promise<string[]> {
       miss--
       await page.locator(`button[data-state="open"]:not([data-key="${key}"])`).first().click()
       await expect(feedback(page)).toHaveAttribute("data-correct", "false")
+      await expect(page.locator('button[data-state="wrong"] [data-mark="wrong"]')).toBeVisible()
+      await expect(page.locator(`button[data-key="${key}"] [data-mark="right"]`)).toBeVisible()
     } else {
       await page.locator(`button[data-key="${key}"][data-state="open"]`).click()
       await expect(feedback(page)).toHaveAttribute("data-correct", "true")

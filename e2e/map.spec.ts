@@ -68,6 +68,7 @@ test("a guest finds countries on the easy map; misses cost tries and come back",
   await clickCountry(page, wrong)
   await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "2")
   await expect(page.getByTestId("map-hint")).toContainText("That is")
+  await expect(page.locator(`[data-testid="map"] [data-cross="${wrong}"]`)).toHaveCount(1)
   // The right click comes before the red flash of the miss is over: the flash ends with it.
   const missed = await wrongCountry(page)
   await clickCountry(page, missed)

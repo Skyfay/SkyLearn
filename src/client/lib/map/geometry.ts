@@ -21,6 +21,8 @@ export interface MapShape {
   rings: [number, number][][]
   bbox: [[number, number], [number, number]]
   marker: boolean
+  /** Distance from the label point to the nearest border, in map units (0 without an outline). */
+  clearance: number
 }
 
 export interface PreparedMap {
@@ -61,7 +63,7 @@ export function prepareMap(file: MapFile): PreparedMap {
     }
     const label = file.labels[key] ? (projection(file.labels[key]) as [number, number] | null) : null
     const rings = projectRings(shape.geometry, projection)
-    shapes.push({ key, feature: shape, d, label, rings, bbox: path.bounds(shape) as MapShape["bbox"], marker: point || markers.has(key) })
+    shapes.push({ key, feature: shape, d, label, rings, bbox: path.bounds(shape) as MapShape["bbox"], marker: point || markers.has(key), clearance: label && rings.length ? distanceToRings(rings, label) : 0 })
   }
   return {
     id: file.id,
