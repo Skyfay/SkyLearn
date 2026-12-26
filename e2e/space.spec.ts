@@ -31,6 +31,8 @@ test("swapped planets are wrong, come back and are stored", async ({ page, ip, u
   await place(page, ["mercury", "venus", "mars", "earth", "jupiter", "saturn", "uranus", "neptune"])
   await expect(page.getByTestId("feedback")).toHaveAttribute("data-correct", "false")
   await expect(page.getByText("6 of 8 in the right place")).toBeVisible()
+  await expect(page.getByTestId("order-board").locator('[data-mark="right"]')).toHaveCount(6)
+  await expect(page.getByTestId("order-board").locator('[data-mark="wrong"]')).toHaveCount(2)
   await expect(page.getByTestId("order-expected")).toContainText("3. Earth · 4. Mars")
   await page.getByRole("button", { name: "Next" }).click()
 

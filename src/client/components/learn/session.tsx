@@ -13,6 +13,7 @@ import { beats, earnsGems, isCompleteRun, longestStreak, scorePercent, survivalS
 import type { SessionUpload } from "@shared/learning/upload"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
+import { AnswerMark, FeedbackMark } from "@/components/learn/answer-mark"
 import { Flag } from "@/components/learn/flag"
 import { MapBoard } from "@/components/learn/map-board"
 import { MatchBoard } from "@/components/learn/match-board"
@@ -503,6 +504,8 @@ function SingleTask(props: {
   const unit = typeof unitProperty === "string" ? itemText(item, unitProperty) : ""
   const imagePrompt = pack.dataset.properties[exercise.prompt]?.type === "image"
   const imageAnswer = pack.dataset.properties[exercise.answer]?.type === "image"
+  // Where an option carries its number or mark on phones: at the end, on a picture in the corner.
+  const markPlace = imageAnswer ? "max-md:absolute max-md:top-1.5 max-md:right-1.5" : "max-md:order-last max-md:ml-auto"
   const answered = !!feedback
   const packTitle = localized(pack.pack.title)
   const textAnswer = pack.dataset.properties[exercise.answer]?.type === "text"
@@ -564,17 +567,27 @@ function SingleTask(props: {
                       : undefined
                   }
                   className={cn(
-                    "flex items-center gap-3 rounded-[14px] border border-border-strong bg-background px-4 text-left text-base font-medium transition-colors md:rounded-xl md:px-3.5 md:text-[15px]",
+                    "relative flex items-center gap-3 rounded-[14px] border border-border-strong bg-background px-4 text-left text-base font-medium transition-colors md:rounded-xl md:px-3.5 md:text-[15px]",
                     imageAnswer ? "justify-center p-3 md:p-3" : "min-h-14 py-2 md:min-h-[54px]",
                     state === "open" && "cursor-pointer hover:border-brand-line hover:bg-brand-soft/40",
-                    state === "right" && "border-success-line bg-success-soft font-semibold text-success",
-                    state === "wrong" && "border-destructive-line bg-destructive-soft font-semibold text-destructive",
+                    state === "right" && "border-success-line bg-success-soft font-semibold text-foreground",
+                    state === "wrong" && "border-destructive-line bg-destructive-soft font-semibold text-foreground",
                     state === "other" && "text-muted-foreground",
                   )}
                 >
-                  <span className="hidden size-6 flex-none items-center justify-center rounded-md border border-border-strong font-mono text-xs text-muted-foreground md:inline-flex">
-                    {index + 1}
-                  </span>
+                  {/* Phones have no number: the mark sits at the end of the option there, in a place kept free for it. */}
+                  {state === "right" || state === "wrong" ? (
+                    <AnswerMark correct={state === "right"} className={cn("size-6 rounded-md", markPlace)} />
+                  ) : (
+                    <span
+                      className={cn(
+                        "inline-flex size-6 flex-none items-center justify-center rounded-md border border-border-strong font-mono text-xs text-muted-foreground max-md:invisible",
+                        markPlace,
+                      )}
+                    >
+                      {index + 1}
+                    </span>
+                  )}
                   {imageAnswer ? (
                     <Flag src={itemText(choiceItem, exercise.answer)} className="h-[72px] md:h-[84px]" />
                   ) : (
@@ -895,26 +908,25 @@ function FeedbackPanel(props: { pack: LoadedPack; exercise: ContentExercise; fee
   }
 
   return (
-    // On phones a sheet at the bottom; the soft tints are translucent, so it gets an opaque ground.
-    <div className="fixed inset-x-0 bottom-0 z-10 bg-background md:static md:w-full md:max-w-[620px] md:bg-transparent">
+    // On phones a sheet at the bottom.
+    <div className="fixed inset-x-0 bottom-0 z-10 md:static md:w-full md:max-w-[620px]">
       <div
         role="status"
         data-testid="feedback"
         data-correct={feedback.correct}
-        className={cn(
-          "flex flex-col gap-3.5 border-t px-[18px] pt-[18px] pb-[30px]",
-          "md:flex-row md:flex-wrap md:items-center md:rounded-2xl md:border md:px-[18px] md:py-4",
-          feedback.correct ? "border-success-line bg-success-soft" : "border-destructive-line bg-destructive-soft",
-        )}
+        className="flex flex-col gap-3.5 border-t bg-muted px-[18px] pt-[18px] pb-[30px] md:flex-row md:flex-wrap md:items-center md:rounded-2xl md:border md:px-[18px] md:py-4"
       >
-        <div className="flex flex-col gap-1 md:min-w-[260px] md:flex-1 md:gap-[3px]">
-          <strong className={cn("text-[17px] md:text-[15px]", feedback.correct ? "text-success" : "text-destructive")}>{title}</strong>
-          {notes.length > 0 && <span className="text-sm leading-[1.45] text-muted-foreground md:text-[13px]">{notes.join(" ")}</span>}
-          {aspect && (
-            <span data-testid="feedback-aspect" className="text-sm leading-[1.45] text-muted-foreground md:text-[13px]">
-              {m.feedback_aspect({ name: itemText(item, "name"), ratio: aspect })}
-            </span>
-          )}
+        <div className="flex items-center gap-3 md:min-w-[260px] md:flex-1">
+          <FeedbackMark correct={feedback.correct} />
+          <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-[3px]">
+            <strong className={cn("text-[17px] md:text-[15px]", feedback.correct ? "text-success" : "text-destructive")}>{title}</strong>
+            {notes.length > 0 && <span className="text-sm leading-[1.45] text-muted-foreground md:text-[13px]">{notes.join(" ")}</span>}
+            {aspect && (
+              <span data-testid="feedback-aspect" className="text-sm leading-[1.45] text-muted-foreground md:text-[13px]">
+                {m.feedback_aspect({ name: itemText(item, "name"), ratio: aspect })}
+              </span>
+            )}
+          </div>
         </div>
         <Button ref={button} onClick={props.onNext} className="h-[54px] rounded-[14px] text-base font-semibold md:h-[42px] md:rounded-[10px] md:px-[18px] md:text-sm">
           {m.session_next()} <span className="hidden font-mono text-[11px] opacity-75 md:inline">↵</span>
