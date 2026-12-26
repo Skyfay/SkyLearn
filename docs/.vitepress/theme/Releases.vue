@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The changelog: SkyLearn's GitHub releases, loaded in the browser when the page is opened, so a
 // release shows up here the moment it is published (the site is built before the release exists).
-// The release notes are Markdown written from pull requests, so they are rendered without raw HTML:
+// The release notes are Markdown written from pull requests, with bare `#123` and `@login` as
+// GitHub writes them. They are rendered without raw HTML:
 // markdown-it with `html: false` escapes every tag.
 import MarkdownIt from "markdown-it"
 import { onMounted, ref } from "vue"
@@ -31,14 +32,24 @@ md.renderer.rules.link_open = (tokens, i, options, env, self) => {
   return defaultLinkOpen(tokens, i, options, env, self)
 }
 
-/** `@login` outside code spans as a link to the GitHub profile, as GitHub shows it. */
-function linkMentions(markdown: string): string {
+/**
+ * `@login` and `#123` outside code spans as links, as GitHub shows them: a login to its profile
+ * (a bot to its app), a number to its pull request or issue (GitHub forwards one to the other).
+ */
+function linkReferences(markdown: string): string {
   return markdown
     .split("\n")
     .map((line) =>
       line
         .split("`")
-        .map((part, i) => (i % 2 ? part : part.replace(/(^|[\s(])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\b/g, "$1[@$2](https://github.com/$2)")))
+        .map((part, i) =>
+          i % 2
+            ? part
+            : part
+                .replace(/(^|[\s(])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\[bot\]/g, "$1[@$2\\[bot\\]](https://github.com/apps/$2)")
+                .replace(/(^|[\s(])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\b(?!\[)/g, "$1[@$2](https://github.com/$2)")
+                .replace(/(^|[\s(])#(\d+)\b/g, `$1[#$2](https://github.com/${REPO}/issues/$2)`),
+        )
         .join("`"),
     )
     .join("\n")
@@ -66,7 +77,7 @@ function toRelease(r: ApiRelease): Release {
     date: r.published_at,
     prerelease: r.prerelease,
     url: r.html_url,
-    html: md.render(linkMentions(demoteHeadings(r.body ?? ""))),
+    html: md.render(linkReferences(demoteHeadings(r.body ?? ""))),
   }
 }
 
