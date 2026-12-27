@@ -21,6 +21,11 @@ export default defineConfig([
     "playwright-report/**",
     "docs/.vitepress/dist/**",
     "docs/.vitepress/cache/**",
+    "mobile/content/**",
+    "mobile/src/paraglide/**",
+    "mobile/.expo/**",
+    "mobile/android/**",
+    "mobile/ios/**",
   ]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -33,12 +38,17 @@ export default defineConfig([
     },
   },
   {
+    // Metro reads its settings as CommonJS.
+    files: ["mobile/*.config.js"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+  {
     // Playwright fixtures without dependencies are written as `async ({}, use) => …`.
     files: ["e2e/**/*.ts"],
     rules: { "no-empty-pattern": "off" },
   },
   {
-    files: ["src/client/**/*.tsx"],
+    files: ["src/client/**/*.tsx", "mobile/src/**/*.tsx"],
     plugins: { "react-hooks": reactHooks },
     rules: { "react-hooks/rules-of-hooks": "error", "react-hooks/exhaustive-deps": "warn" },
   },

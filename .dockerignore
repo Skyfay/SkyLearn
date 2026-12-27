@@ -5,6 +5,7 @@
 dist
 docs
 e2e
+mobile
 test-results
 playwright-report
 .wrangler

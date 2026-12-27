@@ -1,0 +1,17 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "types": [],
+    "paths": {
+      "~/*": ["./src/*"],
+      "@/paraglide/*": ["./src/paraglide/*"],
+      "@/*": ["../src/client/*"],
+      "@shared/*": ["../src/shared/*"],
+      "lucide-react": ["./src/web/lucide-react.ts"]
+    }
+  },
+  "include": ["index.ts", "src/**/*.ts", "src/**/*.tsx", "scripts/**/*.ts", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "exclude": ["node_modules", "ios", "android"]
+}

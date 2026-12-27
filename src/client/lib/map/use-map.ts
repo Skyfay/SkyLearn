@@ -2,16 +2,13 @@ import { useMemo } from "react"
 import { queryOptions, useQuery } from "@tanstack/react-query"
 import type { MapFile } from "@shared/maps"
 import { contentIndexQuery } from "@/lib/content"
+import { getJson } from "@/lib/content-source"
 import { prepareMap, type PreparedMap } from "./geometry"
 
 function mapFileQuery(path: string) {
   return queryOptions({
     queryKey: ["content", "file", path],
-    queryFn: async (): Promise<MapFile> => {
-      const response = await fetch(path)
-      if (!response.ok) throw new Error(`${path}: ${response.status}`)
-      return (await response.json()) as MapFile
-    },
+    queryFn: () => getJson<MapFile>(path),
     staleTime: Infinity,
   })
 }

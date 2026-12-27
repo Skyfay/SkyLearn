@@ -64,6 +64,7 @@ prisma/schema.prisma      database schema, migrations/ holds the SQL Wrangler ap
 brand/                    logo sources (logo, the reduced mark used only for the favicon, wordmarks), favicons and PWA icons are in public/
 docs/                     documentation site (VitePress, own package: cd docs && pnpm install && pnpm dev)
 e2e/                      Playwright tests, server.mjs starts the app, one more instance per other mail provider and the stand-ins (OpenID Connect, push, SMTP, mail API), fixtures.ts holds the helpers
+mobile/                   Prototype of the native app (Expo), a project of its own that uses src/client/lib and src/shared, see mobile/README.md
 ```
 
 ## Design

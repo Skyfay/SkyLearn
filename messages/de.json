@@ -1763,5 +1763,73 @@
       }
     }
   ],
-  "whats_new_close": "Alles klar"
+  "whats_new_close": "Alles klar",
+  "app_greeting_morning": "Guten Morgen",
+  "app_greeting_day": "Guten Tag",
+  "app_greeting_evening": "Guten Abend",
+  "app_due_topics": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Karten in 1 Thema",
+        "countPlural=*": "Karten in {count} Themen"
+      }
+    }
+  ],
+  "app_due_none": "Nichts fällig",
+  "app_due_none_text": "Lern etwas Neues oder komm später wieder",
+  "app_week": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Diese Woche an 1 Tag gelernt",
+        "countPlural=*": "Diese Woche an {count} Tagen gelernt"
+      }
+    }
+  ],
+  "app_cards_minutes": [
+    {
+      "declarations": [
+        "input count",
+        "input minutes",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 Karte, etwa {minutes} Min.",
+        "countPlural=*": "{count} Karten, etwa {minutes} Min."
+      }
+    }
+  ],
+  "app_learn_new": "Neue Karten aus deinen Themen",
+  "app_learn_first": "Wähl dein erstes Thema",
+  "app_suggestions": "Zum Einstieg",
+  "app_known": "{percent} % sicher",
+  "app_none_pinned": "Noch nichts angepinnt. Öffne ein Thema und tippe auf die Nadel.",
+  "app_none_started": "Du hast noch kein Thema angefangen.",
+  "app_pin": "Anpinnen",
+  "app_unpin": "Nicht mehr anpinnen",
+  "app_exercises": "Übungen",
+  "app_table_turn": "Dreh das Telefon, dann siehst du die ganze Tabelle.",
+  "app_right": "Richtig",
+  "app_wrong": "Leider falsch",
+  "app_answer_is": "Richtig ist {answer}.",
+  "app_flag_shown": "Flagge",
+  "app_done": "Fertig",
+  "app_missed": "Falsch beantwortet",
+  "app_position": "{done} von {total}"
 }

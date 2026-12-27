@@ -1763,5 +1763,73 @@
       }
     }
   ],
-  "whats_new_close": "Got it"
+  "whats_new_close": "Got it",
+  "app_greeting_morning": "Good morning",
+  "app_greeting_day": "Hello",
+  "app_greeting_evening": "Good evening",
+  "app_due_topics": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "cards in 1 topic",
+        "countPlural=*": "cards in {count} topics"
+      }
+    }
+  ],
+  "app_due_none": "Nothing due",
+  "app_due_none_text": "Learn something new or come back later",
+  "app_week": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Learned on 1 day this week",
+        "countPlural=*": "Learned on {count} days this week"
+      }
+    }
+  ],
+  "app_cards_minutes": [
+    {
+      "declarations": [
+        "input count",
+        "input minutes",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "1 card, about {minutes} min",
+        "countPlural=*": "{count} cards, about {minutes} min"
+      }
+    }
+  ],
+  "app_learn_new": "New cards from your topics",
+  "app_learn_first": "Pick your first topic",
+  "app_suggestions": "To get started",
+  "app_known": "{percent} % known",
+  "app_none_pinned": "Nothing pinned yet. Open a topic and tap the pin.",
+  "app_none_started": "You have not started a topic yet.",
+  "app_pin": "Pin",
+  "app_unpin": "Unpin",
+  "app_exercises": "Exercises",
+  "app_table_turn": "Turn the phone to see the whole table.",
+  "app_right": "Correct",
+  "app_wrong": "Not quite",
+  "app_answer_is": "The answer is {answer}.",
+  "app_flag_shown": "Flag",
+  "app_done": "Done",
+  "app_missed": "Answered wrong",
+  "app_position": "{done} of {total}"
 }

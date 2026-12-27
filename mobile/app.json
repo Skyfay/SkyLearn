@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "SkyLearn",
+    "slug": "skylearn",
+    "scheme": "skylearn",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#0b0b0d",
+    "ios": {
+      "bundleIdentifier": "app.skylearn.prototype",
+      "supportsTablet": true,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false, "CFBundleAllowMixedLocalizations": true }
+    },
+    "android": {
+      "package": "app.skylearn.prototype",
+      "adaptiveIcon": { "foregroundImage": "./assets/icon-foreground.png", "backgroundColor": "#0b0b0d" }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      ["expo-localization", { "supportedLocales": ["en", "de"] }],
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 140,
+          "backgroundColor": "#f3f3f5",
+          "dark": { "image": "./assets/splash.png", "backgroundColor": "#0b0b0d" }
+        }
+      ],
+      "expo-status-bar",
+      "expo-font"
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}

@@ -1,6 +1,7 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 import type { ExerciseModuleType } from "@shared/exercises/registry"
 import type { RegionOutline } from "@shared/outlines"
+import { getJson } from "@/lib/content-source"
 import { getLocale } from "@/paraglide/runtime.js"
 
 // The learning content as the content build writes it to public/content/ (see content/README.md).
@@ -57,12 +58,6 @@ export interface DatasetFile {
   properties: Record<string, { type: string; /** number: shown after the value, e.g. "km". */ unit?: string }>
   items: DatasetItem[]
   similar: Record<string, string[][]>
-}
-
-async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(path)
-  if (!response.ok) throw new Error(`${path}: ${response.status}`)
-  return (await response.json()) as T
 }
 
 export const contentIndexQuery = queryOptions({
