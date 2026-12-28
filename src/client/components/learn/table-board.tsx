@@ -110,10 +110,12 @@ export function TableBoard(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.pickId])
 
+  // The element asked now can come again in learn sessions: its last result would give it away.
+  const resultOf = (key: string): number | undefined => (key === props.target && !props.last ? undefined : props.results[key])
   const stateOf = (key: string): CellState => {
     if (props.revealed === key) return "revealed"
     if (flash === key) return "wrong"
-    const attempt = props.results[key]
+    const attempt = resultOf(key)
     if (attempt === undefined || (difficulty === "hard" && key !== props.last)) return "open"
     return attempt === 1 ? "found" : attempt === 0 ? "failed" : "late"
   }
@@ -125,7 +127,7 @@ export function TableBoard(props: {
           {cells.map((cell) => {
             const inPack = pickable.has(cell.key)
             const state = inPack ? stateOf(cell.key) : "open"
-            const done = props.results[cell.key] !== undefined
+            const done = resultOf(cell.key) !== undefined
             // Easy shows every symbol and takes found elements off the table; normal names found ones.
             const showSymbol = inPack && (difficulty === "easy" || (difficulty === "normal" && done && state !== "wrong"))
             const position = { gridRow: cell.row, gridColumn: cell.column }
