@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { CheckIcon, Clock3Icon, FlameIcon } from "lucide-react"
 import finlandFlag from "flag-icons/flags/4x3/fi.svg"
 import { Button } from "@/components/ui/button"
+import { AnswerMark, FeedbackMark } from "@/components/learn/answer-mark"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
 import { split } from "./text"
@@ -141,13 +142,17 @@ export function HeroQuiz() {
                       "flex h-[50px] items-center gap-2.5 rounded-[11px] border border-border-strong bg-background px-3.5 text-left text-[15px] font-medium transition-colors",
                       !answered && "cursor-pointer hover:border-brand-line hover:bg-brand-soft",
                       answered && !isRight && !isWrong && "text-muted-foreground",
-                      isRight && "border-success-line bg-success-soft font-semibold text-success",
-                      isWrong && "border-destructive-line bg-destructive-soft font-semibold text-destructive",
+                      isRight && "border-success-line bg-success-soft font-semibold text-foreground",
+                      isWrong && "border-destructive-line bg-destructive-soft font-semibold text-foreground",
                     )}
                   >
-                    <span className="inline-flex size-[22px] flex-none items-center justify-center rounded-md border border-border-strong font-mono text-xs text-muted-foreground">
-                      {option + 1}
-                    </span>
+                    {isRight || isWrong ? (
+                      <AnswerMark correct={isRight} className="size-[22px] rounded-md" />
+                    ) : (
+                      <span className="inline-flex size-[22px] flex-none items-center justify-center rounded-md border border-border-strong font-mono text-xs text-muted-foreground">
+                        {option + 1}
+                      </span>
+                    )}
                     {label}
                   </button>
                 )
@@ -155,12 +160,8 @@ export function HeroQuiz() {
             </div>
             <div aria-live="polite">
               {answered ? (
-                <div
-                  className={cn(
-                    "flex items-center gap-3.5 rounded-xl border px-3.5 py-3",
-                    right ? "border-success-line bg-success-soft" : "border-destructive-line bg-destructive-soft",
-                  )}
-                >
+                <div className="flex items-center gap-3 rounded-xl border bg-muted px-3.5 py-3">
+                  <FeedbackMark correct={right} />
                   <div className="flex flex-1 flex-col gap-0.5">
                     <strong className={cn("text-sm", right ? "text-success" : "text-destructive")}>
                       {right ? m.landing_quiz_right() : m.landing_quiz_wrong({ answer: options[question.right] })}

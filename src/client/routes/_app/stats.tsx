@@ -14,7 +14,7 @@ import { getLocale } from "@/paraglide/runtime.js"
 // Statistics (design canvas "Statistik 7 · Kombination"): summary pills, the learning days of the
 // last 12 weeks, what comes due in the next 7 days, what the learner knows per topic (map, flag
 // grid or name chips) and the gem showcase. Only the topics the learner learns appear: started
-// ones and those in "Learn today"; the others are one link.
+// ones and those in "Learn now"; the others are one link.
 export const Route = createFileRoute("/_app/stats")({
   staticData: { title: m.page_statistics_title },
   component: StatsPage,

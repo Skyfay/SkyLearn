@@ -159,5 +159,7 @@ test("large request bodies are refused before anything parses them", async ({ pa
   expect(pin.status()).toBe(413)
   const choice = await page.request.post("/api/learn-today/capitals-europe", { data: { included: true, padding: "x".repeat(2048) } })
   expect(choice.status()).toBe(413)
+  const settings = await page.request.post("/api/pack-settings/capitals-europe", { data: { answer: "auto", padding: "x".repeat(2048) } })
+  expect(settings.status()).toBe(413)
   expect((await page.request.post("/api/pins/capitals-europe", { data: { pinned: true } })).status()).toBe(200)
 })

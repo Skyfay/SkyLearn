@@ -2,7 +2,7 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "nav_main": "Hauptmenü",
   "nav_overview": "Übersicht",
-  "nav_learn_today": "Heute lernen",
+  "nav_learn_today": "Jetzt lernen",
   "nav_statistics": "Statistik",
   "nav_topics": "Themen",
   "nav_admin_dashboard": "Admin-Dashboard",
@@ -10,7 +10,7 @@
   "sidebar_toggle": "Seitenleiste ein- oder ausklappen",
   "theme_toggle": "Hell- oder Dunkelmodus umschalten",
   "language_switch": "Sprache",
-  "start_session": "Session starten",
+  "start_session": "Jetzt lernen",
   "guest": "Gast",
   "not_signed_in": "Nicht angemeldet",
   "sign_in": "Anmelden",
@@ -18,7 +18,7 @@
   "login_title": "Bei {app} anmelden",
   "login_lead": "Die Anmeldung kommt mit dem nächsten Ausbauschritt.",
   "page_dashboard_title": "Übersicht",
-  "page_learn_title": "Heute lernen",
+  "page_learn_title": "Jetzt lernen",
   "page_statistics_title": "Statistik",
   "page_settings_title": "Einstellungen",
   "page_admin_title": "Admin",
@@ -242,7 +242,7 @@
   "rating_good": "Gut",
   "rating_easy": "Leicht",
   "recover_title": "Zugang wiederherstellen",
-  "recover_lead": "Gib deine E-Mail-Adresse und einen deiner Wiederherstellungscodes ein. Dein altes Passwort, deine Passkeys, die verknüpften Anbieter und deine Geräte werden sofort entfernt; danach richtest du einen neuen Passkey oder ein neues Passwort ein.",
+  "recover_lead": "Gib deine E-Mail-Adresse und einen deiner Wiederherstellungscodes ein. Dein altes Passwort, deine Passkeys, die verknüpften Anbieter und deine Geräte werden sofort entfernt, danach richtest du einen neuen Passkey oder ein neues Passwort ein.",
   "recover_code": "Wiederherstellungscode",
   "recover_help": "{app} hat dir beim Erstellen des Kontos zehn Wiederherstellungscodes angezeigt.",
   "recover_back": "Zurück zur Anmeldung",
@@ -395,13 +395,12 @@
   "exercise_name_to_flag_text": "Ein Land wird genannt, du wählst die passende Flagge.",
   "exercise_name_to_flag_question": "Welche Flagge ist es?",
   "exercise_question": "Was ist die Antwort?",
-  "answer_heading": "Antwort",
   "answer_auto": "Automatisch",
-  "answer_auto_text": "Auswahl für neue Karten, dann Eintippen mit Vorschlägen, sichere Karten ohne Hilfe.",
+  "answer_auto_text": "Zuerst mit vier Möglichkeiten. Wenn du eine Karte dreimal in Folge weisst, tippst du sie selbst.",
   "answer_multiple_choice": "Auswahl",
   "answer_multiple_choice_text": "Wähle die Antwort aus vier Möglichkeiten.",
   "answer_type_in": "Eintippen",
-  "answer_type_in_text": "Tipp die Antwort selbst ein, mit Vorschlägen, bis du die Karte sicher kennst.",
+  "answer_type_in_text": "Tipp die Antwort selbst ein, kleine Schreibfehler sind egal.",
   "answer_match": "Zuordnen",
   "answer_match_text": "Ordne sechs Paare auf einmal zu.",
   "exercise_heading": "Übungsart",
@@ -421,7 +420,7 @@
   "feedback_wrong_name": "Leider falsch. Richtig ist {name}.",
   "feedback_correct_flag": "Richtig, das ist die Flagge von {name}.",
   "feedback_wrong_flag": "Leider falsch. Du hast die Flagge von {given} gewählt.",
-  "feedback_typo": "Fast: Es heisst {name}.",
+  "feedback_typo": "Richtig, geschrieben wird es {name}.",
   "feedback_typed": "Du hast eingegeben: {given}",
   "feedback_next_review": "Nächste Wiederholung {when}.",
   "feedback_again": "Die Karte kommt heute nochmal.",
@@ -433,9 +432,7 @@
   "typein_placeholder": "Antwort eintippen",
   "typein_check": "Prüfen",
   "typein_skip": "Weiss ich nicht",
-  "typein_suggestions": "Vorschläge",
-  "typein_suggest_hint": "Fang an zu tippen: Passende Antworten aus diesem Thema erscheinen zur Auswahl.",
-  "typein_free_hint": "Ohne Vorschläge, die kennst du schon. Kleine Tippfehler sind okay.",
+  "typein_hint": "Auf die genaue Schreibweise kommt es nicht an.",
   "match_title": "Ordne die Paare zu",
   "match_hint": "Tippe zuerst eine Frage an, dann die passende Antwort.",
   "match_prompts": "Flaggen",
@@ -468,7 +465,6 @@
   "pack_items": "{count} Einträge",
   "pack_practice_all": "Alle üben",
   "pack_learn_due": "{count} fällige lernen",
-  "pack_learn_new": "{count} neue lernen",
   "pack_cards": "Karten",
   "pack_filter": "Filter",
   "filter_all": "Alle {count}",
@@ -485,13 +481,10 @@
   "level_mastered": "Gemeistert",
   "due_now": "jetzt",
   "no_cards_match": "Keine Karten in dieser Ansicht.",
-  "learn_lead": "Fällige Wiederholungen und neue Karten aus den Themen, die du lernst.",
   "learn_due": "{count} fällig",
   "learn_new": "{count} neu",
-  "learn_start": "Lernen",
-  "learn_practice": "Üben",
   "content_error": "Die Lerninhalte konnten nicht geladen werden.",
-  "progress_error": "Dein Fortschritt konnte nicht geladen werden; die Session nutzt, was dieses Gerät weiss.",
+  "progress_error": "Dein Fortschritt konnte nicht geladen werden, die Session nutzt, was dieses Gerät weiss.",
   "exercise_locate_on_map_title": "Auf der Karte finden",
   "exercise_locate_on_map_text": "Ein Land wird genannt, du tippst es auf der Karte an.",
   "exercise_locate_on_map_question": "Wo liegt es?",
@@ -518,7 +511,7 @@
   "exercise_name_to_roman_question": "Wie heisst diese Gottheit bei den Römern?",
   "map_find": "Finde",
   "map_cursor_prompt": "Klicke auf",
-  "map_label": "Karte. Tippe das gesuchte Land an; zoomen mit zwei Fingern oder dem Mausrad.",
+  "map_label": "Karte. Tippe das gesuchte Land an, zoomen mit zwei Fingern oder dem Mausrad.",
   "map_zoom_in": "Vergrössern",
   "map_zoom_out": "Verkleinern",
   "map_zoom_reset": "Ganze Karte zeigen",
@@ -584,8 +577,8 @@
         "countPlural"
       ],
       "match": {
-        "countPlural=one": "Karte · ≈ {minutes} Min.",
-        "countPlural=*": "Karten · ≈ {minutes} Min."
+        "countPlural=one": "Karte",
+        "countPlural=*": "Karten"
       }
     }
   ],
@@ -774,7 +767,7 @@
   "notifications_delete": "Mitteilung löschen",
   "notifications_clear": "Alle löschen",
   "settings_notifications": "Mitteilungen",
-  "settings_notifications_lead": "Was dir {app} mitteilt und wo. Hinweise in der App sind still; Push-Mitteilungen erscheinen auf diesem Gerät auch dann, wenn {app} geschlossen ist.",
+  "settings_notifications_lead": "Was dir {app} mitteilt und wo. Hinweise in der App sind still, Push-Mitteilungen erscheinen auf diesem Gerät auch dann, wenn {app} geschlossen ist.",
   "notify_type_review_due": "Fällige Karten",
   "notify_type_review_due_hint": "Einmal am Tag zu deiner Erinnerungszeit, wenn Karten fällig sind.",
   "notify_type_streak_risk": "Serie in Gefahr",
@@ -785,7 +778,7 @@
   "notify_channel_push": "Push",
   "settings_reminder_time": "Tägliche Erinnerung",
   "settings_quiet_hours": "Ruhezeit",
-  "settings_quiet_hours_lead": "Dazwischen keine Push-Mitteilungen; Hinweise warten trotzdem in der App.",
+  "settings_quiet_hours_lead": "Dazwischen keine Push-Mitteilungen. Hinweise warten trotzdem in der App.",
   "settings_quiet_from": "Von",
   "settings_quiet_to": "Bis",
   "settings_quiet_enabled": "Ruhezeit an",
@@ -807,41 +800,21 @@
   "settings_push_test_sent": "Test gesendet. Er sollte gleich erscheinen.",
   "settings_push_test_inbox": "Test in die App gesendet. Schalte Push ein, um ihn auch auf diesem Gerät zu bekommen.",
   "settings_saved": "Gespeichert.",
-  "mode_learn_title": "Lernen",
-  "mode_new_cards": "Neue Karten",
   "mode_new_all": "Alle",
   "mode_trial_start": "Zeitrennen starten",
   "learn_empty_title": "Hier gibt es noch nichts zu lernen",
-  "learn_empty_text": "Ein Thema kommt in „Heute lernen“, sobald du es anfängst. Du kannst es auch vorher auf seiner Seite mit dem Schalter „In Heute lernen“ dazunehmen.",
+  "learn_empty_text": "Ein Thema gehört zu „Jetzt lernen“, sobald du es anfängst. Du kannst es auch vorher auf seiner Seite mit dem Blitz dazunehmen.",
   "learn_empty_browse": "{collection} ansehen",
   "learn_more_hint": "Weitere Themen:",
-  "learn_remove": "{pack} aus Heute lernen entfernen",
-  "pack_learn_today_started": "In Heute lernen, weil du es angefangen hast. Schalte es aus, um es wegzulassen.",
-  "pack_learn_today_on": "Du hast dieses Thema zu Heute lernen hinzugefügt.",
-  "pack_learn_today_add": "In Heute lernen anzeigen",
-  "pack_learn_today_remove": "Aus Heute lernen entfernen",
-  "pack_learn_today_off": "Nicht in Heute lernen. Schalte es ein, damit seine Karten dort erscheinen.",
-  "pack_next": "Als Nächstes",
-  "pack_next_due": "{count} fällige wiederholen",
-  "pack_next_new": "{count} neue kennenlernen",
-  "pack_next_done": "Alles erledigt",
-  "pack_next_done_sub": "Nichts fällig. Üb alle durch oder versuch ein Zeitrennen.",
-  "pack_next_sub_due": "{due} fällig · {fresh} neu · ca. {minutes} Min.",
-  "pack_next_sub_new": "Noch nichts fällig · ca. {minutes} Min.",
-  "pack_mastered": "gemeistert",
+  "learn_remove": "{pack} aus „Jetzt lernen“ entfernen",
+  "pack_learn_today_started": "Teil von „Jetzt lernen“, weil du es angefangen hast. Schalte es aus, um es wegzulassen.",
+  "pack_learn_today_on": "Du hast dieses Thema zu „Jetzt lernen“ hinzugefügt.",
+  "pack_learn_today_add": "Zu „Jetzt lernen“ hinzufügen",
+  "pack_learn_today_remove": "Aus „Jetzt lernen“ entfernen",
+  "pack_learn_today_off": "Nicht in „Jetzt lernen“. Schalte es ein, damit seine Karten dort drankommen.",
   "pack_progress": "Fortschritt",
-  "pack_start": "Starten",
   "pack_best_first_gem": "Ab 50 % gibt es den ersten Edelstein.",
   "pack_best_next_gem": "{gem} · mit 100 % wird es ein Diamant.",
-  "pack_practice_count": "Alle {count} üben",
-  "start_title": "Wie willst du starten?",
-  "start_mode": "Art",
-  "start_recommended": "Empfohlen",
-  "start_learn_text": "Die App plant, wann was wieder drankommt.",
-  "start_practice_text": "Alle einmal in zufälliger Reihenfolge, ohne Druck. Zählt nicht für den Bestwert.",
-  "start_trial_text": "Auf Zeit, für Bestwert und Edelsteine.",
-  "start_trial_best": "Auf Zeit. Bestwert {best}.",
-  "start_options": "Optionen",
   "device_android": "Android-Handy",
   "device_windows": "Windows-PC",
   "device_linux": "Linux-PC",
@@ -1251,7 +1224,7 @@
   "legal_other_language": "Diese Seite gibt es noch nicht in deiner Sprache.",
   "legal_back": "Zurück",
   "admin_legal_title": "Rechtliches",
-  "admin_legal_lead": "Datenschutzerklärung und Impressum dieser Instanz: ein Link auf eine andere Seite oder ein eigener Text in Markdown unter /privacy und /imprint. Sie sind auf der Startseite, bei der Anmeldung und im Kontomenü verlinkt; eine Seite ohne Link und Text bleibt ausgeblendet.",
+  "admin_legal_lead": "Datenschutzerklärung und Impressum dieser Instanz: ein Link auf eine andere Seite oder ein eigener Text in Markdown unter /privacy und /imprint. Sie sind auf der Startseite, bei der Anmeldung und im Kontomenü verlinkt. Eine Seite ohne Link und Text bleibt ausgeblendet.",
   "admin_legal_external": "Diese Instanz verlinkt stattdessen auf {url} (in den Einstellungen des Workers gesetzt), dieser Text wird also nicht angezeigt.",
   "admin_legal_language": "Sprache",
   "admin_legal_preview": "Vorschau",
@@ -1660,7 +1633,7 @@
   "search_hint_open": "zum Öffnen",
   "search_hint_close": "zum Schliessen",
   "answer_estimate": "Schätzen",
-  "answer_estimate_text": "Nur die Fragen mit einer Zahl: Tippe sie ein; je näher, desto mehr Punkte.",
+  "answer_estimate_text": "Nur die Fragen mit einer Zahl: Tippe sie ein. Je näher, desto mehr Punkte.",
   "collection_quiz": "Allgemeinwissen",
   "group_everyday": "Alltag",
   "group_geography": "Geografie",
@@ -1683,7 +1656,7 @@
   "group_religion_myths": "Religion & Mythologie",
   "group_riddles": "Rätsel",
   "exercise_answer_question_title": "Fragen beantworten",
-  "exercise_answer_question_text": "Eine Frage mit vier Antworten zur Auswahl; Zahlen werden geschätzt.",
+  "exercise_answer_question_text": "Eine Frage mit vier Antworten zur Auswahl, Zahlen werden geschätzt.",
   "exercise_answer_question_question": "Welche Antwort stimmt?",
   "estimate_question": "Schätze die Zahl",
   "estimate_label": "Deine Schätzung",
@@ -1697,9 +1670,6 @@
   "feedback_estimate_none": "Keine Schätzung, keine Punkte.",
   "feedback_timeout": "Die Zeit ist um. Die Antwort ist {name}.",
   "mode_survival_title": "Überleben",
-  "start_survival_text": "Eine Frage nach der anderen, je {seconds} Sekunden. Jeder Fehler kostet ein Leben.",
-  "start_survival_best": "Bestwert mit {lives} Leben: {points} Punkte.",
-  "mode_survival_start": "Überleben starten",
   "survival_lives_heading": "Leben",
   "survival_lives_left": "Noch {lives} von {total} Leben",
   "survival_time_left": "Verbleibende Zeit für diese Frage",
@@ -1763,5 +1733,76 @@
       }
     }
   ],
-  "whats_new_close": "Alles klar"
+  "whats_new_close": "Alles klar",
+  "learn_nothing_due": "Gerade ist nichts fällig. Wähle ein Thema, um neue Karten kennenzulernen.",
+  "dashboard_due_topics": "Karten aus {topics} Themen",
+  "dashboard_round": [
+    {
+      "declarations": [
+        "input count",
+        "input minutes",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Runde mit 1 Karte, etwa {minutes} Min.",
+        "countPlural=*": "Runde mit {count} Karten, etwa {minutes} Min."
+      }
+    }
+  ],
+  "answer_auto_estimate_text": "Vier Möglichkeiten, Zahlen werden geschätzt.",
+  "typein_show_choices": "{count} Möglichkeiten zeigen",
+  "session_streak_hint": "Nach {count} richtigen in Folge tippst du selbst",
+  "session_streak_typed": "{count}-mal in Folge gewusst, jetzt tippst du selbst",
+  "round_done": "Runde geschafft",
+  "round_ended": "Runde beendet",
+  "round_known": "{known} von {count} gewusst",
+  "round_today": "Jetzt fällig",
+  "round_left": "noch {count}",
+  "round_left_none": "Alles erledigt",
+  "round_missed": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Die Karte, die du nicht wusstest, kommt bald wieder dran.",
+        "countPlural=*": "Die {count} Karten, die du nicht wusstest, kommen bald wieder dran."
+      }
+    }
+  ],
+  "round_next": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Nächste Karte",
+        "countPlural=*": "Nächste {count}"
+      }
+    }
+  ],
+  "round_enough": "Für heute reicht es",
+  "round_finish": "Zur Übersicht",
+  "pack_learn_section": "Lernen",
+  "pack_exercise_done": "Erledigt",
+  "pack_settings_answer": "So antwortest du",
+  "pack_settings_hint": "Gilt für dieses Thema, auch bei „Jetzt lernen“.",
+  "pack_settings_new": "Neue Karten pro Runde",
+  "pack_play_section": "Spielen und üben",
+  "pack_all_through": "Alle {count} durchgehen",
+  "pack_all_through_text": "In zufälliger Reihenfolge, ohne Druck",
+  "pack_trial_text": "Alle Karten auf Zeit, für Bestwert und Edelsteine",
+  "pack_survival_text": "Bis deine Leben weg sind, {seconds} Sekunden pro Frage",
+  "pack_survival_lives": "{lives} Leben"
 }

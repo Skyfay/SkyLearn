@@ -64,6 +64,7 @@ model User {
   dailyStats          DailyStat[]
   personalBests       PersonalBest[]
   learnChoices        LearnChoice[]
+  packSettings        PackSetting[]
   pinnedPacks         PinnedPack[]
   seenPacks           SeenPack[]
   notificationSetting NotificationSetting?
@@ -332,7 +333,7 @@ model PersonalBest {
   @@map("personal_best")
 }
 
-/// A learner's own choice whether a pack is part of "Learn today". Without a row a pack is part of it
+/// A learner's own choice whether a pack is part of "Learn now". Without a row a pack is part of it
 /// once the learner has started it (any session); a row overrides that either way.
 model LearnChoice {
   userId    String   @map("user_id")
@@ -343,6 +344,20 @@ model LearnChoice {
 
   @@id([userId, packId])
   @@map("learn_choice")
+}
+
+/// How a learner wants to be asked in a pack, wherever its cards come up: the answer ("auto", or an
+/// exercise module) and the difficulty of its maps and tables. Null is the default.
+model PackSetting {
+  userId     String   @map("user_id")
+  packId     String   @map("pack_id")
+  answer     String?
+  difficulty String?
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, packId])
+  @@map("pack_setting")
 }
 
 /// A pack the learner pinned to the sidebar, in the order they pinned them.

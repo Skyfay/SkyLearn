@@ -19,4 +19,4 @@ pnpm build:local   # static site into docs/.vitepress/dist
 
 Pull requests that only change the documentation get the label `changelog: docs`.
 
-The [changelog](/changelog) page loads the GitHub releases in the browser when it is opened (`.vitepress/theme/Releases.vue`), so a release shows up there as soon as it is published, without building the site again. No file in the repository holds release notes; see [Releases](/developer-guide/releases).
+The [changelog](/changelog) page loads the GitHub releases in the browser when it is opened (`.vitepress/theme/Releases.vue`), so a release shows up there as soon as it is published, without building the site again. No file in the repository holds release notes, see [Releases](/developer-guide/releases).

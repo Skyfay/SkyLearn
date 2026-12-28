@@ -380,7 +380,7 @@ export function validateContent(raw: RawContent, options: ValidateOptions = {}):
       const owner = owners.get(exercise.id)
       if (!owner) owners.set(exercise.id, { pack: pack.id, prompt: exercise.prompt, answer: exercise.answer })
       else if (owner.prompt !== exercise.prompt || owner.answer !== exercise.answer) {
-        error(file, `${where}: pack "${owner.pack}" uses this id for ${owner.prompt} -> ${owner.answer}; a different direction needs a new id`)
+        error(file, `${where}: pack "${owner.pack}" uses this id for ${owner.prompt} -> ${owner.answer}, a different direction needs a new id`)
       }
     }
 

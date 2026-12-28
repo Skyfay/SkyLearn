@@ -5,7 +5,7 @@ import { sessionQuery } from "@/lib/session"
 import { guestSessions } from "./guest-sessions"
 import { outboxEntries } from "./outbox"
 
-// "Learn today" holds the packs the learner has started, plus or minus their own choices
+// "Learn now" holds the packs the learner has started, plus or minus their own choices
 // (src/shared/learning/selection.ts). Signed in, both come from /api/learn-today; a guest's
 // choices stay in this browser and move to the account the first time it is read after signing in.
 
@@ -55,11 +55,11 @@ export function learnTodayQuery(userId: string | undefined) {
 
 export interface LearnToday {
   ready: boolean
-  /** Whether a pack belongs to "Learn today". */
+  /** Whether a pack belongs to "Learn now". */
   has: (packId: string) => boolean
   /** Whether the pack is in it only because the learner has started it. */
   byStart: (packId: string) => boolean
-  /** Whether the learner has started the pack (any session), whether or not it is in "Learn today". */
+  /** Whether the learner has started the pack (any session), whether or not it is in "Learn now". */
   started: (packId: string) => boolean
   /** When the learner last finished a session of the pack (ms), 0 if never. */
   lastLearned: (packId: string) => number

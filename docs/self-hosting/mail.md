@@ -13,7 +13,7 @@ Every mail has an HTML and a plain-text part. The HTML part shows the instance's
 
 ## New-device notice
 
-When an account signs in from a browser it has never used before, its owner gets a mail with the browser, the system, the IP address, the time in the user's time zone, the sign-in method and what to do if it was not them. A browser is recognised by a random cookie (`__Host-skylearn-device`, kept for 400 days); the instance stores only a hash of it per account. Finishing the setup remembers the browser without a mail, and so does the first sign-in of an account that has no remembered browser yet, such as an account created before this notice existed. Starting a recovery forgets every browser of the account. A browser that deletes its cookies, or a private window, counts as new each time.
+When an account signs in from a browser it has never used before, its owner gets a mail with the browser, the system, the IP address, the time in the user's time zone, the sign-in method and what to do if it was not them. A browser is recognised by a random cookie (`__Host-skylearn-device`, kept for 400 days), the instance stores only a hash of it per account. Finishing the setup remembers the browser without a mail, and so does the first sign-in of an account that has no remembered browser yet, such as an account created before this notice existed. Starting a recovery forgets every browser of the account. A browser that deletes its cookies, or a private window, counts as new each time.
 
 On Cloudflare the mail also names the approximate place (city and country, from Cloudflare's data about the IP address). The Docker image has no such data and leaves the place out. With `MAIL_PROVIDER` set to `none` no notice is sent.
 
@@ -26,7 +26,7 @@ On Cloudflare the mail also names the approximate place (city and country, from 
 | `resend`, `postmark`, `brevo` | [The provider's HTTP API](#http-apis) | The secret `MAIL_API_KEY` |
 | `none` | [Nothing](#no-mail) | Nothing |
 
-Every provider except `none` sends from `MAIL_FROM` with `MAIL_REPLY_TO` as Reply-To, under the instance's `APP_NAME`. `MAIL_FROM` is required and must be a bare address (`no-reply@example.com`, no display name); `MAIL_REPLY_TO` is optional and also shown in the app as the support address.
+Every provider except `none` sends from `MAIL_FROM` with `MAIL_REPLY_TO` as Reply-To, under the instance's `APP_NAME`. `MAIL_FROM` is required and must be a bare address (`no-reply@example.com`, no display name). `MAIL_REPLY_TO` is optional and also shown in the app as the support address.
 
 A missing or invalid setting makes sending fail with an error in the Worker's logs that names it, for example `SMTP_HOST is missing`.
 
@@ -102,7 +102,7 @@ pnpm exec wrangler secret put MAIL_API_KEY
 | `MAIL_API_KEY` | Secret: the API key (Resend), the server token (Postmark) or the API key (Brevo). |
 | `MAIL_API_URL` | Optional: another `https` endpoint with the same API, for example a compatible relay. Without it the provider's own endpoint is used. |
 
-Verify the domain of `MAIL_FROM` with the provider first; all three refuse to send from an unverified domain.
+Verify the domain of `MAIL_FROM` with the provider first, all three refuse to send from an unverified domain.
 
 ## No mail
 

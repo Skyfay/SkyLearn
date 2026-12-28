@@ -44,8 +44,8 @@ describe("checkHistory", () => {
 
   it("refuses a key or exercise id that disappears without an entry", () => {
     expect(messages(checkHistory(content(["ch", "cz"], ["flag-to-country"]), lock, undefined))).toEqual([
-      'countries: item key "ro" disappeared; add it under "items" (renamed) or "removedItems"',
-      'countries: exercise id "flag-to-name" disappeared; add it under "exercises" (renamed) or "removedExercises"',
+      'countries: item key "ro" disappeared, add it under "items" (renamed) or "removedItems"',
+      'countries: exercise id "flag-to-name" disappeared, add it under "exercises" (renamed) or "removedExercises"',
     ])
   })
 
@@ -78,7 +78,7 @@ describe("checkHistory", () => {
   it("never lets a dataset disappear", () => {
     const empty: ValidatedContent = { datasets: {}, packs: [], maps: {} }
     expect(messages(checkHistory(empty, lock, undefined))).toEqual([
-      "the dataset is gone; progress hangs on it, so datasets are never removed",
+      "the dataset is gone, progress hangs on it, so datasets are never removed",
     ])
   })
 })

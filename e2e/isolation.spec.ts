@@ -66,7 +66,10 @@ test("progress, statistics and learn-today choices stay with their account", asy
   expect((await json<{ status: string }>(post(owner, "/api/sessions", stored))).status).toBe("saved")
   await json(post(owner, "/api/learn-today/flags-europe", { included: false }))
 
+  await json(post(owner, "/api/pack-settings/flags-europe", { answer: "type-in" }))
+
   // The other account sees none of it.
+  expect(await json(get(other, "/api/pack-settings"))).toEqual({ settings: {} })
   const { cards } = await json<{ cards: unknown[] }>(get(other, "/api/progress/countries"))
   expect(cards).toEqual([])
   const bests = await json<Record<string, unknown>>(get(other, "/api/bests/flags-europe"))

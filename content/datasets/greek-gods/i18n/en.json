@@ -12,7 +12,7 @@
     "aphrodite": { "name": "Aphrodite", "domain": "Goddess of love and beauty", "symbol": "Dove and scallop shell", "roman": "Venus" },
     "hephaestus": { "name": "Hephaestus", "domain": "God of fire, smiths and metalwork", "symbol": "Hammer and anvil", "roman": "Vulcan", "aliases": { "name": ["Hephaistos"], "roman": ["Vulcanus"] } },
     "hermes": { "name": "Hermes", "domain": "Messenger of the gods, god of travellers, traders and thieves", "symbol": "Winged sandals and herald's staff", "roman": "Mercury", "aliases": { "roman": ["Mercurius"] } },
-    "dionysus": { "name": "Dionysus", "domain": "God of wine, festivity and theatre", "symbol": "Grapevine and thyrsus", "roman": "Bacchus", "aliases": { "name": ["Dionysos"] }, "hint": "The youngest of the twelve Olympians; in many lists he took Hestia's seat." },
+    "dionysus": { "name": "Dionysus", "domain": "God of wine, festivity and theatre", "symbol": "Grapevine and thyrsus", "roman": "Bacchus", "aliases": { "name": ["Dionysos"] }, "hint": "The youngest of the twelve Olympians, in many lists he took Hestia's seat." },
     "hestia": { "name": "Hestia", "domain": "Goddess of the hearth and its fire", "symbol": "Hearth with an eternal flame", "roman": "Vesta", "hint": "Some lists count her among the twelve Olympians instead of Dionysus, who took her seat." },
     "hades": { "name": "Hades", "domain": "God of the underworld and the dead", "symbol": "Cerberus and the helm of invisibility", "roman": "Pluto", "aliases": { "roman": ["Dis Pater"] }, "hint": "Not counted among the twelve Olympians: as lord of the underworld he does not live on Mount Olympus." }
   }

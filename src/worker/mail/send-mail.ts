@@ -11,7 +11,7 @@ export type { Mail } from "./message"
 
 export async function sendMail(env: Env, mail: Mail): Promise<void> {
   const config = readMailConfig(env as unknown as MailEnv)
-  if (config.provider === "none") throw new Error("Mail is off (MAIL_PROVIDER none); nothing should send one")
+  if (config.provider === "none") throw new Error("Mail is off (MAIL_PROVIDER none), nothing should send one")
   if (!isMailAddress(mail.to)) throw new Error("Not a valid recipient address")
   const provider = createMailProvider(config, {
     env: env as unknown as { EMAIL?: SendEmail },

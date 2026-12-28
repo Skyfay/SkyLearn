@@ -13,7 +13,8 @@ export const RATING_THRESHOLDS = {
   match: { slowMs: 8_000 },
   /** Per item: the time of a board divided by its items. */
   order: { slowMs: 8_000 },
-  "type-in": { slowMs: 8_000, fastMs: 2_000 },
+  /** Typing a whole name takes a while on a phone. */
+  "type-in": { slowMs: 12_000, fastMs: 2_000 },
   /** Reading a question and typing a number takes longer. */
   estimate: { slowMs: 15_000 },
   "map-tap": { fastMs: 2_000 },
@@ -26,9 +27,9 @@ export const MAP_ATTEMPTS = 3
 export interface RatedAnswer {
   correct: boolean
   durationMs: number
-  /** type-in: accepted with a typo. */
+  /** type-in: accepted, though spelled differently; never Easy. */
   typo?: boolean
-  /** type-in: suggestions were shown, so recognising the answer was enough; never Easy. */
+  /** multiple-choice: the learner should have typed and asked for the choices; always Hard. */
   assisted?: boolean
   /** Easy sessions take answers away and make later tasks simpler, so they never rate Easy (4). */
   difficulty?: Difficulty
@@ -48,14 +49,14 @@ function rateRaw(module: ExerciseModuleType, answer: RatedAnswer, flashcardRatin
     case "match":
     case "order":
       // Never Easy: guessing among four options hits a quarter of the time.
-      return answer.durationMs > RATING_THRESHOLDS[module].slowMs ? 2 : 3
+      return answer.durationMs > RATING_THRESHOLDS[module].slowMs || (module === "multiple-choice" && answer.assisted) ? 2 : 3
     case "estimate":
       // Right means within the tolerance; never Easy, an estimate is not a recall.
       return answer.durationMs > RATING_THRESHOLDS.estimate.slowMs ? 2 : 3
     case "type-in": {
       const t = RATING_THRESHOLDS["type-in"]
-      if (answer.typo || answer.durationMs > t.slowMs) return 2
-      return answer.durationMs < t.fastMs && !answer.assisted ? 4 : 3
+      if (answer.durationMs > t.slowMs) return 2
+      return answer.durationMs < t.fastMs && !answer.typo ? 4 : 3
     }
     case "map-tap":
     case "table-tap":

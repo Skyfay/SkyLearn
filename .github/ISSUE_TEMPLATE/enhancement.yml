@@ -38,7 +38,7 @@ body:
       label: Area
       description: Which part of SkyLearn does this relate to?
       options:
-        - Learning (sessions, exercises, answers, Learn today)
+        - Learning (sessions, exercises, answers, Learn now)
         - Topics and packs (topic pages, collections, topic list)
         - Statistics (overview, statistics, gems, personal bests)
         - Account (sign-up, sign-in, passkeys, two-factor, recovery, settings)

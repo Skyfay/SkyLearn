@@ -89,8 +89,6 @@ test("the overview and statistics follow a learner's sessions and gems", async (
 
   // A complete time trial with three misses: 43 of 46 is 93.5 %, a ruby.
   await page.goto("/topics/flags-europe")
-  await page.getByTestId("pack-start").click()
-  await page.getByRole("radio", { name: /Time trial/ }).click()
   await expect(page.getByTestId("start-time-trial")).toHaveText("Start time trial")
   await page.goto("/learn/flags-europe?exercise=flag-to-name&answer=multiple-choice&format=time-trial")
   await playChoices(page, 3)

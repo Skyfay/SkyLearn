@@ -45,6 +45,12 @@ export interface MapBoardProps {
 
 const MAX_ZOOM = 40
 
+/** Half the size of the cross on a wrong country, and the room it needs around it, in screen pixels. */
+const CROSS_PX = 4.5
+const CROSS_ROOM_PX = 9
+/** How far above the name the cross sits where the country is named (easy). */
+const CROSS_LIFT_PX = 14
+
 export function MapBoard(props: MapBoardProps) {
   const { map, items, target, results, difficulty } = props
   const svgRef = useRef<SVGSVGElement>(null)
@@ -327,6 +333,26 @@ export function MapBoard(props: MapBoardProps) {
                   />
                 )
               })}
+            {/* A cross on what is red, wherever the country has room for it. It follows the fill, so it says no more. */}
+            {map.shapes.map((shape) => {
+              const state = stateOf(shape.key)
+              if ((state !== "wrong" && state !== "failed") || !shape.label) return null
+              const lift = !shape.marker && labels.includes(shape.key) ? CROSS_LIFT_PX : 0
+              if (!shape.marker && shape.clearance * transform.k < (CROSS_ROOM_PX + lift) * unit) return null
+              const [x, y] = transform.apply(shape.label)
+              const r = (shape.marker ? 2.5 : CROSS_PX) * unit
+              return (
+                <path
+                  key={shape.key}
+                  data-cross={shape.key}
+                  aria-hidden="true"
+                  d={`M${x - r} ${y - lift * unit - r}l${2 * r} ${2 * r}m0 ${-2 * r}l${-2 * r} ${2 * r}`}
+                  className="fill-none stroke-foreground"
+                  strokeWidth={(shape.marker ? 1.5 : 2.25) * unit}
+                  strokeLinecap="round"
+                />
+              )
+            })}
             {labels.map((key) => {
               const shape = map.byKey.get(key)
               if (!shape?.label) return null

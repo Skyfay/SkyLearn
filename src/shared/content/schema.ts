@@ -44,13 +44,13 @@ export const propertySchema = z.discriminatedUnion("type", [
     type: z.literal("image"),
     source: z
       .enum(["flag-icons", "content"])
-      .describe('Where the image comes from; the item key names the file ("content": content/images/<dataset>/<key>.svg)'),
+      .describe('Where the image comes from, the item key names the file ("content": content/images/<dataset>/<key>.svg)'),
   }),
   z.strictObject({
     type: z.literal("geo"),
     source: z
       .enum(["natural-earth", "geoboundaries", "wikidata"])
-      .describe("Where the shapes or points of the generated maps come from; the item key names the shape"),
+      .describe("Where the shapes or points of the generated maps come from, the item key names the shape"),
   }),
 ])
 export type Property = z.output<typeof propertySchema>
@@ -58,8 +58,8 @@ export type Property = z.output<typeof propertySchema>
 export const datasetSchema = z.strictObject({
   $schema: schemaRef,
   id: idSchema,
-  regions: z.array(idSchema).optional().describe("Regions items may belong to; packs filter by them"),
-  tags: z.array(idSchema).optional().describe("Tags items may carry; packs filter by them"),
+  regions: z.array(idSchema).optional().describe("Regions items may belong to, packs filter by them"),
+  tags: z.array(idSchema).optional().describe("Tags items may carry, packs filter by them"),
   properties: z.record(propertyNameSchema, propertySchema),
 })
 export type Dataset = z.output<typeof datasetSchema>
@@ -112,7 +112,7 @@ export const exerciseSchema = z.strictObject({
       }),
     )
     .min(1)
-    .describe("Ways the exercise can be asked; all of them share the progress"),
+    .describe("Ways the exercise can be asked, all of them share the progress"),
 })
 export type Exercise = z.output<typeof exerciseSchema>
 

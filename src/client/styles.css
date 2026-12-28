@@ -44,6 +44,8 @@
   --success-line: #86e0bd;
   --destructive-soft: #fdecec;
   --destructive-line: #f5a3a3;
+  /* The check or cross on a solid success or destructive square */
+  --feedback-foreground: #ffffff;
   --warning: #b45309;
 
   /* Map: sea, countries of the pack, other land, borders */
@@ -135,6 +137,7 @@
   --success-line: rgba(52, 211, 153, 0.45);
   --destructive-soft: rgba(248, 113, 113, 0.13);
   --destructive-line: rgba(248, 113, 113, 0.45);
+  --feedback-foreground: #0b0b0d;
   --warning: #fbbf24;
 
   --map-sea: #0b0b0d;
@@ -242,6 +245,7 @@
   --color-success-line: var(--success-line);
   --color-destructive-soft: var(--destructive-soft);
   --color-destructive-line: var(--destructive-line);
+  --color-feedback-foreground: var(--feedback-foreground);
   --color-level-new: var(--level-new);
   --color-level-learning: var(--level-learning);
   --color-level-consolidated: var(--level-consolidated);

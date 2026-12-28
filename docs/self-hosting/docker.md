@@ -1,6 +1,6 @@
 # Run with Docker
 
-The Docker image runs SkyLearn on any machine with Docker: a home server, a VPS, a NAS. It is the same app as on Cloudflare, served by Node.js, with its data in one SQLite file. One container is the whole instance; there is no separate database to run.
+The Docker image runs SkyLearn on any machine with Docker: a home server, a VPS, a NAS. It is the same app as on Cloudflare, served by Node.js, with its data in one SQLite file. One container is the whole instance, there is no separate database to run.
 
 ```
 browser ──HTTPS──▶ reverse proxy ──HTTP──▶ skylearn container ──▶ /data/skylearn.db
@@ -50,10 +50,10 @@ A few settings exist only in the container:
 
 And these differ from Cloudflare:
 
-- **Mail:** `MAIL_PROVIDER` is `smtp`, `resend`, `postmark`, `brevo` or `none`; Cloudflare Email Service only exists on Workers. Unset means `none`. SMTP uses port 587 or 465 as on Workers; port 25 is refused.
+- **Mail:** `MAIL_PROVIDER` is `smtp`, `resend`, `postmark`, `brevo` or `none`. Cloudflare Email Service only exists on Workers. Unset means `none`. SMTP uses port 587 or 465 as on Workers, port 25 is refused.
 - **Turnstile** stays optional. It works the same way if you set it up.
 - **Rate limits** are counted in the container's memory and start fresh after a restart. The finer limits per address and account are kept in the database, as on Cloudflare.
-- **Request bodies** larger than 1 MiB are refused with 413 before the app reads them, since one process serves every request. Your reverse proxy may set a lower limit; the app itself never needs more than 256 KiB.
+- **Request bodies** larger than 1 MiB are refused with 413 before the app reads them, since one process serves every request. Your reverse proxy may set a lower limit, the app itself never needs more than 256 KiB.
 - **Scheduled work** (daily reminders, cleaning up unfinished registrations and old data) runs inside the container every 15 minutes.
 
 ### Web Push
@@ -116,7 +116,7 @@ server {
 
 ### Traefik
 
-A router in Traefik's file provider; Traefik sets `X-Forwarded-For` on its own. With Docker labels instead, the same router and service go on the SkyLearn container.
+A router in Traefik's file provider, Traefik sets `X-Forwarded-For` on its own. With Docker labels instead, the same router and service go on the SkyLearn container.
 
 ```yaml
 http:
@@ -196,4 +196,4 @@ cd SkyLearn
 docker build -t skylearn .
 ```
 
-Then use `image: skylearn` in `compose.yaml`. Without Docker, `pnpm build && pnpm build:server` writes the same server to `dist/server/index.mjs` and the app to `dist/client`; run it with Node 24 and `pnpm start`.
+Then use `image: skylearn` in `compose.yaml`. Without Docker, `pnpm build && pnpm build:server` writes the same server to `dist/server/index.mjs` and the app to `dist/client`. Run it with Node 24 and `pnpm start`.

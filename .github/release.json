@@ -1,11 +1,11 @@
 {
-  "$comment": "The release flow of SkyLearn: SkyBot's shared defaults (https://github.com/Skyfay/SkyBot, release-tool/defaults.json) plus what is listed here. Every title starts with a scope (`learning: Show ...`); `scopes` appear in the notes in this order. The shared internal scopes (ci, tests, release, deps, repo, refactor) go only with `changelog: internal`.",
+  "$comment": "The release flow of SkyLearn: Skyfay Workflows' shared defaults (https://github.com/Skyfay/Workflows, release-tool/defaults.json) plus what is listed here. Every title starts with a scope (`learning: Show ...`); `scopes` appear in the notes in this order. The shared internal scopes (ci, tests, release, repo, refactor) go only with `changelog: internal`, the scope deps only with `changelog: dependencies`.",
   "extraCategories": [
     {"id": "content", "title": "📚 Content", "bump": "minor", "color": "0e8a16", "description": "new or changed learning content", "after": "improvement"},
     {"id": "design", "title": "🎨 Design", "bump": "minor", "color": "c5def5", "description": "visible change to look or layout", "after": "content"}
   ],
   "scopes": [
-    {"id": "learning", "description": "learning sessions, exercises, answers, spaced repetition, Learn today"},
+    {"id": "learning", "description": "learning sessions, exercises, answers, spaced repetition, Learn now"},
     {"id": "topics", "description": "topic, collection and topic list pages"},
     {"id": "packs", "description": "learning content: datasets, packs, maps, flags and pictures"},
     {"id": "stats", "description": "overview, statistics, gems and personal bests"},
@@ -17,6 +17,7 @@
     {"id": "docs", "description": "documentation site"}
   ],
   "maintainers": ["Skyfay"],
+  "titleExample": "learning: Show the due forecast",
   "versionFiles": ["package.json", "docs/package.json"],
   "prerelease": true,
   "docker": {"images": ["skyfay/skylearn"], "platforms": ["linux/amd64", "linux/arm64"]},

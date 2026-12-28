@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { AnswerMark, FeedbackMark } from "@/components/learn/answer-mark"
 import { Flag } from "@/components/learn/flag"
 import { itemText, type ContentExercise, type LoadedPack } from "@/lib/content"
 import type { MatchFeedback, Task } from "@/lib/learning/use-learning-session"
@@ -67,14 +68,16 @@ export function MatchBoard(props: {
                   onClick={() => setSelected(isSelected ? null : key)}
                   className={cn(
                     tile,
-                    "flex items-center justify-center p-2",
-                    !isMatched && "cursor-pointer hover:border-brand-line",
+                    "relative flex items-center justify-center p-2",
+                    !isMatched && !isWrong && "cursor-pointer hover:border-brand-line",
                     isSelected && "border-brand-line bg-brand-soft",
-                    isMatched && "border-success-line bg-success-soft opacity-70",
+                    isMatched && "border-success-line bg-success-soft",
                     isWrong && "border-destructive-line bg-destructive-soft",
                   )}
                 >
-                  {show(key, exercise.prompt, imagePrompt, "h-[52px] md:h-[58px]")}
+                  {/* On the corner, so it covers neither a picture nor a long text. */}
+                  {(isMatched || isWrong) && <AnswerMark correct={!isWrong} className="absolute -top-1.5 -right-1.5 size-5 rounded-md" />}
+                  <span className={cn(isMatched && "opacity-70")}>{show(key, exercise.prompt, imagePrompt, "h-[52px] md:h-[58px]")}</span>
                 </button>
               )
             })}
@@ -93,13 +96,15 @@ export function MatchBoard(props: {
                   onClick={() => pickAnswer(key)}
                   className={cn(
                     tile,
-                    "min-h-11 px-3 py-2 text-left text-sm font-medium",
-                    !isMatched && selected && "cursor-pointer hover:border-brand-line hover:bg-brand-soft/40",
-                    isMatched && "border-success-line bg-success-soft text-success",
-                    isWrong && "border-destructive-line bg-destructive-soft text-destructive",
+                    "flex min-h-11 items-center justify-between gap-2 px-3 py-2 text-left text-sm font-medium",
+                    !isMatched && !isWrong && selected && "cursor-pointer hover:border-brand-line hover:bg-brand-soft/40",
+                    isMatched && "border-success-line bg-success-soft",
+                    isWrong && "border-destructive-line bg-destructive-soft",
                   )}
                 >
                   {itemText(pack.items.get(key), exercise.answer)}
+                  {/* The place of the mark is kept free, so the name never wraps anew. */}
+                  {isMatched || isWrong ? <AnswerMark correct={!isWrong} className="size-5 rounded-md" /> : <span aria-hidden="true" className="size-5 flex-none" />}
                 </button>
               )
             })}
@@ -116,19 +121,19 @@ function MatchResult({ feedback, onNext }: { feedback: MatchFeedback; onNext: ()
   useEffect(() => button.current?.focus(), [])
   const perfect = feedback.firstTry === feedback.total
   return (
-    <div className="fixed inset-x-0 bottom-0 z-10 bg-background md:static md:w-full md:max-w-[620px] md:bg-transparent">
+    <div className="fixed inset-x-0 bottom-0 z-10 md:static md:w-full md:max-w-[620px]">
       <div
         role="status"
         data-testid="feedback"
         data-correct={perfect}
-        className={cn(
-          "flex flex-col gap-3.5 border-t px-[18px] pt-[18px] pb-[30px] md:flex-row md:flex-wrap md:items-center md:rounded-2xl md:border md:px-[18px] md:py-4",
-          perfect ? "border-success-line bg-success-soft" : "border-border-strong bg-card",
-        )}
+        className="flex flex-col gap-3.5 border-t bg-muted px-[18px] pt-[18px] pb-[30px] md:flex-row md:flex-wrap md:items-center md:rounded-2xl md:border md:px-[18px] md:py-4"
       >
-        <div className="flex flex-col gap-1 md:min-w-[260px] md:flex-1 md:gap-[3px]">
-          <strong className={cn("text-[17px] md:text-[15px]", perfect && "text-success")}>{m.match_done({ first: feedback.firstTry, total: feedback.total })}</strong>
-          {!perfect && <span className="text-sm leading-[1.45] text-muted-foreground md:text-[13px]">{m.match_done_text()}</span>}
+        <div className="flex items-center gap-3 md:min-w-[260px] md:flex-1">
+          {perfect && <FeedbackMark correct />}
+          <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-[3px]">
+            <strong className={cn("text-[17px] md:text-[15px]", perfect && "text-success")}>{m.match_done({ first: feedback.firstTry, total: feedback.total })}</strong>
+            {!perfect && <span className="text-sm leading-[1.45] text-muted-foreground md:text-[13px]">{m.match_done_text()}</span>}
+          </div>
         </div>
         <Button ref={button} onClick={onNext} className="h-[54px] rounded-[14px] text-base font-semibold md:h-[42px] md:rounded-[10px] md:px-[18px] md:text-sm">
           {m.session_next()} <span className="hidden font-mono text-[11px] opacity-75 md:inline">↵</span>

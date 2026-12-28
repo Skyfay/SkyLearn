@@ -8,7 +8,7 @@ Every setting of an instance on one page. The pages linked in the last column ex
 - **Docker:** everything, secrets included, in `.env` next to `compose.yaml` (or `environment:`). Values that are JSON in `wrangler.jsonc` are a JSON string on one line. See [Run with Docker](/self-hosting/docker).
 - **Local development:** `.dev.vars` (copy `.dev.vars.example`) overrides `wrangler.jsonc`.
 
-The **Default** column is what an empty or missing variable means. On Workers, the `wrangler.jsonc` of your fork usually sets a value; in the container, a variable you do not set is empty, so its default applies. Values are strings: write booleans as `"true"` and `"false"`.
+The **Default** column is what an empty or missing variable means. On Workers, the `wrangler.jsonc` of your fork usually sets a value. In the container, a variable you do not set is empty, so its default applies. Values are strings: write booleans as `"true"` and `"false"`.
 
 **Platform:** *both*, *Workers* only, or *Docker* only. 🔒 marks a secret.
 
@@ -26,7 +26,7 @@ The **Default** column is what an empty or missing variable means. On Workers, t
 | `APP_NAME` | `SkyLearn` | both | Name in the app, the browser tab and mails, at most 40 characters. |
 | `APP_LOGO_URL` | built-in logo | both | URL of a square SVG or PNG logo, or a path on the instance. Mails show it only if it is a PNG, JPEG or GIF. |
 | `ACCENT_COLOR` | `indigo` | both | A preset (`indigo`, `ultramarine`, `cobalt`, `violet`, `purple`, `coral`, `teal`, `green`) or a hex colour `#rrggbb`. Users can pick another preset for themselves. |
-| `LANDING_PAGE` | `false` | both | `true` shows the public start page at `/` to visitors who are not signed in; otherwise `/` leads into the app, or to sign-in with `GUEST_MODE` off. [Start and legal pages](/self-hosting/pages) |
+| `LANDING_PAGE` | `false` | both | `true` shows the public start page at `/` to visitors who are not signed in. Otherwise `/` leads into the app, or to sign-in with `GUEST_MODE` off. [Start and legal pages](/self-hosting/pages) |
 | `GUEST_MODE` | `true` | both | `false` turns off learning without an account: guests are sent to sign in, and the topic pages leave search engines. [Start and legal pages](/self-hosting/pages#guests) |
 | `SEARCH_INDEXING` | `true` | both | `false` keeps the instance out of search engines (`robots.txt`, `noindex`, no sitemap). [Search engines](/self-hosting/pages#search-engines) |
 | `OG_IMAGE_URL` | automatic | both | Link preview image (1200 × 630 px), an absolute URL or a path on the instance. Empty: the SkyLearn card while name and logo are the defaults, otherwise the logo. |
@@ -48,7 +48,7 @@ The **Default** column is what an empty or missing variable means. On Workers, t
 | `TURNSTILE_ENABLED` | `false` | both | `true` protects registration, password sign-in and recovery with Cloudflare Turnstile. Needs both keys below. [Turnstile](/self-hosting/configuration#turnstile) |
 | `TURNSTILE_SITE_KEY` | none | both | Public site key of the Turnstile widget. |
 | `TURNSTILE_SECRET_KEY` 🔒 | none | both | Secret key of the Turnstile widget. |
-| `ADMIN_USER_IDS` | none | both | Comma-separated user ids that are always admins. Only a fallback; admins hand out the role in the admin dashboard. |
+| `ADMIN_USER_IDS` | none | both | Comma-separated user ids that are always admins. Only a fallback, admins hand out the role in the admin dashboard. |
 
 ## Mail
 
@@ -69,7 +69,7 @@ The **Default** column is what an empty or missing variable means. On Workers, t
 
 | Variable | Default | Platform | Description |
 | :--- | :--- | :--- | :--- |
-| `VAPID_PUBLIC_KEY` | none | both | Public VAPID key, base64url. Empty turns push off; the in-app inbox works either way. |
+| `VAPID_PUBLIC_KEY` | none | both | Public VAPID key, base64url. Empty turns push off, the in-app inbox works either way. |
 | `VAPID_PRIVATE_KEY` 🔒 | none | both | Private half of the pair. `pnpm vapid:generate` or `docker run --rm skyfay/skylearn vapid` prints a pair. A new pair drops every subscription. |
 
 ## Container

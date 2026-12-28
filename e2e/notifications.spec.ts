@@ -209,7 +209,7 @@ test("the daily reminder tells about due cards once a day, quietly in quiet hour
   expect(await received(page.request, browser.id)).toHaveLength(1)
 })
 
-test("the daily reminder counts only the topics in Learn today", async ({ page, ip, uid }) => {
+test("the daily reminder counts only the topics in Learn now", async ({ page, ip, uid }) => {
   await registerWithPasskey(page, uid())
   expect((await post(page, ip, "/api/sessions", learnSession())).status()).toBe(200)
   const settings = (await (await page.request.get("/api/notifications/settings", { headers: { "cf-connecting-ip": ip } })).json()).settings

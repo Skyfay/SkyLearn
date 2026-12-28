@@ -2,11 +2,12 @@ import type { Context } from "hono"
 import { Hono } from "hono"
 import contentIndex from "virtual:skylearn/content-index"
 import { loadScheduler } from "@shared/learning/fsrs"
+import { packSettingsChange } from "@shared/learning/pack-settings"
 import { checkUpload, sessionUploadSchema } from "@shared/learning/upload"
 import type { AppEnv } from "../app"
 import { currentUser, readJson } from "../current-user"
 import { loadAllCardStates, loadBests, loadCardStates, saveSession } from "../db/learning"
-import { loadLearnSelection, loadPins, setLearnChoice, setPin } from "../db/selection"
+import { loadLearnSelection, loadPackSettings, loadPins, savePackSettings, setLearnChoice, setPin } from "../db/selection"
 import { loadLearnerStats } from "../db/stats"
 import { hitThrottle } from "../db/throttle"
 import { notify } from "../notifications/service"
@@ -19,8 +20,10 @@ import { notify } from "../notifications/service"
 //   GET  /api/bests/:pack         personal bests of the signed-in user in one pack
 //   GET  /api/stats               daily totals, all bests (gems) and frequent mix-ups of the signed-in user
 //   POST /api/sessions            store a finished session (idempotent by session id)
-//   GET  /api/learn-today         packs started so far and the learner's own choices for "Learn today"
-//   POST /api/learn-today/:pack   { included: boolean }: add a pack to "Learn today" or leave it out
+//   GET  /api/learn-today         packs started so far and the learner's own choices for "Learn now"
+//   POST /api/learn-today/:pack   { included: boolean }: add a pack to "Learn now" or leave it out
+//   GET  /api/pack-settings       how the user wants to be asked, by pack
+//   POST /api/pack-settings/:pack { answer?, difficulty? }: change it for a pack
 //   GET  /api/pins                the packs pinned to the sidebar, in the order they were pinned
 //   POST /api/pins/:pack          { pinned: boolean }: pin a pack or unpin it
 
@@ -95,6 +98,26 @@ learning.post("/learn-today/:pack", async (c) => {
   if (typeof included !== "boolean") return c.json({ code: "INVALID_BODY" }, 400)
   await setLearnChoice(c.var.prisma, userId, pack, included)
   return c.json({ pack, included })
+})
+
+learning.get("/pack-settings", async (c) => {
+  const userId = await learner(c)
+  if (!userId) return unauthorized(c)
+  const settings = await loadPackSettings(c.var.prisma, userId)
+  return c.json({ settings: Object.fromEntries(Object.entries(settings).filter(([id]) => Object.hasOwn(contentIndex.packs, id))) })
+})
+
+learning.post("/pack-settings/:pack", async (c) => {
+  const userId = await learner(c)
+  if (!userId) return unauthorized(c)
+  const pack = c.req.param("pack")
+  if (!Object.hasOwn(contentIndex.packs, pack)) return c.json({ code: "NOT_FOUND" }, 404)
+  const read = await readJson(c, SMALL_BODY_BYTES)
+  if ("response" in read) return read.response
+  const change = packSettingsChange.safeParse(read.body)
+  if (!change.success) return c.json({ code: "INVALID_BODY" }, 400)
+  await savePackSettings(c.var.prisma, userId, pack, change.data)
+  return c.json({ pack, ...change.data })
 })
 
 learning.get("/pins", async (c) => {

@@ -143,9 +143,9 @@ export function TableBoard(props: {
                 className={cn(
                   "flex aspect-square cursor-pointer flex-col items-center justify-center rounded-[6px] border text-[13px] leading-none font-semibold transition-colors disabled:cursor-default md:text-sm",
                   state === "open" && "border-border-strong bg-map-land hover:border-brand-line hover:bg-brand-soft",
-                  state === "found" && "border-success-line bg-success-soft text-success",
-                  state === "late" && "border-warning/50 bg-warning/20 text-warning",
-                  state === "failed" && "border-destructive-line bg-destructive-soft text-destructive",
+                  state === "found" && "border-success-line bg-success-soft text-foreground",
+                  state === "late" && "border-warning/50 bg-warning/20 text-foreground",
+                  state === "failed" && "border-destructive-line bg-destructive-soft text-foreground",
                   state === "wrong" && "border-destructive-line bg-destructive/60 text-primary-foreground",
                   state === "revealed" && "animate-pulse border-destructive bg-destructive text-primary-foreground",
                 )}

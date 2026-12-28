@@ -122,7 +122,7 @@ async function download<T>(url: string, name: string, sha256: string): Promise<T
   }
   const data = fs.readFileSync(file)
   const hash = createHash("sha256").update(data).digest("hex")
-  if (hash !== sha256) throw new Error(`${file}: unexpected sha256 ${hash}; delete it and run again`)
+  if (hash !== sha256) throw new Error(`${file}: unexpected sha256 ${hash}, delete it and run again`)
   return JSON.parse(data.toString("utf8")) as T
 }
 
