@@ -55,12 +55,15 @@ test("a guest finds countries on the easy map; misses cost tries and come back",
   await page.goto("/learn/countries-europe?exercise=locate-on-map&difficulty=easy")
   await expect(page.getByText("Find", { exact: true })).toBeVisible()
 
-  // Right on the first try: green, named, and off the map.
+  // Right on the first try: green and named for a moment.
   const first = await targetKey(page)
   await clickCountry(page, first)
   await expect(target(page)).not.toHaveAttribute("data-key", first)
   await expect(shape(page, first)).toHaveAttribute("data-state", "found")
   await expect(page.locator('[data-testid="map"] text')).toHaveCount(1)
+  // Missed countries come back while learning, so no mark stays that could give them away.
+  await expect(shape(page, first)).toHaveAttribute("data-state", "open")
+  await expect(page.locator('[data-testid="map"] text')).toHaveCount(0)
 
   // Two misses, then found: late (yellow). Each miss names the country that was hit.
   const second = await targetKey(page)
@@ -94,6 +97,7 @@ test("a guest finds countries on the easy map; misses cost tries and come back",
   await clickCountry(page, third)
   await expect(target(page)).not.toHaveAttribute("data-key", third)
   await expect(shape(page, third)).toHaveAttribute("data-state", "failed")
+  await expect(shape(page, third)).toHaveAttribute("data-state", "open")
   await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "3")
   await expect(page.getByTestId("map-hint")).toBeHidden()
   await expect(page.getByTestId("session-count")).toHaveText("3 / 12")
@@ -193,6 +197,19 @@ test("hard marks nothing, and a time trial keeps the best run", async ({ page, i
   await expect(page.getByTestId("pack-best")).toContainText("Hard 100 %")
   await expect(page.getByTestId("pack-gems").locator("[data-gem]")).toHaveCount(3)
   await expect(page.getByTestId("pack-gems").locator('[data-gem="5"]')).toHaveCount(1)
+})
+
+test("going through all countries once keeps the marks", async ({ page }) => {
+  await page.goto("/learn/countries-europe?exercise=locate-on-map&mode=practice")
+  const asked: string[] = []
+  for (let i = 0; i < 3; i++) {
+    const key = await targetKey(page)
+    asked.push(key)
+    await clickCountry(page, key)
+    await expect(target(page)).not.toHaveAttribute("data-key", key)
+  }
+  await page.waitForTimeout(1_500)
+  for (const key of asked) await expect(shape(page, key)).toHaveAttribute("data-state", "found")
 })
 
 test("on a touch screen the first tap marks a country and the second confirms it", async ({ browser }) => {

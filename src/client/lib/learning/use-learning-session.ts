@@ -18,6 +18,9 @@ import { getLocale } from "@/paraglide/runtime.js"
 /** map-tap: how long the board shows the last answer before the summary. */
 export const MAP_END_PAUSE_MS = 1600
 
+/** map-tap, learn: how long the board shows how the last item ended. */
+export const MAP_MARK_MS = 1000
+
 export type SingleModule = Exclude<ExerciseModuleType, "match" | "flashcard" | "map-tap" | "table-tap" | "order">
 
 export type Task =
@@ -41,6 +44,11 @@ export type MapResults = Record<string, number>
 export interface MapState {
   /** Wrong picks for the current item, in order. */
   misses: string[]
+  /**
+   * What the board marks. Practice asks every item once, so the marks stay. Learn asks missed items
+   * again: a mark that went away for the question would give the answer away, so only the last
+   * item is marked, for MAP_MARK_MS.
+   */
   results: MapResults
   /**
    * The item just missed three times: it stays marked until the learner picks it, then the next
@@ -510,7 +518,7 @@ export function useLearningSession(setup: SessionSetup) {
       const c = commit(s, key, s.task.module, attempt === 1, map.misses[0] ?? null, at - Math.max(s.shownAt, s.map.zoomedAt), false, at, attempt)
       const answers = [...s.answers, c.answer]
       record(answers, s.startedAt, s.id, true)
-      map.results = { ...s.map.results, [key]: attempt }
+      map.results = mode === "learn" ? { [key]: attempt } : { ...s.map.results, [key]: attempt }
       const answered = { ...s, queue: c.queue, lives: c.lives, done: s.done + 1, map }
       if (found) return advanceMap(answered, answers, at)
       // Missed three times: the tries stay used up until the learner picks the item.
@@ -544,6 +552,15 @@ export function useLearningSession(setup: SessionSetup) {
     const timer = setTimeout(finishMap, MAP_END_PAUSE_MS)
     return () => clearTimeout(timer)
   }, [ending])
+
+  const { map } = state
+  const fading = mode === "learn" && state.phase === "task" && !map.ending && !map.revealed && Object.keys(map.results).length > 0
+  useEffect(() => {
+    if (!fading) return
+    const timer = setTimeout(() => setState((s) => (s.map.ending || s.map.revealed ? s : { ...s, map: { ...s.map, results: {} } })), MAP_MARK_MS)
+    return () => clearTimeout(timer)
+    // Every pick starts it again.
+  }, [fading, map.pickId])
 
   /** map-tap: zooming or panning ended; the answer time runs from here. */
   const zoomed = () => {
