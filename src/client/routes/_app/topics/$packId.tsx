@@ -1,24 +1,20 @@
-import { useId, useState } from "react"
+import { useId, useState, type ReactNode } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import {
-  ArrowRightIcon,
-  ChevronDownIcon,
-  DumbbellIcon,
-  GraduationCapIcon,
   HeartIcon,
   PinIcon,
-  SlidersHorizontalIcon,
+  PlayIcon,
+  RepeatIcon,
   TimerIcon,
   ZapIcon,
   type LucideIcon,
 } from "lucide-react"
 import { DIFFICULTIES, isExerciseModuleType, MODULES_WITH_DIFFICULTY, QUESTION_TIME_LIMIT_MS, SURVIVAL_MODULES, type Difficulty } from "@shared/exercises/registry"
 import { isDue, progressLevel, retrievability, type CardState, type ProgressLevel } from "@shared/learning/fsrs"
-import { NEW_CARD_CHOICES, newCardLimit, type AnswerPreference, type NewCardChoice } from "@shared/learning/plan"
+import { NEW_CARD_CHOICES, type AnswerPreference, type NewCardChoice } from "@shared/learning/plan"
 import { gemTier } from "@shared/awards"
 import { NotFoundContent } from "@/components/layout/not-found"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Gem, gemName } from "@/components/awards/gem"
 import { Flag } from "@/components/learn/flag"
@@ -37,6 +33,7 @@ import {
 import { useBests } from "@/lib/learning/bests"
 import { itemAspect, itemText, localized, pictureProperty, usePack } from "@/lib/content"
 import { useCardStates, useScheduler } from "@/lib/learning/progress"
+import { usePackSettings } from "@/lib/learning/pack-settings"
 import { usePins } from "@/lib/learning/pins"
 import { useLearnToday } from "@/lib/learning/selection"
 import { cn } from "@/lib/utils"
@@ -44,18 +41,18 @@ import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
-// A topic (pack): what it holds, how well it is known, and where a session starts. Layout from the
-// design canvas ("Themenseite neu", variant D): a calm page with the progress, what comes next and
-// one start button; the choices (mode, exercise, answer or difficulty, new cards) sit in the start
-// dialog, a bottom sheet on phones. The card table stays below.
-// /topics/<pack>?exercise=flag-to-name&answer=type-in preselects the exercise and the answer.
+// A topic (pack): the exercises to learn, how to answer, and the games, all on one page without a
+// start dialog. Answer and difficulty are kept per topic (pack-settings.ts) and hold in "Learn now"
+// too. Below follow the best time trial and the cards of one exercise.
+// /topics/<pack>?exercise=flag-to-name&answer=type-in preselects the exercise of the games and the
+// answer of this visit.
 export const Route = createFileRoute("/_app/topics/$packId")({
   staticData: { title: m.nav_topics },
   validateSearch: (search: Record<string, unknown>): { exercise?: string; answer?: AnswerPreference } => ({
     exercise: typeof search.exercise === "string" ? search.exercise : undefined,
     answer: search.answer === "auto" || (typeof search.answer === "string" && isExerciseModuleType(search.answer)) ? (search.answer as AnswerPreference) : undefined,
   }),
-  component: TopicPage,
+  component: TopicRoute,
 })
 
 type Filter = "all" | "due" | "learning" | "new"
@@ -67,18 +64,23 @@ const levelDot: Record<ProgressLevel, string> = {
   mastered: "bg-level-mastered",
 }
 
-function TopicPage() {
+/** Every topic starts afresh: the exercise and answer picked in one do not carry over to the next. */
+function TopicRoute() {
   const { packId } = Route.useParams()
+  return <TopicPage key={packId} packId={packId} />
+}
+
+function TopicPage({ packId }: { packId: string }) {
   const pack = usePack(packId)
   const states = useCardStates(pack.data?.pack.dataset, (id) => pack.data?.index.packs.find((p) => p.id === id)?.dataset)
   const sched = useScheduler()
   const search = Route.useSearch()
   const [exerciseId, setExerciseId] = useState<string | null>(search.exercise ?? null)
-  const [answer, setAnswer] = useState<AnswerPreference>(search.answer ?? "auto")
+  // The answer the address asks for, until the learner picks one.
+  const [visitAnswer, setVisitAnswer] = useState(search.answer)
   const [filter, setFilter] = useState<Filter>("all")
-  const [difficulty, setDifficulty] = useState<Difficulty>("normal")
   const [newCards, setNewCards] = useNewCardChoice()
-  const [startOpen, setStartOpen] = useState(false)
+  const settings = usePackSettings()
   const bests = useBests(packId, states.userId)
 
   if (pack.notFound) return <NotFoundContent className="mx-auto py-12 md:py-20" />
@@ -87,7 +89,13 @@ function TopicPage() {
   const { pack: info, keys, items } = pack.data
   const exercise = info.exercises.find((e) => e.id === exerciseId) ?? info.exercises[0]
   const modules = exercise.modules.map((module) => module.type)
-  const preference = answer === "auto" || modules.includes(answer) ? answer : "auto"
+  // Every answer some exercise of the pack leaves open; the others have only one.
+  const open = new Set(info.exercises.flatMap((e) => (e.modules.length > 1 ? e.modules.map((module) => module.type) : [])))
+  const answers = ANSWERS.filter((id) => id === "auto" || open.has(id))
+  const wanted = visitAnswer ?? settings.of(packId).answer ?? "auto"
+  const answer = answers.includes(wanted) ? wanted : "auto"
+  const difficulty = settings.of(packId).difficulty ?? "normal"
+  const packLeveled = info.exercises.some((e) => e.modules.some((module) => MODULES_WITH_DIFFICULTY.includes(module.type)))
   const cards = states.cards.get(exercise.id) ?? new Map<string, CardState>()
   const now = Date.now()
   const dataset = pack.data.dataset
@@ -119,16 +127,15 @@ function TopicPage() {
   // run earns a gem per difficulty.
   const leveled = modules.some((module) => MODULES_WITH_DIFFICULTY.includes(module))
   const bestOf = (level: string) => bests.data?.find((b) => b.exerciseId === exercise.id && b.format === "time-trial" && b.difficulty === level)
-  const learnNew = Math.min(newCount, newCardLimit(newCards))
-  // A rough guess: half a minute for a new card, twenty seconds for a review.
-  const minutes = Math.max(1, Math.round((learnNew * 30 + dueCount * 20) / 60))
-  const plan =
-    dueCount > 0 ? m.pack_next_sub_due({ due: dueCount, fresh: learnNew, minutes }) : learnNew > 0 ? m.pack_next_sub_new({ minutes }) : m.pack_next_done_sub()
   const Icon = collectionIcon(info.collection)
-  const masteredPercent = rows.length ? Math.round((count("mastered") / rows.length) * 100) : 0
+  const survival = modules.some((module) => SURVIVAL_MODULES.includes(module))
+  const trialSize = info.timeTrialSize && info.timeTrialSize < rows.length ? info.timeTrialSize : undefined
+  // The session reads the settings itself; only an answer from the address has to travel along.
+  const base = { ...(visitAnswer && answers.includes(visitAnswer) ? { answer: visitAnswer } : {}) }
+  const game = { ...base, exercise: exercise.id }
 
   return (
-    <div className="flex flex-col gap-[22px] max-md:pb-[90px]">
+    <div className="flex flex-col gap-[26px]">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
           <span className="inline-flex size-14 flex-none items-center justify-center rounded-[14px] border border-brand-line bg-brand-soft text-brand-text max-md:size-11 max-md:rounded-xl">
@@ -145,34 +152,98 @@ function TopicPage() {
       </div>
 
       {!states.userId && <p className="text-[13px] text-muted-foreground">{m.guest_note()}</p>}
-      {states.error && <p className="text-[13px] text-warning">{m.progress_error()}</p>}
+      {(states.error || settings.error) && <p className="text-[13px] text-warning">{m.progress_error()}</p>}
 
-      <ProgressBar
-        counts={{ mastered: count("mastered"), consolidated: count("consolidated"), learning: count("learning"), new: newCount }}
-        total={rows.length}
-        ready={states.ready}
-      />
+      <div className="grid gap-x-7 gap-y-[26px] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+        <Section title={m.pack_learn_section()}>
+          {info.exercises.map((e) => {
+            const own = states.cards.get(e.id) ?? new Map<string, CardState>()
+            return (
+              <ExerciseCard
+                key={e.id}
+                packId={packId}
+                exerciseId={e.id}
+                search={base}
+                newCards={newCards}
+                ready={states.ready}
+                due={keys.filter((key) => isDue(own.get(key), now)).length}
+                fresh={keys.filter((key) => (own.get(key)?.state ?? 0) === 0).length}
+              />
+            )
+          })}
+        </Section>
 
-      <div className="flex flex-wrap items-center gap-x-7 gap-y-5 rounded-2xl border bg-card px-7 py-6 shadow-card max-md:flex-nowrap max-md:gap-4 max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none">
-        <ProgressRing percent={masteredPercent} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 max-md:gap-1">
-          <span className="text-xs font-semibold tracking-[0.06em] text-brand-text uppercase">{m.pack_next()}</span>
-          <strong className="text-[22px] font-semibold tracking-[-0.02em] max-md:text-[17px] max-md:leading-snug" data-testid="pack-next">
-            {dueCount > 0 ? m.pack_next_due({ count: dueCount }) : learnNew > 0 ? m.pack_next_new({ count: learnNew }) : m.pack_next_done()}
-          </strong>
-          <span className="text-sm text-muted-foreground max-md:text-[13px]">{plan}</span>
+        <div className="flex flex-col gap-[26px]">
+          {answers.length > 1 && (
+            <Section title={m.pack_settings_answer()}>
+              <Choices
+                label={m.pack_settings_answer()}
+                value={answer}
+                options={answers.map((id) => ({ id, title: answerTitle(id), testId: `answer-${id}` }))}
+                onChange={(id) => {
+                  setVisitAnswer(undefined)
+                  settings.change(packId, { answer: id })
+                }}
+                hint={`${answer === "auto" && open.has("estimate") ? m.answer_auto_estimate_text() : answerText(answer)} ${m.pack_settings_hint()}`}
+              />
+            </Section>
+          )}
+          {packLeveled && (
+            <Section title={m.difficulty_heading()}>
+              <Choices
+                label={m.difficulty_heading()}
+                value={difficulty}
+                options={DIFFICULTIES.map((id) => ({ id, title: difficultyTitle(id), testId: `difficulty-${id}` }))}
+                onChange={(id) => settings.change(packId, { difficulty: id })}
+                hint={`${{ easy: m.difficulty_easy_text, normal: m.difficulty_normal_text, hard: m.difficulty_hard_text }[difficulty]()} ${m.pack_settings_hint()}`}
+              />
+            </Section>
+          )}
+          <Section title={m.pack_settings_new()}>
+            <Choices
+              label={m.pack_settings_new()}
+              value={String(newCards)}
+              options={NEW_CARD_CHOICES.map((choice) => ({ id: String(choice), title: choice === "all" ? m.mode_new_all() : String(choice), testId: `new-cards-${choice}` }))}
+              onChange={(id) => setNewCards(id === "all" ? "all" : (Number(id) as NewCardChoice))}
+            />
+          </Section>
         </div>
-        <Button className="h-14 gap-2.5 rounded-xl px-8 text-[17px] font-semibold max-md:hidden" onClick={() => setStartOpen(true)} data-testid="pack-start">
-          {m.pack_start()}
-          <ArrowRightIcon aria-hidden="true" className="size-5" />
-        </Button>
       </div>
 
-      {states.userId && <BestCard leveled={leveled} bestOf={bestOf} />}
+      <Section title={m.pack_play_section()}>
+        {info.exercises.length > 1 && (
+          <Chips label={m.exercise_heading()} value={exercise.id} options={info.exercises.map((e) => ({ id: e.id, title: exerciseTitle(e.id), testId: `play-${e.id}` }))} onChange={setExerciseId} />
+        )}
+        <div className="grid gap-2.5 md:grid-cols-3">
+          <GameCard icon={TimerIcon} title={m.pack_time_trial()} text={trialSize ? m.start_trial_sample({ count: trialSize }) : m.pack_trial_text()}>
+            <Link to="/learn/$packId" params={{ packId }} search={{ ...game, format: "time-trial" }} className={gameLink} data-testid="start-time-trial">
+              {m.mode_trial_start()}
+            </Link>
+          </GameCard>
+          {survival && (
+            <GameCard icon={HeartIcon} title={m.mode_survival_title()} text={m.pack_survival_text({ seconds: String(QUESTION_TIME_LIMIT_MS["multiple-choice"]! / 1000) })}>
+              {SURVIVAL_LIVES.map((lives) => (
+                <Link key={lives} to="/learn/$packId" params={{ packId }} search={{ ...game, format: `survival-${lives}` }} className={gameLink} data-testid={`start-survival-${lives}`}>
+                  {m.pack_survival_lives({ lives })}
+                </Link>
+              ))}
+            </GameCard>
+          )}
+          <GameCard icon={RepeatIcon} title={m.pack_practice_all()} text={m.pack_all_through_text()}>
+            <Link to="/learn/$packId" params={{ packId }} search={{ ...game, mode: "practice" }} className={gameLink} data-testid="start-practice">
+              {m.pack_all_through({ count: rows.length })}
+            </Link>
+          </GameCard>
+        </div>
+        {states.userId && <BestCard leveled={leveled} bestOf={bestOf} />}
+      </Section>
 
       <section className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <h2 className="text-[15px] font-semibold">{m.pack_cards()}</h2>
+          <h2 className="text-[17px] font-semibold">
+            {m.pack_cards()}
+            {info.exercises.length > 1 && <span className="font-normal text-muted-foreground"> · {exerciseTitle(exercise.id)}</span>}
+          </h2>
           <div role="tablist" aria-label={m.pack_filter()} className="flex max-w-full gap-0.5 overflow-x-auto rounded-[10px] bg-secondary p-[3px] text-[13px]">
             {(
               [
@@ -195,6 +266,11 @@ function TopicPage() {
             ))}
           </div>
         </div>
+        <ProgressBar
+          counts={{ mastered: count("mastered"), consolidated: count("consolidated"), learning: count("learning"), new: newCount }}
+          total={rows.length}
+          ready={states.ready}
+        />
         <ScrollArea orientation="horizontal" className="rounded-[14px] border bg-card shadow-card">
           <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
             <thead>
@@ -249,45 +325,14 @@ function TopicPage() {
         </ScrollArea>
       </section>
 
-      {/* Phones: the start button stays above the tab bar. */}
-      <div className="fixed inset-x-0 bottom-[84px] z-10 border-t bg-background/95 px-[18px] pt-3 pb-[26px] backdrop-blur md:hidden">
-        <Button className="h-[54px] w-full gap-2.5 rounded-xl text-[17px] font-semibold" onClick={() => setStartOpen(true)} data-testid="pack-start-mobile">
-          {m.pack_start()}
-          <ArrowRightIcon aria-hidden="true" className="size-5" />
-        </Button>
-      </div>
-
-      <StartDialog
-        open={startOpen}
-        onOpenChange={setStartOpen}
-        packId={packId}
-        itemCount={rows.length}
-        trialSize={info.timeTrialSize && info.timeTrialSize < rows.length ? info.timeTrialSize : undefined}
-        learnLabel={dueCount > 0 ? m.pack_learn_due({ count: dueCount }) : learnNew > 0 ? m.pack_learn_new({ count: learnNew }) : m.learn_start()}
-        learnPlan={plan}
-        somethingToLearn={dueCount + learnNew > 0}
-        best={bestOf(leveled ? difficulty : "")}
-        survival={modules.some((module) => SURVIVAL_MODULES.includes(module))}
-        survivalBest={(lives) => bests.data?.find((b) => b.exerciseId === exercise.id && b.format === `survival-${lives}` && b.difficulty === (leveled ? difficulty : ""))}
-        exercises={info.exercises.map((e) => e.id)}
-        exercise={exercise.id}
-        onExercise={setExerciseId}
-        answers={modules.length > 1 ? (["auto", ...modules.filter((module) => module !== "flashcard" && module !== "map-tap" && module !== "table-tap" && module !== "order")] as AnswerPreference[]) : []}
-        answer={preference}
-        onAnswer={setAnswer}
-        difficulty={leveled ? difficulty : null}
-        onDifficulty={setDifficulty}
-        newCards={newCards}
-        onNewCards={setNewCards}
-      />
     </div>
   )
 }
 
 /**
  * The two switches of a topic, next to its title: pinned to the sidebar (the same pins as the
- * topics search) and part of "Learn today". Each shows its state by a filled icon on the accent
- * surface; the tooltip says what a press does and, for Learn today, why it is on.
+ * topics search) and part of "Learn now". Each shows its state by a filled icon on the accent
+ * surface; the tooltip says what a press does and, for Learn now, why it is on.
  */
 function PackActions({ packId, title }: { packId: string; title: string }) {
   const pins = usePins()
@@ -389,36 +434,6 @@ function ProgressBar({ counts, total, ready }: { counts: Record<ProgressLevel, n
   )
 }
 
-function ProgressRing({ percent }: { percent: number }) {
-  const radius = 52
-  const length = 2 * Math.PI * radius
-  return (
-    <div className="relative size-[120px] flex-none max-md:size-24">
-      <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
-        <circle cx="60" cy="60" r={radius} fill="none" strokeWidth="10" className="stroke-secondary" />
-        {percent > 0 && (
-          <circle
-            cx="60"
-            cy="60"
-            r={radius}
-            fill="none"
-            strokeWidth="10"
-            strokeLinecap="round"
-            className="stroke-primary"
-            strokeDasharray={`${(length * percent) / 100} ${length}`}
-          />
-        )}
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-2xl font-medium max-md:text-xl" data-testid="pack-mastered">
-          {percent} %
-        </span>
-        <span className="text-[11px] text-muted-foreground">{m.pack_mastered()}</span>
-      </div>
-    </div>
-  )
-}
-
 type Best = NonNullable<ReturnType<typeof useBests>["data"]>[number]
 
 const formatBest = (best: Best) => `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(best.scorePercent)} % · ${clock(best.timeMs)}`
@@ -462,226 +477,100 @@ function BestCard({ leveled, bestOf }: { leveled: boolean; bestOf: (level: strin
   )
 }
 
-type Mode = "learn" | "practice" | "time-trial" | "survival"
+/** The answers a learner can choose, in this order. The others belong to exercises with one way only. */
+const ANSWERS: readonly AnswerPreference[] = ["auto", "multiple-choice", "type-in", "match", "estimate"]
 
 /** Lives a survival run can start with. */
 const SURVIVAL_LIVES = [3, 5] as const
-type Lives = (typeof SURVIVAL_LIVES)[number]
 
-/** "How do you want to start?": the mode, and behind "Options" the exercise, answer or difficulty and new cards. */
-function StartDialog(props: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  packId: string
-  itemCount: number
-  learnLabel: string
-  learnPlan: string
-  somethingToLearn: boolean
-  best: Best | undefined
-  /** Whether the exercise can be played as survival (one question at a time). */
-  survival: boolean
-  survivalBest: (lives: Lives) => Best | undefined
-  /** A time trial asks this many random items instead of all. */
-  trialSize: number | undefined
-  exercises: string[]
-  exercise: string
-  onExercise: (id: string) => void
-  answers: AnswerPreference[]
-  answer: AnswerPreference
-  onAnswer: (id: AnswerPreference) => void
-  difficulty: Difficulty | null
-  onDifficulty: (id: Difficulty) => void
-  newCards: NewCardChoice
-  onNewCards: (choice: NewCardChoice) => void
-}) {
-  const recommended: Mode = props.somethingToLearn ? "learn" : "practice"
-  const [mode, setMode] = useState<Mode | null>(null)
-  const [optionsOpen, setOptionsOpen] = useState(false)
-  const [lives, setLives] = useState<Lives>(3)
-  const current = mode ?? recommended
-  const base = { exercise: props.exercise, answer: props.answer, ...(props.difficulty ? { difficulty: props.difficulty } : {}) }
-  const search =
-    current === "learn"
-      ? { ...base, newCards: props.newCards }
-      : current === "practice"
-        ? { ...base, mode: "practice" as const }
-        : current === "survival"
-          ? { ...base, format: `survival-${lives}` as const }
-          : { ...base, format: "time-trial" as const }
-  const modes: { id: Mode; icon: LucideIcon; title: string; text: string; go: string; testId: string }[] = [
-    { id: "learn", icon: GraduationCapIcon, title: m.mode_learn_title(), text: `${props.learnPlan.replace(/\.?$/, ".")} ${m.start_learn_text()}`, go: props.learnLabel, testId: "start-learn" },
-    {
-      id: "practice",
-      icon: DumbbellIcon,
-      title: m.pack_practice_all(),
-      text: m.start_practice_text(),
-      go: m.pack_practice_count({ count: props.itemCount }),
-      testId: "start-practice",
-    },
-    {
-      id: "time-trial",
-      icon: TimerIcon,
-      title: m.pack_time_trial(),
-      text: `${props.trialSize ? `${m.start_trial_sample({ count: props.trialSize })} ` : ""}${props.best ? m.start_trial_best({ best: formatBest(props.best) }) : m.start_trial_text()}`,
-      go: m.mode_trial_start(),
-      testId: "start-time-trial",
-    },
-  ]
-  if (props.survival) {
-    const best = props.survivalBest(lives)
-    modes.push({
-      id: "survival",
-      icon: HeartIcon,
-      title: m.mode_survival_title(),
-      text: `${m.start_survival_text({ seconds: String(QUESTION_TIME_LIMIT_MS["multiple-choice"]! / 1000) })}${best ? ` ${m.start_survival_best({ lives, points: new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(best.scorePercent) })}` : ""}`,
-      go: m.mode_survival_start(),
-      testId: "start-survival",
-    })
-  }
-  const chosen = modes.find((item) => item.id === current)!
-  const summary = [
-    props.exercises.length > 1 && exerciseTitle(props.exercise),
-    props.difficulty ? difficultyTitle(props.difficulty) : props.answers.length > 0 && answerTitle(props.answer),
-    current === "learn" && `${m.mode_new_cards()} ${props.newCards === "all" ? m.mode_new_all() : props.newCards}`,
-  ]
-    .filter(Boolean)
-    .join(" · ")
-
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Dialog
-      open={props.open}
-      onOpenChange={(open) => {
-        props.onOpenChange(open)
-        if (!open) setMode(null)
-      }}
+    <section className="flex flex-col gap-2.5">
+      <h2 className="text-[17px] font-semibold">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+/** One exercise: a press learns what is due and new, or runs through all cards when nothing is. */
+function ExerciseCard(props: { packId: string; exerciseId: string; search: { answer?: AnswerPreference }; newCards: NewCardChoice; ready: boolean; due: number; fresh: number }) {
+  const { due, fresh } = props
+  const learns = !props.ready || due + fresh > 0
+  return (
+    <Link
+      to="/learn/$packId"
+      params={{ packId: props.packId }}
+      search={{ exercise: props.exerciseId, ...props.search, ...(learns ? { newCards: props.newCards } : { mode: "practice" as const }) }}
+      className={cn(
+        "group flex min-h-[76px] items-center gap-3 rounded-[14px] border bg-card py-3 pr-3.5 pl-4 shadow-card transition-colors hover:border-brand-line",
+        due > 0 && "border-brand-line",
+      )}
+      data-testid={`exercise-${props.exerciseId}`}
     >
-      <DialogContent className="max-h-[92dvh] max-w-none grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto rounded-[18px] p-6 sm:max-w-none md:max-w-[520px] max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-t-3xl max-md:rounded-b-none max-md:px-[18px] max-md:pt-3 max-md:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <span aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-border-strong md:hidden" />
-        <DialogHeader>
-          <DialogTitle className="text-xl font-semibold tracking-[-0.02em]">{m.start_title()}</DialogTitle>
-        </DialogHeader>
-        <div role="radiogroup" aria-label={m.start_mode()} className="flex flex-col gap-2">
-          {modes.map((item) => {
-            const selected = item.id === current
-            const ModeIcon = item.icon
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => setMode(item.id)}
-                className={cn(
-                  "flex cursor-pointer items-center gap-3.5 rounded-[13px] border px-4 py-3.5 text-left",
-                  selected ? "border-brand-line bg-brand-soft" : "hover:bg-secondary/50",
-                )}
-              >
-                <span
-                  className={cn(
-                    "inline-flex size-9 flex-none items-center justify-center rounded-[10px]",
-                    selected ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground",
-                  )}
-                >
-                  <ModeIcon aria-hidden="true" className="size-[18px]" />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="flex items-center gap-2 text-[15px] font-semibold">
-                    {item.title}
-                    {item.id === recommended && (
-                      <span className="rounded-full bg-brand-soft px-[7px] py-0.5 text-[11px] font-semibold text-brand-text">{m.start_recommended()}</span>
-                    )}
-                  </span>
-                  <span className="text-[13px] leading-[1.4] text-muted-foreground">{item.text}</span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={cn("size-[18px] flex-none rounded-full", selected ? "border-[5px] border-primary" : "border-[1.5px] border-border-strong")}
-                />
-              </button>
-            )
-          })}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <strong className="text-base font-semibold">{exerciseTitle(props.exerciseId)}</strong>
+        <span className="text-[13px] leading-[1.4] text-muted-foreground">{exerciseText(props.exerciseId)}</span>
+      </span>
+      <span className="flex flex-none flex-col items-end text-[13px] whitespace-nowrap text-muted-foreground">
+        {props.ready && due > 0 && <span className="font-semibold text-brand-text">{m.learn_due({ count: due })}</span>}
+        {props.ready && fresh > 0 && <span>{m.learn_new({ count: fresh })}</span>}
+        {!learns && <span>{m.pack_exercise_done()}</span>}
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn("inline-flex size-11 flex-none items-center justify-center rounded-full", due > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground group-hover:bg-brand-soft")}
+      >
+        {learns ? <PlayIcon className="size-[18px] fill-current" /> : <RepeatIcon className="size-[18px]" />}
+      </span>
+    </Link>
+  )
+}
+
+const gameLink =
+  "inline-flex h-11 flex-1 items-center justify-center rounded-[10px] border bg-background px-3 text-sm font-semibold whitespace-nowrap transition-colors hover:border-brand-line hover:bg-brand-soft"
+
+function GameCard({ icon: Icon, title, text, children }: { icon: LucideIcon; title: string; text: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-[14px] border bg-card p-4 shadow-card">
+      <div className="flex flex-1 items-start gap-3">
+        <Icon aria-hidden="true" className="mt-px size-5 flex-none text-brand-text" />
+        <div className="flex flex-col gap-0.5">
+          <h3 className="text-[15px] font-semibold">{title}</h3>
+          <p className="text-[13px] leading-[1.4] text-muted-foreground">{text}</p>
         </div>
+      </div>
+      <div className="flex gap-2">{children}</div>
+    </div>
+  )
+}
 
-        {current === "survival" && (
-          <Chips
-            label={m.survival_lives_heading()}
-            value={String(lives)}
-            options={SURVIVAL_LIVES.map((count) => ({ id: String(count), title: String(count), testId: `lives-${count}` }))}
-            onChange={(id) => setLives(Number(id) as Lives)}
-          />
-        )}
-
-        {summary && (
-          <div className="rounded-xl border">
+/** A few options side by side, one of them on. */
+function Choices<T extends string>(props: { label: string; value: T; options: { id: T; title: string; testId: string }[]; onChange: (id: T) => void; hint?: string }) {
+  return (
+    <>
+      <div role="radiogroup" aria-label={props.label} className="flex gap-[3px] rounded-xl bg-secondary p-[3px]">
+        {props.options.map((option) => {
+          const selected = option.id === props.value
+          return (
             <button
+              key={option.id}
               type="button"
-              aria-expanded={optionsOpen}
-              onClick={() => setOptionsOpen(!optionsOpen)}
-              className="flex h-[50px] w-full cursor-pointer items-center gap-2.5 px-4 text-sm"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => props.onChange(option.id)}
+              data-testid={option.testId}
+              className={cn(
+                "h-11 min-w-0 flex-auto cursor-pointer rounded-[10px] px-1.5 text-[13px] font-medium whitespace-nowrap sm:text-sm",
+                selected ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
             >
-              <SlidersHorizontalIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-              <span className="font-medium">{m.start_options()}</span>
-              <span className="min-w-0 flex-1 truncate text-right text-[13px] text-muted-foreground">{summary}</span>
-              <ChevronDownIcon aria-hidden="true" className={cn("size-4 text-muted-foreground transition-transform", optionsOpen && "rotate-180")} />
+              {option.title}
             </button>
-            {optionsOpen && (
-              <div className="flex flex-col gap-3.5 px-4 pt-1 pb-4">
-                {props.exercises.length > 1 && (
-                  <Chips
-                    label={m.exercise_heading()}
-                    value={props.exercise}
-                    options={props.exercises.map((id) => ({ id, title: exerciseTitle(id) }))}
-                    onChange={props.onExercise}
-                    hint={exerciseText(props.exercise)}
-                  />
-                )}
-                {props.difficulty ? (
-                  <Chips
-                    label={m.difficulty_heading()}
-                    value={props.difficulty}
-                    options={DIFFICULTIES.map((id) => ({ id, title: difficultyTitle(id) }))}
-                    onChange={(id) => props.onDifficulty(id as Difficulty)}
-                    hint={{ easy: m.difficulty_easy_text, normal: m.difficulty_normal_text, hard: m.difficulty_hard_text }[props.difficulty]()}
-                  />
-                ) : (
-                  props.answers.length > 0 && (
-                    <Chips
-                      label={m.answer_heading()}
-                      value={props.answer}
-                      options={props.answers.map((id) => ({ id, title: answerTitle(id) }))}
-                      onChange={(id) => props.onAnswer(id as AnswerPreference)}
-                      hint={answerText(props.answer)}
-                    />
-                  )
-                )}
-                {current === "learn" && (
-                  <Chips
-                    label={m.mode_new_cards()}
-                    value={String(props.newCards)}
-                    options={NEW_CARD_CHOICES.map((choice) => ({
-                      id: String(choice),
-                      title: choice === "all" ? m.mode_new_all() : String(choice),
-                      testId: `new-cards-${choice}`,
-                    }))}
-                    onChange={(id) => props.onNewCards(id === "all" ? "all" : (Number(id) as NewCardChoice))}
-                  />
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        <Button
-          nativeButton={false}
-          render={<Link to="/learn/$packId" params={{ packId: props.packId }} search={search} />}
-          className="h-[52px] gap-2.5 rounded-xl text-base font-semibold"
-          data-testid={chosen.testId}
-        >
-          {chosen.go}
-          <ArrowRightIcon aria-hidden="true" className="size-5" />
-        </Button>
-      </DialogContent>
-    </Dialog>
+          )
+        })}
+      </div>
+      {props.hint && <p className="text-[13px] leading-[1.45] text-muted-foreground">{props.hint}</p>}
+    </>
   )
 }
 
@@ -710,7 +599,7 @@ function Chips(props: {
               onClick={() => props.onChange(option.id)}
               data-testid={option.testId}
               className={cn(
-                "h-9 cursor-pointer rounded-full border px-3.5 text-[13px] max-md:h-10",
+                "h-9 cursor-pointer rounded-full border px-3.5 text-[13px] max-md:h-11",
                 selected ? "border-brand-line bg-brand-soft font-semibold text-foreground" : "font-medium text-muted-foreground hover:text-foreground",
               )}
             >

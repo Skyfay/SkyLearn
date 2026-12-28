@@ -208,13 +208,16 @@ describe("planning", () => {
     expect(interleave([], ["a"])).toEqual(["a"])
   })
 
-  it("asks new cards by choice, seen ones by typing, with suggestions until consolidated", () => {
+  it("asks by choice until a card was right three times in a row, then by typing", () => {
     const modules = ["multiple-choice", "type-in", "match"] as const
+    const streak = (count: number) => ({ ...reviewed(t0, 10), streak: count })
     expect(moduleFor(modules, "auto", undefined)).toBe("multiple-choice")
-    expect(moduleFor(modules, "auto", reviewed(t0, 10))).toBe("type-in")
-    expect(moduleFor(modules, "auto", reviewed(t0, 1))).toBe("type-in")
-    expect(moduleFor(modules, "auto", { ...reviewed(t0, 1), state: 0 })).toBe("multiple-choice")
-    expect(moduleFor(["multiple-choice", "match"], "auto", reviewed(t0, 10))).toBe("multiple-choice")
+    expect(moduleFor(modules, "auto", streak(0))).toBe("multiple-choice")
+    expect(moduleFor(modules, "auto", streak(2))).toBe("multiple-choice")
+    expect(moduleFor(modules, "auto", streak(3))).toBe("type-in")
+    expect(moduleFor(modules, "auto", { ...streak(3), state: 0 })).toBe("multiple-choice")
+    expect(moduleFor(["multiple-choice", "match"], "auto", streak(5))).toBe("multiple-choice")
+    expect(moduleFor(["type-in"], "auto", undefined)).toBe("type-in")
     expect(typeInHelp(undefined)).toBe("suggest")
     expect(typeInHelp(reviewed(t0, 3))).toBe("suggest")
     expect(typeInHelp({ ...reviewed(t0, 10), state: 3 })).toBe("suggest")

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { expect, registerWithPasskey, test } from "./fixtures"
 
-// "Learn today" holds only the packs a learner is learning: a pack joins once it is started, and
+// "Learn now" holds only the packs a learner is learning: a pack joins once it is started, and
 // the switch on the pack page adds or removes it (stored per account, for guests in the browser).
 
 test.use({ viewport: { width: 1440, height: 900 } })
@@ -31,7 +31,7 @@ function session(packId: string, exerciseId: string, keys: string[]) {
   }
 }
 
-test("a pack joins Learn today when started or switched on, and leaves when switched off", async ({ page, ip, uid }) => {
+test("a pack joins Learn now when started or switched on, and leaves when switched off", async ({ page, ip, uid }) => {
   await registerWithPasskey(page, uid())
 
   // A new account learns nothing yet.
@@ -68,7 +68,7 @@ test("a pack joins Learn today when started or switched on, and leaves when swit
   await page.goto("/topics/flags-europe")
   await expect(page.getByTestId("pack-learn-today")).toHaveAttribute("aria-pressed", "false")
 
-  // The overview counts only what is in Learn today: flags-africa has nothing due.
+  // The overview counts only what is in Learn now: flags-africa has nothing due.
   await page.goto("/dashboard")
   await expect(page.getByTestId("due-count")).toHaveText("0")
 

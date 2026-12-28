@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowRightIcon } from "lucide-react"
 import type { GemTier } from "@shared/awards"
+import { ROUND_SIZE } from "@shared/learning/round"
 import { daysBefore, streak } from "@shared/learning/streak"
 import { Button } from "@/components/ui/button"
 import { Gem, gemName } from "@/components/awards/gem"
@@ -17,7 +18,7 @@ import { getLocale } from "@/paraglide/runtime.js"
 import { brand } from "@/lib/instance"
 
 // The overview of the design canvas ("Desktop · Übersicht"): greeting, what is due today in the
-// packs of "Learn today" with a bar per topic, the streak with the last 14 days, the topics with
+// packs of "Learn now" with a bar per topic, the streak with the last 14 days, the topics with
 // how well they are known and their best gem, and the weak spots.
 export const Route = createFileRoute("/_app/dashboard")({
   staticData: { title: m.page_dashboard_title },
@@ -35,7 +36,7 @@ function Dashboard() {
   const day = today()
   const run = stats.data ? streak(stats.data.days.filter((d) => d.reviews > 0).map((d) => d.date), day) : null
   const packs = summaries.packs
-  // What is due counts only the packs in "Learn today"; with none chosen yet the first pack with
+  // What is due counts only the packs in "Learn now"; with none chosen yet the first pack with
   // new cards is where to begin.
   const learnToday = useLearnToday()
   const selected = packs.filter((pack) => learnToday.has(pack.pack.id))
@@ -70,20 +71,28 @@ function Dashboard() {
                   {ready ? due : "–"}
                 </strong>
                 {ready && due > 0 && (
-                  <span className="text-base text-muted-foreground">{m.dashboard_due_cards({ count: due, minutes: Math.max(1, Math.ceil((due * SECONDS_PER_CARD) / 60)) })}</span>
+                  <span className="text-base text-muted-foreground">{dueTopics.length > 1 ? m.dashboard_due_topics({ topics: dueTopics.length }) : m.dashboard_due_cards({ count: due })}</span>
                 )}
               </div>
               {ready && !due && <span className="text-sm text-muted-foreground">{m.dashboard_nothing_due()}</span>}
             </div>
-            {next && (
-              <Button
-                nativeButton={false}
-                render={<Link to="/learn/$packId" params={{ packId: next.pack.id }} search={{ exercise: (next.exercises.find((e) => e.due > 0) ?? next.exercises[0]).id }} />}
-                className="h-11 self-start rounded-[10px] px-[18px] font-semibold"
-              >
-                {due ? m.dashboard_learn_now() : m.dashboard_learn_new()}
-                <ArrowRightIcon aria-hidden="true" />
-              </Button>
+            {due > 0 ? (
+              <div className="flex flex-col items-start gap-2.5 max-md:items-stretch">
+                <Button nativeButton={false} render={<Link to="/learn/round" />} className="h-11 rounded-[10px] px-[18px] font-semibold max-md:h-[52px] max-md:text-base" data-testid="learn-now">
+                  {m.dashboard_learn_now()}
+                  <ArrowRightIcon aria-hidden="true" />
+                </Button>
+                <span className="text-[13px] text-muted-foreground max-md:text-center">
+                  {m.dashboard_round({ count: Math.min(due, ROUND_SIZE), minutes: Math.max(1, Math.ceil((Math.min(due, ROUND_SIZE) * SECONDS_PER_CARD) / 60)) })}
+                </span>
+              </div>
+            ) : (
+              next && (
+                <Button nativeButton={false} render={<Link to="/topics/$packId" params={{ packId: next.pack.id }} />} className="h-11 self-start rounded-[10px] px-[18px] font-semibold">
+                  {m.dashboard_learn_new()}
+                  <ArrowRightIcon aria-hidden="true" />
+                </Button>
+              )
             )}
           </div>
           {dueTopics.length > 0 && (

@@ -14,7 +14,7 @@ If you only want to learn, use skylearn.app. If you want control over the data, 
 
 - **Topics and packs.** Content is organised in topic areas (geography, regions, chemistry, space, mythology, numbers, general knowledge) and packs inside them (countries of Europe, flags of Africa, cantons of Switzerland, the first 20 elements, times tables, Roman numerals, ...). The search under the logo finds every topic and page.
 - **Exercises.** Each item can be practised in several ways: finding a country on the map, typing or picking its name, picking its flag, matching pairs, tapping an element in the periodic table, putting items in order (the planets from the Sun outwards) or estimating a number.
-- **Spaced repetition.** Every answer updates a schedule based on [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm). "Learn today" collects what is due.
+- **Spaced repetition.** Every answer updates a schedule based on [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm). "Learn now" collects what is due.
 - **Progress.** Items move from new to learning, consolidated and mastered. Packs earn gem badges from Topaz (50 %) to Diamond (100 %) in the time trial, which asks every item of a pack once against the clock.
 - **Survival.** Almost every exercise can also be played as survival: one item at a time with a time limit, three or five lives, until the last life is gone (on the map and in the periodic table the first tap counts). Its best is the points collected, the summary also shows the longest streak.
 - **Guests.** Without an account, progress stays in the browser. Creating an account later takes it along. An instance can [require an account](/self-hosting/pages#guests) instead.

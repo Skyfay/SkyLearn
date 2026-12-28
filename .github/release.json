@@ -5,7 +5,7 @@
     {"id": "design", "title": "🎨 Design", "bump": "minor", "color": "c5def5", "description": "visible change to look or layout", "after": "content"}
   ],
   "scopes": [
-    {"id": "learning", "description": "learning sessions, exercises, answers, spaced repetition, Learn today"},
+    {"id": "learning", "description": "learning sessions, exercises, answers, spaced repetition, Learn now"},
     {"id": "topics", "description": "topic, collection and topic list pages"},
     {"id": "packs", "description": "learning content: datasets, packs, maps, flags and pictures"},
     {"id": "stats", "description": "overview, statistics, gems and personal bests"},

@@ -30,6 +30,7 @@ import { Route as AppAdminUsersRouteImport } from './routes/_app/admin/users'
 import { Route as AppCollectionsCollectionIdRouteImport } from './routes/_app/collections/$collectionId'
 import { Route as AppLearnIndexRouteImport } from './routes/_app/learn/index'
 import { Route as AppLearnPackIdRouteImport } from './routes/_app/learn/$packId'
+import { Route as AppLearnRoundRouteImport } from './routes/_app/learn/round'
 import { Route as AppTopicsIndexRouteImport } from './routes/_app/topics/index'
 import { Route as AppTopicsPackIdRouteImport } from './routes/_app/topics/$packId'
 import { Route as AppAdminUsersUserIdRouteImport } from './routes/_app/admin/users_.$userId'
@@ -139,6 +140,11 @@ const AppLearnPackIdRoute = AppLearnPackIdRouteImport.update({
   path: '/learn/$packId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLearnRoundRoute = AppLearnRoundRouteImport.update({
+  id: '/learn/round',
+  path: '/learn/round',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTopicsIndexRoute = AppTopicsIndexRouteImport.update({
   id: '/topics/',
   path: '/topics/',
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AppAdminUsersRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/learn/$packId': typeof AppLearnPackIdRoute
+  '/learn/round': typeof AppLearnRoundRoute
   '/topics/$packId': typeof AppTopicsPackIdRoute
   '/admin/': typeof AppAdminIndexRoute
   '/learn/': typeof AppLearnIndexRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AppAdminUsersRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/learn/$packId': typeof AppLearnPackIdRoute
+  '/learn/round': typeof AppLearnRoundRoute
   '/topics/$packId': typeof AppTopicsPackIdRoute
   '/admin': typeof AppAdminIndexRoute
   '/learn': typeof AppLearnIndexRoute
@@ -225,6 +233,7 @@ export interface FileRoutesById {
   '/_app/admin/users': typeof AppAdminUsersRoute
   '/_app/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/_app/learn/$packId': typeof AppLearnPackIdRoute
+  '/_app/learn/round': typeof AppLearnRoundRoute
   '/_app/topics/$packId': typeof AppTopicsPackIdRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/learn/': typeof AppLearnIndexRoute
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/collections/$collectionId'
     | '/learn/$packId'
+    | '/learn/round'
     | '/topics/$packId'
     | '/admin/'
     | '/learn/'
@@ -276,6 +286,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/collections/$collectionId'
     | '/learn/$packId'
+    | '/learn/round'
     | '/topics/$packId'
     | '/admin'
     | '/learn'
@@ -302,6 +313,7 @@ export interface FileRouteTypes {
     | '/_app/admin/users'
     | '/_app/collections/$collectionId'
     | '/_app/learn/$packId'
+    | '/_app/learn/round'
     | '/_app/topics/$packId'
     | '/_app/admin/'
     | '/_app/learn/'
@@ -469,6 +481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLearnPackIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/learn/round': {
+      id: '/_app/learn/round'
+      path: '/learn/round'
+      fullPath: '/learn/round'
+      preLoaderRoute: typeof AppLearnRoundRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/topics/': {
       id: '/_app/topics/'
       path: '/topics'
@@ -523,6 +542,7 @@ interface AppRouteChildren {
   AppStatsRoute: typeof AppStatsRoute
   AppCollectionsCollectionIdRoute: typeof AppCollectionsCollectionIdRoute
   AppLearnPackIdRoute: typeof AppLearnPackIdRoute
+  AppLearnRoundRoute: typeof AppLearnRoundRoute
   AppTopicsPackIdRoute: typeof AppTopicsPackIdRoute
   AppLearnIndexRoute: typeof AppLearnIndexRoute
   AppTopicsIndexRoute: typeof AppTopicsIndexRoute
@@ -536,6 +556,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStatsRoute: AppStatsRoute,
   AppCollectionsCollectionIdRoute: AppCollectionsCollectionIdRoute,
   AppLearnPackIdRoute: AppLearnPackIdRoute,
+  AppLearnRoundRoute: AppLearnRoundRoute,
   AppTopicsPackIdRoute: AppTopicsPackIdRoute,
   AppLearnIndexRoute: AppLearnIndexRoute,
   AppTopicsIndexRoute: AppTopicsIndexRoute,

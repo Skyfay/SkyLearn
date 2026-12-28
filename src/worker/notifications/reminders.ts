@@ -12,7 +12,7 @@ import type { Outgoing } from "./types"
 // time zone) it sends at most one notice a day:
 //   - streak_risk when a streak of 2 days or more ends tonight (nothing learnt today yet);
 //   - otherwise review_due when cards are due.
-// Due cards count only in the packs of the user's "Learn today" (src/shared/learning/selection.ts).
+// Due cards count only in the packs of the user's "Learn now" (src/shared/learning/selection.ts).
 // Nothing when neither applies or the user switched both types off.
 
 /** A streak shorter than this is not worth a warning. */
@@ -71,7 +71,7 @@ async function reminderFor(
   return null
 }
 
-/** The cards of the packs in the user's "Learn today". */
+/** The cards of the packs in the user's "Learn now". */
 async function learnTodayCards(prisma: PrismaClient, userId: string): Promise<Set<string>> {
   const { started, choices } = await loadLearnSelection(prisma, userId)
   return packCardIds(selectedPacks(Object.keys(contentIndex.packs), started, choices).map((id) => contentIndex.packs[id]))

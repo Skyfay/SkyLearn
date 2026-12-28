@@ -39,10 +39,7 @@ async function answer(page: Page, right: boolean) {
 test("a survival run ends with the last life and keeps its points as the best", async ({ page, ip, uid }) => {
   await registerWithPasskey(page, uid())
   await page.goto("/topics/quiz-literature")
-  await page.getByTestId("pack-start").click()
-  await page.getByRole("radio", { name: /Survival/ }).click()
-  await page.getByTestId("lives-3").click()
-  await page.getByTestId("start-survival").click()
+  await page.getByTestId("start-survival-3").click()
   await expect(page).toHaveURL(/format=survival-3/)
   await expect(lives(page)).toHaveAttribute("data-left", "3")
   await expect(page.getByTestId("countdown")).toBeVisible()
@@ -97,9 +94,7 @@ test("an estimate earns points by how near it is", async ({ page }) => {
 
 test("all categories mixed: the time trial asks 50 random questions", async ({ page }) => {
   await page.goto("/topics/quiz-all")
-  await page.getByTestId("pack-start").click()
-  await page.getByRole("radio", { name: /Time trial/ }).click()
-  await expect(page.getByRole("dialog")).toContainText("50 random questions.")
+  await expect(page.getByText("50 random questions.")).toBeVisible()
   await page.getByTestId("start-time-trial").click()
   await expect(page.getByTestId("session-count").first()).toHaveText("0 / 50")
   for (let step = 0; step < 50; step++) {

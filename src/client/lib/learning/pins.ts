@@ -4,7 +4,7 @@ import { sessionQuery } from "@/lib/session"
 
 // Packs pinned to the sidebar. Signed in they come from /api/pins and follow the account to every
 // device; a guest's pins stay in this browser and move to the account the first time they are read
-// after signing in, like the choices for "Learn today" (selection.ts).
+// after signing in, like the choices for "Learn now" (selection.ts).
 
 const GUEST_KEY = "skylearn.pins.guest"
 
