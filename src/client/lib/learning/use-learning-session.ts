@@ -25,7 +25,7 @@ export type Task =
    * multiple-choice, type-in or estimate. `choices` are item keys, or "#<property>" for a wrong
    * answer the item brings itself (quiz questions, see ownChoices).
    */
-  | { kind: "single"; key: string; module: SingleModule; choices: string[]; /** type-in only. */ help: TypeInHelp }
+  | { kind: "single"; key: string; module: SingleModule; choices: string[]; /** type-in only. */ help: TypeInHelp; /** Asked to be typed, the learner took the choices instead. */ assisted?: boolean }
   | { kind: "match"; keys: string[]; names: string[] }
   /** map-tap on a map, table-tap on the periodic table: tap the item, three tries. */
   | { kind: "map"; key: string; module: "map-tap" | "table-tap" }
@@ -309,7 +309,7 @@ export function useLearningSession(setup: SessionSetup) {
       const correct = choice === key
       // An own wrong answer is no item, so it names none (confusion statistics).
       const givenKey = choice.startsWith(OWN_CHOICE_PREFIX) ? null : choice
-      const c = commit(s, key, s.task.module, correct, givenKey, at - s.shownAt, false, at)
+      const c = commit(s, key, s.task.module, correct, givenKey, at - s.shownAt, false, at, undefined, s.task.assisted)
       const answers = [...s.answers, c.answer]
       record(answers, s.startedAt, s.id, true)
       return {
@@ -410,12 +410,12 @@ export function useLearningSession(setup: SessionSetup) {
     })
   }
 
-  /** type-in: asks the same card with four choices instead. The time keeps running, so it rarely counts as a quick answer. */
+  /** type-in: asks the same card with four choices instead. A right answer then counts as Hard, so the card comes back sooner. */
   const canShowChoices = lives === null && modules.includes("multiple-choice")
   const showChoices = () => {
     setState((s) => {
       if (!canShowChoices || s.phase !== "task" || s.task?.kind !== "single" || s.task.module !== "type-in") return s
-      return { ...s, task: { ...s.task, module: "multiple-choice", choices: choicesFor(s.task.key) } }
+      return { ...s, task: { ...s.task, module: "multiple-choice", choices: choicesFor(s.task.key), assisted: true } }
     })
   }
 

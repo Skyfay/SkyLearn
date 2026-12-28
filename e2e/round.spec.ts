@@ -107,8 +107,12 @@ test("a card is typed after three right answers in a row, with the choices one p
   await expect(page.getByLabel("Your answer")).toBeVisible()
   await page.getByTestId("show-choices").click()
   await expect(page.locator('button[data-state="open"]')).toHaveCount(4)
+  // Help counts: the right answer is stored as hard (2), however quick it was.
+  const upload = page.waitForRequest((request) => request.url().endsWith("/api/sessions") && request.method() === "POST")
   await page.locator(`button[data-key="${thrice}"]`).click()
   await expect(page.getByTestId("feedback")).toHaveAttribute("data-correct", "true")
+  await page.getByRole("button", { name: "Next" }).click()
+  expect((await upload).postDataJSON().answers).toEqual([expect.objectContaining({ itemKey: thrice, module: "multiple-choice", correct: true, rating: 2 })])
 
   // Right only once: still four choices. The topic's own setting wins over that.
   await learnedLongAgo(page, ip, "flags-europe", "flag-to-name", [once])

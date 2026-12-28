@@ -66,6 +66,9 @@ describe("rating", () => {
     expect(rateAnswer("multiple-choice", { correct: false, durationMs: 500 })).toBe(1)
     expect(rateAnswer("multiple-choice", { correct: true, durationMs: 500 })).toBe(3)
     expect(rateAnswer("multiple-choice", { correct: true, durationMs: 9_000 })).toBe(2)
+    // Taken instead of typing: Hard, but a mistake stays a mistake.
+    expect(rateAnswer("multiple-choice", { correct: true, durationMs: 500, assisted: true })).toBe(2)
+    expect(rateAnswer("multiple-choice", { correct: false, durationMs: 500, assisted: true })).toBe(1)
   })
 
   it("rates typed answers by speed and typos", () => {

@@ -28,7 +28,10 @@ export interface RatedAnswer {
   durationMs: number
   /** type-in: accepted with a typo. */
   typo?: boolean
-  /** type-in: suggestions were shown, so recognising the answer was enough; never Easy. */
+  /**
+   * type-in: suggestions were shown, so recognising the answer was enough; never Easy.
+   * multiple-choice: the learner should have typed and asked for the choices; always Hard.
+   */
   assisted?: boolean
   /** Easy sessions take answers away and make later tasks simpler, so they never rate Easy (4). */
   difficulty?: Difficulty
@@ -48,7 +51,7 @@ function rateRaw(module: ExerciseModuleType, answer: RatedAnswer, flashcardRatin
     case "match":
     case "order":
       // Never Easy: guessing among four options hits a quarter of the time.
-      return answer.durationMs > RATING_THRESHOLDS[module].slowMs ? 2 : 3
+      return answer.durationMs > RATING_THRESHOLDS[module].slowMs || (module === "multiple-choice" && answer.assisted) ? 2 : 3
     case "estimate":
       // Right means within the tolerance; never Easy, an estimate is not a recall.
       return answer.durationMs > RATING_THRESHOLDS.estimate.slowMs ? 2 : 3
