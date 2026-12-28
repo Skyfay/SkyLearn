@@ -154,7 +154,7 @@ test("typing and matching work and count as answers", async ({ page, ip, uid }) 
 
   await page.goto("/learn/flags-europe?answer=type-in")
   const first = await promptKey(page)
-  // One typo in a longer name is accepted (as "Hard"); a short or wrong name is not.
+  // One typo in a longer name is accepted; a short or wrong name is not.
   const name = nameOf(first)
   const typed = name.length >= 6 ? name.slice(0, 2) + name[3] + name[2] + name.slice(4) : name
   await page.getByLabel("Your answer").fill(typed)
@@ -164,18 +164,13 @@ test("typing and matching work and count as answers", async ({ page, ip, uid }) 
   const second = await promptKey(page)
   await page.getByRole("button", { name: "I don't know" }).click()
   await expect(feedback(page)).toContainText(`The answer is ${nameOf(second)}.`)
-  // New cards get suggestions from the pack while typing; picking one answers.
+  // Nothing is suggested while typing.
   await page.getByRole("button", { name: "Next" }).click()
   const third = await promptKey(page)
-  const field = page.getByRole("combobox", { name: "Your answer" })
-  await field.fill(nameOf(third).slice(0, 3))
-  const options = page.getByRole("listbox", { name: "Suggestions" }).getByRole("option")
-  await expect(options.first()).toBeVisible()
-  await field.press("Escape")
-  await expect(options.first()).toBeHidden()
-  await expect(summary(page)).toBeHidden()
-  await field.press("ArrowDown")
-  await page.getByRole("option", { name: nameOf(third), exact: true }).click()
+  await page.getByLabel("Your answer").fill(nameOf(third).slice(0, 3))
+  await expect(page.getByRole("option")).toHaveCount(0)
+  await page.getByLabel("Your answer").fill(nameOf(third))
+  await page.getByRole("button", { name: "Check" }).click()
   await expect(feedback(page)).toHaveAttribute("data-correct", "true")
   await page.keyboard.press("Escape")
   await expect(summary(page)).toBeVisible()

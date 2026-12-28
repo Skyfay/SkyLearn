@@ -1,5 +1,5 @@
 import { CHOICE_COUNT, type ExerciseModuleType } from "../exercises/registry.ts"
-import { CONSOLIDATED_MIN_STABILITY_DAYS, isDue, type CardState } from "./fsrs.ts"
+import { isDue, type CardState } from "./fsrs.ts"
 import type { SessionMode } from "./rating.ts"
 
 // Session planning: which items a session asks, in which order, with which module, and the
@@ -97,8 +97,7 @@ export const TYPE_AFTER_STREAK = 3
 
 /**
  * "auto" moves a card from recognising to recalling: multiple choice until it was right
- * TYPE_AFTER_STREAK times in a row, then typing (with suggestions, and without once the card is
- * consolidated, see typeInHelp). A mistake ends the row, so the card goes back to multiple choice.
+ * TYPE_AFTER_STREAK times in a row, then typing. A mistake ends the row, so the card goes back to multiple choice.
  * Items with a number to estimate (`estimable`) are always estimated when the exercise can, unless
  * the learner chose another module; "estimate" falls back to the other modules for items without
  * one.
@@ -112,13 +111,6 @@ export function moduleFor(available: readonly ExerciseModuleType[], preference: 
   if (card && card.state !== 0 && card.streak >= TYPE_AFTER_STREAK && available.includes("type-in")) return "type-in"
   if (available.includes("multiple-choice")) return "multiple-choice"
   return available.find((module) => module !== "match") ?? available[0]
-}
-
-/** Typing help: suggestions from the pack while typing, or none once the card is consolidated. */
-export type TypeInHelp = "suggest" | "free"
-
-export function typeInHelp(card: CardState | undefined): TypeInHelp {
-  return card && card.state === 2 && card.stability >= CONSOLIDATED_MIN_STABILITY_DAYS ? "free" : "suggest"
 }
 
 export const MATCH_PAIRS = 6
