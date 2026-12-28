@@ -36,6 +36,24 @@ test("a found element is named, three misses show the right cell", async ({ page
   await expect(page.getByTestId("map-tries")).toHaveAttribute("data-left", "3")
 })
 
+test("a missed element comes back while learning without a mark, also on easy", async ({ page }) => {
+  await page.goto("/learn/elements-first-20?exercise=locate-in-table&difficulty=easy")
+  const missed = await target(page)
+  const wrong = missed === "hydrogen" ? "helium" : "hydrogen"
+  for (let i = 0; i < 3; i++) await cell(page, wrong).click()
+  await cell(page, missed).click()
+  for (let i = 0; i < 3; i++) {
+    const key = await target(page)
+    expect(key).not.toBe(missed)
+    await cell(page, key).click()
+    await expect.poll(() => target(page)).not.toBe(key)
+  }
+  expect(await target(page)).toBe(missed)
+  await expect(page.getByTestId("periodic-table").locator('button:not([data-state="open"])')).toHaveCount(0)
+  await cell(page, missed).click()
+  await expect.poll(() => target(page)).not.toBe(missed)
+})
+
 test("table answers are stored and show up in the statistics", async ({ page, uid }) => {
   await registerWithPasskey(page, uid())
   await page.goto("/learn/elements-first-20?exercise=locate-in-table")
