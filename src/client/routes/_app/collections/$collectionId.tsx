@@ -95,7 +95,13 @@ function CollectionPage() {
           {next && (
             <Button
               nativeButton={false}
-              render={<Link to="/learn/$packId" params={{ packId: next.pack.id }} search={{ exercise: (next.exercises.find((e) => e.due > 0) ?? next.exercises[0]).id }} />}
+              render={
+                due ? (
+                  <Link to="/learn/round" search={{ packs: packs.filter((pack) => pack.due > 0).map((pack) => pack.pack.id).join(",") }} />
+                ) : (
+                  <Link to="/topics/$packId" params={{ packId: next.pack.id }} />
+                )
+              }
               className="h-[42px] rounded-[10px] px-4 font-semibold"
             >
               {due ? m.pack_learn_due({ count: due }) : m.dashboard_learn_new()}

@@ -140,12 +140,8 @@ test("hard marks nothing, and a time trial keeps the best run", async ({ page, i
   await registerWithPasskey(page, uid())
   await page.goto("/topics/countries-europe")
   await expect(page.getByTestId("pack-best")).toHaveText("No run yet")
-  await page.getByTestId("pack-start").click()
-  await page.getByRole("radio", { name: /Time trial/ }).click()
-  await page.getByRole("button", { name: "Options" }).click()
-  await page.getByRole("radio", { name: "Hard", exact: true }).click()
+  await page.getByTestId("difficulty-hard").click()
   await page.getByTestId("start-time-trial").click()
-  await expect(page).toHaveURL(/difficulty=hard/)
   await expect(page.getByTestId("session-count")).toHaveText("0 / 46")
 
   // Every country once, the microstates through their dots.

@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import { HeartIcon, XIcon } from "lucide-react"
+import { HeartIcon, LayoutGridIcon, XIcon } from "lucide-react"
 import { gemTier, nextGem } from "@shared/awards"
 import { survivalLives, type Difficulty, type SessionFormat } from "@shared/exercises/registry"
-import { suggestAnswers, type TypedCandidate } from "@shared/learning/answer"
 import { parseEstimate } from "@shared/learning/estimate"
 import type { CardState, Scheduler } from "@shared/learning/fsrs"
-import { OWN_CHOICE_PREFIX, type AnswerPreference, type Random } from "@shared/learning/plan"
+import { CHOICE_COUNT, OWN_CHOICE_PREFIX, TYPE_AFTER_STREAK, type AnswerPreference, type Random } from "@shared/learning/plan"
 import { MAP_ATTEMPTS, type SessionMode } from "@shared/learning/rating"
 import { beats, earnsGems, isCompleteRun, longestStreak, scorePercent, survivalScore, trialCount } from "@shared/learning/score"
-import type { SessionUpload } from "@shared/learning/upload"
+import type { SessionUpload, UploadAnswer } from "@shared/learning/upload"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { AnswerMark, FeedbackMark } from "@/components/learn/answer-mark"
@@ -25,7 +24,7 @@ import { itemAspect, itemNumber, itemText, localized, pictureProperty, type Cont
 import { keepGuestSession } from "@/lib/learning/guest-sessions"
 import { flushOutbox, putInOutbox, type FlushResult } from "@/lib/learning/outbox"
 import { useBests, type Best } from "@/lib/learning/bests"
-import { candidate, useLearningSession, type Feedback, type MapState, type Task } from "@/lib/learning/use-learning-session"
+import { useLearningSession, type Feedback, type MapState, type Task } from "@/lib/learning/use-learning-session"
 import { useMap } from "@/lib/map/use-map"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages.js"
@@ -49,11 +48,22 @@ export interface SessionProps {
   format?: SessionFormat
   /** learn: how many new cards the session takes at most. */
   newLimit?: number
+  /** Part of a "Learn now" round: only these due cards, counted together with the other parts, and no summary. */
+  round?: RoundPart
   /** Starts a new session (same settings) from the card states this one left. */
   onRestart: (cards: Map<string, CardState>) => void
 }
 
-type SaveStatus = "idle" | "saving" | FlushResult | "guest"
+export interface RoundPart {
+  dueKeys: readonly string[]
+  /** Tasks answered in the parts before, and cards of the parts after this one. */
+  before: number
+  after: number
+  startedAt: number
+  onDone: (result: { answers: UploadAnswer[]; done: number; cards: Map<string, CardState>; quit: boolean }) => void
+}
+
+export type SaveStatus = "idle" | "saving" | FlushResult | "guest"
 
 export function LearningSession(props: SessionProps) {
   const { pack, exercise, mode, userId } = props
@@ -81,8 +91,15 @@ export function LearningSession(props: SessionProps) {
     [userId, queryClient],
   )
 
-  const session = useLearningSession({ ...props, onRecord })
+  const session = useLearningSession({ ...props, dueKeys: props.round?.dueKeys, onRecord })
   const { state } = session
+  const { round } = props
+  const over = state.phase === "done" || state.phase === "empty"
+  useEffect(() => {
+    if (over) round?.onDone({ answers: ref.current.state.answers, done: ref.current.state.done, cards: ref.current.cards, quit: ref.current.state.quit })
+    // Once, when this part ends.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [over])
   // The best before this run, for the comparison at the end.
   const bests = useBests(props.format ? pack.pack.id : undefined, userId)
   const bestBefore = useRef<Best | null | undefined>(undefined)
@@ -127,6 +144,9 @@ export function LearningSession(props: SessionProps) {
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [])
+
+  // The round shows its next part, or its own summary.
+  if (round && over) return null
 
   if (state.phase === "done") {
     return (
@@ -177,16 +197,17 @@ export function LearningSession(props: SessionProps) {
     )
   }
 
-  const progress = session.total ? state.done / session.total : 0
+  const done = (round?.before ?? 0) + state.done
+  const total = (round ? round.before + round.after : 0) + session.total
   const label = `${m.nav_learn_today()} · ${packTitle}`
   return (
     <div className="flex min-h-svh flex-col">
       <SessionTopBar
         label={label}
-        done={state.done}
-        total={session.total}
-        progress={progress}
-        startedAt={state.startedAt}
+        done={done}
+        total={total}
+        progress={total ? done / total : 0}
+        startedAt={round?.startedAt ?? state.startedAt}
         lives={session.lives !== null && state.lives !== null ? { left: state.lives, total: session.lives } : null}
         onQuit={session.quit}
       />
@@ -253,7 +274,9 @@ export function LearningSession(props: SessionProps) {
             mode={mode}
             timeLimit={state.phase === "task" ? session.timeLimit : null}
             shownAt={state.shownAt}
+            streak={session.streak}
             onChoose={session.choose}
+            onShowChoices={session.canShowChoices ? session.showChoices : undefined}
             onType={session.type}
             onEstimate={session.estimate}
             onTimeout={session.timeout}
@@ -267,7 +290,7 @@ export function LearningSession(props: SessionProps) {
 }
 
 /** The dotted ground the task sits on. */
-function SessionFrame({ children, wide }: { children: ReactNode; wide?: boolean }) {
+export function SessionFrame({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
     <div
       className={cn(
@@ -489,7 +512,11 @@ function SingleTask(props: {
   /** Survival: the time for this question, counted from `shownAt`; null without a limit. */
   timeLimit: number | null
   shownAt: number
+  /** Right answers in a row, where they decide between choosing and typing; else null. */
+  streak: number | null
   onChoose: (key: string) => void
+  /** type-in: shows four choices instead. */
+  onShowChoices?: () => void
   onType: (input: string) => void
   onEstimate: (input: string) => void
   onTimeout: () => void
@@ -509,12 +536,7 @@ function SingleTask(props: {
   const answered = !!feedback
   const packTitle = localized(pack.pack.title)
   const textAnswer = pack.dataset.properties[exercise.answer]?.type === "text"
-  // Suggestions come from every item of the pack, so they never give the answer away on their own.
-  const candidates = useMemo(
-    () => (task.module === "type-in" && task.help === "suggest" ? pack.keys.map((key) => candidate(pack, key, exercise.answer)) : null),
-    [pack, exercise.answer, task.module, task.help],
-  )
-
+  const typing = exercise.modules.find((module) => module.type === "type-in")?.config
   return (
     <>
       <section className={cardClass} aria-live="polite">
@@ -542,9 +564,9 @@ function SingleTask(props: {
           <TypeIn
             answered={answered}
             onType={props.onType}
-            candidates={candidates}
-            freeHint={task.help === "free" && textAnswer}
-            numeric={exercise.modules.find((module) => module.type === "type-in")?.config?.keyboard === "numeric"}
+            onShowChoices={props.onShowChoices}
+            lenient={textAnswer && !typing?.exact}
+            numeric={typing?.keyboard === "numeric"}
           />
         ) : (
           <div className={cn("grid gap-2.5", imageAnswer ? "grid-cols-2" : "grid-cols-1 md:grid-cols-2")}>
@@ -602,9 +624,27 @@ function SingleTask(props: {
       {feedback ? (
         <FeedbackPanel pack={pack} exercise={exercise} feedback={feedback} mode={props.mode} onNext={props.onNext} />
       ) : (
-        <p className="fixed inset-x-0 bottom-0 px-[18px] pt-[18px] pb-[30px] text-center text-[13px] text-muted-foreground-2 md:hidden">{m.session_tap_answer()}</p>
+        task.module === "multiple-choice" && props.streak === null && (
+          <p className="fixed inset-x-0 bottom-0 px-[18px] pt-[18px] pb-[30px] text-center text-[13px] text-muted-foreground-2 md:hidden">{m.session_tap_answer()}</p>
+        )
       )}
+      {!feedback && props.streak !== null && <StreakHint streak={props.streak} />}
     </>
+  )
+}
+
+/** Why this card is asked by choice or by typing: three dots for the right answers in a row it takes. */
+function StreakHint({ streak }: { streak: number }) {
+  const typed = streak >= TYPE_AFTER_STREAK
+  return (
+    <p className="flex items-center justify-center gap-2.5 text-[13px] text-muted-foreground" data-testid="streak-hint" data-streak={Math.min(streak, TYPE_AFTER_STREAK)}>
+      <span aria-hidden="true" className="flex gap-[5px]">
+        {Array.from({ length: TYPE_AFTER_STREAK }, (_, i) => (
+          <span key={i} className={cn("size-2 rounded-full", i < streak ? "bg-primary" : "bg-border-strong")} />
+        ))}
+      </span>
+      {typed ? m.session_streak_typed({ count: TYPE_AFTER_STREAK }) : m.session_streak_hint({ count: TYPE_AFTER_STREAK })}
+    </p>
   )
 }
 
@@ -707,48 +747,33 @@ function EstimateIn({ answered, unit, onEstimate }: { answered: boolean; unit: s
   )
 }
 
-/**
- * The answer field. With candidates it is a combobox: from the first letter it lists the items of
- * the pack that fit; arrow keys move through them, Enter or a tap answers with the one picked.
- */
 function TypeIn({
   answered,
   onType,
-  candidates,
-  freeHint,
+  onShowChoices,
+  lenient,
   numeric,
 }: {
   answered: boolean
   onType: (input: string) => void
-  candidates: readonly TypedCandidate[] | null
-  freeHint: boolean
+  onShowChoices?: () => void
+  /** The spelling hardly matters, which the learner should know. */
+  lenient: boolean
   /** Numbers only: phones show their number pad. */
   numeric?: boolean
 }) {
   const [value, setValue] = useState("")
-  const [active, setActive] = useState(-1)
-  const [open, setOpen] = useState(true)
   const input = useRef<HTMLInputElement>(null)
-  const listId = useId()
   const hintId = useId()
   useEffect(() => {
     if (!answered) input.current?.focus()
   }, [answered])
-  const suggestions = useMemo(() => (candidates && !answered ? suggestAnswers(value, candidates, getLocale()) : []), [candidates, answered, value])
-  const shown = open && suggestions.length > 0
-  const answer = (text: string) => {
-    if (answered || !text.trim()) return
-    setValue(text)
-    setOpen(false)
-    onType(text)
-  }
-  const hint = candidates ? m.typein_suggest_hint() : freeHint ? m.typein_free_hint() : null
   return (
     <form
       className="flex flex-col gap-2.5"
       onSubmit={(event) => {
         event.preventDefault()
-        answer(value)
+        if (!answered && value.trim()) onType(value)
       }}
     >
       <label htmlFor="type-in" className="sr-only">
@@ -758,28 +783,7 @@ function TypeIn({
         id="type-in"
         ref={input}
         value={value}
-        onChange={(event) => {
-          setValue(event.target.value)
-          setOpen(true)
-          setActive(-1)
-        }}
-        onKeyDown={(event) => {
-          if (!suggestions.length) return
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault()
-            const step = event.key === "ArrowDown" ? 1 : -1
-            setOpen(true)
-            setActive((i) => (shown ? (i + step + suggestions.length) % suggestions.length : step > 0 ? 0 : suggestions.length - 1))
-          } else if (event.key === "Enter" && shown && active >= 0) {
-            event.preventDefault()
-            answer(suggestions[active].text)
-          } else if (event.key === "Escape" && shown) {
-            // Closes the list instead of ending the session.
-            event.preventDefault()
-            setOpen(false)
-            setActive(-1)
-          }
-        }}
+        onChange={(event) => setValue(event.target.value)}
         disabled={answered}
         placeholder={m.typein_placeholder()}
         autoComplete="off"
@@ -788,45 +792,12 @@ function TypeIn({
         spellCheck={false}
         enterKeyHint="done"
         inputMode={numeric ? "numeric" : undefined}
-        role={candidates ? "combobox" : undefined}
-        aria-autocomplete={candidates ? "list" : undefined}
-        aria-expanded={candidates ? shown : undefined}
-        aria-controls={candidates ? listId : undefined}
-        aria-activedescendant={shown && active >= 0 ? `${listId}-${active}` : undefined}
-        aria-describedby={hint ? hintId : undefined}
+        aria-describedby={lenient ? hintId : undefined}
         className="h-14 w-full rounded-[14px] border border-border-strong bg-background px-4 text-base outline-none focus-visible:border-brand-line focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-70 md:h-[54px] md:rounded-xl"
       />
-      {candidates && (
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label={m.typein_suggestions()}
-          className={cn("flex flex-col overflow-hidden rounded-[14px] border border-border-strong bg-popover text-popover-foreground shadow-card md:rounded-xl", !shown && "hidden")}
-        >
-          {suggestions.map((suggestion, index) => (
-            <li
-              key={suggestion.key}
-              id={`${listId}-${index}`}
-              role="option"
-              aria-selected={index === active}
-              data-key={suggestion.key}
-              // Keeps the focus in the field, so the keyboard stays open on phones.
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => answer(suggestion.text)}
-              onMouseEnter={() => setActive(index)}
-              className={cn(
-                "flex min-h-11 cursor-pointer items-center border-b px-4 text-base last:border-b-0 md:min-h-10 md:px-3.5 md:text-[15px]",
-                index === active && "bg-brand-soft text-brand-text",
-              )}
-            >
-              {suggestion.text}
-            </li>
-          ))}
-        </ul>
-      )}
-      {hint && (
+      {lenient && (
         <p id={hintId} className="text-[13px] text-muted-foreground">
-          {hint}
+          {m.typein_hint()}
         </p>
       )}
       <div className="flex gap-2.5">
@@ -837,6 +808,12 @@ function TypeIn({
           {m.typein_skip()}
         </Button>
       </div>
+      {onShowChoices && !answered && (
+        <Button type="button" variant="outline" className="h-12 rounded-xl bg-card px-4" onClick={onShowChoices} data-testid="show-choices">
+          <LayoutGridIcon aria-hidden="true" />
+          {m.typein_show_choices({ count: CHOICE_COUNT })}
+        </Button>
+      )}
     </form>
   )
 }
@@ -1060,21 +1037,26 @@ function Summary(props: {
           </Button>
         </div>
       </section>
-      {props.guest && total > 0 && (
-        <section className="relative flex w-full max-w-[620px] flex-col gap-3 overflow-hidden rounded-[20px] border border-brand-line bg-brand-soft p-6" data-testid="guest-save">
-          <h2 className="text-[17px] font-semibold">{m.guest_save_title()}</h2>
-          <p className="text-sm leading-[1.5] text-muted-foreground">{m.guest_save_text(brand)}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button nativeButton={false} render={<Link to="/login" search={{ tab: "register" }} />} className="h-10 rounded-[10px] px-4 font-semibold">
-              {m.guest_create_account()}
-            </Button>
-            <Button nativeButton={false} render={<Link to="/login" />} variant="outline" className="h-10 rounded-[10px] bg-card px-4">
-              {m.sign_in()}
-            </Button>
-          </div>
-        </section>
-      )}
+      {props.guest && total > 0 && <GuestSave />}
     </>
+  )
+}
+
+/** Guests: an account keeps what they just learned. */
+export function GuestSave() {
+  return (
+    <section className="relative flex w-full max-w-[620px] flex-col gap-3 overflow-hidden rounded-[20px] border border-brand-line bg-brand-soft p-6" data-testid="guest-save">
+      <h2 className="text-[17px] font-semibold">{m.guest_save_title()}</h2>
+      <p className="text-sm leading-[1.5] text-muted-foreground">{m.guest_save_text(brand)}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button nativeButton={false} render={<Link to="/login" search={{ tab: "register" }} />} className="h-10 rounded-[10px] px-4 font-semibold">
+          {m.guest_create_account()}
+        </Button>
+        <Button nativeButton={false} render={<Link to="/login" />} variant="outline" className="h-10 rounded-[10px] bg-card px-4">
+          {m.sign_in()}
+        </Button>
+      </div>
+    </section>
   )
 }
 

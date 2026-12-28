@@ -5,7 +5,7 @@ import { m } from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 // "Was als Nächstes fällig wird": cards coming due on each of the next 7 days (today includes
-// everything overdue) and a button into "Learn today" for what is due right now.
+// everything overdue) and a button into "Learn now" for what is due right now.
 
 export function DueForecast({ dates, counts, dueNow }: { dates: string[]; counts: number[] | null; dueNow: number | null }) {
   const max = Math.max(1, ...(counts ?? []))

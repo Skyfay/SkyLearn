@@ -1,4 +1,4 @@
-// Which packs make up "Learn today": a pack joins once the learner has started it (any session),
+// Which packs make up "Learn now": a pack joins once the learner has started it (any session),
 // and the learner's own choice on the pack page overrides that either way. The same rule decides
 // the due count of the overview and of the daily reminder.
 

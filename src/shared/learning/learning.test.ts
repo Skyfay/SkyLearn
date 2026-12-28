@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { checkTypedAnswer, editDistance, normalizeAnswer, suggestAnswers } from "./answer"
+import { checkTypedAnswer, editDistance, normalizeAnswer } from "./answer"
 import { applyAnswer, isDue, loadScheduler, progressLevel, replayCard, type AnswerEvent, type CardState } from "./fsrs"
-import { checkOrder, expectedOrder, interleave, moduleFor, pickChoices, planSession, requeue, seededRandom, shuffleUnsorted, typeInHelp } from "./plan"
+import { checkOrder, expectedOrder, interleave, moduleFor, pickChoices, planSession, requeue, seededRandom, shuffleUnsorted } from "./plan"
 import { affectsSchedule, isRatingAllowed, rateAnswer } from "./rating"
 import { beats, isCompleteRun, scorePercent } from "./score"
 import { checkUpload, sessionUploadSchema, type ContentIndex, type SessionUpload } from "./upload"
@@ -66,14 +66,16 @@ describe("rating", () => {
     expect(rateAnswer("multiple-choice", { correct: false, durationMs: 500 })).toBe(1)
     expect(rateAnswer("multiple-choice", { correct: true, durationMs: 500 })).toBe(3)
     expect(rateAnswer("multiple-choice", { correct: true, durationMs: 9_000 })).toBe(2)
+    // Taken instead of typing: Hard, but a mistake stays a mistake.
+    expect(rateAnswer("multiple-choice", { correct: true, durationMs: 500, assisted: true })).toBe(2)
+    expect(rateAnswer("multiple-choice", { correct: false, durationMs: 500, assisted: true })).toBe(1)
   })
 
   it("rates typed answers by speed and typos", () => {
     expect(rateAnswer("type-in", { correct: true, durationMs: 1_500 })).toBe(4)
     expect(rateAnswer("type-in", { correct: true, durationMs: 4_000 })).toBe(3)
-    expect(rateAnswer("type-in", { correct: true, durationMs: 9_000 })).toBe(2)
-    expect(rateAnswer("type-in", { correct: true, durationMs: 1_000, typo: true })).toBe(2)
-    expect(rateAnswer("type-in", { correct: true, durationMs: 1_000, assisted: true })).toBe(3)
+    expect(rateAnswer("type-in", { correct: true, durationMs: 13_000 })).toBe(2)
+    expect(rateAnswer("type-in", { correct: true, durationMs: 1_000, typo: true })).toBe(3)
   })
 
   it("checks that ratings fit the module", () => {
@@ -128,7 +130,7 @@ describe("typed answers", () => {
     expect(checkTypedAnswer("IVORY COAST", others[2], others).correct).toBe(true)
   })
 
-  it("allows one typo from five characters and two from ten", () => {
+  it("allows one typo from five characters and two from eight", () => {
     expect(editDistance("romnaia", "romania")).toBe(1)
     expect(checkTypedAnswer("Romnaia", ro, others)).toEqual({ correct: true, typo: true, matchedKey: "ro" })
     expect(checkTypedAnswer("Romnia", ro, others).typo).toBe(true)
@@ -136,7 +138,7 @@ describe("typed answers", () => {
     expect(checkTypedAnswer("Mal", { key: "ml", texts: ["Mali"] }, []).correct).toBe(false)
     expect(checkTypedAnswer("Hads", { key: "hades", texts: ["Hades"] }, []).typo).toBe(true)
     expect(checkTypedAnswer("Hefaistos", { key: "heph", texts: ["Hephaistos"] }, []).typo).toBe(true)
-    expect(checkTypedAnswer("Hefaistoss", { key: "heph", texts: ["Hephaistos"] }, []).correct).toBe(false)
+    expect(checkTypedAnswer("Hefstus", { key: "heph", texts: ["Hephaistos"] }, []).correct).toBe(false)
   })
 
   it("refuses a typo that is just as close to another item", () => {
@@ -153,22 +155,26 @@ describe("typed answers", () => {
     expect(checkTypedAnswer("MCMXCVI", y1994, [y1994]).typo).toBe(true)
   })
 
-  it("suggests items that start with or contain the input", () => {
-    const gods = [
-      { key: "hera", texts: ["Hera"] },
-      { key: "hermes", texts: ["Hermes"] },
-      { key: "hephaistos", texts: ["Hephaistos", "Hephaestus"] },
-      { key: "zeus", texts: ["Zeus"] },
-      { key: "ci", texts: ["Côte d’Ivoire", "Ivory Coast"] },
-    ]
-    expect(suggestAnswers("he", gods).map((s) => s.key)).toEqual(["hephaistos", "hera", "hermes"])
-    expect(suggestAnswers("HER", gods).map((s) => s.key)).toEqual(["hera", "hermes"])
-    expect(suggestAnswers("ivo", gods)).toEqual([{ key: "ci", text: "Ivory Coast" }])
-    expect(suggestAnswers("coast", gods)).toEqual([{ key: "ci", text: "Ivory Coast" }])
-    expect(suggestAnswers("eus", gods).map((s) => s.key)).toEqual(["zeus"])
-    expect(suggestAnswers("e", gods)).toEqual([])
-    expect(suggestAnswers(" ", gods)).toEqual([])
-    expect(suggestAnswers("h", gods, undefined, 2)).toHaveLength(2)
+  it("accepts spellings that sound the same", () => {
+    const typed = (input: string, name: string) => checkTypedAnswer(input, { key: "a", texts: [name] }, [])
+    for (const [input, name] of [
+      ["Afrodite", "Aphrodite"],
+      ["Hefästos", "Hephaistos"],
+      ["Persefone", "Persephone"],
+      ["Atene", "Athene"],
+      ["Dionisos", "Dionysos"],
+      ["Libien", "Libyen"],
+      ["Filippinen", "Philippinen"],
+      ["Marroko", "Marokko"],
+      ["Slovenien", "Slowenien"],
+      ["Oesterreich", "Österreich"],
+      ["Rea", "Rhea"],
+    ])
+      expect(typed(input, name), input).toEqual({ correct: true, typo: true, matchedKey: "a" })
+    // Symbols and numbers count only as written, and another name stays another name.
+    expect(typed("Ko", "Co").correct).toBe(false)
+    expect(typed("12345678", "12345679").correct).toBe(false)
+    expect(typed("Hermes", "Hephaistos").correct).toBe(false)
   })
 
   it("counts another item's exact name as wrong", () => {
@@ -208,17 +214,16 @@ describe("planning", () => {
     expect(interleave([], ["a"])).toEqual(["a"])
   })
 
-  it("asks new cards by choice, seen ones by typing, with suggestions until consolidated", () => {
+  it("asks by choice until a card was right three times in a row, then by typing", () => {
     const modules = ["multiple-choice", "type-in", "match"] as const
+    const streak = (count: number) => ({ ...reviewed(t0, 10), streak: count })
     expect(moduleFor(modules, "auto", undefined)).toBe("multiple-choice")
-    expect(moduleFor(modules, "auto", reviewed(t0, 10))).toBe("type-in")
-    expect(moduleFor(modules, "auto", reviewed(t0, 1))).toBe("type-in")
-    expect(moduleFor(modules, "auto", { ...reviewed(t0, 1), state: 0 })).toBe("multiple-choice")
-    expect(moduleFor(["multiple-choice", "match"], "auto", reviewed(t0, 10))).toBe("multiple-choice")
-    expect(typeInHelp(undefined)).toBe("suggest")
-    expect(typeInHelp(reviewed(t0, 3))).toBe("suggest")
-    expect(typeInHelp({ ...reviewed(t0, 10), state: 3 })).toBe("suggest")
-    expect(typeInHelp(reviewed(t0, 7))).toBe("free")
+    expect(moduleFor(modules, "auto", streak(0))).toBe("multiple-choice")
+    expect(moduleFor(modules, "auto", streak(2))).toBe("multiple-choice")
+    expect(moduleFor(modules, "auto", streak(3))).toBe("type-in")
+    expect(moduleFor(modules, "auto", { ...streak(3), state: 0 })).toBe("multiple-choice")
+    expect(moduleFor(["multiple-choice", "match"], "auto", streak(5))).toBe("multiple-choice")
+    expect(moduleFor(["type-in"], "auto", undefined)).toBe("type-in")
     expect(moduleFor(modules, "match", undefined)).toBe("match")
     expect(moduleFor(["multiple-choice"], "type-in", undefined)).toBe("multiple-choice")
   })
@@ -394,8 +399,8 @@ describe("answers that several items share", () => {
     }
   })
 
-  it("suggests a shared answer once", () => {
+  it("accepts a typo in a shared answer", () => {
     const candidates = keys.map((key) => ({ key, texts: [planet[key]] }))
-    expect(suggestAnswers("jup", candidates).map((s) => s.text)).toEqual(["Jupiter"])
+    expect(checkTypedAnswer("Jupitr", candidates[0], candidates)).toEqual({ correct: true, typo: true, matchedKey: "io" })
   })
 })
