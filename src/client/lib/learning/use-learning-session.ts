@@ -3,7 +3,7 @@ import { QUESTION_TIME_LIMIT_MS, SURVIVAL_MODULES, survivalLives, type Difficult
 import { checkTypedAnswer, type TypedCandidate } from "@shared/learning/answer"
 import { estimatePoints, parseEstimate } from "@shared/learning/estimate"
 import { applyAnswer, schedulesCard, type CardState, type Scheduler } from "@shared/learning/fsrs"
-import { checkOrder, expectedOrder, MATCH_PAIRS, MAX_REPEATS, moduleFor, ORDER_SIZE, OWN_CHOICE_PREFIX, ownChoices, pickChoices, planSession, requeue, shuffle, shuffleUnsorted, TYPE_AFTER_STREAK, typeInHelp, type AnswerPreference, type Random, type TypeInHelp } from "@shared/learning/plan"
+import { checkOrder, expectedOrder, MATCH_PAIRS, MAX_REPEATS, moduleFor, ORDER_SIZE, OWN_CHOICE_PREFIX, ownChoices, pickChoices, planSession, requeue, shuffle, shuffleUnsorted, TYPE_AFTER_STREAK, type AnswerPreference, type Random } from "@shared/learning/plan"
 import { affectsSchedule, MAP_ATTEMPTS, rateAnswer, type SessionMode } from "@shared/learning/rating"
 import { SURVIVAL_MAX_ANSWERS, trialCount } from "@shared/learning/score"
 import type { SessionUpload, UploadAnswer } from "@shared/learning/upload"
@@ -25,7 +25,7 @@ export type Task =
    * multiple-choice, type-in or estimate. `choices` are item keys, or "#<property>" for a wrong
    * answer the item brings itself (quiz questions, see ownChoices).
    */
-  | { kind: "single"; key: string; module: SingleModule; choices: string[]; /** type-in only. */ help: TypeInHelp; /** Asked to be typed, the learner took the choices instead. */ assisted?: boolean }
+  | { kind: "single"; key: string; module: SingleModule; choices: string[]; /** Asked to be typed, the learner took the choices instead. */ assisted?: boolean }
   | { kind: "match"; keys: string[]; names: string[] }
   /** map-tap on a map, table-tap on the periodic table: tap the item, three tries. */
   | { kind: "map"; key: string; module: "map-tap" | "table-tap" }
@@ -144,11 +144,10 @@ export function useLearningSession(setup: SessionSetup) {
   const repeats = useRef(new Map<string, number>())
   const modules = exercise.modules.map((m) => m.type)
   const similar = pack.dataset.similar[exercise.answer] ?? pack.dataset.similar[exercise.prompt] ?? []
-  const textAnswer = pack.dataset.properties[exercise.answer]?.type === "text"
   const valueOf = (key: string) => itemNumber(pack.items.get(key), exercise.answer)
   const answerText = (key: string) => itemText(pack.items.get(key), exercise.answer)
   const orderSize = Number(exercise.modules.find((m) => m.type === "order")?.config?.size ?? ORDER_SIZE)
-  // Typed answers where one letter makes another answer (Roman numerals): no typos, no suggestions.
+  // Typed answers where one letter makes another answer (Roman numerals): no typos.
   const exactTyping = exercise.modules.find((m) => m.type === "type-in")?.config?.exact === true
   const distractors = exercise.modules.find((m) => m.type === "multiple-choice")?.config?.distractors as string[] | undefined
   const estimateConfig = exercise.modules.find((m) => m.type === "estimate")?.config as { value: string; tolerance: string; unit?: string } | undefined
@@ -193,9 +192,7 @@ export function useLearningSession(setup: SessionSetup) {
       }
       const single: SingleModule = module === "type-in" || module === "estimate" ? module : "multiple-choice"
       const choices = single === "multiple-choice" ? choicesFor(key) : []
-      // Suggestions only make sense for names, not for numbers.
-      const help = textAnswer && !exactTyping ? typeInHelp(cards.current.get(key)) : "free"
-      return { task: { kind: "single", key, module: single, choices, help }, queue: rest }
+      return { task: { kind: "single", key, module: single, choices }, queue: rest }
     },
     // The setup does not change during a session.
     [],
@@ -395,7 +392,7 @@ export function useLearningSession(setup: SessionSetup) {
         pack.keys.map((k) => candidate(pack, k, exercise.answer)),
         exactTyping,
       )
-      const c = commit(s, key, "type-in", result.correct, result.matchedKey, at - s.shownAt, result.typo, at, undefined, s.task.help === "suggest")
+      const c = commit(s, key, "type-in", result.correct, result.matchedKey, at - s.shownAt, result.typo, at)
       const answers = [...s.answers, c.answer]
       record(answers, s.startedAt, s.id, true)
       return {

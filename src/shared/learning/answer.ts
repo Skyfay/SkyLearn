@@ -1,6 +1,6 @@
-// Checking typed answers. Case, accents, punctuation and extra spaces never matter; small typos
-// are allowed in longer answers (one from five characters, two from ten) and make the answer
-// "Hard". Also the suggestions shown while typing.
+// Checking typed answers. The learner should know the name, not its spelling: case, accents,
+// punctuation and extra spaces never matter, spellings that sound the same count ("Afrodite" for
+// "Aphrodite"), and longer answers may have small typos. The feedback then shows the right spelling.
 
 /** Lower case, without accents, punctuation or extra spaces ("Côte d’Ivoire" → "cote d ivoire"). */
 export function normalizeAnswer(value: string): string {
@@ -11,6 +11,24 @@ export function normalizeAnswer(value: string): string {
     .replace(/ß/g, "ss")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
+}
+
+/**
+ * A normalized answer as it sounds, roughly and for German and English alike: two spellings of a
+ * name that are read the same give the same text. Only for comparing, never shown.
+ */
+export function soundOf(normalized: string): string {
+  return normalized
+    .replace(/([ptrkg])h/g, (_, letter: string) => (letter === "p" ? "f" : letter))
+    .replace(/([aou])e/g, "$1") // ä, ö and ü written out
+    .replace(/([aeiou])h(?![aeiou])/g, "$1")
+    .replace(/[yj]/g, "i")
+    .replace(/ei/g, "ai")
+    .replace(/t?z|ts|c(?=[ei])/g, "z")
+    .replace(/ck|q|c(?!h)/g, "k")
+    .replace(/x/g, "ks")
+    .replace(/v/g, "w")
+    .replace(/(\p{L})\1+/gu, "$1")
 }
 
 /** Optimal string alignment distance (Levenshtein plus swapped neighbours), capped at max + 1. */
@@ -34,10 +52,15 @@ export function editDistance(a: string, b: string, max = 2): number {
 
 /** Answers at least this long (after normalizing) may have one typo, and two from TWO_TYPOS_MIN_LENGTH. */
 export const TYPO_MIN_LENGTH = 5
-export const TWO_TYPOS_MIN_LENGTH = 10
+export const TWO_TYPOS_MIN_LENGTH = 8
 
-/** How many typos an answer of this normalized length tolerates. */
-export function allowedTypos(length: number): number {
+/** Shorter answers count only as written: "Ko" is not "Co". */
+const SOUND_MIN_LENGTH = 4
+
+/** How many typos a normalized answer tolerates; a number none. */
+export function allowedTypos(answer: string): number {
+  if (/^[\d ]+$/.test(answer)) return 0
+  const { length } = answer
   return length >= TWO_TYPOS_MIN_LENGTH ? 2 : length >= TYPO_MIN_LENGTH ? 1 : 0
 }
 
@@ -49,6 +72,7 @@ export interface TypedCandidate {
 
 export interface TypedResult {
   correct: boolean
+  /** Right, but not spelled that way. */
   typo: boolean
   /** The item the input names, if any (also a wrong one, for the confusion statistics). */
   matchedKey: string | null
@@ -67,57 +91,20 @@ export function checkTypedAnswer(input: string, expected: TypedCandidate, others
   const other = others.find((c) => c.key !== expected.key && same(c))
   if (other) return { correct: false, typo: false, matchedKey: other.key }
   if (exact) return { correct: false, typo: false, matchedKey: null }
-  // The closest accepted spelling, within the typos its length allows.
-  let distance = Infinity
-  for (const text of expected.texts) {
-    const target = normalizeAnswer(text)
-    const allowed = allowedTypos(target.length)
-    const d = allowed ? editDistance(given, target, allowed) : Infinity
-    if (d <= allowed) distance = Math.min(distance, d)
+  const accepted = expected.texts.map(normalizeAnswer)
+  // Items that share the answer (moons of one planet) do not compete with it.
+  const rivals = others.filter((c) => c.key !== expected.key).flatMap((c) => c.texts.map(normalizeAnswer).filter((text) => !accepted.includes(text)))
+  const sound = soundOf(given)
+  // Typos away from a text: 0 when it sounds the same, Infinity beyond `max`.
+  const distanceTo = (text: string, max: number) => {
+    const sounds = text.length >= SOUND_MIN_LENGTH
+    if (sounds && soundOf(text) === sound) return 0
+    if (!max) return Infinity
+    const d = Math.min(editDistance(given, text, max), sounds ? editDistance(sound, soundOf(text), max) : Infinity)
+    return d <= max ? d : Infinity
   }
-  if (distance === Infinity) return { correct: false, typo: false, matchedKey: null }
-  // A typo just as close to another item of the pack is ambiguous and does not count.
-  const ambiguous = others.some((c) => c.key !== expected.key && c.texts.some((text) => editDistance(given, normalizeAnswer(text), distance) <= distance))
-  return ambiguous ? { correct: false, typo: false, matchedKey: null } : { correct: true, typo: true, matchedKey: expected.key }
-}
-
-export interface Suggestion {
-  key: string
-  /** The spelling that matched: the name, or an alias when only that fits. */
-  text: string
-}
-
-export const MAX_SUGGESTIONS = 6
-
-/**
- * The items of the pack that fit what was typed so far, for the type-in suggestions: names that
- * start with it first, then names with a word that starts with it, then (from three characters)
- * names that contain it; each group alphabetical. Every item appears once.
- */
-export function suggestAnswers(input: string, candidates: readonly TypedCandidate[], locale?: string, limit = MAX_SUGGESTIONS): Suggestion[] {
-  const given = normalizeAnswer(input)
-  if (!given) return []
-  const found: (Suggestion & { rank: number })[] = []
-  for (const candidate of candidates) {
-    let best: (Suggestion & { rank: number }) | null = null
-    for (const text of candidate.texts) {
-      const target = normalizeAnswer(text)
-      const rank = target.startsWith(given) ? 0 : target.split(" ").some((word) => word.startsWith(given)) ? 1 : given.length >= 3 && target.includes(given) ? 2 : -1
-      if (rank >= 0 && (!best || rank < best.rank)) best = { key: candidate.key, text, rank }
-    }
-    if (best) found.push(best)
-  }
-  const collator = new Intl.Collator(locale)
-  // Items with the same answer (moons of one planet) are suggested once.
-  const seen = new Set<string>()
-  return found
-    .sort((a, b) => a.rank - b.rank || collator.compare(a.text, b.text))
-    .filter((suggestion) => {
-      const text = normalizeAnswer(suggestion.text)
-      if (seen.has(text)) return false
-      seen.add(text)
-      return true
-    })
-    .slice(0, limit)
-    .map(({ key, text }) => ({ key, text }))
+  const distance = Math.min(...accepted.map((text) => distanceTo(text, allowedTypos(text))))
+  // Just as close to another item of the pack is ambiguous and does not count.
+  const wrong = distance === Infinity || rivals.some((text) => distanceTo(text, distance) <= distance)
+  return wrong ? { correct: false, typo: false, matchedKey: null } : { correct: true, typo: true, matchedKey: expected.key }
 }
