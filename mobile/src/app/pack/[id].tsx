@@ -1,30 +1,39 @@
 import { useLocalSearchParams, useRouter } from "expo-router"
+import type { ReactNode } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import { DIFFICULTIES } from "@shared/exercises/registry"
-import { difficultyTitle, exerciseTitle } from "@/components/learn/labels"
+import { NEW_CARD_CHOICES } from "@shared/learning/plan"
+import { answerText, answerTitle, difficultyTitle, exerciseText, exerciseTitle } from "@/components/learn/labels"
 import { localized } from "@/lib/content"
 import { knownPercent, type PackSummary } from "@/lib/learning/stats"
 import { m } from "@/paraglide/messages.js"
 import { play } from "~/lib/round"
-import { change, settings, togglePin } from "~/lib/settings"
+import { change, changePack, settings, togglePin } from "~/lib/settings"
 import { useStore } from "~/lib/store"
-import { isPlayable, runOf, useSummaries } from "~/lib/summaries"
+import { isPlayable, playableModules, runOf, useSummaries } from "~/lib/summaries"
 import { Icon, icons, Progress, RoundButton, Segments, styles, tap, Txt } from "~/ui"
 import { PackMotif } from "~/ui/motif"
 import { Page } from "~/ui/page"
 import { useColors } from "~/ui/theme"
 
+/** The ways to answer to choose from, in this order. */
+const ANSWERS = ["auto", "multiple-choice", "type-in"] as const
+
 export default function Pack() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const colors = useColors()
   const { packs } = useSummaries()
-  const { pinned, difficulty } = useStore(settings)
+  const { pinned, packs: chosen, newCards } = useStore(settings)
   const summary = packs.find(({ pack }) => pack.id === id)
   if (!summary) return <Page title={m.session_not_found()}>{null}</Page>
   const { pack, percent } = summary
   const isPinned = pinned.includes(id)
   const exercises = pack.exercises.filter(isPlayable)
+  const { answer: wanted, difficulty = "normal" } = chosen[id] ?? {}
   const boards = exercises.some(({ modules }) => modules.some(({ type }) => type === "map-tap" || type === "table-tap"))
+  // Only where an exercise leaves the choice.
+  const both = exercises.some((exercise) => playableModules(exercise).length > 1)
+  const answer = ANSWERS.find((option) => option === wanted) ?? "auto"
   return (
     <Page
       title={localized(pack.title)}
@@ -56,20 +65,45 @@ export default function Pack() {
         </View>
       </View>
       <Txt kind="section" heading style={{ marginTop: 6 }}>
-        {m.app_exercises()}
+        {m.pack_learn_section()}
       </Txt>
       {exercises.map((exercise) => (
         <Exercise key={exercise.id} summary={summary} id={exercise.id} table={exercise.modules.some(({ type }) => type === "table-tap")} />
       ))}
-      {boards && (
-        <>
-          <Txt kind="section" heading style={{ marginTop: 6 }}>
-            {m.difficulty_heading()}
-          </Txt>
-          <Segments value={difficulty} onChange={(value) => change({ difficulty: value })} options={DIFFICULTIES.map((level) => ({ id: level, title: difficultyTitle(level) }))} />
-        </>
+      {both && (
+        <Setting title={m.pack_settings_answer()} hint={`${answerText(answer)} ${m.pack_settings_hint()}`}>
+          <Segments value={answer} onChange={(value) => changePack(id, { answer: value })} options={ANSWERS.map((option) => ({ id: option, title: answerTitle(option) }))} />
+        </Setting>
       )}
+      {boards && (
+        <Setting title={m.difficulty_heading()} hint={m.pack_settings_hint()}>
+          <Segments value={difficulty} onChange={(value) => changePack(id, { difficulty: value })} options={DIFFICULTIES.map((level) => ({ id: level, title: difficultyTitle(level) }))} />
+        </Setting>
+      )}
+      <Setting title={m.pack_settings_new()}>
+        <Segments
+          value={String(newCards)}
+          onChange={(value) => change({ newCards: NEW_CARD_CHOICES.find((choice) => String(choice) === value)! })}
+          options={NEW_CARD_CHOICES.map((choice) => ({ id: String(choice), title: choice === "all" ? m.mode_new_all() : String(choice) }))}
+        />
+      </Setting>
     </Page>
+  )
+}
+
+function Setting({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <View style={{ gap: 10, marginTop: 6 }}>
+      <Txt kind="section" heading>
+        {title}
+      </Txt>
+      {children}
+      {hint && (
+        <Txt kind="small" color="muted">
+          {hint}
+        </Txt>
+      )}
+    </View>
   )
 }
 
@@ -96,7 +130,10 @@ function Exercise({ summary, id, table }: { summary: PackSummary; id: string; ta
         <View style={{ flex: 1, gap: 2 }}>
           <Txt kind="headline">{exerciseTitle(id)}</Txt>
           <Txt kind="label" color="muted">
-            {line}
+            {exerciseText(id)}
+          </Txt>
+          <Txt kind="label" color={due ? "accentText" : "muted"} style={due ? { fontWeight: "600" } : undefined}>
+            {line || m.pack_exercise_done()}
           </Txt>
           {table && (
             <Txt kind="small" color="muted">
@@ -115,7 +152,7 @@ function Exercise({ summary, id, table }: { summary: PackSummary; id: string; ta
           style={({ pressed }) => [local.practice, { borderTopColor: colors.line }, pressed && styles.pressed]}
         >
           <Txt kind="label" color="accentText" style={{ fontWeight: "600" }}>
-            {m.pack_practice_count({ count: summary.keys.length })}
+            {m.pack_all_through({ count: summary.keys.length })}
           </Txt>
         </Pressable>
       )}

@@ -1,4 +1,4 @@
-/** "Learn today" above the tab bar: one tap from everywhere into the round of the day. */
+/** "Learn now" above the tab bar: one tap from everywhere into a round of what is due. */
 import { useRouter } from "expo-router"
 import { NativeTabs } from "expo-router/native-tabs"
 import { Pressable, StyleSheet, View } from "react-native"
@@ -15,8 +15,10 @@ function LearnTile({ small = false }: { small?: boolean }) {
   const colors = useColors()
   const router = useRouter()
   const { packs } = useSummaries()
-  const { runs, due, fresh } = today(packs, useStore(history))
-  const line = due ? m.app_cards_minutes({ count: due, minutes: minutesFor(due) }) : fresh ? m.app_learn_new() : m.app_learn_first()
+  const sessions = useStore(history)
+  const { runs } = today(packs, sessions)
+  const cards = runs.reduce((sum, { dueKeys = [] }) => sum + dueKeys.length, 0)
+  const line = cards ? m.app_cards_minutes({ count: cards, minutes: minutesFor(cards) }) : sessions.length ? m.app_due_none() : m.app_learn_first()
   return (
     <Pressable
       onPress={() => (runs.length ? play(router, runs) : router.navigate("/topics"))}

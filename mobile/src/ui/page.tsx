@@ -12,7 +12,7 @@ import { GUTTER, isIOS, useColors } from "./theme"
 
 /** The tab bar of iOS floats above the content, the one of Android ends it. */
 const TAB_BAR = isIOS ? 72 : 0
-/** What "Learn today" covers above it. */
+/** What "Learn now" covers above it. */
 const TILE = 76
 
 export function Page({ title, tab = false, right, children }: { title: string; tab?: boolean; right?: ReactNode; children: ReactNode }) {

@@ -1,11 +1,14 @@
 import { createContext, use, type ReactNode } from "react"
 import { localDay } from "@shared/learning/streak"
 import type { ContentExercise } from "@/lib/content"
+import { dueGroups } from "@/lib/learning/round"
 import { usePackSummaries, type PackSummary, type Summaries } from "@/lib/learning/stats"
 import type { CardState } from "@shared/learning/fsrs"
-import { cardId } from "@shared/learning/selection"
+import { newCardLimit } from "@shared/learning/plan"
+import { planRound } from "@shared/learning/round"
 import type { SessionUpload } from "@shared/learning/upload"
 import { history } from "./history"
+import { settings } from "./settings"
 import { useStore } from "./store"
 
 const Context = createContext<Summaries | null>(null)
@@ -23,10 +26,11 @@ export function useSummaries(): Summaries {
   return summaries
 }
 
-const PLAYABLE = new Set(["multiple-choice", "map-tap", "table-tap"])
+const PLAYABLE = new Set(["multiple-choice", "type-in", "map-tap", "table-tap"])
 
-/** Whether the app can ask the exercise. Typing, pairs and putting in order are still missing. */
-export const isPlayable = (exercise: ContentExercise) => exercise.modules.some(({ type }) => PLAYABLE.has(type))
+/** The ways to answer an exercise that the app has. Pairs, putting in order and estimating are still missing. */
+export const playableModules = (exercise: ContentExercise) => exercise.modules.filter(({ type }) => PLAYABLE.has(type))
+export const isPlayable = (exercise: ContentExercise) => playableModules(exercise).length > 0
 
 /** One session of a round: the cards it knows about decide what it asks. */
 export interface Run {
@@ -34,6 +38,8 @@ export interface Run {
   exerciseId: string
   mode: "learn" | "practice"
   cards: Map<string, CardState>
+  /** Asks only these: the part of the exercise in a "Learn now" round. */
+  dueKeys?: string[]
   newLimit: number
 }
 
@@ -41,41 +47,32 @@ export interface Today {
   /** Due cards, each one once even where packs overlap. */
   due: number
   topics: number
+  /** The next round, empty when nothing is due. */
   runs: Run[]
-  /** Nothing is due, so the round brings new cards. */
-  fresh: boolean
 }
 
-const NEW_CARDS = 10
-
-/** What "Learn today" asks: the due cards of every started pack, or else new ones of the latest. */
+/** What "Learn now" asks: a round of the due cards of every started pack, see planRound(). */
 export function today(packs: PackSummary[], sessions: SessionUpload[]): Today {
   const latest = [...new Set(sessions.map(({ packId }) => packId).reverse())]
-  const started = latest.map((id) => packs.find(({ pack }) => pack.id === id)).filter((pack) => pack !== undefined)
-  const seen = new Set<string>()
-  const runs: Run[] = []
-  for (const { pack, exercises } of started) {
-    for (const exercise of exercises) {
-      const own = pack.exercises.find(({ id }) => id === exercise.id)
-      if (!own || !isPlayable(own)) continue
-      const keys = exercise.dueKeys.filter((key) => !seen.has(cardId(pack.dataset, exercise.id, key)))
-      if (!keys.length) continue
-      for (const key of keys) seen.add(cardId(pack.dataset, exercise.id, key))
-      runs.push({ packId: pack.id, exerciseId: exercise.id, mode: "learn", cards: new Map(keys.map((key) => [key, exercise.cards.get(key)!])), newLimit: 0 })
-    }
+  const started = latest.flatMap((id) => {
+    const summary = packs.find(({ pack }) => pack.id === id)
+    if (!summary) return []
+    const playable = new Set(summary.pack.exercises.filter(isPlayable).map((exercise) => exercise.id))
+    return [{ ...summary, exercises: summary.exercises.filter((exercise) => playable.has(exercise.id)) }]
+  })
+  const now = Date.now()
+  const groups = dueGroups(started, now).filter(({ cards }) => cards.length > 0)
+  return {
+    due: groups.reduce((sum, { cards }) => sum + cards.length, 0),
+    topics: new Set(groups.map(({ pack }) => pack.id)).size,
+    runs: planRound(groups).map(({ group, keys }) => ({ packId: group.pack.id, exerciseId: group.exercise.id, mode: "learn", cards: group.exercise.cards, dueKeys: keys, newLimit: 0 })),
   }
-  if (runs.length) return { due: seen.size, topics: new Set(runs.map(({ packId }) => packId)).size, runs, fresh: false }
-  for (const { pack, exercises } of started) {
-    const exercise = exercises.find(({ id, levels }) => levels.new > 0 && pack.exercises.some((own) => own.id === id && isPlayable(own)))
-    if (exercise) return { due: 0, topics: 0, fresh: true, runs: [{ packId: pack.id, exerciseId: exercise.id, mode: "learn", cards: exercise.cards, newLimit: NEW_CARDS }] }
-  }
-  return { due: 0, topics: 0, runs: [], fresh: false }
 }
 
 /** The run of a single exercise, as its page starts it. */
 export function runOf(summary: PackSummary, exerciseId: string, mode: Run["mode"]): Run | null {
   const exercise = summary.exercises.find(({ id }) => id === exerciseId)
-  return exercise ? { packId: summary.pack.id, exerciseId, mode, cards: exercise.cards, newLimit: NEW_CARDS } : null
+  return exercise ? { packId: summary.pack.id, exerciseId, mode, cards: exercise.cards, newLimit: newCardLimit(settings.get().newCards) } : null
 }
 
 const SECONDS_PER_CARD = 8

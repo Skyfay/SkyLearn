@@ -4,9 +4,9 @@ A native app built with Expo and React Native. It uses the content, the messages
 
 It works without an account and without a connection: the content is part of the app, and the learning history stays in a SQLite database on the phone.
 
-**What it can do:** the overview with the due cards, all topics, the search, multiple choice, finding places on the map and finding elements in the periodic table, also in landscape.
+**What it can do:** the overview with the due cards, all topics, the search, "Learn now" in rounds of 20, multiple choice, typing, finding places on the map and finding elements in the periodic table, also in landscape.
 
-**What is missing:** typing answers, pairs, ordering, the statistics, the account and the sync with a server.
+**What is missing:** pairs, ordering, estimating, the time trial and survival, the statistics, the account and the sync with a server.
 
 ## Run it
 

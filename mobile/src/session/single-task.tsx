@@ -1,13 +1,14 @@
-import { useState } from "react"
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native"
+import { useEffect, useState } from "react"
+import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { OWN_CHOICE_PREFIX } from "@shared/learning/plan"
+import { OWN_CHOICE_PREFIX, TYPE_AFTER_STREAK } from "@shared/learning/plan"
 import { exerciseQuestion } from "@/components/learn/labels"
 import { formatNumber, itemNumber, itemText, localized, type ContentExercise, type LoadedPack } from "@/lib/content"
-import type { Feedback } from "@/lib/learning/use-learning-session"
+import type { Feedback, Task } from "@/lib/learning/use-learning-session"
 import { m } from "@/paraglide/messages.js"
 import { answered, Button, Icon, icons, Picture, Progress, RoundButton, styles, Txt } from "~/ui"
-import { GUTTER, useColors } from "~/ui/theme"
+import { GUTTER, isIOS, useColors } from "~/ui/theme"
+import { TypeField } from "./type-field"
 
 /** Everything a dataset draws is made for this frame. */
 const ASPECT = 4 / 3
@@ -20,31 +21,40 @@ function letters(text: string, sizes: [large: number, middle: number, small: num
   return sizes[0]
 }
 
-export function ChoiceTask({
+/** One card, answered with four tiles or by typing. */
+export function SingleTask({
   pack,
   exercise,
   taskId,
-  target,
-  choices,
+  task,
+  streak,
   feedback,
   progress,
   onChoose,
+  onType,
+  onShowChoices,
   onNext,
   onQuit,
 }: {
   pack: LoadedPack
   exercise: ContentExercise
   taskId: string
-  target: string
-  choices: string[]
+  task: Extract<Task, { kind: "single" }>
+  /** Right answers in a row, where they decide between tiles and typing. */
+  streak: number | null
   feedback: Feedback | null
   progress: { done: number; total: number }
   onChoose: (choice: string) => void
+  onType: (text: string) => void
+  onShowChoices?: () => void
   onNext: () => void
   onQuit: () => void
 }) {
   const insets = useSafeAreaInsets()
   const window = useWindowDimensions()
+  const { key: target, choices } = task
+  const typing = task.module === "type-in"
+  const keyboard = useKeyboard()
   const { properties } = pack.dataset
   const typeOf = (property: string) => properties[property]?.type
   const textOf = (key: string, property: string) => {
@@ -61,14 +71,14 @@ export function ChoiceTask({
   const explained =
     feedback &&
     [
-      correct ? null : drawnAnswers && givenKey ? m.map_that_is({ name: itemText(pack.items.get(givenKey), "name") }) : m.app_answer_is({ answer: answerOf(target) }),
+      correct ? (feedback.typo ? m.feedback_typo({ name: answerOf(target) }) : null) : drawnAnswers && givenKey ? m.map_that_is({ name: itemText(pack.items.get(givenKey), "name") }) : m.app_answer_is({ answer: answerOf(target) }),
       again ? m.feedback_again() : null,
     ]
       .filter(Boolean)
       .join(" ")
 
   return (
-    <View style={[styles.column, local.screen, { paddingTop: Math.max(insets.top, 16) + 6, paddingBottom: insets.bottom + 8 }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.column, local.screen, { paddingTop: Math.max(insets.top, 16) + 6, paddingBottom: keyboard ? 8 : insets.bottom + 8 }]}>
       <View style={[styles.row, { gap: 14 }]}>
         <RoundButton icon={icons.close} label={m.session_quit_label()} onPress={onQuit} />
         <Progress part={progress.total ? progress.done / progress.total : 0} height={8} style={{ flex: 1 }} />
@@ -77,41 +87,90 @@ export function ChoiceTask({
         </Txt>
       </View>
 
-      <View key={taskId} style={{ flex: 1, gap: 20 }}>
-        <Prompt text={prompt} drawn={drawn} room={window.height * 0.33} />
-        <View accessibilityLiveRegion="polite" style={{ minHeight: 60, gap: 4 }}>
+      {/* Scrolls where the keyboard or a small screen leaves too little room. */}
+      <ScrollView key={taskId} style={{ flex: 1 }} alwaysBounceVertical={false} contentContainerStyle={{ gap: keyboard ? 12 : 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Prompt text={prompt} drawn={drawn} room={window.height * (keyboard ? 0.16 : 0.33)} />
+        <View accessibilityLiveRegion="polite" style={{ minHeight: keyboard ? 0 : 60, gap: 4 }}>
           <Txt kind="question" heading fit lines={2} color={feedback ? (correct ? "ok" : "bad") : "text"}>
             {feedback ? (correct ? m.app_right() : m.app_wrong()) : exerciseQuestion(exercise.id)}
           </Txt>
-          <Txt kind="label" color="muted">
-            {explained || localized(pack.pack.title)}
-          </Txt>
+          {(!keyboard || explained) && (
+            <Txt kind="label" color="muted">
+              {explained || localized(pack.pack.title)}
+            </Txt>
+          )}
         </View>
-        <View style={local.tiles}>
-          {choices.map((choice) => (
-            <Tile
-              key={choice}
-              text={answerOf(choice)}
-              drawn={drawnAnswers}
-              result={!feedback ? null : choice === target ? "right" : choice === givenKey ? "wrong" : "other"}
-              onPress={() => {
-                answered(choice === target)
-                onChoose(choice)
-              }}
-            />
-          ))}
-        </View>
-      </View>
-
-      <View style={{ height: 56, justifyContent: "center" }}>
-        {feedback ? (
-          <Button title={m.session_next()} onPress={onNext} />
+        {typing ? (
+          <TypeField pack={pack} exercise={exercise} help={task.help} feedback={feedback} onType={onType} onShowChoices={onShowChoices} />
         ) : (
-          <Txt kind="label" color="muted" style={{ textAlign: "center" }}>
-            {m.session_tap_answer()}
-          </Txt>
+          <View style={local.tiles}>
+            {choices.map((choice) => (
+              <Tile
+                key={choice}
+                text={answerOf(choice)}
+                drawn={drawnAnswers}
+                result={!feedback ? null : choice === target ? "right" : choice === givenKey ? "wrong" : "other"}
+                onPress={() => {
+                  answered(choice === target)
+                  onChoose(choice)
+                }}
+              />
+            ))}
+          </View>
         )}
+      </ScrollView>
+
+      {feedback ? (
+        <View style={local.foot}>
+          <Button title={m.session_next()} onPress={onNext} />
+        </View>
+      ) : (
+        !keyboard && (
+          <View style={local.foot}>
+            {streak !== null ? (
+              <Streak right={streak} />
+            ) : (
+              !typing && (
+                <Txt kind="label" color="muted" style={{ textAlign: "center" }}>
+                  {m.session_tap_answer()}
+                </Txt>
+              )
+            )}
+          </View>
+        )
+      )}
+    </KeyboardAvoidingView>
+  )
+}
+
+/** Whether the keyboard covers the lower part of the screen. */
+function useKeyboard(): boolean {
+  const [open, setOpen] = useState(() => Keyboard.isVisible())
+  useEffect(() => {
+    const listeners = [
+      Keyboard.addListener(isIOS ? "keyboardWillShow" : "keyboardDidShow", () => setOpen(true)),
+      Keyboard.addListener(isIOS ? "keyboardWillHide" : "keyboardDidHide", () => setOpen(false)),
+    ]
+    return () => {
+      for (const listener of listeners) listener.remove()
+    }
+  }, [])
+  return open
+}
+
+/** Why the card is asked with tiles or by typing: a dot for every right answer in a row it takes. */
+function Streak({ right }: { right: number }) {
+  const colors = useColors()
+  return (
+    <View style={[styles.row, { justifyContent: "center", gap: 10 }]}>
+      <View importantForAccessibility="no-hide-descendants" style={{ flexDirection: "row", gap: 5 }}>
+        {Array.from({ length: TYPE_AFTER_STREAK }, (_, i) => (
+          <View key={i} style={[local.dot, { backgroundColor: i < right ? colors.accent : colors.sunken }]} />
+        ))}
       </View>
+      <Txt kind="small" color="muted" style={{ flexShrink: 1 }}>
+        {right >= TYPE_AFTER_STREAK ? m.session_streak_typed({ count: TYPE_AFTER_STREAK }) : m.session_streak_hint({ count: TYPE_AFTER_STREAK })}
+      </Txt>
     </View>
   )
 }
@@ -173,6 +232,8 @@ function Tile({ text, drawn, result, onPress }: { text: string; drawn: boolean; 
 const local = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: GUTTER, gap: 16 },
   count: { fontWeight: "600", fontVariant: ["tabular-nums"] },
+  foot: { height: 56, justifyContent: "center" },
+  dot: { width: 8, height: 8, borderRadius: 4 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   tile: { flexGrow: 1, flexBasis: "45%", height: 104, borderRadius: 24, borderWidth: 2, paddingVertical: 12, paddingHorizontal: 14, justifyContent: "flex-end" },
   // The line keeps the edge of a white flag on a white tile.

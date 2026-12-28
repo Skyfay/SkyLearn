@@ -1,18 +1,22 @@
 import { Stack, useRouter } from "expo-router"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { View } from "react-native"
+import { answerFor } from "@shared/learning/pack-settings"
+import { cardId } from "@shared/learning/selection"
 import type { UploadAnswer } from "@shared/learning/upload"
 import { itemText, usePack, type ContentExercise, type LoadedPack } from "@/lib/content"
 import { useLearningSession } from "@/lib/learning/use-learning-session"
 import { keepSession } from "~/lib/history"
 import { settings } from "~/lib/settings"
-import { useSummaries, type Run } from "~/lib/summaries"
+import { playableModules, useSummaries, type Run } from "~/lib/summaries"
 import { useColors } from "~/ui/theme"
 import { BoardTask } from "./board-task"
-import { ChoiceTask } from "./choice-task"
+import { SingleTask } from "./single-task"
 import { Summary } from "./summary"
 
 export interface Answered extends Pick<UploadAnswer, "correct" | "durationMs"> {
+  /** The card, which a round can ask again after a mistake. */
+  card: string
   name: string
 }
 
@@ -23,12 +27,15 @@ export function Round({ runs }: { runs: Run[] }) {
   const [at, setAt] = useState(0)
   const [answers, setAnswers] = useState<Answered[]>([])
   const run = runs[at]
-  const planned = runs.slice(at + 1).reduce((sum, { cards }) => sum + cards.size, 0)
+  const planned = runs.slice(at + 1).reduce((sum, { dueKeys = [] }) => sum + dueKeys.length, 0)
+
+  const [stopped, setStopped] = useState(false)
 
   const over = (given: Answered[], quit: boolean) => {
     const all = [...answers, ...given]
     if (quit && !all.length) return router.back()
     setAnswers(all)
+    setStopped(quit)
     setAt(quit ? runs.length : at + 1)
   }
   // Opened without anything to play, for example by a link.
@@ -39,7 +46,7 @@ export function Round({ runs }: { runs: Run[] }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
-      {run ? <LoadedRun key={at} run={run} before={answers.length} planned={planned} onOver={over} /> : !nothing && <Summary runs={runs} answers={answers} />}
+      {run ? <LoadedRun key={at} run={run} before={answers.length} planned={planned} onOver={over} /> : !nothing && <Summary runs={runs} answers={answers} complete={!stopped} />}
     </View>
   )
 }
@@ -55,21 +62,25 @@ interface RunProps {
 function LoadedRun(props: RunProps) {
   const { data: pack } = usePack(props.run.packId)
   const exercise = pack?.pack.exercises.find(({ id }) => id === props.run.exerciseId)
-  return pack && exercise ? <Playing {...props} pack={pack} exercise={exercise} /> : null
+  // The session only asks what the app can show.
+  const playable = useMemo(() => exercise && { ...exercise, modules: playableModules(exercise) }, [exercise])
+  return pack && playable ? <Playing {...props} pack={pack} exercise={playable} /> : null
 }
 
 function Playing({ run, before, planned, onOver, pack, exercise }: RunProps & { pack: LoadedPack; exercise: ContentExercise }) {
   const { sched } = useSummaries()
-  const [difficulty] = useState(() => settings.get().difficulty)
+  // As they are when the session begins.
+  const [{ answer, difficulty = "normal" }] = useState(() => settings.get().packs[run.packId] ?? {})
   const isBoard = exercise.modules.some(({ type }) => type === "map-tap" || type === "table-tap")
   const session = useLearningSession({
     pack,
     exercise,
     mode: run.mode,
-    preference: "multiple-choice",
+    preference: answerFor(exercise.modules.map(({ type }) => type), answer),
     cards: run.cards,
     sched: sched!,
     random: Math.random,
+    dueKeys: run.dueKeys,
     newLimit: run.newLimit,
     onRecord: keepSession,
     ...(isBoard ? { difficulty } : {}),
@@ -87,7 +98,7 @@ function Playing({ run, before, planned, onOver, pack, exercise }: RunProps & { 
   const ended = state.phase === "done" || state.phase === "empty"
   useEffect(() => {
     if (!ended) return
-    const given = state.answers.map(({ itemKey, correct, durationMs }) => ({ correct, durationMs, name: itemText(pack.items.get(itemKey), "name") }))
+    const given = state.answers.map(({ itemKey, correct, durationMs }) => ({ card: cardId(pack.pack.dataset, exercise.id, itemKey), correct, durationMs, name: itemText(pack.items.get(itemKey), "name") }))
     onOver(given, quit.current)
     // Only once, when the session is over.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -108,15 +119,17 @@ function Playing({ run, before, planned, onOver, pack, exercise }: RunProps & { 
         <BoardTask pack={pack} exercise={exercise} target={task.key} table={table} state={state.map} difficulty={difficulty} progress={progress} onPick={session.pick} onMoved={session.zoomed} onQuit={leave} />
       ) : (
         task.kind === "single" && (
-          <ChoiceTask
+          <SingleTask
             pack={pack}
             exercise={exercise}
             taskId={`${state.done - (state.feedback ? 1 : 0)}`}
-            target={task.key}
-            choices={task.choices}
+            task={task}
+            streak={session.streak}
             feedback={state.feedback}
             progress={progress}
             onChoose={session.choose}
+            onType={session.type}
+            onShowChoices={session.canShowChoices ? session.showChoices : undefined}
             onNext={session.next}
             onQuit={leave}
           />
