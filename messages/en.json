@@ -2,7 +2,7 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "nav_main": "Main menu",
   "nav_overview": "Overview",
-  "nav_learn_today": "Learn today",
+  "nav_learn_today": "Learn now",
   "nav_statistics": "Statistics",
   "nav_topics": "Topics",
   "nav_admin_dashboard": "Admin dashboard",
@@ -10,7 +10,7 @@
   "sidebar_toggle": "Collapse or expand the sidebar",
   "theme_toggle": "Switch between light and dark mode",
   "language_switch": "Language",
-  "start_session": "Start session",
+  "start_session": "Learn now",
   "guest": "Guest",
   "not_signed_in": "Not signed in",
   "sign_in": "Sign in",
@@ -18,7 +18,7 @@
   "login_title": "Sign in to {app}",
   "login_lead": "",
   "page_dashboard_title": "Overview",
-  "page_learn_title": "Learn today",
+  "page_learn_title": "Learn now",
   "page_statistics_title": "Statistics",
   "page_settings_title": "Settings",
   "page_admin_title": "Admin",
@@ -395,9 +395,8 @@
   "exercise_name_to_flag_text": "A country is named, you pick its flag.",
   "exercise_name_to_flag_question": "Which flag is it?",
   "exercise_question": "What is the answer?",
-  "answer_heading": "Answer",
   "answer_auto": "Automatic",
-  "answer_auto_text": "Choices for new cards, then typing with suggestions, then typing on your own.",
+  "answer_auto_text": "Four choices at first. Once you know a card three times in a row, you type it yourself.",
   "answer_multiple_choice": "Choose",
   "answer_multiple_choice_text": "Pick the answer from four options.",
   "answer_type_in": "Type",
@@ -468,7 +467,6 @@
   "pack_items": "{count} items",
   "pack_practice_all": "Practice all",
   "pack_learn_due": "Learn {count} due",
-  "pack_learn_new": "Learn {count} new",
   "pack_cards": "Cards",
   "pack_filter": "Filter",
   "filter_all": "All {count}",
@@ -485,11 +483,8 @@
   "level_mastered": "Mastered",
   "due_now": "now",
   "no_cards_match": "No cards here.",
-  "learn_lead": "Due reviews and new cards from the topics you are learning.",
   "learn_due": "{count} due",
   "learn_new": "{count} new",
-  "learn_start": "Learn",
-  "learn_practice": "Practice",
   "content_error": "The learning content could not be loaded.",
   "progress_error": "Your progress could not be loaded, the session uses what this device knows.",
   "exercise_locate_on_map_title": "Find on the map",
@@ -584,8 +579,8 @@
         "countPlural"
       ],
       "match": {
-        "countPlural=one": "card · ≈ {minutes} min",
-        "countPlural=*": "cards · ≈ {minutes} min"
+        "countPlural=one": "card",
+        "countPlural=*": "cards"
       }
     }
   ],
@@ -807,41 +802,21 @@
   "settings_push_test_sent": "Test sent. It should appear in a moment.",
   "settings_push_test_inbox": "Test sent to the app. Turn on push to get it on this device too.",
   "settings_saved": "Saved.",
-  "mode_learn_title": "Learn",
-  "mode_new_cards": "New cards",
   "mode_new_all": "All",
   "mode_trial_start": "Start time trial",
   "learn_empty_title": "Nothing to learn here yet",
-  "learn_empty_text": "A topic joins \"Learn today\" as soon as you start it. You can also add it beforehand on its page with the switch \"In Learn today\".",
+  "learn_empty_text": "A topic joins \"Learn now\" as soon as you start it. You can also add it beforehand on its page with the lightning button.",
   "learn_empty_browse": "Browse {collection}",
   "learn_more_hint": "More topics:",
-  "learn_remove": "Remove {pack} from Learn today",
-  "pack_learn_today_started": "Part of Learn today because you have started it. Switch it off to leave it out.",
-  "pack_learn_today_on": "You added this topic to Learn today.",
-  "pack_learn_today_add": "Show in Learn today",
-  "pack_learn_today_remove": "Remove from Learn today",
-  "pack_learn_today_off": "Not in Learn today. Switch it on to see its cards there.",
-  "pack_next": "Up next",
-  "pack_next_due": "Review {count} due",
-  "pack_next_new": "Get to know {count} new",
-  "pack_next_done": "All caught up",
-  "pack_next_done_sub": "Nothing is due. Practise them all or try a time trial.",
-  "pack_next_sub_due": "{due} due · {fresh} new · about {minutes} min",
-  "pack_next_sub_new": "Nothing due yet · about {minutes} min",
-  "pack_mastered": "mastered",
+  "learn_remove": "Remove {pack} from Learn now",
+  "pack_learn_today_started": "Part of Learn now because you have started it. Switch it off to leave it out.",
+  "pack_learn_today_on": "You added this topic to Learn now.",
+  "pack_learn_today_add": "Add to Learn now",
+  "pack_learn_today_remove": "Remove from Learn now",
+  "pack_learn_today_off": "Not part of Learn now. Switch it on to be asked its cards there.",
   "pack_progress": "Progress",
-  "pack_start": "Start",
   "pack_best_first_gem": "From 50 % you earn your first gem.",
   "pack_best_next_gem": "{gem} · 100 % makes it a Diamond.",
-  "pack_practice_count": "Practise all {count}",
-  "start_title": "How do you want to start?",
-  "start_mode": "Mode",
-  "start_recommended": "Recommended",
-  "start_learn_text": "The app plans when each card comes back.",
-  "start_practice_text": "Every card once, shuffled, no pressure. Does not count for your best run.",
-  "start_trial_text": "Against the clock, for your best run and gems.",
-  "start_trial_best": "Against the clock. Best run: {best}.",
-  "start_options": "Options",
   "device_android": "Android phone",
   "device_windows": "Windows PC",
   "device_linux": "Linux PC",
@@ -1697,9 +1672,6 @@
   "feedback_estimate_none": "No estimate, no points.",
   "feedback_timeout": "Time is up. The answer is {name}.",
   "mode_survival_title": "Survival",
-  "start_survival_text": "One question after another, {seconds} seconds each. Every mistake costs a life.",
-  "start_survival_best": "Best with {lives} lives: {points} points.",
-  "mode_survival_start": "Start survival",
   "survival_lives_heading": "Lives",
   "survival_lives_left": "Lives left: {lives} of {total}",
   "survival_time_left": "Time left for this question",
@@ -1764,6 +1736,77 @@
     }
   ],
   "whats_new_close": "Got it",
+  "learn_nothing_due": "Nothing is due right now. Pick a topic to get to know new cards.",
+  "dashboard_due_topics": "cards from {topics} topics",
+  "dashboard_round": [
+    {
+      "declarations": [
+        "input count",
+        "input minutes",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Round with 1 card, about {minutes} min",
+        "countPlural=*": "Round with {count} cards, about {minutes} min"
+      }
+    }
+  ],
+  "answer_auto_estimate_text": "Four choices, numbers are estimated.",
+  "typein_show_choices": "Show {count} choices",
+  "session_streak_hint": "After {count} right in a row you type it yourself",
+  "session_streak_typed": "Known {count} times in a row, now you type it",
+  "round_done": "Round complete",
+  "round_ended": "Round ended",
+  "round_known": "{known} of {count} known",
+  "round_today": "Due now",
+  "round_left": "{count} left",
+  "round_left_none": "All done",
+  "round_missed": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "The card you missed comes back soon.",
+        "countPlural=*": "The {count} cards you missed come back soon."
+      }
+    }
+  ],
+  "round_next": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Next card",
+        "countPlural=*": "Next {count}"
+      }
+    }
+  ],
+  "round_enough": "Enough for today",
+  "round_finish": "To the overview",
+  "pack_learn_section": "Learn",
+  "pack_exercise_done": "Done",
+  "pack_settings_answer": "How you answer",
+  "pack_settings_hint": "Applies to this topic, also in Learn now.",
+  "pack_settings_new": "New cards per round",
+  "pack_play_section": "Play and practise",
+  "pack_all_through": "Go through all {count}",
+  "pack_all_through_text": "In random order, without pressure",
+  "pack_trial_text": "All cards against the clock, for the best score and gems",
+  "pack_survival_text": "Until your lives are gone, {seconds} seconds per question",
+  "pack_survival_lives": "{lives} lives",
   "app_greeting_morning": "Good morning",
   "app_greeting_day": "Hello",
   "app_greeting_evening": "Good evening",
@@ -1815,7 +1858,6 @@
       }
     }
   ],
-  "app_learn_new": "New cards from your topics",
   "app_learn_first": "Pick your first topic",
   "app_suggestions": "To get started",
   "app_known": "{percent} % known",

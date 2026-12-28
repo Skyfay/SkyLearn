@@ -1,7 +1,8 @@
+import { packSettingsSchema, type PackSettings } from "@shared/learning/pack-settings"
 import type { LearnChoices } from "@shared/learning/selection"
 import type { PrismaClient } from "./client"
 
-// "Learn today": the packs a learner has started (any stored session) and their own choices.
+// "Learn now": the packs a learner has started (any stored session) and their own choices.
 
 export interface LearnSelection {
   /** Packs with at least one stored session. */
@@ -29,6 +30,18 @@ export async function setLearnChoice(prisma: PrismaClient, userId: string, packI
     create: { userId, packId, included },
     update: { included },
   })
+}
+
+// How the learner wants to be asked in a pack (answer and difficulty).
+
+export async function loadPackSettings(prisma: PrismaClient, userId: string): Promise<Record<string, PackSettings>> {
+  const rows = await prisma.packSetting.findMany({ where: { userId }, select: { packId: true, answer: true, difficulty: true } })
+  return Object.fromEntries(rows.map(({ packId, answer, difficulty }) => [packId, packSettingsSchema.parse({ answer: answer ?? undefined, difficulty: difficulty ?? undefined })]))
+}
+
+/** Changes the given settings and leaves the others. */
+export async function savePackSettings(prisma: PrismaClient, userId: string, packId: string, change: PackSettings): Promise<void> {
+  await prisma.packSetting.upsert({ where: { userId_packId: { userId, packId } }, create: { userId, packId, ...change }, update: change })
 }
 
 // Pinned packs: what the sidebar lists, in the order they were pinned.

@@ -18,7 +18,7 @@ The title is copied into the release notes, so it describes the change for someo
 
 | Scope | What it covers |
 | :--- | :--- |
-| `learning` | Learning sessions, exercises, answers, spaced repetition, Learn today |
+| `learning` | Learning sessions, exercises, answers, spaced repetition, Learn now |
 | `topics` | Topic, collection and topic list pages |
 | `packs` | Learning content: datasets, packs, maps, flags and pictures |
 | `stats` | Overview, statistics, gems and personal bests |
