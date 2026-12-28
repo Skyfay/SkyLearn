@@ -101,7 +101,7 @@ export function SingleTask({
           )}
         </View>
         {typing ? (
-          <TypeField pack={pack} exercise={exercise} help={task.help} feedback={feedback} onType={onType} onShowChoices={onShowChoices} />
+          <TypeField pack={pack} exercise={exercise} feedback={feedback} onType={onType} onShowChoices={onShowChoices} />
         ) : (
           <View style={local.tiles}>
             {choices.map((choice) => (
